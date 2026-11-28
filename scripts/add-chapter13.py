@@ -131,7 +131,12 @@ parts.append({'id': 'c13p9', 'chapter': 13, 'title': 'Partie 9 : La prophétie d
     gb(HALL, NK, '« Lorsque les larmes de l’endormie tomberont, les enfants des voyageurs se lèveront. Cinq héritiers porteront la marque de l’au-delà, mais aucune main ne saura dire d’où vient leur salut. »', (NK, 'fight'), (MK, 'thinking'), (K, 'thinking')),
     gb(HALL, MK, '« Les larmes videront le monde de ses âmes pour donner un nouveau visage à l’humanité. Seule leur union dévoilera enfin une lueur d’espoir. »', (MK, 'thinking'), (NK, 'neutral'), (E, 'thinking')),
     gb(HALL, JG, 'Cinq héritiers marqués par l’au-delà… Je ne peux m’empêcher de penser à nous.', (G, 'thinking'), (B, 'surprised'), (J, 'thinking')),
-    gb(HALL, NK, 'Caleïzis a plus de deux mille ans, et elle ne peut pas utiliser la magie de protection. Elle aurait eu un jumeau… disparu. Une magie d’oubli empêche quiconque de parler de lui.', (NK, 'sad'), (MK, 'scared'), (K, 'surprised')),
+    gb(HALL, NK, 'Caleïzis a plus de deux mille ans, et elle ne peut pas utiliser la magie de protection. Elle avait un frère jumeau… Il s’appelait…', (NK, 'thinking'), (MK, 'neutral'), (K, 'surprised')),
+    gb(HALL, NK, 'Hum. Où en étais-je ? Ah oui : Caleïzis a plus de deux mille ans, et elle ne peut pas utiliser la magie de protection.', (NK, 'neutral'), (MK, 'scared'), (K, 'thinking')),
+    gb(HALL, MK, 'Maître… vous parliez de son jumeau.', (MK, 'scared'), (NK, 'surprised')),
+    gb(HALL, NK, 'Son jumeau ? Caleïzis n’a pas de jumeau, voyons. Je m’en souviendrais.', (NK, 'surprised'), (MK, 'sad'), (G, 'thinking')),
+    gb(HALL, MK, 'Il oublie à chaque fois. Nous l’écrivons, et l’encre s’efface. Nous le disons, et le mot nous échappe. Une magie d’oubli empêche quiconque de parler de lui.', (MK, 'sad'), (NK, 'neutral'), (K, 'scared')),
+    gb(HALL, JG, 'Une magie si puissante qu’elle efface un frère de la mémoire du monde… Je l’ai noté aussitôt dans ce journal, au cas où.', (G, 'thinking'), (E, 'thinking')),
     gb(HALL, JG, 'Pour en apprendre davantage, nous devons maintenant nous rendre à Vox, afin de parler à un parténios vieux de deux mille ans.', (E, 'happy'), (K, 'neutral')),
     gb(HALL, JG, 'Il reste beaucoup de zones d’ombre. Mais nous devons continuer d’avancer.', (G, 'proud'), (K, 'neutral'), (E, 'neutral'), (B, 'neutral'), (J, 'neutral')),
 ]})
