@@ -25,7 +25,7 @@ function ensureScene(){if(scene)return scene;scene=document.createElement('secti
 let chooseHandler=null,skipHandler=null,skipLabel='';function choose(go){chooseHandler?.(go)}
 function play(beats,done,choice,skip=null,label='⏩ Passer au duel'){ensureScene();seq=beats;step=0;onDone=done;chooseHandler=choice||null;skipHandler=skip;skipLabel=label;if(!seq.length){done?.();return}scene.hidden=false;document.body.classList.add('story-open');draw()}
 function close(){if(scene){scene.hidden=true}document.body.classList.remove('story-open')}
-function preloadNext(){const b=seq[step+1];for(const x of b?.cast||[]){const u=x.p?null:window.HackeniaEmo?.pick(x.n,x.m||'neutral');if(u)(new Image).src=u}}/* v429 — la pose suivante est déjà chargée */
+function preloadNext(){const b=seq[step+1];for(const x of b?.cast||[]){const u=x.p?null:window.HackeniaEmo?.pick(x.v||x.n,x.m||'neutral');if(u)(new Image).src=u}}/* v429 — la pose suivante est déjà chargée */
 function next(){if(step<seq.length-1){step++;draw()}else{const d=onDone;close();d?.()}}
 /* v431 — Proportions : chaque personnage est découpé sur sa silhouette (assets/story-sprites-v431.js) et affiché à sa taille réelle
    (HackeniaEmo.stature : un nain fait environ la moitié d'un humain), pieds alignés. Les grands sprites (boss, jumeaux, pixies, cheval) gardent leur mise en page. */
@@ -49,7 +49,7 @@ function draw(){const b=seq[step];scene.className='ss '+(b.c||[]).map(c=>'ss-'+c
  const was=new Map((step>0?seq[step-1]?.cast||[]:[]).filter(x=>x.n).map(x=>[x.n,x.m||'neutral'])),anim=x=>{const m=x.m||'neutral';if(!was.has(x.n))return 'in';if(was.get(x.n)===m)return '';return {scared:'scared',fight:'fight',angry:'fight',happy:'happy',ko:'ko',surprised:'happy'}[m]||''};
  const sized=[];for(const x of b.cast||[]){if(x.art){const img=document.createElement('img');img.className='ss-art';img.src=x.art;img.alt=x.alt||'';cast.append(img);continue}
   const sp=document.createElement('div');sp.className='ss-sprite '+(x.k||[]).map(k=>'ss-'+k.replace(/^story-/,'').replace(/^is-/,'')).join(' ');sp.setAttribute('role','img');sp.setAttribute('aria-label',x.n||'');{const a=anim(x);if(a)sp.classList.add('ss-anim-'+a)}
-  const emo=x.p?null:window.HackeniaEmo?.pick(x.n,x.m||'neutral');/* v429 — pose de la planche d’émotions qui correspond à l’humeur de la réplique */
+  const emo=x.p?null:window.HackeniaEmo?.pick(x.v||x.n,x.m||'neutral');/* v429 — pose de la planche d’émotions qui correspond à l’humeur de la réplique */
   if(x.p||emo){sp.style.backgroundImage='none';const im=document.createElement('img');im.src=x.p||emo;im.alt='';if(emo)sp.classList.add('ss-emo');sp.append(im)}else{sp.style.backgroundImage=x.img;sp.style.backgroundSize=x.sz||'contain';sp.style.backgroundPosition=x.pos||'center bottom'}cast.append(sp);sized.push(spriteSpec(sp,x,emo))}
  fitCast(cast,sized.filter(Boolean));
  {const all=[...cast.querySelectorAll('.ss-sprite')];all.forEach((el,i)=>el.style.setProperty('--ss-dir',i<(all.length-1)/2?1:i>(all.length-1)/2?-1:(i%2?-1:1)))}/* l’élan part vers le centre de la scène */

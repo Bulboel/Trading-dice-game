@@ -48,6 +48,7 @@ def emo(n): return {'img': f'url("assets/story/emo/{n}.webp")', 'sz': 'contain',
 TPL[BO] = emo('bosco-2'); TPL[CA] = emo('caleizis-2'); TPL[MA] = emo('maebril-2')
 OM = 'Les ombres'; TPL[OM] = emo('sans-chiffre-1')
 VA = 'Vanessa'; TPL[VA] = emo('vanessa-1')
+OR = 'Orcus'; TPL[OR] = emo('orcus-1')
 CR = 'La créature'; TPL[CR] = emo('elementaire-de-vent-majeur-2')
 JG = 'Journal de Grimgors'
 CAMP = ('Le campement', ['night'], bg('assets/story/forest-background.webp', 'rgba(10, 14, 30, 0.45), rgba(4, 6, 14, 0.75)'))
@@ -75,9 +76,10 @@ parts.append({'id': 'c8p1', 'chapter': 8, 'title': 'Partie 1 : Le retour d’Éb
 ]})
 parts.append({'id': 'c8p2', 'chapter': 8, 'title': 'Partie 2 : Le rêve d’Orcus', 'intro': [
     gb(DREAM, JG, 'Impossible d’être tranquilles. Cette nuit-là, nous sommes tous tombés dans le même rêve : Orcus et Caleïzis, en train de comploter.', art='assets/story/cards/p74.webp'),
-    gb(DREAM, CA, 'Je t’ai rendu service, Orcus. À ton tour de m’aider quand l’heure viendra.', (CA, 'haughty')),
-    gb(DREAM, JG, 'Ils parlaient d’une prophétie, des sages, de Forfalla, de Mirrhol… et de notre groupe. Il nous reste encore bien des zones d’ombre à éclaircir.', (G, 'thinking'), (CA, 'haughty')),
-    gb(DREAM, JG, 'J’ai senti la haine monter en moi. Mais je me suis contenu : la mission compte plus que ma vengeance, et je dois protéger mes compagnons, pas les mettre en danger.', (G, 'angry')),
+    gb(DREAM, CA, 'Je t’ai rendu service, Orcus. À ton tour de m’aider quand l’heure viendra.', (CA, 'haughty'), (OR, 'neutral')),
+    gb(DREAM, OR, 'Quand l’heure viendra, Caleïzis. Laisse la prophétie suivre son cours… et ces petits aventuriers courir vers Forfalla.', (OR, 'haughty'), (CA, 'proud')),
+    gb(DREAM, JG, 'Ils parlaient d’une prophétie, des sages, de Forfalla, de Mirrhol… et de notre groupe. Il nous reste encore bien des zones d’ombre à éclaircir.', (G, 'thinking'), (OR, 'haughty'), (CA, 'haughty')),
+    gb(DREAM, JG, 'J’ai senti la haine monter en moi. Mais je me suis contenu : la mission compte plus que ma vengeance, et je dois protéger mes compagnons, pas les mettre en danger.', (G, 'angry'), (OR, 'angry')),
     gb(CAMP, E, 'Moi aussi, j’ai rêvé cette nuit. Mais autre chose : un Céleste est venu me guider. Il ne m’a pas dit son nom.', (E, 'thinking'), (G, 'neutral')),
     gb(CAMP, G, 'Un Céleste qui ne se présente pas ? Je trouve ça louche. Méfie-toi : ce pourrait être un usurpateur.', (G, 'thinking'), (E, 'neutral')),
 ]})

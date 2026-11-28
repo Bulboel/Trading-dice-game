@@ -39,8 +39,11 @@ def beat(place, speaker, text, *cast, art=None):
         if speaker == JOURNAL and name == 'Kala':
             continue
         e = dict(TPL[name]); e['n'] = name; e['k'] = ['is-speaking'] if name == speaker else (['is-listener'] if speaker != JOURNAL else [])
-        e['e'] = 'neutral'; e['mm'] = mood; out['cast'].append(e)
+        e['e'] = 'neutral'; e['mm'] = mood
+        if name == 'Jhimm' and BRUN: e['v'] = 'jhimm-brun'  # cheveux teints (à partir de la taverne de Forfalla)
+        out['cast'].append(e)
     return out
+BRUN = False
 
 K, E, B, G, J, MA, V, BU, SC = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm', 'Maebril', 'Velmarys', 'Bulbalina', 'Sans-chiffre'
 K, E, B, G, J, V, Y, DH = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm', 'Velmarys', 'Yoris', 'Drahul'
@@ -111,8 +114,9 @@ parts.append({'id': 'c9p6', 'chapter': 9, 'title': 'Partie 6 : Le temple sous la
     beat(SHOP, 'Griselda', 'Yoris et le sage Gliska s’y sont intéressés, eux aussi, ces derniers temps.', ('Griselda', 'neutral'), (K, 'angry'), (G, 'angry')),
     beat(SHOP, JOURNAL, 'Yoris et Gliska. Encore eux.', (K, 'angry')),
 ]})
+BRUN = True
 parts.append({'id': 'c9p7', 'chapter': 9, 'title': 'Partie 7 : La taverne de Forfalla', 'intro': [
-    beat(TAV, JOURNAL, 'À la taverne, Jhimm est redescendu de sa chambre les cheveux et la barbe teints en brun.', (J, 'neutral'), (B, 'surprised')),
+    beat(TAV, JOURNAL, 'À la taverne, Jhimm est redescendu de sa chambre les cheveux et la moustache teints en brun.', (J, 'neutral'), (B, 'surprised')),
     beat(TAV, J, 'Certains temples de Lunargent et moi… nous avons quelques tensions. Mieux vaut qu’on ne me reconnaisse pas.', (J, 'neutral'), (K, 'thinking')),
     beat(TAV, G, 'Une tournée pour nos braves soldats !', (G, 'happy'), (GA, 'happy')),
     beat(TAV, JOURNAL, 'Une trentaine de minutes plus tard, Velmarys est arrivé. Il avait croisé des élémentaires, lui aussi. Jhimm s’est écarté discrètement.', (V, 'neutral'), (K, 'happy'), (J, 'neutral')),

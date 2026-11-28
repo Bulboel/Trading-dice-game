@@ -322,6 +322,18 @@
   "assets/story/emo/ogre-5.webp",
   "assets/story/emo/ogre-6.webp"
  ],
+ "orcus-attaque": [
+  "assets/story/emo/orcus-attaque-1.webp",
+  "assets/story/emo/orcus-attaque-2.webp",
+  "assets/story/emo/orcus-attaque-3.webp"
+ ],
+ "orcus": [
+  "assets/story/emo/orcus-1.webp",
+  "assets/story/emo/orcus-2.webp",
+  "assets/story/emo/orcus-3.webp",
+  "assets/story/emo/orcus-4.webp",
+  "assets/story/emo/orcus-5.webp"
+ ],
  "orven": [
   "assets/story/emo/orven-1.webp",
   "assets/story/emo/orven-2.webp",
