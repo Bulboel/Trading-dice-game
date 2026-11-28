@@ -79,7 +79,7 @@ parts.append({'id': 'c8p2', 'chapter': 8, 'title': 'Partie 2 : Le rêve d’Orcu
     gb(DREAM, CA, 'Je t’ai rendu service, Orcus. À ton tour de m’aider quand l’heure viendra.', (CA, 'haughty'), (OR, 'neutral')),
     gb(DREAM, OR, 'Quand l’heure viendra, Caleïzis. Laisse la prophétie suivre son cours… et ces petits aventuriers courir vers Forfalla.', (OR, 'haughty'), (CA, 'proud')),
     gb(DREAM, JG, 'Ils parlaient d’une prophétie, des sages, de Forfalla, de Mirrhol… et de notre groupe. Il nous reste encore bien des zones d’ombre à éclaircir.', (G, 'thinking'), (OR, 'haughty'), (CA, 'haughty')),
-    gb(DREAM, JG, 'J’ai senti la haine monter en moi. Mais je me suis contenu : la mission compte plus que ma vengeance, et je dois protéger mes compagnons, pas les mettre en danger.', (G, 'angry'), (OR, 'angry')),
+    gb(DREAM, JG, 'J’ai senti la haine monter en moi. Mais j’ai prié Ximir, mon dieu, de me garder la tête froide, et je me suis contenu : la mission compte plus que ma vengeance, et je dois protéger mes compagnons, pas les mettre en danger.', (G, 'angry'), (OR, 'angry')),
     gb(CAMP, E, 'Moi aussi, j’ai rêvé cette nuit. Mais autre chose : un Céleste est venu me guider. Il ne m’a pas dit son nom.', (E, 'thinking'), (G, 'neutral')),
     gb(CAMP, G, 'Un Céleste qui ne se présente pas ? Je trouve ça louche. Méfie-toi : ce pourrait être un usurpateur.', (G, 'thinking'), (E, 'neutral')),
 ]})
@@ -132,7 +132,7 @@ parts.append({'id': 'c8p8', 'chapter': 8, 'title': 'Partie 8 : Le gardien de la 
     gb(CAVE, JG, 'Le combat a commencé. Mes camarades se sont occupés des petits morts-vivants avec facilité, et moi, j’ai chargé le monstre.', (G, 'fight'), (K, 'fight'), (B, 'fight')),
     gb(CAVE, JG, 'Il a fait quelque chose qui m’empêchait de le toucher. Mais il ne pourrait pas fuir mon courroux indéfiniment.', (CR, 'fight'), (G, 'angry')),
 ], 'victory': [
-    gb(CAVE, JG, 'Peu après, avec l’aide de mon dieu, j’ai pu lui asséner deux attaques dévastatrices.', (G, 'fight')),
+    gb(CAVE, JG, 'Peu après, avec l’aide de Ximir, mon dieu, j’ai pu lui asséner deux attaques dévastatrices.', (G, 'fight')),
     gb(CAVE, JG, 'Mais le combat n’est pas terminé : il est toujours debout… et il fait venir d’autres ombres.', (CR, 'angry'), (G, 'surprised'), (J, 'scared')),
     gb(CAVE, G, 'Restez près de moi. Ce n’est pas fini.', (G, 'fight'), (E, 'fight')),
 ], 'lose': [
