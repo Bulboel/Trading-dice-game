@@ -46,7 +46,7 @@ K, E, B, G, J, MA, V, BU, SC = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm
 K, E, B, G, J, BO, MA, CA = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm', 'Bosco', 'Maebril', 'Caleïzis'
 def emo(n): return {'img': f'url("assets/story/emo/{n}.webp")', 'sz': 'contain', 'pos': 'center bottom'}
 TPL[BO] = emo('bosco-2'); TPL[CA] = emo('caleizis-2'); TPL[MA] = emo('maebril-2')
-OM = 'Les ombres'; TPL[OM] = emo('sans-chiffre-1')
+UD = 'Les morts-vivants'; TPL[UD] = emo('squelette-1')
 VA = 'Vanessa'; TPL[VA] = emo('vanessa-1')
 OR = 'Orcus'; TPL[OR] = emo('orcus-1')
 CR = 'La créature'; TPL[CR] = emo('elementaire-de-vent-majeur-2')
@@ -109,7 +109,7 @@ parts.append({'id': 'c8p5', 'chapter': 8, 'title': 'Partie 5 : Mirrhol', 'intro'
 ]})
 parts.append({'id': 'c8p6', 'chapter': 8, 'title': 'Partie 6 : Les formes dans la brume', 'intro': [
     gb(STONE, JG, 'Très vite, des formes nous ont entourés et poursuivis. Nous avons essayé d’avancer au maximum, mais elles se rapprochaient trop.', (G, 'fight'), (K, 'scared')),
-    gb(STONE, E, 'Assez ! Je ne les laisserai pas nous encercler !', (E, 'fight'), (OM, 'fight')),
+    gb(STONE, E, 'Assez ! Je ne les laisserai pas nous encercler !', (E, 'fight'), (K, 'fight')),
     gb(STONE, JG, 'C’est Ébérien qui a lancé les hostilités. Ça ne lui ressemble pas… mais c’est bien : il apprend à agir vite quand le danger est imminent, lui qui se pose d’habitude mille questions.', (E, 'fight'), (G, 'proud')),
 ], 'victory': [
     gb(STONE, JG, 'Nous avons mis ces créatures à terre sans trop de difficulté. Seul Ébérien a pris quelques coups ; Bolduc et Kala l’ont remis sur pied. C’est vraiment une brindille.', (E, 'sad'), (B, 'happy'), (K, 'neutral')),
@@ -127,7 +127,7 @@ parts.append({'id': 'c8p7', 'chapter': 8, 'title': 'Partie 7 : La pierre d’Ali
     gb(CAVE, CR, 'Mes frères… Vous les avez détruits. Vous allez les rejoindre.', (CR, 'angry'), (G, 'angry'), (J, 'scared')),
 ]})
 parts.append({'id': 'c8p8', 'chapter': 8, 'title': 'Partie 8 : Le gardien de la grotte', 'intro': [
-    gb(CAVE, JG, 'Autour de la créature, l’air s’est mis à tourbillonner, et de petites silhouettes se sont détachées des parois : d’autres morts-vivants, ses « enfants ».', (OM, 'fight'), (K, 'scared'), (J, 'scared')),
+    gb(CAVE, JG, 'Autour de la créature, l’air s’est mis à tourbillonner, et de petites silhouettes se sont détachées des parois : d’autres morts-vivants, ses « enfants ».', (UD, 'fight'), (K, 'scared'), (J, 'scared')),
     gb(CAVE, G, 'Occupez-vous des petits. Le grand est pour moi !', (G, 'fight'), (E, 'fight'), (B, 'fight')),
     gb(CAVE, JG, 'Le combat a commencé. Mes camarades se sont occupés des petits morts-vivants avec facilité, et moi, j’ai chargé le monstre.', (G, 'fight'), (K, 'fight'), (B, 'fight')),
     gb(CAVE, JG, 'Il a fait quelque chose qui m’empêchait de le toucher. Mais il ne pourrait pas fuir mon courroux indéfiniment.', (CR, 'fight'), (G, 'angry')),

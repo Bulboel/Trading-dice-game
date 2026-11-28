@@ -967,7 +967,7 @@
     },
     "drahul": {
       "nom": "Drahul",
-      "boardHeight": 0.95,
+      "boardHeight": 0.45,
       "sprite": {
         "idle": "story/emo/drahul-1.webp",
         "walk": "story/emo/drahul-1.webp",
