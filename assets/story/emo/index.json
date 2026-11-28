@@ -6,9 +6,25 @@
   "assets/story/emo/bolduc-4.webp",
   "assets/story/emo/bolduc-5.webp"
  ],
+ "bolduc-ours": [
+  "assets/story/emo/bolduc-ours-1.webp",
+  "assets/story/emo/bolduc-ours-2.webp",
+  "assets/story/emo/bolduc-ours-3.webp",
+  "assets/story/emo/bolduc-ours-4.webp",
+  "assets/story/emo/bolduc-ours-5.webp",
+  "assets/story/emo/bolduc-ours-6.webp"
+ ],
  "bolduc-plus": [
   "assets/story/emo/bolduc-plus-1.webp",
   "assets/story/emo/bolduc-plus-2.webp"
+ ],
+ "bolduc-tigre": [
+  "assets/story/emo/bolduc-tigre-1.webp",
+  "assets/story/emo/bolduc-tigre-2.webp",
+  "assets/story/emo/bolduc-tigre-3.webp",
+  "assets/story/emo/bolduc-tigre-4.webp",
+  "assets/story/emo/bolduc-tigre-5.webp",
+  "assets/story/emo/bolduc-tigre-6.webp"
  ],
  "bosco": [
   "assets/story/emo/bosco-1.webp",
@@ -228,6 +244,14 @@
   "assets/story/emo/licorne-enrage-5.webp",
   "assets/story/emo/licorne-enrage-6.webp"
  ],
+ "loup-de-bolduc": [
+  "assets/story/emo/loup-de-bolduc-1.webp",
+  "assets/story/emo/loup-de-bolduc-2.webp",
+  "assets/story/emo/loup-de-bolduc-3.webp",
+  "assets/story/emo/loup-de-bolduc-4.webp",
+  "assets/story/emo/loup-de-bolduc-5.webp",
+  "assets/story/emo/loup-de-bolduc-6.webp"
+ ],
  "maebril-attaque": [
   "assets/story/emo/maebril-attaque-1.webp",
   "assets/story/emo/maebril-attaque-2.webp"
@@ -247,6 +271,16 @@
   "assets/story/emo/maestro-4.webp",
   "assets/story/emo/maestro-5.webp",
   "assets/story/emo/maestro-6.webp"
+ ],
+ "max": [
+  "assets/story/emo/max-1.webp",
+  "assets/story/emo/max-2.webp",
+  "assets/story/emo/max-3.webp",
+  "assets/story/emo/max-4.webp",
+  "assets/story/emo/max-5.webp",
+  "assets/story/emo/max-6.webp",
+  "assets/story/emo/max-7.webp",
+  "assets/story/emo/max-8.webp"
  ],
  "maitre-d-armes-attaque": [
   "assets/story/emo/maitre-d-armes-attaque-1.webp",
