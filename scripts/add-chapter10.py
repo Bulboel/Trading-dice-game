@@ -52,7 +52,7 @@ TPL[V] = emo('velmarys-2'); TPL[GR] = emo('griselda-2'); TPL[RA] = emo('rat-a-fo
 TPL[LA] = emo('lamie-1'); TPL[MI] = emo('lamie-rousse-2'); TPL[FG] = emo('soldat-de-lunargent-2')
 DAWN = ('Forfalla, avant l’aube', ['night'], bg('assets/story/forfalla-background.webp', 'rgba(60, 50, 90, 0.35), rgba(20, 16, 40, 0.6)'))
 CITY = ('Forfalla', ['forest'], bg('assets/story/forfalla-background.webp', 'rgba(20, 24, 40, 0.04), rgba(14, 16, 26, 0.38)'))
-TEMPLE = ('Le temple d’Égide', ['night'], bg('assets/story/egide-temple-background.webp', 'rgba(255, 230, 180, 0.04), rgba(30, 24, 16, 0.4)'))
+TEMPLE = ('Un temple de Forfalla', ['night'], bg('assets/story/twins-temple-background.webp', 'rgba(255, 230, 180, 0.08), rgba(30, 24, 16, 0.45)'))
 INN = ('L’auberge de Forfalla', ['dassom-tavern'], bg('assets/story/griffon-dore-interior.webp', 'rgba(60, 80, 120, 0.22), rgba(10, 12, 24, 0.5)'))
 ROOM = ('La chambre de Grimgors', ['cabin'], bg('assets/story/dassom-guest-bedroom-morning.webp', 'rgba(40, 50, 80, 0.12), rgba(10, 12, 24, 0.45)'))
 SLUM = ('Les bas-quartiers', ['night'], bg('assets/story/forfalla-background.webp', 'rgba(30, 20, 30, 0.4), rgba(8, 6, 12, 0.72)'))
@@ -69,10 +69,10 @@ parts.append({'id': 'c10p1', 'chapter': 10, 'title': 'Partie 1 : Avant l’aube'
     jb(DAWN, JJ, 'Il a hoché la tête, comme soulagé d’un poids. Je ne l’ai jamais vu aussi sérieux.', (V, 'neutral'), (J, 'thinking')),
 ]})
 parts.append({'id': 'c10p2', 'chapter': 10, 'title': 'Partie 2 : La prêtresse Mela', 'intro': [
-    jb(DAWN, JJ, 'Ébérien, lui aussi déjà sur pied, m’a accompagné jusqu’au temple d’Égide, caché sous la cathédrale.', (E, 'neutral'), (J, 'neutral')),
+    jb(DAWN, JJ, 'Ébérien, lui aussi déjà sur pied, m’a accompagné jusqu’à un temple de la ville, ouvert à tous les fidèles de passage qui veulent s’y recueillir.', (E, 'neutral'), (J, 'neutral')),
     jb(DAWN, E, 'Tu devrais cesser de te séparer du groupe, Jhimm. Dans notre situation, les habitudes les plus innocentes peuvent devenir mortelles.', (E, 'thinking'), (J, 'sad')),
     jb(DAWN, JJ, 'Il avait raison. C’est bien la peine de me teindre les cheveux et la moustache pour aller ensuite m’isoler seul en ville…', (J, 'sad')),
-    jb(TEMPLE, JJ, 'Après mes prières, j’ai profité d’être au temple pour chercher quelqu’un capable d’identifier — et peut-être de lever — la malédiction qui semble peser sur moi.', (J, 'thinking')),
+    jb(TEMPLE, JJ, 'Après mes prières à Lumérion, j’ai profité d’être au temple pour chercher quelqu’un capable d’identifier — et peut-être de lever — la malédiction qui semble peser sur moi.', (J, 'thinking')),
     jb(TEMPLE, 'Mela', 'Je ne détecte rien, messire… Mais ce que vous me décrivez m’inquiète. Revenez ce soir : je trouverai quelqu’un de plus expérimenté, et de plus puissant que moi.', (J, 'thinking')),
     jb(TEMPLE, JJ, 'La prêtresse Mela m’a longuement examiné, sans rien trouver. Il faudra revenir le soir même.', (J, 'neutral'), (E, 'neutral')),
 ]})
