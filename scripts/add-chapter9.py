@@ -49,7 +49,6 @@ K, E, B, G, J, MA, V, BU, SC = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm
 K, E, B, G, J, V, Y, DH = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm', 'Velmarys', 'Yoris', 'Drahul'
 def emo(n): return {'img': f'url("assets/story/emo/{n}.webp")', 'sz': 'contain', 'pos': 'center bottom'}
 CR = 'L’élémentaire de vent'; TPL[CR] = emo('elementaire-de-vent-majeur-2')
-OM = 'Les ombres'; TPL[OM] = emo('sans-chiffre-1')
 GA = 'Un garde de Lunargent'; TPL[GA] = emo('soldat-de-lunargent-2')
 PE = 'Les petits élémentaires'; TPL[PE] = {'img': 'url("assets/characters/cutouts/bebementaire-vent.webp")', 'sz': 'contain', 'pos': 'center bottom'}
 TPL[DH] = emo('drahul-1'); TPL['Griselda'] = emo('griselda-2'); TPL[V] = emo('velmarys-2')
@@ -66,7 +65,7 @@ parts = []
 parts.append({'id': 'c9p1', 'chapter': 9, 'title': 'Partie 1 : Le souffle qui fuit', 'intro': [
     beat(CAVE, JOURNAL, 'Le combat contre le gardien de la grotte n’était pas fini : l’élémentaire de vent faisait encore venir ses ombres, et Grimgors refusait de lâcher prise.', (CR, 'angry'), (G, 'fight')),
     beat(CAVE, CR, 'Vous ne m’arracherez pas à lui. Jamais !', (CR, 'fight'), (J, 'scared')),
-    beat(CAVE, JOURNAL, 'Le combat a été long et brutal. Je me souviens d’avoir vu le sol se rapprocher…', (OM, 'fight'), (K, 'scared')),
+    beat(CAVE, JOURNAL, 'Le combat a été long et brutal. Je me souviens d’avoir vu le sol se rapprocher…', (CR, 'fight'), (K, 'scared')),
 ], 'victory': [
     beat(CAVE, JOURNAL, '… je me suis écroulée. Jhimm et Grimgors sont tombés, eux aussi.', (J, 'ko'), (G, 'sad')),
     beat(CAVE, JOURNAL, 'On a gagné, c’est ce qu’on s’est dit. Mais ce n’était plus vraiment l’élémentaire qui se battait : un Hydrelithe l’avait absorbé.', art='assets/story/cards/p60.webp'),
