@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v461 — Chapitre IX « Forfalla sous la lune d’argent », raconté par Kala (son journal), d’après le récit du joueur. Parties c9p1 à c9p8, 1 duel."""
+"""v461 — Chapitre IX « En route vers Forfalla », raconté par Kala (son journal), d’après le récit du joueur. Parties c9p1 à c9p8, 1 duel."""
 import json
 P = 'assets/story-data-v193.js'
 head, rest = open(P, encoding='utf-8').read().split('\n', 1)
@@ -49,29 +49,30 @@ CR = 'L’élémentaire de vent'; TPL[CR] = emo('elementaire-de-vent-majeur-2')
 OM = 'Les ombres'; TPL[OM] = emo('sans-chiffre-1')
 GA = 'Un garde de Lunargent'; TPL[GA] = emo('soldat-de-lunargent-2')
 PE = 'Les petits élémentaires'; TPL[PE] = {'img': 'url("assets/characters/cutouts/bebementaire-vent.webp")', 'sz': 'contain', 'pos': 'center bottom'}
-TPL[DH] = emo('drahul-1'); TPL[V] = emo('velmarys-2')
+TPL[DH] = emo('drahul-1'); TPL['Griselda'] = emo('griselda-2'); TPL[V] = emo('velmarys-2')
 CAVE = ('La grotte des ombres', ['night'], bg('assets/story/humid-cavern-background.webp', 'rgba(60, 70, 90, 0.3), rgba(8, 10, 16, 0.7)'))
 CLEAR = ('La route de Mirrhol', ['forest'], bg('assets/story/mirrhol-misty-road-background.webp', 'rgba(255, 240, 220, 0.05), rgba(30, 24, 20, 0.3)'))
 MIRR = ('L’auberge de Mirrhol', ['dassom-tavern'], bg('assets/story/griffon-dore-interior.webp', 'rgba(20, 14, 8, 0.1), rgba(10, 6, 2, 0.4)'))
 SNOW = ('Vers Forfalla', ['forest'], bg('assets/story/snowy-road-background.webp', 'rgba(20, 30, 50, 0.04), rgba(20, 30, 50, 0.35)'))
 CITY = ('Forfalla', ['forest'], bg('assets/story/forfalla-background.webp', 'rgba(20, 24, 40, 0.04), rgba(14, 16, 26, 0.38)'))
-SHOP = ('Une boutique de Forfalla', ['dassom-market'], bg('assets/story/dassom-market-background.webp', 'rgba(120, 150, 190, 0.25), rgba(20, 24, 40, 0.5)'))
+SHOP = ('La boutique de Griselda', ['dassom-market'], bg('assets/story/dassom-market-background.webp', 'rgba(120, 150, 190, 0.25), rgba(20, 24, 40, 0.5)'))
 TAV = ('Une taverne de Forfalla', ['dassom-tavern'], bg('assets/story/griffon-dore-interior.webp', 'rgba(60, 80, 120, 0.22), rgba(10, 12, 24, 0.5)'))
 NIGHT = ('Forfalla, la nuit', ['night'], bg('assets/story/forfalla-background.webp', 'rgba(10, 14, 40, 0.5), rgba(4, 6, 18, 0.78)'))
 MED = 'assets/story/medallion-opening.webp'
 parts = []
 parts.append({'id': 'c9p1', 'chapter': 9, 'title': 'Partie 1 : Le souffle qui fuit', 'intro': [
     beat(CAVE, JOURNAL, 'Le combat contre le gardien de la grotte n’était pas fini : l’élémentaire de vent faisait encore venir ses ombres, et Grimgors refusait de lâcher prise.', (CR, 'angry'), (G, 'fight')),
-    beat(CAVE, CR, 'Vous n’arracherez pas ce que je possède. Jamais !', (CR, 'fight'), (J, 'scared')),
+    beat(CAVE, CR, 'Vous ne m’arracherez pas à lui. Jamais !', (CR, 'fight'), (J, 'scared')),
     beat(CAVE, JOURNAL, 'Le combat a été long et brutal. Je me souviens d’avoir vu le sol se rapprocher…', (OM, 'fight'), (K, 'scared')),
 ], 'victory': [
     beat(CAVE, JOURNAL, '… je me suis écroulée. Jhimm et Grimgors sont tombés, eux aussi.', (J, 'ko'), (G, 'sad')),
-    beat(CAVE, JOURNAL, 'On a gagné, c’est ce qu’on s’est dit. Mais l’élémentaire a fui avant qu’on puisse vraiment appeler ça une victoire. Il est encore en vie, quelque part.', (CR, 'scared'), (E, 'thinking')),
-    beat(CAVE, E, 'Ce n’était pas lui, le vrai ennemi. Quelque chose le possédait… un Hydrelithe, j’en mettrais ma main à couper.', (E, 'thinking'), (K, 'sad')),
+    beat(CAVE, JOURNAL, 'On a gagné, c’est ce qu’on s’est dit. Mais ce n’était plus vraiment l’élémentaire qui se battait : un Hydrelithe l’avait absorbé.', art='assets/story/cards/p60.webp'),
+    beat(CAVE, JOURNAL, 'Et cet Hydrelithe absorbeur a fui avant qu’on puisse appeler ça une victoire. Il est encore en vie, quelque part.', (E, 'thinking'), (K, 'sad')),
+    beat(CAVE, E, 'Un Hydrelithe supérieur… capable d’absorber ce qu’il touche pour en prendre la forme. Il faudra prévenir les jumeaux.', (E, 'thinking'), (G, 'angry')),
 ], 'lose': [
     beat(CAVE, JOURNAL, 'Les ombres nous ont repoussés contre la paroi. Relevons-nous : il ne doit pas s’échapper.', (K, 'fight'), (G, 'angry')),
-], 'duel': {'foe': 'L’élémentaire de vent possédé', 'terrain': 'vent', 'level': 'difficile', 'dice': [322, 248, 248, 255, 246, 249, 250, 251, 252, 247],
-            'cards': ['L’élémentaire de vent possédé', 'Les ombres de la brume', 'L’élémentaire de vent possédé', 'Les ombres de la brume', 'L’élémentaire de vent possédé']}})
+], 'duel': {'foe': 'L’élémentaire absorbé', 'terrain': 'vent', 'level': 'difficile', 'dice': [322, 248, 248, 255, 246, 249, 250, 251, 252, 247],
+            'cards': ['L’élémentaire absorbé', 'Les ombres de la brume', 'L’Hydrelithe absorbeur', 'Les ombres de la brume', 'L’élémentaire absorbé']}})
 parts.append({'id': 'c9p2', 'chapter': 9, 'title': 'Partie 2 : Une vraie nuit', 'intro': [
     beat(CLEAR, JOURNAL, 'En sortant de la grotte, la brume avait changé. Moins oppressante, plus ordinaire.', (K, 'neutral'), (B, 'neutral')),
     beat(CLEAR, E, 'Plus de magie dans l’air. La malédiction de la route est levée… ou du moins, endormie.', (E, 'happy'), (J, 'neutral')),
@@ -87,27 +88,28 @@ parts.append({'id': 'c9p3', 'chapter': 9, 'title': 'Partie 3 : Le cadeau de Matr
     beat(MIRR, JOURNAL, 'Nous avons pris l’anneau. Puis nous avons pris la route vers Forfalla.', (K, 'neutral'), (G, 'neutral')),
 ]})
 parts.append({'id': 'c9p4', 'chapter': 9, 'title': 'Partie 4 : Les lumières de la neige', 'intro': [
-    beat(SNOW, JOURNAL, 'Le froid était partout. En chemin, nous avons croisé de petits élémentaires : des lumières colorées qui jouaient entre elles.', (B, 'happy'), (K, 'surprised')),
+    beat(SNOW, JOURNAL, 'Le froid était partout. En chemin, nous avons croisé de petits élémentaires : des lumières colorées qui jouaient entre elles.', art='assets/story/cards/p142.webp'),
     beat(SNOW, E, 'Pas dangereux. Ils sont curieux, c’est tout.', (E, 'happy')),
     beat(SNOW, JOURNAL, 'Ils ont fusionné avec nos armes et nos bottes. Et j’ai senti quelque chose de différent, après : plus forte, plus résistante.', (K, 'happy'), (G, 'surprised')),
-    beat(SNOW, JOURNAL, 'Un peu plus loin, d’autres lumières, mais celles-là se disputaient. Elles cherchaient Makil, disparu… sans doute les frères que l’élémentaire de la grotte avait appelés.', (K, 'thinking'), (J, 'neutral')),
+    beat(SNOW, JOURNAL, 'Un peu plus loin, d’autres lumières, mais celles-là se disputaient. Elles cherchaient Makil, disparu… sans doute les frères que l’élémentaire de la grotte avait appelés.', art='assets/story/cards/p86.webp'),
     beat(SNOW, JOURNAL, 'Nous avons échangé avec elles sans hostilité. Il n’y avait pas grand-chose d’autre à faire.', (K, 'sad'), (E, 'sad')),
 ]})
 parts.append({'id': 'c9p5', 'chapter': 9, 'title': 'Partie 5 : Forfalla en vue', 'intro': [
     beat(SNOW, JOURNAL, 'Quand Forfalla est apparue à l’horizon, nous en avons profité pour prévenir les jumeaux.', (K, 'neutral'), (J, 'neutral')),
     beat(SNOW, J, '« Nous avons combattu un Hydrelithe qui avait pris possession d’un élémentaire. Il nous a échappé. »', (J, 'neutral'), (E, 'neutral')),
     beat(SNOW, 'Les jumeaux', '« Prévenez-nous si vous avez besoin d’un portail. Ça n’annonce rien de bon. Forfalla, bientôt fini ? »', (K, 'thinking'), (G, 'neutral')),
-    beat(CITY, JOURNAL, 'En approchant, j’ai remarqué les camps militaires. Lunargent, partout. Bien trop présents pour être anodins.', (K, 'scared'), (GA, 'neutral')),
-    beat(CITY, JOURNAL, 'Forfalla est étrangement ouverte, sans murailles. Mais dès les premières rues, des gardes nous ont barré le passage.', (GA, 'neutral'), (G, 'neutral')),
+    beat(CITY, JOURNAL, 'En approchant, j’ai remarqué les camps militaires. Lunargent, partout. Bien trop présents pour être anodins.', art='assets/story/cards/p146.webp'),
+    beat(CITY, JOURNAL, 'Forfalla est étrangement ouverte, sans murailles. Mais dès les premières rues, des gardes nous ont barré le passage.', art='assets/story/cards/p143.webp'),
     beat(CITY, GA, 'Halte. Que venez-vous faire à Forfalla ?', (GA, 'neutral'), (B, 'scared')),
     beat(CITY, B, 'Des achats ! Uniquement des achats. Et peut-être un peu de fromage.', (B, 'happy'), (GA, 'neutral')),
     beat(CITY, JOURNAL, 'Ils ont pris nos noms, nous ont regardés longuement, ont murmuré entre eux. Grimgors m’a glissé que Drahul, à sa ceinture, n’était pas serein.', (DH, 'scared'), (G, 'thinking'), (GA, 'neutral')),
 ]})
 parts.append({'id': 'c9p6', 'chapter': 9, 'title': 'Partie 6 : Le temple sous la cathédrale', 'intro': [
-    beat(SHOP, JOURNAL, 'Nous avons acheté des tenues adaptées : vingt pièces d’or chacune. La méfiance des commerçants était presque palpable.', (K, 'neutral'), (B, 'sad')),
-    beat(SHOP, 'Le marchand', 'Le temple d’Égide ? Il est enfoui sous la cathédrale. Une barrière magique le protège : personne n’a jamais réussi à la franchir.', (J, 'surprised'), (E, 'thinking')),
-    beat(SHOP, 'Le marchand', 'Yoris et un sage s’y sont intéressés, eux aussi, ces derniers temps.', (K, 'angry'), (G, 'angry')),
-    beat(SHOP, JOURNAL, 'Yoris. Encore lui.', (K, 'angry')),
+    beat(SHOP, JOURNAL, 'Nous avons acheté des tenues chaudes chez Griselda, juste à côté de l’auberge : vingt pièces d’or chacune. La méfiance des commerçants était presque palpable.', ('Griselda', 'haughty'), (K, 'neutral'), (B, 'sad')),
+    beat(SHOP, 'Griselda', 'Le temple d’Égide ? Il est enfoui sous la cathédrale. Une barrière magique le protège : personne n’a jamais réussi à la franchir.', ('Griselda', 'neutral'), (J, 'surprised'), (E, 'thinking')),
+    beat(SHOP, JOURNAL, 'La cathédrale de Forfalla : le lieu de vie des érudits de la ville… et de Gliska.', art='assets/story/cards/p135.webp'),
+    beat(SHOP, 'Griselda', 'Yoris et le sage Gliska s’y sont intéressés, eux aussi, ces derniers temps.', ('Griselda', 'neutral'), (K, 'angry'), (G, 'angry')),
+    beat(SHOP, JOURNAL, 'Yoris et Gliska. Encore eux.', (K, 'angry')),
 ]})
 parts.append({'id': 'c9p7', 'chapter': 9, 'title': 'Partie 7 : La taverne de Forfalla', 'intro': [
     beat(TAV, JOURNAL, 'À la taverne, Jhimm est redescendu de sa chambre les cheveux et la barbe teints en brun.', (J, 'neutral'), (B, 'surprised')),
