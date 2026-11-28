@@ -47,6 +47,7 @@ K, E, B, G, J, BO, MA, CA = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm', 
 def emo(n): return {'img': f'url("assets/story/emo/{n}.webp")', 'sz': 'contain', 'pos': 'center bottom'}
 TPL[BO] = emo('bosco-2'); TPL[CA] = emo('caleizis-2'); TPL[MA] = emo('maebril-2')
 OM = 'Les ombres'; TPL[OM] = emo('sans-chiffre-1')
+VA = 'Vanessa'; TPL[VA] = emo('vanessa-1')
 CR = 'La créature'; TPL[CR] = emo('elementaire-de-vent-majeur-2')
 JG = 'Journal de Grimgors'
 CAMP = ('Le campement', ['night'], bg('assets/story/forest-background.webp', 'rgba(10, 14, 30, 0.45), rgba(4, 6, 14, 0.75)'))
@@ -98,9 +99,9 @@ parts.append({'id': 'c8p4', 'chapter': 8, 'title': 'Partie 4 : La brume maudite'
 ]})
 parts.append({'id': 'c8p5', 'chapter': 8, 'title': 'Partie 5 : Mirrhol', 'intro': [
     gb(INN, JG, 'Au village, nous nous sommes restaurés à l’auberge. Un vrai repas chaud, enfin !', (B, 'happy'), (G, 'happy')),
-    gb(INN, JG, 'Puis nous sommes allés voir Vanessa, la cartographe de Mirrhol, pour obtenir une carte jusqu’à la pierre d’Aliam.', (K, 'neutral'), (J, 'neutral')),
-    gb(INN, 'Vanessa', 'La pierre d’Aliam, couverte de runes… Tout le village pense que c’est le cœur de la malédiction qui pèse sur notre route.', (J, 'thinking'), (G, 'neutral')),
-    gb(INN, JG, 'Jhimm, toujours aussi généreux et bienveillant, a payé de sa poche le service que Vanessa nous rendait.', (J, 'happy'), (G, 'proud')),
+    gb(INN, JG, 'Puis nous sommes allés voir Vanessa, la cartographe de Mirrhol, pour obtenir une carte jusqu’à la pierre d’Aliam.', (VA, 'happy'), (K, 'neutral'), (J, 'neutral')),
+    gb(INN, VA, 'La pierre d’Aliam, couverte de runes… Tout le village pense que c’est le cœur de la malédiction qui pèse sur notre route.', (VA, 'thinking'), (J, 'thinking'), (G, 'neutral')),
+    gb(INN, JG, 'Jhimm, toujours aussi généreux et bienveillant, a payé de sa poche le service que Vanessa nous rendait.', (VA, 'happy'), (J, 'happy'), (G, 'proud')),
     gb(INN, 'Matrick', 'Prenez mon amulette. Vous en aurez plus besoin que moi, là où vous allez.', (G, 'surprised'), (K, 'happy')),
     gb(INN, JG, 'Matrick nous a confié son amulette pour nous aider dans notre quête. Et nous nous sommes mis en route vers la pierre.', (G, 'proud'), (E, 'neutral')),
 ]})
