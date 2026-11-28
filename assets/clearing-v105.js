@@ -1,25 +1,25 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v466';
-import { createEmberlands } from './ember-v239.js?v=20270102-v466';
-import { attachHeroParts } from './hero-parts.js?v=20270102-v466';
-import { applyLook } from './variant-look.js?v=20270102-v466';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v466';
-import { autoBake } from './bake-static.js?v=20270102-v466';
-import { createLake } from './lake-v241.js?v=20270102-v466';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v466';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v466';
-import { createWoodland } from './woodland-v238.js?v=20270102-v466';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v466';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v466';
-import { createCity } from './city-v246.js?v=20270102-v466';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v466';
-import { createTavern } from './tavern-v369.js?v=20270102-v466';
-import { createCave } from './cave-v246.js?v=20270102-v466';
-import { createAutumn } from './autumn-v253.js?v=20270102-v466';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v466';
-import { createNoel } from './noel-v253.js?v=20270102-v466';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v466';
+import { orientBoardModel } from './model-facing.js?v=20270102-v467';
+import { createEmberlands } from './ember-v239.js?v=20270102-v467';
+import { attachHeroParts } from './hero-parts.js?v=20270102-v467';
+import { applyLook } from './variant-look.js?v=20270102-v467';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v467';
+import { autoBake } from './bake-static.js?v=20270102-v467';
+import { createLake } from './lake-v241.js?v=20270102-v467';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v467';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v467';
+import { createWoodland } from './woodland-v238.js?v=20270102-v467';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v467';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v467';
+import { createCity } from './city-v246.js?v=20270102-v467';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v467';
+import { createTavern } from './tavern-v369.js?v=20270102-v467';
+import { createCave } from './cave-v246.js?v=20270102-v467';
+import { createAutumn } from './autumn-v253.js?v=20270102-v467';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v467';
+import { createNoel } from './noel-v253.js?v=20270102-v467';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v467';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -425,7 +425,7 @@ function animateForecast(){const now=performance.now();for(const o of forecastPo
 let bossObj=null,bossLoading=false,bossPool=null;
 function makeBossPool(){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshStandardMaterial({color:0x1f3a22,roughness:.25,metalness:.1,emissive:0x0c2a10,emissiveIntensity:.5,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.scale.set(1.15,2.15,1);m.position.y=.24;g.add(m);g.visible=false;world.add(g);return g}
 function updateBoss(){const B=state.boss;/* v429 — un boss d’un autre type (ver → ogre) remplace l’ancien modèle */if(B&&bossObj&&bossObj.kind!==(B.kind||'ver')){bossObj.group.removeFromParent();bossObj=null}/* v351 — plus de mare sous le ver */
- if(B&&!bossObj&&!bossLoading){bossLoading=true;const kind=B.kind||'ver';spawnWalker(kind==='ogre'?'ogre':'ver-geant',kind==='ogre'?2.3:2.8,null)/* v352 — hauteur choisie pour que le corps couvre ses 3 rangées */.then(o=>{bossLoading=false;if(!o)return;o.kind=kind;bossObj=o;/* v352 — sens d’origine, gueule tournée vers le camp du joueur qui l’attaque (+z) */o.group.children[0].rotation.y=0;o.group.traverse(c=>{c.userData.imported=true});world.add(o.group);updateBoss()/* v352 — placé dès la fin du chargement (sinon il restait au centre du plateau jusqu’au rafraîchissement suivant) */})}
+ if(B&&!bossObj&&!bossLoading){bossLoading=true;const kind=B.kind||'ver';spawnWalker({ogre:'ogre',hydrelithe:'hydrelithe-majeure'}[kind]||'ver-geant',{ogre:2.3,hydrelithe:4.6}[kind]||2.8,null)/* v468 — l’Hydrelithe majeure de terre couvre 4 × 6 cases *//* v352 — hauteur choisie pour que le corps couvre ses 3 rangées */.then(o=>{bossLoading=false;if(!o)return;o.kind=kind;bossObj=o;/* v352 — sens d’origine, gueule tournée vers le camp du joueur qui l’attaque (+z) */o.group.children[0].rotation.y=0;o.group.traverse(c=>{c.userData.imported=true});world.add(o.group);updateBoss()/* v352 — placé dès la fin du chargement (sinon il restait au centre du plateau jusqu’au rafraîchissement suivant) */})}
  if(bossObj){bossObj.group.visible=!!B;if(B)bossObj.group.position.set(B.x+B.w/2-.5-3.5,.22,B.y+B.h/2-.5-HZ)}}
 function updateFxBoard(){updateForecast();updateBoss();const W=state.walls||[],T=state.traps||[];while(wallPool.length<W.length)wallPool.push(makeWall());while(trapPool.length<T.length)trapPool.push(makeTrap());
  const top=(x,y)=>{const c=state.b[y]?.[x];return .22+(c&&!c.f?.28:0)};

@@ -95,6 +95,7 @@ parts.append({'id': 'c13p5', 'chapter': 13, 'title': 'Partie 5 : L’Hydrelithe 
     gb(BATTLE, JG, 'Le combat a fait rage contre l’Hydrelithe majeure de terre. Il fallait tenir, coûte que coûte.', (G, 'fight'), (B, 'fight'), (SO, 'fight')),
     gb(BATTLE, CA, 'Vous ne protégerez pas éternellement ces enfants…', (CA, 'fight'), (K, 'angry')),
     gb(BATTLE, K, 'Tous ensemble ! Visez le cœur de la bête !', (K, 'fight'), (E, 'fight'), (J, 'fight')),
+    gb(BATTLE, SO, 'Elle est trop grosse pour être contournée longtemps. Frappez-la sans relâche, jusqu’à ce qu’elle s’effondre !', (SO, 'fight'), (G, 'fight')),
 ], 'victory': [
     gb(BATTLE, JG, 'Le combat s’est terminé dans la douleur. Beaucoup de nos alliés, qui défendaient le mur à nos côtés, sont tombés.', (G, 'sad'), (J, 'sad')),
     gb(BATTLE, JG, 'Et quand le monstre a explosé, Kayla s’est dressée devant nous, toute sa magie déployée.', (KA, 'proud'), (K, 'scared')),
@@ -102,7 +103,7 @@ parts.append({'id': 'c13p5', 'chapter': 13, 'title': 'Partie 5 : L’Hydrelithe 
     gb(BATTLE, JG, 'Nous lui devons la vie.', (KA, 'ko'), (G, 'sad'), (K, 'sad'), (E, 'sad')),
 ], 'lose': [
     gb(BATTLE, JG, 'Le tentacule nous repousse encore. Serrons les rangs, et chargeons à nouveau.', (G, 'angry'), (B, 'sad')),
-], 'duel': {'foe': 'L’Hydrelithe majeure de terre', 'terrain': 'terre', 'level': 'difficile', 'dice': [90, 67, 70, 71, 73, 67, 88, 295, 67, 70],
+], 'duel': {'foe': 'L’Hydrelithe majeure de terre', 'terrain': 'terre', 'level': 'difficile', 'boss': 'hydrelithe', 'dice': [90, 67, 70, 71, 73, 67, 88, 295, 67, 70],
             'cards': ['L’Hydrelithe majeure de terre', 'L’Hydrelithe majeure de terre', 'Les Hydrelithes', 'Caleïzis', 'Les Hydrelithes']}})
 parts.append({'id': 'c13p6', 'chapter': 13, 'title': 'Partie 6 : Le rêve de Kala', 'intro': [
     gb(DREAM, JG, 'Cette nuit-là, Kala a fait un nouveau rêve. Elle a vu Caleïzis, jeune et souriante, en haut de la citadelle de Dassom, embrassant un jeune homme vêtu de beige et de blanc.', (CA, 'happy'), (K, 'surprised'), me=False),
