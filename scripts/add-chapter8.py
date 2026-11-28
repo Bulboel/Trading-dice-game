@@ -85,7 +85,7 @@ parts.append({'id': 'c8p3', 'chapter': 8, 'title': 'Partie 3 : Neige et départ 
     gb(SNOW, B, 'De la neige aux fruits ! Goûtez-moi ça, c’est un délice !', (B, 'happy'), (BO, 'happy')),
     gb(SNOW, JG, 'Nous en avons dégusté avec Bolduc et Bosco. C’était plutôt bon, je l’avoue.', (G, 'happy'), (B, 'happy')),
     gb(SNOW, JG, 'Arrivés à l’entrée de la route de Mirrhol, nous avons commencé nos préparatifs : un déguisement de marchands, pour passer inaperçus.', (K, 'neutral'), (J, 'neutral')),
-    gb(SNOW, JG, 'C’est alors que Maebril est arrivé… toujours aussi nu. Bosco est reparti avec lui.', (MA, 'happy'), (BO, 'happy')),
+    gb(SNOW, JG, 'C’est alors que Maebril est arrivé… toujours aussi nu. Bosco est reparti avec lui.', (BO, 'happy'), art='assets/story/medallion-maebril.webp'),
     gb(SNOW, G, 'Fais attention à toi, Bosco. Et ne touche pas à tout ce qui traîne !', (G, 'neutral'), (BO, 'shy')),
     gb(SNOW, JG, 'J’espère qu’il ne va pas trop se mettre en danger, avec sa manie de vouloir toucher, voire prendre pour lui, tout ce qui traîne… pour ne pas dire voler.', (G, 'thinking')),
 ]})
