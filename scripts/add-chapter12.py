@@ -116,11 +116,11 @@ parts.append({'id': 'c12p6', 'chapter': 12, 'title': 'Partie 6 : Les trois front
 ]})
 parts.append({'id': 'c12p7', 'chapter': 12, 'title': 'Partie 7 : La prophétie', 'intro': [
     eb(COUNCIL, JE, 'Nous avons ensuite raconté aux jumeaux nos rencontres marquantes : le dieu Erevan, que je n’ai pas eu la chance de rencontrer, et la possible malédiction de Jhimm.', (J, 'sad'), (KA, 'thinking')),
-    eb(COUNCIL, JE, 'Puis la vision de Caleïzis discutant avec Orcus, qui mentionnait notre place dans une prophétie, et les noms d’Égide et de Shauntéa. Et enfin la vision du Céleste, qui m’avait guidé vers le parténios de Forfalla.', art='assets/story/cards/p74.webp'),
+    eb(COUNCIL, JE, 'Puis la vision de Caleïzis discutant avec Orcus, qui mentionnait notre place dans une prophétie, et les noms d’Égide et de Floréa. Et enfin la vision du Céleste, qui m’avait guidé vers le parténios de Forfalla.', art='assets/story/cards/p74.webp'),
     eb(COUNCIL, JE, 'Kayla a proposé de sonder Jhimm. Elle n’a décelé aucun maléfice. Rassurant, au vu du combat à venir !', (KA, 'happy'), (J, 'happy')),
     eb(COUNCIL, KA, 'La prophétie annonce un groupe d’aventuriers, descendants de voyageurs, touchés par des êtres divins… et qui sauveront le monde de Hacko.', (KA, 'thinking'), (HI, 'neutral')),
-    eb(COUNCIL, HI, 'Bolduc a été touché par Shauntéa, et Jhimm par Égide. Vous êtes ce groupe.', (HI, 'proud'), (B, 'surprised'), (J, 'surprised')),
-    eb(COUNCIL, JE, 'Shauntéa, l’incarnation de mère nature, avait béni Messire Bolduc. Et Égide venait de demander pardon à Jhimm.', art='assets/story/cards/p125.webp'),
+    eb(COUNCIL, HI, 'Bolduc a été touché par Floréa, et Jhimm par Égide. Vous êtes ce groupe.', (HI, 'proud'), (B, 'surprised'), (J, 'surprised')),
+    eb(COUNCIL, JE, 'Floréa, l’incarnation de mère nature, avait béni Messire Bolduc. Et Égide venait de demander pardon à Jhimm.', art='assets/story/cards/p125.webp'),
     eb(COUNCIL, JE, 'Sauver le monde… rien que cela. Je n’ai pas su si je devais m’en réjouir ou m’en inquiéter.', (E, 'thinking'), (K, 'neutral')),
 ]})
 parts.append({'id': 'c12p8', 'chapter': 12, 'title': 'Partie 8 : De quoi tenir le front', 'intro': [
