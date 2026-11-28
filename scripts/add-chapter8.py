@@ -47,6 +47,8 @@ K, E, B, G, J, BO, MA, CA = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm', 
 def emo(n): return {'img': f'url("assets/story/emo/{n}.webp")', 'sz': 'contain', 'pos': 'center bottom'}
 TPL[BO] = emo('bosco-2'); TPL[CA] = emo('caleizis-2'); TPL[MA] = emo('maebril-2')
 OM = 'Les ombres'; TPL[OM] = emo('sans-chiffre-1')
+VA = 'Vanessa'; TPL[VA] = emo('vanessa-1')
+OR = 'Orcus'; TPL[OR] = emo('orcus-1')
 CR = 'La créature'; TPL[CR] = emo('elementaire-de-vent-majeur-2')
 JG = 'Journal de Grimgors'
 CAMP = ('Le campement', ['night'], bg('assets/story/forest-background.webp', 'rgba(10, 14, 30, 0.45), rgba(4, 6, 14, 0.75)'))
@@ -73,10 +75,11 @@ parts.append({'id': 'c8p1', 'chapter': 8, 'title': 'Partie 1 : Le retour d’Éb
     gb(CAMP, JG, 'Pour une illusion, elle nous a sacrément secoués. Nous avons décidé de passer la nuit ici pour faire le point et récupérer.', (J, 'sad'), (B, 'sad')),
 ]})
 parts.append({'id': 'c8p2', 'chapter': 8, 'title': 'Partie 2 : Le rêve d’Orcus', 'intro': [
-    gb(DREAM, JG, 'Impossible d’être tranquilles. Cette nuit-là, nous sommes tous tombés dans le même rêve : Orcus et Caleïzis, en train de comploter.', (G, 'angry'), (CA, 'haughty')),
-    gb(DREAM, CA, 'Je t’ai rendu service, Orcus. À ton tour de m’aider quand l’heure viendra.', (CA, 'haughty')),
-    gb(DREAM, JG, 'Ils parlaient d’une prophétie, des sages, de Forfalla, de Mirrhol… et de notre groupe. Il nous reste encore bien des zones d’ombre à éclaircir.', (G, 'thinking'), (CA, 'haughty')),
-    gb(DREAM, JG, 'J’ai senti la haine monter en moi. Mais je me suis contenu : la mission compte plus que ma vengeance, et je dois protéger mes compagnons, pas les mettre en danger.', (G, 'angry')),
+    gb(DREAM, JG, 'Impossible d’être tranquilles. Cette nuit-là, nous sommes tous tombés dans le même rêve : Orcus et Caleïzis, en train de comploter.', art='assets/story/cards/p74.webp'),
+    gb(DREAM, CA, 'Je t’ai rendu service, Orcus. À ton tour de m’aider quand l’heure viendra.', (CA, 'haughty'), (OR, 'neutral')),
+    gb(DREAM, OR, 'Quand l’heure viendra, Caleïzis. Laisse la prophétie suivre son cours… et ces petits aventuriers courir vers Forfalla.', (OR, 'haughty'), (CA, 'proud')),
+    gb(DREAM, JG, 'Ils parlaient d’une prophétie, des sages, de Forfalla, de Mirrhol… et de notre groupe. Il nous reste encore bien des zones d’ombre à éclaircir.', (G, 'thinking'), (OR, 'haughty'), (CA, 'haughty')),
+    gb(DREAM, JG, 'J’ai senti la haine monter en moi. Mais je me suis contenu : la mission compte plus que ma vengeance, et je dois protéger mes compagnons, pas les mettre en danger.', (G, 'angry'), (OR, 'angry')),
     gb(CAMP, E, 'Moi aussi, j’ai rêvé cette nuit. Mais autre chose : un Céleste est venu me guider. Il ne m’a pas dit son nom.', (E, 'thinking'), (G, 'neutral')),
     gb(CAMP, G, 'Un Céleste qui ne se présente pas ? Je trouve ça louche. Méfie-toi : ce pourrait être un usurpateur.', (G, 'thinking'), (E, 'neutral')),
 ]})
@@ -98,9 +101,9 @@ parts.append({'id': 'c8p4', 'chapter': 8, 'title': 'Partie 4 : La brume maudite'
 ]})
 parts.append({'id': 'c8p5', 'chapter': 8, 'title': 'Partie 5 : Mirrhol', 'intro': [
     gb(INN, JG, 'Au village, nous nous sommes restaurés à l’auberge. Un vrai repas chaud, enfin !', (B, 'happy'), (G, 'happy')),
-    gb(INN, JG, 'Puis nous sommes allés voir Vanessa, la cartographe de Mirrhol, pour obtenir une carte jusqu’à la pierre d’Aliam.', (K, 'neutral'), (J, 'neutral')),
-    gb(INN, 'Vanessa', 'La pierre d’Aliam, couverte de runes… Tout le village pense que c’est le cœur de la malédiction qui pèse sur notre route.', (J, 'thinking'), (G, 'neutral')),
-    gb(INN, JG, 'Jhimm, toujours aussi généreux et bienveillant, a payé de sa poche le service que Vanessa nous rendait.', (J, 'happy'), (G, 'proud')),
+    gb(INN, JG, 'Puis nous sommes allés voir Vanessa, la cartographe de Mirrhol, pour obtenir une carte jusqu’à la pierre d’Aliam.', (VA, 'happy'), (K, 'neutral'), (J, 'neutral')),
+    gb(INN, VA, 'La pierre d’Aliam, couverte de runes… Tout le village pense que c’est le cœur de la malédiction qui pèse sur notre route.', (VA, 'thinking'), (J, 'thinking'), (G, 'neutral')),
+    gb(INN, JG, 'Jhimm, toujours aussi généreux et bienveillant, a payé de sa poche le service que Vanessa nous rendait.', (VA, 'happy'), (J, 'happy'), (G, 'proud')),
     gb(INN, 'Matrick', 'Prenez mon amulette. Vous en aurez plus besoin que moi, là où vous allez.', (G, 'surprised'), (K, 'happy')),
     gb(INN, JG, 'Matrick nous a confié son amulette pour nous aider dans notre quête. Et nous nous sommes mis en route vers la pierre.', (G, 'proud'), (E, 'neutral')),
 ]})
@@ -117,10 +120,10 @@ parts.append({'id': 'c8p6', 'chapter': 8, 'title': 'Partie 6 : Les formes dans l
 ], 'duel': {'foe': 'Les ombres de la brume', 'terrain': 'vent', 'level': 'moyen', 'dice': [248, 248, 246, 247, 249, 250, 251, 252, 255, 248],
             'cards': ['Les ombres de la brume', 'Les ombres de la brume', 'Les ombres de la brume', 'Les ombres de la brume', 'Les ombres de la brume']}})
 parts.append({'id': 'c8p7', 'chapter': 8, 'title': 'Partie 7 : La pierre d’Aliam', 'intro': [
-    gb(STONE, JG, 'Nous sommes arrivés au mégalithe : une grande pierre couverte de runes, au cœur de la brume.', (G, 'neutral'), (E, 'thinking')),
+    gb(STONE, JG, 'Nous sommes arrivés au mégalithe : une grande pierre couverte de runes, au cœur de la brume.', art='assets/story/cards/p118.webp'),
     gb(STONE, E, 'Ces runes sont brisées… Je ne vois pas comment la réparer. Pas encore.', (E, 'sad'), (K, 'neutral')),
     gb(STONE, G, 'Alors allons rendre visite à celui qui nous menace.', (G, 'fight'), (J, 'neutral')),
-    gb(CAVE, JG, 'Nous sommes entrés dans la grotte et avons avancé jusqu’à une très grande salle. Une créature gigantesque nous y attendait : un élémentaire de vent majeur, un tourbillon vivant.', (CR, 'neutral'), (G, 'fight'), (K, 'scared')),
+    gb(CAVE, JG, 'Nous sommes entrés dans la grotte et avons avancé jusqu’à une très grande salle. Une créature gigantesque nous y attendait : un élémentaire de vent majeur, un tourbillon vivant.', art='assets/story/cards/p98.webp'),
     gb(CAVE, CR, 'Mes frères… Vous les avez détruits. Vous allez les rejoindre.', (CR, 'angry'), (G, 'angry'), (J, 'scared')),
 ]})
 parts.append({'id': 'c8p8', 'chapter': 8, 'title': 'Partie 8 : Le gardien de la grotte', 'intro': [
