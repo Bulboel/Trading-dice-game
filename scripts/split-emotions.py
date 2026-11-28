@@ -28,7 +28,7 @@ def force(xs,prof,n):
         xs.insert(i+1,lo+int(np.argmin(prof[lo:hi])))
     return xs
 CUTS={'maebril':[1640]}  # coupes ajoutées à la main (poses qui se chevauchent : la pose effrayée de Maebril touche sa pose K.-O.)
-FORCE={'max':8,'orcus':5,'harpe-de-bulbalina':6,'velmarys':8,'minotaure':6,'licorne':8}
+FORCE={'kayla':8,'max':8,'orcus':5,'harpe-de-bulbalina':6,'velmarys':8,'minotaure':6,'licorne':8}
 ROWS={'faux-enfants'}  # planche en grille : deux rangées de poses
 SKIP={'mimic-levier','bobo'}  # mimic : fond opaque, pas de détourage possible ; bobo : pas encore utilisé dans l'Histoire
 def split_touching(m,rg,cnt):

@@ -48,18 +48,18 @@ def gb(place, speaker, text, *cast, art=None, me=True):
             if c.get('n') == G: c['k'] = ['is-speaking']
     return out
 def emo(n): return {'img': f'url("assets/story/emo/{n}.webp")', 'sz': 'contain', 'pos': 'center bottom'}
-KA = 'Kayla'; HI = 'Hilam'; SO = 'Soryan'; ZA = 'Zackarie'; CA = 'Caleïzis'; OR = 'Orcus'; EG = 'Égide'; NA = 'Les Nahakins'; NJ = 'Les nouveaux jumeaux endormis'; MX = 'Max'
+KA = 'Kayla'; HI = 'Hilam'; SO = 'Soryan'; ZA = 'Zackarie'; CA = 'Caleïzis'; OR = 'Orcus'; EG = 'Égide'; NA = 'Les Nahakins'; MK = 'Makala'; NK = 'Nekram'; CC = 'Les créatures chevelues'; NJ = 'Les nouveaux jumeaux endormis'; MX = 'Max'
 TPL[CA] = emo('caleizis-2'); TPL[OR] = emo('orcus-1'); TPL[EG] = emo('heaum-2'); TPL[MX] = emo('max-1')
-TPL[NA] = dict(TPL['Le Nahakin'])
+TPL[NA] = dict(TPL['Le Nahakin']); TPL[MK] = emo('makala-1'); TPL[NK] = emo('nekram-1'); TPL[CC] = emo('creature-chevelue-1')
 for n in (KA, HI, SO, ZA, NJ): assert n in TPL, n
 WALL = ('Les remparts de Dassom', ['dassom-gate'], bg('assets/story/dassom-gate-background.webp', 'rgba(30, 30, 50, 0.12), rgba(10, 10, 20, 0.5)'))
 VOID = ('Le néant', ['night'], bg('assets/story/kala-destiny-background.webp', 'rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.9)'))
-BATTLE = ('Le front de terre', ['dassom-gate'], bg('assets/story/dassom-gate-background.webp', 'rgba(90, 50, 20, 0.3), rgba(20, 10, 4, 0.65)'))
+BATTLE = ('Le front de terre', ['dassom-gate'], bg('assets/story/dassom-ramparts-battle-background.webp', 'rgba(60, 30, 10, 0.1), rgba(20, 10, 4, 0.45)'))
 DREAM = ('Le rêve de Kala', ['night'], bg('assets/story/dassom-ville.webp', 'rgba(60, 40, 90, 0.35), rgba(14, 8, 30, 0.7)'))
 PLAIN = ('Une plaine, en rêve', ['forest'], bg('assets/story/forest-background.webp', 'rgba(200, 180, 255, 0.12), rgba(30, 20, 50, 0.45)'))
 PALACE = ('Le palais des sages', ['dassom-council'], bg('assets/story/dassom-council-background.webp', 'rgba(20, 24, 40, 0.1), rgba(10, 12, 24, 0.45)'))
 TWINS = ('La chambre des nouveaux jumeaux', ['dassom-council'], bg('assets/story/dassom-guest-bedroom.webp', 'rgba(60, 70, 120, 0.18), rgba(10, 12, 30, 0.5)'))
-HALL = ('La salle des Nahakins', ['dassom-council'], bg('assets/story/dassom-council-background.webp', 'rgba(80, 60, 140, 0.25), rgba(14, 10, 30, 0.55)'))
+HALL = ('La salle des Nahakins', ['dassom-council'], bg('assets/story/nahakin-hall-background.webp', 'rgba(40, 20, 70, 0.06), rgba(14, 10, 30, 0.4)'))
 
 parts = []
 parts.append({'id': 'c13p1', 'chapter': 13, 'title': 'Partie 1 : Deux voix dans le noir', 'intro': [
@@ -86,7 +86,7 @@ parts.append({'id': 'c13p3', 'chapter': 13, 'title': 'Partie 3 : Deux boules de 
 parts.append({'id': 'c13p4', 'chapter': 13, 'title': 'Partie 4 : Dettes et menaces', 'intro': [
     gb(BATTLE, JG, 'Au cœur de la bataille, Égide est apparu pour Jhimm. Il venait rembourser sa dette envers lui.', (EG, 'fight'), (J, 'surprised')),
     gb(BATTLE, EG, 'Je t’ai fait défaut trop longtemps, Jhimm. Aujourd’hui, je combats à tes côtés.', (EG, 'fight'), (J, 'happy')),
-    gb(BATTLE, JG, 'Caleïzis, elle aussi, s’est montrée, et s’est mise à incanter. Et le monstre a invoqué une vague de petites créatures chevelues.', (CA, 'haughty'), (K, 'angry')),
+    gb(BATTLE, JG, 'Caleïzis, elle aussi, s’est montrée, et s’est mise à incanter. Et le monstre a invoqué une vague de petites créatures chevelues.', (CA, 'haughty'), (CC, 'angry'), (K, 'angry')),
     gb(BATTLE, JG, 'C’est alors que j’ai eu une vision d’Orcus, qui se moquait de moi.', (OR, 'haughty'), (G, 'angry')),
     gb(BATTLE, G, 'Le jour où je t’invoquerai, Orcus, ce sera pour te tuer.', (G, 'fight'), (OR, 'haughty')),
     gb(BATTLE, JG, 'Avec Ximir et mes compagnons à mes côtés, je ne crains pas ses menaces.', (G, 'proud'), (J, 'fight'), (K, 'fight')),
@@ -97,8 +97,9 @@ parts.append({'id': 'c13p5', 'chapter': 13, 'title': 'Partie 5 : L’Hydrelithe 
     gb(BATTLE, K, 'Tous ensemble ! Visez le cœur de la bête !', (K, 'fight'), (E, 'fight'), (J, 'fight')),
 ], 'victory': [
     gb(BATTLE, JG, 'Le combat s’est terminé dans la douleur. Beaucoup de nos alliés, qui défendaient le mur à nos côtés, sont tombés.', (G, 'sad'), (J, 'sad')),
-    gb(BATTLE, JG, 'Et quand le monstre a explosé, Kayla s’est sacrifiée pour nous protéger.', art='assets/story/cards/p107.webp'),
-    gb(BATTLE, JG, 'Nous lui devons la vie.', (G, 'sad'), (K, 'sad'), (B, 'sad'), (E, 'sad')),
+    gb(BATTLE, JG, 'Et quand le monstre a explosé, Kayla s’est dressée devant nous, toute sa magie déployée.', (KA, 'proud'), (K, 'scared')),
+    gb(BATTLE, JG, 'Kayla s’est sacrifiée pour nous protéger.', art='assets/story/cards/p107.webp'),
+    gb(BATTLE, JG, 'Nous lui devons la vie.', (KA, 'ko'), (G, 'sad'), (K, 'sad'), (E, 'sad')),
 ], 'lose': [
     gb(BATTLE, JG, 'Le tentacule nous repousse encore. Serrons les rangs, et chargeons à nouveau.', (G, 'angry'), (B, 'sad')),
 ], 'duel': {'foe': 'L’Hydrelithe majeure de terre', 'terrain': 'terre', 'level': 'difficile', 'dice': [90, 67, 70, 71, 73, 67, 88, 295, 67, 70],
@@ -125,11 +126,11 @@ parts.append({'id': 'c13p8', 'chapter': 13, 'title': 'Partie 8 : Adieu, Velmarys
     gb(PALACE, JG, 'Je pense que nos prières et nos pensées ont atteint notre camarade, là où il se trouve maintenant.', (G, 'sad'), (K, 'sad'), (B, 'sad'), (E, 'sad')),
 ]})
 parts.append({'id': 'c13p9', 'chapter': 13, 'title': 'Partie 9 : La prophétie des cinq héritiers', 'intro': [
-    gb(HALL, JG, 'Nous sommes allés voir les Nahakins, Makala et Nekram, dans leur salle. Ils nous ont révélé la prophétie qui nous concerne.', art='assets/story/cards/p67.webp'),
-    gb(HALL, NA, '« Lorsque les larmes de l’endormie tomberont, les enfants des voyageurs se lèveront. Cinq héritiers porteront la marque de l’au-delà, mais aucune main ne saura dire d’où vient leur salut. »', (NA, 'neutral'), (K, 'thinking')),
-    gb(HALL, NA, '« Les larmes videront le monde de ses âmes pour donner un nouveau visage à l’humanité. Seule leur union dévoilera enfin une lueur d’espoir. »', (NA, 'neutral'), (E, 'thinking')),
+    gb(HALL, JG, 'Nous sommes allés voir les Nahakins, Makala et Nekram, dans leur salle. Ils nous ont révélé la prophétie qui nous concerne.', (MK, 'neutral'), (NK, 'neutral')),
+    gb(HALL, NK, '« Lorsque les larmes de l’endormie tomberont, les enfants des voyageurs se lèveront. Cinq héritiers porteront la marque de l’au-delà, mais aucune main ne saura dire d’où vient leur salut. »', (NK, 'fight'), (MK, 'thinking'), (K, 'thinking')),
+    gb(HALL, MK, '« Les larmes videront le monde de ses âmes pour donner un nouveau visage à l’humanité. Seule leur union dévoilera enfin une lueur d’espoir. »', (MK, 'thinking'), (NK, 'neutral'), (E, 'thinking')),
     gb(HALL, JG, 'Cinq héritiers marqués par l’au-delà… Je ne peux m’empêcher de penser à nous.', (G, 'thinking'), (B, 'surprised'), (J, 'thinking')),
-    gb(HALL, NA, 'Caleïzis a plus de deux mille ans, et elle ne peut pas utiliser la magie de protection. Elle aurait eu un jumeau… disparu. Une magie d’oubli empêche quiconque de parler de lui.', (NA, 'neutral'), (K, 'surprised')),
+    gb(HALL, NK, 'Caleïzis a plus de deux mille ans, et elle ne peut pas utiliser la magie de protection. Elle aurait eu un jumeau… disparu. Une magie d’oubli empêche quiconque de parler de lui.', (NK, 'sad'), (MK, 'scared'), (K, 'surprised')),
     gb(HALL, JG, 'Pour en apprendre davantage, nous devons maintenant nous rendre à Vox, afin de parler à un parténios vieux de deux mille ans.', (E, 'happy'), (K, 'neutral')),
     gb(HALL, JG, 'Il reste beaucoup de zones d’ombre. Mais nous devons continuer d’avancer.', (G, 'proud'), (K, 'neutral'), (E, 'neutral'), (B, 'neutral'), (J, 'neutral')),
 ]})

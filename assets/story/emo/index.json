@@ -76,6 +76,14 @@
   "assets/story/emo/chevalier-d-egide-5.webp",
   "assets/story/emo/chevalier-d-egide-6.webp"
  ],
+ "creature-chevelue": [
+  "assets/story/emo/creature-chevelue-1.webp",
+  "assets/story/emo/creature-chevelue-2.webp",
+  "assets/story/emo/creature-chevelue-3.webp",
+  "assets/story/emo/creature-chevelue-4.webp",
+  "assets/story/emo/creature-chevelue-5.webp",
+  "assets/story/emo/creature-chevelue-6.webp"
+ ],
  "drahul": [
   "assets/story/emo/drahul-1.webp",
   "assets/story/emo/drahul-2.webp",
@@ -202,6 +210,16 @@
   "assets/story/emo/kala-plus-1.webp",
   "assets/story/emo/kala-plus-2.webp"
  ],
+ "kayla": [
+  "assets/story/emo/kayla-1.webp",
+  "assets/story/emo/kayla-2.webp",
+  "assets/story/emo/kayla-3.webp",
+  "assets/story/emo/kayla-4.webp",
+  "assets/story/emo/kayla-5.webp",
+  "assets/story/emo/kayla-6.webp",
+  "assets/story/emo/kayla-7.webp",
+  "assets/story/emo/kayla-8.webp"
+ ],
  "krak": [
   "assets/story/emo/krak-1.webp",
   "assets/story/emo/krak-2.webp",
@@ -272,6 +290,15 @@
   "assets/story/emo/maestro-5.webp",
   "assets/story/emo/maestro-6.webp"
  ],
+ "makala": [
+  "assets/story/emo/makala-1.webp",
+  "assets/story/emo/makala-2.webp",
+  "assets/story/emo/makala-3.webp",
+  "assets/story/emo/makala-4.webp",
+  "assets/story/emo/makala-5.webp",
+  "assets/story/emo/makala-6.webp",
+  "assets/story/emo/makala-7.webp"
+ ],
  "max": [
   "assets/story/emo/max-1.webp",
   "assets/story/emo/max-2.webp",
@@ -331,6 +358,15 @@
   "assets/story/emo/naia-4.webp",
   "assets/story/emo/naia-5.webp",
   "assets/story/emo/naia-6.webp"
+ ],
+ "nekram": [
+  "assets/story/emo/nekram-1.webp",
+  "assets/story/emo/nekram-2.webp",
+  "assets/story/emo/nekram-3.webp",
+  "assets/story/emo/nekram-4.webp",
+  "assets/story/emo/nekram-5.webp",
+  "assets/story/emo/nekram-6.webp",
+  "assets/story/emo/nekram-7.webp"
  ],
  "necromancienne-attaque": [
   "assets/story/emo/necromancienne-attaque-1.webp",

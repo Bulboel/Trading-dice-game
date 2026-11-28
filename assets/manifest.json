@@ -1356,6 +1356,45 @@
         "win": "story/emo/bolduc-ours-1.webp"
       },
       "paper": true
+    },
+    "creature-chevelue": {
+      "nom": "Créature chevelue",
+      "boardHeight": 0.45,
+      "sprite": {
+        "idle": "story/emo/creature-chevelue-1.webp",
+        "walk": "story/emo/creature-chevelue-1.webp",
+        "attack": "story/emo/creature-chevelue-3.webp",
+        "hit": "story/emo/creature-chevelue-4.webp",
+        "ko": "story/emo/creature-chevelue-6.webp",
+        "win": "story/emo/creature-chevelue-5.webp"
+      },
+      "paper": true
+    },
+    "makala": {
+      "nom": "Makala",
+      "boardHeight": 0.85,
+      "sprite": {
+        "idle": "story/emo/makala-1.webp",
+        "walk": "story/emo/makala-1.webp",
+        "attack": "story/emo/makala-5.webp",
+        "hit": "story/emo/makala-4.webp",
+        "ko": "story/emo/makala-7.webp",
+        "win": "story/emo/makala-2.webp"
+      },
+      "paper": true
+    },
+    "nekram": {
+      "nom": "Nekram",
+      "boardHeight": 1.0,
+      "sprite": {
+        "idle": "story/emo/nekram-1.webp",
+        "walk": "story/emo/nekram-1.webp",
+        "attack": "story/emo/nekram-5.webp",
+        "hit": "story/emo/nekram-4.webp",
+        "ko": "story/emo/nekram-7.webp",
+        "win": "story/emo/nekram-2.webp"
+      },
+      "paper": true
     }
   },
   "terrains": {

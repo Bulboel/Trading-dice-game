@@ -13,4 +13,7 @@ assert.ok(new Set(NEW.map(d=>d.el)).size>=6,'les six éléments sont représent�
 const canon=c=>{let best=null;for(const f of[1,-1])for(let r=0;r<4;r++){let q=c.map(([x,y])=>[x*f,y]);for(let k=0;k<r;k++)q=q.map(([x,y])=>[-y,x]);const mx=Math.min(...q.map(a=>a[0])),my=Math.min(...q.map(a=>a[1]));const s=q.map(([x,y])=>(x-mx)+','+(y-my)).sort().join(' ');if(!best||s<best)best=s}return best};
 for(const r of[2,3]){const g=NEW.filter(d=>d.rarity===r);assert.equal(new Set(g.map(d=>canon(d.c))).size,g.length,'formes différentes en rareté '+r)}
 for(const d of NEW){assert.ok(d.paper,d.n+' : en papier');assert.ok(fs.existsSync(path.join(__dirname,'../assets/characters/'+d.portrait+'-512.webp')),d.n+' : médaillon');const c=man.creatures[d.modelKey];assert.ok(c&&c.paper&&c.sprite&&c.sprite.idle&&c.sprite.attack,d.n+' : figurine animée')}
-console.log('PASS: 7 nouveaux dés en papier de l’Histoire (323-329), éléments et formes variés ; aucun dé en papier Crépitant.');
+const MORE=M.slice(330,333);assert.deepEqual(MORE.map(d=>d.n),['Créature chevelue','Makala','Nekram']);assert.deepEqual(MORE.map(d=>d.rarity),[1,2,3]);
+for(const r of[1,2,3]){const g=[...NEW,...MORE].filter(d=>d.rarity===r&&r>1);assert.equal(new Set(g.map(d=>canon(d.c))).size,g.length,'formes toutes différentes en rareté '+r)}
+for(const d of MORE){assert.ok(d.paper&&fs.existsSync(path.join(__dirname,'../assets/characters/'+d.portrait+'-512.webp'))&&man.creatures[d.modelKey]?.sprite?.attack,d.n+' : médaillon et figurine')}
+console.log('PASS: 10 nouveaux dés en papier de l’Histoire (323-332), éléments et formes variés ; aucun dé en papier Crépitant.');
