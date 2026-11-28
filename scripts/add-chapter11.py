@@ -30,7 +30,8 @@ K, E, B, G, J = 'Kala', 'Ébérien', 'Bolduc', 'Grimgors', 'Jhimm'
 # Corps occupé par chaque esprit dans le temple d’Égide (Bolduc → Jhimm, Jhimm → Grimgors, Grimgors → Kala, Kala → Ébérien, Ébérien → Bolduc)
 BODY = {J: 'jhimm-brun'}
 SWAP = {B: 'jhimm-brun', J: 'grimgors', G: 'kala', K: 'eberien', E: 'bolduc'}
-CUR = BODY
+TIGRE = {J: 'jhimm-brun', B: 'bolduc-tigre'}  # Bolduc garde sa forme de tigre jusqu’au combat des lamies
+CUR = TIGRE
 def sw(m):
     """Change l’affichage des corps pour les répliques suivantes (la liste est évaluée dans l’ordre)."""
     global CUR
@@ -59,7 +60,7 @@ def bb(place, speaker, text, *cast, art=None):
 def emo(n): return {'img': f'url("assets/story/emo/{n}.webp")', 'sz': 'contain', 'pos': 'center bottom'}
 KR = 'Krak'; KE = 'Krek'; LA = 'Les lamies'; MB = 'Messire Balai'; EG = 'Égide'; LO = 'Les loups'
 TPL[KR] = emo('krak-1'); TPL[KE] = emo('krek-1'); TPL[LA] = emo('lamie-3'); TPL[MB] = emo('messire-balai-1'); TPL[EG] = emo('heaum-2')
-TPL[LO] = {'img': 'url("assets/characters/cutouts/renders/loup.png")', 'sz': 'contain', 'pos': 'center bottom'}
+TPL[LO] = emo('loup-de-bolduc-2'); MX = 'L’homme du temple'; TPL[MX] = emo('max-1')
 SEW = ('Les égouts de Forfalla', ['night'], bg('assets/story/forfalla-sewers-background.webp', 'rgba(20, 30, 40, 0.08), rgba(6, 10, 14, 0.5)'))
 FLOOD = ('Le couloir inondé', ['night'], bg('assets/story/forfalla-sewers-background.webp', 'rgba(20, 50, 70, 0.3), rgba(4, 10, 16, 0.65)'))
 DEEP = ('Les profondeurs des égouts', ['night'], bg('assets/story/forfalla-sewers-background.webp', 'rgba(10, 20, 30, 0.35), rgba(2, 6, 10, 0.72)'))
@@ -87,6 +88,7 @@ parts.append({'id': 'c11p2', 'chapter': 11, 'title': 'Partie 2 : L’eau qui mon
 parts.append({'id': 'c11p3', 'chapter': 11, 'title': 'Partie 3 : Les sept lamies', 'intro': [
     bb(SEW, JB, 'Dans la pièce suivante, sept lamies nous attendent. Certaines doivent être des illusions… mais lesquelles ?', (LA, 'fight'), (K, 'fight')),
     bb(SEW, JB, 'Ébérien envoie un coup de tonnerre sur quatre lamies… et sur moi ! Heureusement que j’étais en tigre pour encaisser !', (E, 'fight'), (B, 'scared')),
+    sw(BODY),
     bb(SEW, JB, 'Les coups de ces dames finissent par me faire reprendre ma forme de nain. Et oh, croûte de fromage : une lamie se jette sur Krak !', (LA, 'fight'), (KR, 'scared')),
     bb(SEW, JB, 'Les deux égoutiers tentent de fuir… mais Krek, lui, n’en réchappe pas.', (KE, 'ko'), (KR, 'scared'), (B, 'sad')),
 ], 'victory': [
@@ -141,15 +143,18 @@ parts.append({'id': 'c11p8', 'chapter': 11, 'title': 'Partie 8 : La porte d’É
 parts.append({'id': 'c11p9', 'chapter': 11, 'title': 'Partie 9 : La fusion des parténios', 'intro': [
     bb(TEMPLE, JB, 'Krak n’a pas pu franchir la porte magique. Il nous regardait depuis le seuil.', (KR, 'scared'), (K, 'neutral')),
     bb(TEMPLE, JB, 'Au fond de la salle, il y avait un homme. Un humain, un peu fou et sale, qui venait d’ailleurs : sans doute le parténios !', art='assets/story/cards/p114.webp'),
-    bb(TEMPLE, 'L’homme du temple', 'J’attends Sofia… Sofia, une femme magnifique. Elle va venir, elle me l’a promis.', (E, 'thinking'), (K, 'thinking')),
+    bb(TEMPLE, 'L’homme du temple', 'J’attends Sofia… Sofia, une femme magnifique. Elle va venir, elle me l’a promis.', (MX, 'happy'), (E, 'thinking'), (K, 'thinking')),
     bb(TEMPLE, JB, 'Sofia… La nouvelle jumelle ? Et puis l’homme a reconnu Messire Balai.', (MB, 'surprised'), (B, 'thinking')),
-    bb(TEMPLE, 'L’homme du temple', 'Toi ! Je te connais… Possédez-moi !', art='assets/story/cards/p115.webp'),
-    bb(DARK, JB, 'Messire Balai a disparu. L’homme s’est gorgé d’une masse magique méchante, et il nous a attaqués. Au-dessus de sa tête, un sort de feu a commencé à ouvrir un portail… Oh, oh !', (G, 'scared'), (B, 'scared'), (K, 'fight')),
+    bb(TEMPLE, MX, 'Toi ! Je te connais… Possédez-moi !', (MX, 'haughty'), (MB, 'scared')),
+    bb(TEMPLE, JB, 'Messire Balai, lui aussi, est un parténios. Et les deux se sont fondus l’un dans l’autre.', art='assets/story/cards/p115.webp'),
+    bb(DARK, JB, 'Messire Balai a disparu. L’homme s’est gorgé d’une masse magique méchante, et il nous a attaqués. Au-dessus de sa tête, un sort de feu a commencé à ouvrir un portail… Oh, oh !', (MX, 'fight'), (G, 'scared'), (B, 'scared')),
 ], 'victory': [
     bb(DARK, JB, 'Un combat acharné ! Chacun a testé les pouvoirs de son nouveau corps. Grimgors, dans le corps de Kala, a agrandi Jhimm, dans celui de Grimgors, pour décupler sa force !', (G, 'fight'), (J, 'fight')),
-    bb(DARK, JB, 'Ébérien, dans mon corps, a invoqué des loups et s’est transformé en ours. Classique ! Kala, dans le corps d’Ébérien, a dû y aller mollo sur les traits de feu, de peur d’ouvrir le portail en grand.', (E, 'fight'), (K, 'scared')),
+    sw({**SWAP, E: 'bolduc-ours'}),
+    bb(DARK, JB, 'Ébérien, dans mon corps, a invoqué des loups et s’est transformé en ours. Classique ! Kala, dans le corps d’Ébérien, a dû y aller mollo sur les traits de feu, de peur d’ouvrir le portail en grand.', (E, 'fight'), (LO, 'fight'), (K, 'scared')),
+    sw(SWAP),
     bb(DARK, JB, 'Moi, dans le corps de Jhimm, j’ai été un peu frustré. Le contact m’a manqué ! Mais nous avons anéanti l’entité méchante.', (B, 'angry')),
-    bb(TEMPLE, JB, 'Nous avons récupéré l’homme, K.-O., et Messire Balai. L’homme nous a confirmé qu’il y avait eu d’autres entités avec lui, dans son corps.', (MB, 'sad'), (E, 'thinking')),
+    bb(TEMPLE, JB, 'Nous avons récupéré l’homme, K.-O., et Messire Balai. L’homme nous a confirmé qu’il y avait eu d’autres entités avec lui, dans son corps.', (MX, 'ko'), (MB, 'sad'), (E, 'thinking')),
     sw(BODY),
     bb(TEMPLE, JB, 'Nous sommes sortis du temple dans un éclair… qui nous a remis chacun dans notre corps. Ouf !', (B, 'happy'), (G, 'proud'), (K, 'happy')),
     bb(SEW, JB, 'Et aussitôt, tous nos engins de communication se sont mis à sonner : le miroir des jumeaux, le médaillon de Maebril et le cristal de Velmarys !', art='assets/story/medallion-opening.webp'),
