@@ -1267,6 +1267,95 @@
         "win": "story/emo/elementaire-de-vent-majeur-1.webp"
       },
       "paper": true
+    },
+    "vanessa": {
+      "nom": "Vanessa",
+      "boardHeight": 0.9,
+      "sprite": {
+        "idle": "story/emo/vanessa-1.webp",
+        "walk": "story/emo/vanessa-1.webp",
+        "attack": "story/emo/vanessa-3.webp",
+        "hit": "story/emo/vanessa-5.webp",
+        "win": "story/emo/vanessa-2.webp"
+      },
+      "paper": true
+    },
+    "perroquet": {
+      "nom": "Perroquet d’Erevan",
+      "boardHeight": 0.5,
+      "sprite": {
+        "idle": "story/emo/perroquet-2.webp",
+        "walk": "story/emo/perroquet-2.webp",
+        "attack": "story/emo/perroquet-3.webp",
+        "hit": "story/emo/perroquet-4.webp",
+        "win": "story/emo/perroquet-1.webp"
+      },
+      "paper": true
+    },
+    "loup-de-bolduc": {
+      "nom": "Loup de Bolduc",
+      "boardHeight": 0.6,
+      "sprite": {
+        "idle": "story/emo/loup-de-bolduc-2.webp",
+        "walk": "story/emo/loup-de-bolduc-2.webp",
+        "attack": "story/emo/loup-de-bolduc-3.webp",
+        "hit": "story/emo/loup-de-bolduc-5.webp",
+        "ko": "story/emo/loup-de-bolduc-6.webp",
+        "win": "story/emo/loup-de-bolduc-1.webp"
+      },
+      "paper": true
+    },
+    "mimie": {
+      "nom": "Mimie",
+      "boardHeight": 0.95,
+      "sprite": {
+        "idle": "story/emo/lamie-rousse-1.webp",
+        "walk": "story/emo/lamie-rousse-1.webp",
+        "attack": "story/emo/lamie-rousse-3.webp",
+        "hit": "story/emo/lamie-rousse-5.webp",
+        "ko": "story/emo/lamie-rousse-6.webp",
+        "win": "story/emo/lamie-rousse-1.webp"
+      },
+      "paper": true
+    },
+    "bolduc-tigre": {
+      "nom": "Bolduc tigre",
+      "boardHeight": 0.7,
+      "sprite": {
+        "idle": "story/emo/bolduc-tigre-1.webp",
+        "walk": "story/emo/bolduc-tigre-1.webp",
+        "attack": "story/emo/bolduc-tigre-3.webp",
+        "hit": "story/emo/bolduc-tigre-5.webp",
+        "ko": "story/emo/bolduc-tigre-6.webp",
+        "win": "story/emo/bolduc-tigre-1.webp"
+      },
+      "paper": true
+    },
+    "licorne": {
+      "nom": "Licorne",
+      "boardHeight": 1.0,
+      "sprite": {
+        "idle": "story/emo/licorne-2.webp",
+        "walk": "story/emo/licorne-2.webp",
+        "attack": "story/emo/licorne-4.webp",
+        "hit": "story/emo/licorne-7.webp",
+        "ko": "story/emo/licorne-8.webp",
+        "win": "story/emo/licorne-1.webp"
+      },
+      "paper": true
+    },
+    "bolduc-ours": {
+      "nom": "Bolduc ours",
+      "boardHeight": 1.05,
+      "sprite": {
+        "idle": "story/emo/bolduc-ours-1.webp",
+        "walk": "story/emo/bolduc-ours-1.webp",
+        "attack": "story/emo/bolduc-ours-3.webp",
+        "hit": "story/emo/bolduc-ours-5.webp",
+        "ko": "story/emo/bolduc-ours-6.webp",
+        "win": "story/emo/bolduc-ours-1.webp"
+      },
+      "paper": true
     }
   },
   "terrains": {

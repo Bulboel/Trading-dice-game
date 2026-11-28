@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v466',title:'Chapitre XIII disponible',items:['La suite de l’Histoire vous attend : bonne lecture !']},
+ {id:'v466',title:'Chapitre XIII et nouveaux dés',items:['La suite de l’Histoire vous attend : bonne lecture !','Sept nouveaux dés en papier à collectionner, des communs aux rares.']},
  {id:'v465',title:'Chapitre XII disponible',items:['La suite de l’Histoire vous attend : bonne lecture !','Nouvelles expressions et nouvelles formes pour plusieurs personnages.']},
  {id:'v464',title:'Chapitre XI disponible',items:['Un nouveau chapitre de l’Histoire vous attend : bonne lecture !']},
  {id:'v463',title:'Chapitre X disponible',items:['La suite de l’Histoire vous attend : bonne lecture !','Quelques corrections d’affichage dans les chapitres précédents.']},
