@@ -3,11 +3,11 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v464',title:'Chapitre XI disponible',items:['Un nouveau chapitre de l’Histoire vous attend : bonne lecture !']},
  {id:'v463',title:'Chapitre X disponible',items:['La suite de l’Histoire vous attend : bonne lecture !','Quelques corrections d’affichage dans les chapitres précédents.']},
  {id:'v462',title:'Petites retouches',items:['Quelques incohérences corrigées dans l’Histoire.','Nouvelles expressions pour plusieurs personnages.']},
  {id:'v461',title:'Chapitre IX disponible',items:['Un nouveau chapitre de l’Histoire vous attend : à vous de découvrir la suite de l’aventure !','Nouveaux portraits et nouvelles expressions pour plusieurs personnages.']},
  {id:'v460',title:'Chapitre VIII disponible',items:['La suite de l’Histoire est arrivée.','Nouveau dé : l’élémentaire de vent majeur, frère des élémentaires de feu et de glace.']},
- {id:'v458',title:'Chapitre VII disponible',items:['Un nouveau chapitre de l’Histoire est arrivé.']},
  {id:'v448',title:'Merci à nos testeurs ! 🎁',items:['Merci à toutes et à tous pour vos retours : ils font avancer Hackénia chaque jour.','Pour profiter pleinement de votre première expérience, le Pack Sage vous est offert (bague de sage, boubourses par 100, recyclage automatique, 1 000 Bubulles, sans publicité) : il est ajouté à votre compte par l’équipe dans les prochains jours.','Nous sommes désolés pour les problèmes de fluidité : le jeu a été profondément optimisé, et le mode fluide (Options › Affichage) est activé d’office sur téléphone.']}
 ];
 const latest=NEWS[0].id;
