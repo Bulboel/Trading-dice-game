@@ -139,9 +139,9 @@ parts.append({'id': 'c8p8', 'chapter': 8, 'title': 'Partie 8 : Le gardien de la 
     gb(CAVE, JG, 'Le monstre nous a repoussés jusqu’à l’entrée de la salle. Je ne lâcherai pas : on y retourne !', (G, 'angry')),
 ], 'duel': {'foe': 'Le gardien de la grotte', 'terrain': 'vent', 'level': 'difficile', 'dice': [322, 248, 248, 255, 246, 249, 250, 251, 252, 247],
             'cards': ['Le gardien de la grotte', 'Les ombres de la brume', 'Le gardien de la grotte', 'Les ombres de la brume', 'Le gardien de la grotte']}})
-# v473 — parties regroupées par grands moments du récit (texte inchangé)
+# v475 — au moins 8 parties par chapitre : seules les deux scènes les plus courtes qui s’enchaînent sont regroupées (texte inchangé)
 import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
-parts = merge(parts, [['c8p1', 'c8p2'], ['c8p3', 'c8p4'], ['c8p5', 'c8p6', 'c8p7'], ['c8p8']], {0: 'Le rêve d’Orcus', 1: 'Vers la brume de Mirrhol', 2: 'La pierre d’Aliam', 3: 'Le gardien de la grotte'})
+parts = merge(parts, [['c8p1'], ['c8p2'], ['c8p3'], ['c8p4'], ['c8p5'], ['c8p6'], ['c8p7'], ['c8p8']], {})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 8), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

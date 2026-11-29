@@ -36,7 +36,6 @@ def beat(place, speaker, text, *cast, art=None):
     for name, mood in cast:
         e = dict(TPL[name]); e['n'] = name; e['k'] = ['is-speaking'] if name == speaker else (['is-listener'] if speaker != VO else [])
         e['e'] = 'neutral'; e['mm'] = mood
-        if name == J: e['v'] = 'jhimm-brun'
         out['cast'].append(e)
     return out
 def emo(n): return {'img': f'url("assets/story/emo/{n}.webp")', 'sz': 'contain', 'pos': 'center bottom'}
