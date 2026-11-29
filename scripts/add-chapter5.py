@@ -208,6 +208,9 @@ parts.append({'id': 'c5p12', 'chapter': 5, 'title': 'Partie 12 : Une blessure de
     jb(WOODS, JJ, 'Et la liste de nos problèmes continue de s’allonger. Les jumeaux et leurs secrets, le retour de Caleïzis, les complots de Gliska ou de Yoris, la dague maudite, la secte des Sans-chiffres, l’ombre d’Orcus…', (J, 'sad'), (G, 'angry'), (K, 'sad')),
     jb(WOODS, JJ, '… et maintenant, une blessure peut-être maudite. À ce rythme, la compagnie finira par rêver de repos plus que d’aventure.', art='assets/story/night-jhimm-message.webp'),
 ]})
+# v473 — la courte fin du chapitre rejoint la victoire contre la licorne corrompue
+import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
+parts = merge(parts, [['c5p1'], ['c5p2'], ['c5p3'], ['c5p4'], ['c5p5'], ['c5p6'], ['c5p7'], ['c5p8'], ['c5p9'], ['c5p10'], ['c5p11', 'c5p12']])
 at = next((i for i, p in enumerate(data) if p['chapter'] > 5), len(data))  # v451 — avant le chapitre VI
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))
