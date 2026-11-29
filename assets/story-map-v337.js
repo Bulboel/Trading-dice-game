@@ -29,7 +29,7 @@ function apply(ms=0){if(!vp||!vp.isConnected)return;cam.s=Math.min(3.5,Math.max(
  world.style.setProperty('--inv',(1/s).toFixed(4));world.querySelectorAll('.sm-path').forEach(p=>p.style.strokeWidth=(p.dataset.w/s).toFixed(2))}
 function fly(to,ms){cam={...cam,...to};apply(ms)}
 function render(box,A){const d=A.prog(),parts=A.parts,pos=POS();
- const chOf=p=>p.chapter||1,chapters=[...new Set(parts.map(chOf))].sort();
+ const chOf=p=>p.chapter||1,chapters=[...new Set(parts.map(chOf))].sort((a,b)=>a-b);/* v474 — tri numérique : X après IX, pas après I */
  const mainAll=parts.filter(p=>!p.optional),nextAll=mainAll.find(p=>!d.done[p.id]),doneCount=mainAll.filter(p=>d.done[p.id]).length;
  const chOpen=ch=>parts.some(p=>chOf(p)===ch&&A.unlocked(p.id));
  let tab=store.get(TABKEY,null);if(!chapters.includes(tab)||(!chOpen(tab)&&!editing))tab=nextAll?chOf(nextAll):chapters[chapters.length-1];
@@ -50,6 +50,7 @@ function render(box,A){const d=A.prog(),parts=A.parts,pos=POS();
  </div><div class="sm-ctrl"><button type="button" data-sm="in" aria-label="Zoomer">+</button><button type="button" data-sm="out" aria-label="Dézoomer">−</button><button type="button" data-sm="me" aria-label="Revenir à ma progression">📍</button><button type="button" data-sm="all" aria-label="Voir toute la carte">🗺</button></div>
  <div class="sm-sheet" hidden></div></div><div class="sm-foot"><span>Glissez pour explorer · touchez un point pour l’ouvrir</span><button type="button" class="story-view-toggle" data-view="list">☰ Liste des parties</button></div></div>`;
  box.querySelector('[data-view="list"]').onclick=()=>A.setView('list');
+ /* v474 — l’onglet du chapitre en cours est amené à l’écran dans le bandeau défilant */{const bar=box.querySelector('.sm-tabs'),on=bar?.querySelector('.sm-tab.on');if(bar&&on)requestAnimationFrame(()=>{bar.scrollLeft=Math.max(0,on.offsetLeft-bar.offsetLeft-(bar.clientWidth-on.offsetWidth)/2)})}
  box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{store.set(TABKEY,+b.dataset.tab);render(box,A)});
  vp=box.querySelector('.sm-viewport');world=box.querySelector('.sm-world');
  const donePath=world.querySelector('.sm-path.done'),glowPath=world.querySelector('.sm-path.done-glow');

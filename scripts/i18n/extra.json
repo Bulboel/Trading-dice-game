@@ -1162,5 +1162,9 @@
  "Chapitre XIV disponible": "Chapter XIV available",
  "Le début d’un nouveau chapitre de l’Histoire vous attend : la suite arrive bientôt !": "The beginning of a new Story chapter awaits: more coming soon!",
  "Invasion et enlèvement": "Invasion and Abduction",
- "Les chapitres de l’Histoire sont regroupés en parties plus longues et plus fluides.": "Story chapters are now grouped into longer, smoother parts."
+ "Les chapitres de l’Histoire sont regroupés en parties plus longues et plus fluides.": "Story chapters are now grouped into longer, smoother parts.",
+ "Déconnexion": "Log out",
+ "Accès plus rapide": "Faster access",
+ "Si vous avez déjà une partie, le jeu s’ouvre directement sur le menu principal. Pour revenir à l’écran de démarrage : Options, puis « Déconnexion ».": "If you already have a game, it now opens straight on the main menu. To go back to the start screen: Options, then “Log out”.",
+ "Sur téléphone, les onglets des chapitres de l’Histoire défilent et restent dans l’ordre.": "On phones, the Story chapter tabs now scroll and stay in order."
 }
