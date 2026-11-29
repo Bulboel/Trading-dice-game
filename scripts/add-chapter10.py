@@ -146,7 +146,7 @@ parts.append({'id': 'c10p9', 'chapter': 10, 'title': 'Partie 9 : Les lamies', 'i
     jb(SEW, JJ, 'Cette rencontre laisse présager une chose : les profondeurs des égouts cachent sans doute des horreurs bien pires encore.', (J, 'thinking'), (E, 'thinking'), (K, 'neutral')),
 ], 'lose': [
     jb(SEW, JJ, 'L’eau monte et les lamies tiennent bon. Reprenons nos esprits, et Grimgors avec.', (J, 'scared'), (G, 'shy')),
-], 'duel': {'foe': 'Les lamies', 'terrain': 'eau', 'level': 'difficile', 'dice': [290, 290, 102, 279, 290, 102, 279, 290, 290, 102],
+], 'duel': {'foe': 'Les lamies', 'terrain': 'eau', 'level': 'difficile', 'dice': [290, 290, 326, 290, 102, 279, 290, 102, 279, 290],
             'cards': ['Lala', 'Mimie', 'Les lamies', 'Les lamies', 'Les lamies']}})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 10), len(data))
 data[at:at] = parts

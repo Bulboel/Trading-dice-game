@@ -103,8 +103,8 @@ parts.append({'id': 'c13p5', 'chapter': 13, 'title': 'Partie 5 : L’Hydrelithe 
     gb(BATTLE, JG, 'Nous lui devons la vie.', (KA, 'ko'), (G, 'sad'), (K, 'sad'), (E, 'sad')),
 ], 'lose': [
     gb(BATTLE, JG, 'Le tentacule nous repousse encore. Serrons les rangs, et chargeons à nouveau.', (G, 'angry'), (B, 'sad')),
-], 'duel': {'foe': 'L’Hydrelithe majeure de terre', 'terrain': 'terre', 'level': 'difficile', 'boss': 'hydrelithe', 'dice': [90, 67, 70, 71, 73, 67, 88, 295, 67, 70],
-            'cards': ['L’Hydrelithe majeure de terre', 'L’Hydrelithe majeure de terre', 'Les Hydrelithes', 'Caleïzis', 'Les Hydrelithes']}})
+], 'duel': {'foe': 'L’Hydrelithe majeure de terre', 'terrain': 'terre', 'level': 'difficile', 'boss': 'hydrelithe', 'dice': [90, 67, 67, 67, 70, 71, 73, 330, 330, 330],
+            'cards': ['L’Hydrelithe majeure de terre', 'L’Hydrelithe majeure de terre', 'Les Hydrelithes', 'Les créatures chevelues', 'Les Hydrelithes']}})
 parts.append({'id': 'c13p6', 'chapter': 13, 'title': 'Partie 6 : Le rêve de Kala', 'intro': [
     gb(DREAM, JG, 'Cette nuit-là, Kala a fait un nouveau rêve. Elle a vu Caleïzis, jeune et souriante, en haut de la citadelle de Dassom, embrassant un jeune homme vêtu de beige et de blanc.', (CA, 'happy'), (K, 'surprised'), me=False),
     gb(DREAM, JG, 'Puis la même femme, plus vieille, le visage figé et triste, le regard perdu dans le feu d’une vieille cheminée.', (CA, 'sad'), me=False),
