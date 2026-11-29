@@ -1,2 +1,3 @@
-/* Every page opening starts with the logo, then reveals the start menu. */
-(()=>{'use strict';window.hackeniaNeedsIntro=true;document.documentElement.classList.add('intro-pending');setTimeout(()=>{if(!document.getElementById('launch-intro'))document.documentElement.classList.remove('intro-pending')},12000)})();
+/* Every page opening starts with the logo, then reveals the start menu.
+   v474 — not once the player has a saved game: the game opens straight on the main menu (the start menu comes back with « Déconnexion » in the options). */
+(()=>{'use strict';let saved=false;try{saved=!!localStorage.getItem('hackenia-dice-profile-v1')}catch{}if(saved){window.hackeniaNeedsIntro=false;return}window.hackeniaNeedsIntro=true;document.documentElement.classList.add('intro-pending');setTimeout(()=>{if(!document.getElementById('launch-intro'))document.documentElement.classList.remove('intro-pending')},12000)})();

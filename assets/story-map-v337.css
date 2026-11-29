@@ -76,3 +76,6 @@
 .sm-wrap{margin-top:8px}
 .sm-viewport,.sm-viewport *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media(max-width:600px){.sm-viewport{height:auto}.sm-tab{padding:6px 9px!important}.sm-foot{margin-top:6px}}
+/* v474 — beaucoup de chapitres : bandeau d'onglets défilant (plus de colonnes écrasées sur téléphone) */
+.sm-tabs{display:flex!important;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:thin}
+.sm-tab{flex:0 0 auto;width:clamp(118px,32vw,168px);scroll-snap-align:start}
