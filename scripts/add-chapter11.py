@@ -160,7 +160,7 @@ parts.append({'id': 'c11p9', 'chapter': 11, 'title': 'Partie 9 : La fusion des p
     bb(SEW, JB, 'Et aussitôt, tous nos engins de communication se sont mis à sonner : le miroir des jumeaux, le médaillon de Maebril et le cristal de Velmarys !', art='assets/story/medallion-opening.webp'),
 ], 'lose': [
     bb(DARK, JB, 'L’entité nous repousse, et le portail grandit. Reprenons nos esprits… enfin, ceux qu’on a sous la main !', (B, 'scared'), (G, 'angry')),
-], 'duel': {'foe': 'L’entité du temple', 'terrain': 'foudre', 'level': 'difficile', 'dice': [55, 55, 296, 318, 249, 252, 248, 247, 250, 251],
+], 'duel': {'foe': 'L’entité du temple', 'terrain': 'foudre', 'level': 'difficile', 'dice': [55, 55, 1, 1, 246, 247, 248, 249, 250, 251],
             'cards': ['L’entité du temple', 'L’entité du temple', 'Le parténios possédé', 'Le parténios possédé', 'L’entité du temple']}})
 for p in parts:
     for k in ('intro', 'victory', 'lose'):

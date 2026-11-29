@@ -3,11 +3,11 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v471',title:'Des adversaires plus fidèles à l’Histoire',items:['Dans l’Histoire, chaque adversaire joue désormais des dés qui lui ressemblent : ses alliés, ses créatures, ses éléments.','La jauge de vie des boss est rangée en haut à droite, avec leur portrait.']},
  {id:'v470',title:'Encore plus grand',items:['Le boss géant de l’Histoire prend encore plus de place sur le plateau.']},
  {id:'v469',title:'Un géant plus vivant',items:['Le boss géant de l’Histoire est animé et encore plus imposant sur le plateau.']},
  {id:'v468',title:'Petites retouches',items:['Quelques dialogues de l’Histoire retravaillés.']},
  {id:'v467',title:'Un adversaire de taille',items:['Un nouveau combat de boss dans l’Histoire : un adversaire géant à abattre jusqu’au dernier point de vie.']},
- {id:'v466',title:'Chapitre XIII et nouveaux dés',items:['La suite de l’Histoire vous attend : bonne lecture !','Dix nouveaux dés en papier à collectionner, des communs aux rares.']},
  {id:'v448',title:'Merci à nos testeurs ! 🎁',items:['Merci à toutes et à tous pour vos retours : ils font avancer Hackénia chaque jour.','Pour profiter pleinement de votre première expérience, le Pack Sage vous est offert (bague de sage, boubourses par 100, recyclage automatique, 1 000 Bubulles, sans publicité) : il est ajouté à votre compte par l’équipe dans les prochains jours.','Nous sommes désolés pour les problèmes de fluidité : le jeu a été profondément optimisé, et le mode fluide (Options › Affichage) est activé d’office sur téléphone.']}
 ];
 const latest=NEWS[0].id;

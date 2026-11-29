@@ -18,4 +18,9 @@ run(`boss.hp=1;moved=0;cr=[{id:2,o:0,x:${X},y:${Y},mi:0,mn:'Test',em:'',born:-1,
 assert.equal(run('boss'),null,'à zéro, l’Hydrelithe disparaît');assert.equal(run('over'),1,'l’achever fait gagner la partie');assert.equal(run('matchResult.winner'),0);
 const story=fs.readFileSync(path.join(__dirname,'../assets/story-data-v193.js'),'utf8');assert.ok(/"id":"c13p5".*?"boss":"hydrelithe"/.test(story),'chapitre XIII, partie 5 : duel avec boss');
 assert.ok(fs.readFileSync(path.join(__dirname,'../assets/clearing-v105.js'),'utf8').includes("spawnFighter('hydrelithe-majeure',11)"),'modèle 3D de l’Hydrelithe majeure sur le plateau');
+{const data=JSON.parse(story.slice(story.indexOf('=[')+1,story.lastIndexOf(']')+1)),M=run('M');
+ const deck=id=>data.find(p=>p.id===id).duel.dice.map(i=>M[i].n);
+ assert.ok(deck('c13p5').every(n=>/Hydrelithe|Créature chevelue/.test(n)),'v469 — l’Hydrelithe majeure ne joue que des Hydrelithes et ses créatures chevelues');
+ for(const p of data)if(p.duel)assert.ok(!p.duel.dice.some(i=>M[i].shiny),p.id+' : pas de dé Crépitant dans un deck adverse de l’Histoire');
+ for(const id of ['c1p8','c1p9','c2p1','c2p5','c2p11'])assert.ok(!deck(id).some(n=>/Bulbalina|Bosco/.test(n)),id+' : pas d’alliés des héros dans le deck adverse')}
 console.log('PASS: Hydrelithe majeure de terre — boss 4 × 6, 30 PV, centré, frappée puis abattue comme le ver géant.');
