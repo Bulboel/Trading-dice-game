@@ -130,9 +130,9 @@ parts.append({'id': 'c9p8', 'chapter': 9, 'title': 'Partie 8 : Ce que veut Velma
     beat(NIGHT, K, 'Pas maintenant, Velmarys. Il y a des priorités. On le fera… mais pas en mettant les autres en danger.', (K, 'neutral'), (V, 'sad')),
     beat(NIGHT, JOURNAL, 'Il n’a rien répondu. Ce soir, Forfalla dort sous la garde de Lunargent… et nous, nous attendons demain.', art='assets/story/night-kala-courage.webp'),
 ]})
-# v473 — parties regroupées par grands moments du récit (texte inchangé)
+# v475 — au moins 8 parties par chapitre : seules les deux scènes les plus courtes qui s’enchaînent sont regroupées (texte inchangé)
 import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
-parts = merge(parts, [['c9p1', 'c9p2'], ['c9p3', 'c9p4', 'c9p5'], ['c9p6', 'c9p7', 'c9p8']], {0: 'Le souffle qui fuit', 1: 'Forfalla en vue', 2: 'La taverne de Forfalla'})
+parts = merge(parts, [['c9p1'], ['c9p2'], ['c9p3'], ['c9p4'], ['c9p5'], ['c9p6'], ['c9p7'], ['c9p8']], {})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 9), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

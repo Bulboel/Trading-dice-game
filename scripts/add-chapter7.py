@@ -143,9 +143,9 @@ parts.append({'id': 'c7p9', 'chapter': 7, 'title': 'Partie 9 : Fin de partie', '
     eb(FIELD, E, 'Je vous ai manqué ? On dirait que vous avez eu de drôles d’aventures sans moi.', (E, 'happy'), (B, 'happy')),
     eb(FIELD, EV, '… avant que le demi-orque et le petit oiseau refassent leur jeu de saut. Complètement raté, celui-là ! Ils sont prêts pour le cirque, ceux-là. Hahaha !', (G, 'surprised'), (BO, 'scared'), mood='friendly'),
 ]})
-# v473 — parties regroupées par grands moments du récit (texte inchangé)
+# v475 — au moins 8 parties par chapitre : seules les deux scènes les plus courtes qui s’enchaînent sont regroupées (texte inchangé)
 import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
-parts = merge(parts, [['c7p1', 'c7p2', 'c7p3'], ['c7p4', 'c7p5', 'c7p6'], ['c7p7', 'c7p8', 'c7p9']], {0: 'La tour de Kala', 1: 'La salle de destinée', 2: 'L’épreuve de Grimgors'})
+parts = merge(parts, [['c7p1', 'c7p2'], ['c7p3'], ['c7p4'], ['c7p5'], ['c7p6'], ['c7p7'], ['c7p8'], ['c7p9']], {0: 'Le nid et la tour de Kala'})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 7), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

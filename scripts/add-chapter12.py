@@ -34,7 +34,7 @@ def beat(place, speaker, text, *cast, art=None):
     for name, mood in cast:
         e = dict(TPL[name]); e['n'] = name; e['k'] = ['is-speaking'] if name == speaker else (['is-listener'] if speaker != JE else [])
         e['e'] = 'neutral'; e['mm'] = mood
-        if name == J: e['v'] = 'jhimm-brun'
+        if name == J and BRUN: e['v'] = 'jhimm-brun'  # cheveux teints tant qu’il est à Forfalla
         out['cast'].append(e)
     return out
 def eb(place, speaker, text, *cast, art=None):
@@ -57,6 +57,7 @@ COUNCIL = ('La salle du conseil', ['dassom-council'], bg('assets/story/dassom-co
 HEAL = ('Le seuil de guérison', ['dassom-council'], bg('assets/story/dassom-council-background.webp', 'rgba(120, 200, 160, 0.18), rgba(10, 30, 24, 0.45)'))
 TWINS = ('La chambre des nouveaux jumeaux', ['dassom-council'], bg('assets/story/dassom-guest-bedroom.webp', 'rgba(60, 70, 120, 0.18), rgba(10, 12, 30, 0.5)'))
 
+BRUN = True
 parts = []
 parts.append({'id': 'c12p1', 'chapter': 12, 'title': 'Partie 1 : Trois appels', 'intro': [
     eb(TEMPLE, JE, 'À la sortie de notre combat très éprouvant sous la cathédrale de Forfalla, le médaillon s’est mis à briller : Maebril nous appelait.', art='assets/story/medallion-opening.webp'),
@@ -89,6 +90,7 @@ parts.append({'id': 'c12p3', 'chapter': 12, 'title': 'Partie 3 : Yoris', 'intro'
     eb(EXIT, JE, 'Yoris et ses nécromanciens nous repoussent. Reprenons nos forces, et frappons ensemble.', (E, 'sad'), (K, 'angry')),
 ], 'duel': {'foe': 'Yoris et ses nécromanciens', 'terrain': 'ville', 'level': 'difficile', 'dice': [69, 321, 321, 249, 250, 252, 246, 247, 251, 248],
             'cards': ['Yoris', 'Yoris', 'Les nécromanciens', 'Les nécromanciens', 'Yoris']}})
+BRUN = False  # retour à Dassom par le portail : Jhimm a retrouvé sa couleur
 parts.append({'id': 'c12p4', 'chapter': 12, 'title': 'Partie 4 : Le seuil de guérison', 'intro': [
     eb(COUNCIL, JE, 'Nous sommes arrivés dans la grande salle de réunion de Dassom, où les jumeaux nous attendaient.', art='assets/story/cards/p149.webp'),
     eb(COUNCIL, KA, 'Vous voilà enfin ! Et vous ramenez du monde…', (KA, 'happy'), (HI, 'neutral'), (KR, 'scared')),
@@ -138,9 +140,9 @@ parts.append({'id': 'c12p9', 'chapter': 12, 'title': 'Partie 9 : La fin d’une 
     eb(COUNCIL, SO, 'Je suis prêt. Allons sauver Dassom.', (SO, 'neutral'), (G, 'proud'), (K, 'fight')),
     eb(COUNCIL, JE, 'Soryan nous a enfin rejoints. Une histoire s’est terminée ce soir, celle de Velmarys. La nôtre continue… et elle nous attend sur le front.', (E, 'fight'), (K, 'fight'), (B, 'fight'), (G, 'fight'), (J, 'fight')),
 ]})
-# v473 — parties regroupées par grands moments du récit (texte inchangé)
+# v475 — au moins 8 parties par chapitre : seules les deux scènes les plus courtes qui s’enchaînent sont regroupées (texte inchangé)
 import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
-parts = merge(parts, [['c12p1', 'c12p2', 'c12p3'], ['c12p4', 'c12p5'], ['c12p6', 'c12p7'], ['c12p8', 'c12p9']], {0: 'Yoris', 1: 'Les Hydrelithes fusionnés', 2: 'La prophétie', 3: 'La fin d’une histoire'})
+parts = merge(parts, [['c12p1'], ['c12p2'], ['c12p3'], ['c12p4'], ['c12p5'], ['c12p6', 'c12p7'], ['c12p8'], ['c12p9']], {5: 'Les trois fronts et la prophétie'})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 12), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

@@ -148,9 +148,9 @@ parts.append({'id': 'c10p9', 'chapter': 10, 'title': 'Partie 9 : Les lamies', 'i
     jb(SEW, JJ, 'L’eau monte et les lamies tiennent bon. Reprenons nos esprits, et Grimgors avec.', (J, 'scared'), (G, 'shy')),
 ], 'duel': {'foe': 'Les lamies', 'terrain': 'eau', 'level': 'difficile', 'dice': [290, 290, 326, 290, 102, 279, 290, 102, 279, 290],
             'cards': ['Lala', 'Mimie', 'Les lamies', 'Les lamies', 'Les lamies']}})
-# v473 — parties regroupées par grands moments du récit (texte inchangé)
+# v475 — au moins 8 parties par chapitre : seules les deux scènes les plus courtes qui s’enchaînent sont regroupées (texte inchangé)
 import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
-parts = merge(parts, [['c10p1', 'c10p2'], ['c10p3', 'c10p4'], ['c10p5', 'c10p6'], ['c10p7', 'c10p8', 'c10p9']], {0: 'Avant l’aube', 1: 'Rats et confidences', 2: 'Les faux gardes', 3: 'Les lamies'})
+parts = merge(parts, [['c10p1', 'c10p2'], ['c10p3'], ['c10p4'], ['c10p5'], ['c10p6'], ['c10p7'], ['c10p8'], ['c10p9']], {0: 'Avant l’aube, chez la prêtresse Mela'})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 10), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

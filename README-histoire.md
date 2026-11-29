@@ -29,8 +29,10 @@ Sofia (Sophia), Hacko (Ako), Nahakins (Nahakim), parténios.
 
 ## Écriture
 - Parties d'au moins 4 répliques, jamais de contexte manquant.
-- Ne pas morceler : une partie sans combat peut être longue. Regrouper les scènes qui s'enchaînent
-  (environ une partie par grand moment du récit) plutôt que d'en faire beaucoup de courtes.
+- Un chapitre compte au moins 8 parties. Dans ce cadre, ne pas morceler : regrouper les scènes très courtes
+  qui s'enchaînent ; une partie sans combat peut être longue.
+- Jhimm a les cheveux et la moustache teints en brun uniquement pendant le séjour à Forfalla (chapitres IX fin à XII début) ;
+  il redevient blond dès le retour à Dassom.
 - Utiliser les illustrations existantes (dépôt et cartes de la Triade) avant d'en demander de nouvelles.
 - Maebril, dans les chapitres récents, sort du médaillon du colibri.
 
