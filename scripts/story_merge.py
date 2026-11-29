@@ -3,7 +3,8 @@ Chaque groupe devient une seule partie : les scènes avant le duel s'ajoutent à
 L'identifiant gardé est celui du duel (cartes, boss, tests) ou, sans duel, celui de la dernière partie du groupe ;
 les titres sont renumérotés « Partie N : … » dans l'ordre du chapitre."""
 import re
-def merge(parts, groups, titles=None):
+def merge(parts, groups, titles=None, first=False):
+    """first=True : une partie regroupée garde le titre d’origine de sa première scène."""
     by = {p['id']: p for p in parts}
     out = []
     for gi, ids in enumerate(groups):
@@ -18,7 +19,7 @@ def merge(parts, groups, titles=None):
             m = d
         else:
             m = dict(g[-1]); m['intro'] = [b for p in g for b in p['intro'] + (p.get('victory') or [])]; m.pop('victory', None)
-        name = (titles or {}).get(gi) or re.sub(r'^Partie \d+ : ', '', m['title'])
+        name = (titles or {}).get(gi) or re.sub(r'^Partie \d+ : ', '', (g[0] if first else m)['title'])
         m['title'] = f'Partie {gi + 1} : {name}'
         out.append(m)
     assert sum(len(x) for x in groups) == len(parts), 'chaque partie doit appartenir à un groupe'

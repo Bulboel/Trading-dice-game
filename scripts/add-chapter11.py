@@ -167,7 +167,7 @@ for p in parts:
         if k in p: p[k] = [b for b in p[k] if b]
 # v475 — au moins 8 parties par chapitre : seules les deux scènes les plus courtes qui s’enchaînent sont regroupées (texte inchangé)
 import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
-parts = merge(parts, [['c11p1'], ['c11p2'], ['c11p3'], ['c11p4'], ['c11p5'], ['c11p6', 'c11p7'], ['c11p8'], ['c11p9']], {5: 'Le pardon d’Égide'})
+parts = merge(parts, [['c11p1'], ['c11p2'], ['c11p3'], ['c11p4'], ['c11p5'], ['c11p6', 'c11p7'], ['c11p8'], ['c11p9']], first=True)
 at = next((i for i, p in enumerate(data) if p['chapter'] > 11), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

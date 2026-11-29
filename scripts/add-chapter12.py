@@ -142,7 +142,7 @@ parts.append({'id': 'c12p9', 'chapter': 12, 'title': 'Partie 9 : La fin d’une 
 ]})
 # v475 — au moins 8 parties par chapitre : seules les deux scènes les plus courtes qui s’enchaînent sont regroupées (texte inchangé)
 import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
-parts = merge(parts, [['c12p1'], ['c12p2'], ['c12p3'], ['c12p4'], ['c12p5'], ['c12p6', 'c12p7'], ['c12p8'], ['c12p9']], {5: 'Les trois fronts et la prophétie'})
+parts = merge(parts, [['c12p1'], ['c12p2'], ['c12p3'], ['c12p4'], ['c12p5'], ['c12p6', 'c12p7'], ['c12p8'], ['c12p9']], first=True)
 at = next((i for i, p in enumerate(data) if p['chapter'] > 12), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

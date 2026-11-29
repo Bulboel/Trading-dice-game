@@ -150,7 +150,7 @@ parts.append({'id': 'c10p9', 'chapter': 10, 'title': 'Partie 9 : Les lamies', 'i
             'cards': ['Lala', 'Mimie', 'Les lamies', 'Les lamies', 'Les lamies']}})
 # v475 — au moins 8 parties par chapitre : seules les deux scènes les plus courtes qui s’enchaînent sont regroupées (texte inchangé)
 import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
-parts = merge(parts, [['c10p1', 'c10p2'], ['c10p3'], ['c10p4'], ['c10p5'], ['c10p6'], ['c10p7'], ['c10p8'], ['c10p9']], {0: 'Avant l’aube, chez la prêtresse Mela'})
+parts = merge(parts, [['c10p1', 'c10p2'], ['c10p3'], ['c10p4'], ['c10p5'], ['c10p6'], ['c10p7'], ['c10p8'], ['c10p9']], first=True)
 at = next((i for i, p in enumerate(data) if p['chapter'] > 10), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))
