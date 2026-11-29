@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v472 — Chapitre XIV « Invasion et enlèvement », raconté par le MJ (voix off), d’après le récit du joueur. Parties c14p1 à c14p5 (la suite viendra)."""
+"""v472 — Chapitre XIV « Invasion et enlèvement », raconté par le MJ (voix off), d’après le récit du joueur. Parties c14p1 à c14p3 (la suite viendra)."""
 import json
 P = 'assets/story-data-v193.js'
 head, rest = open(P, encoding='utf-8').read().split('\n', 1)
@@ -50,21 +50,19 @@ HALL = ('La salle des Nahakins', ['night'], bg('assets/story/nahakin-hall-backgr
 SPELL = ('La salle des Nahakins', ['night'], bg('assets/story/nahakin-hall-background.webp', 'rgba(40, 120, 120, 0.3), rgba(4, 16, 20, 0.7)'))
 
 parts = []
-parts.append({'id': 'c14p1', 'chapter': 14, 'title': 'Partie 1 : L’alarme', 'intro': [
+parts.append({'id': 'c14p1', 'chapter': 14, 'title': 'Partie 1 : L’alarme du trésor', 'intro': [
     beat(HALLWAY, VO, 'Alors que les aventuriers regagnent leurs quartiers, une alarme retentit dans tout le palais.', (K, 'surprised'), (G, 'surprised'), (B, 'scared')),
     beat(HALLWAY, VO, 'Sans réfléchir, ils foncent vers la chambre où les nouveaux jumeaux se reposent toujours. Messire Balai et Max sont restés à proximité.', (G, 'fight'), (K, 'fight'), (E, 'fight')),
     beat(TWINS, G, 'Que se passe-t-il ?', (G, 'angry'), (MX, 'surprised'), (MB, 'surprised')),
     beat(TWINS, VO, 'Mais Max et Messire Balai semblent tout aussi surpris. Les nouveaux jumeaux, eux, dorment encore paisiblement.', (MX, 'scared'), (MB, 'scared'), (NJ, 'neutral')),
     beat(TWINS, J, 'Les Nahakins… Ils sont seuls dans leur salle. Ébérien, viens avec moi !', (J, 'thinking'), (E, 'thinking')),
     beat(TWINS, VO, 'Jhimm et Ébérien font demi-tour pour s’assurer que les Nahakins vont bien.', (J, 'fight'), (E, 'fight')),
-]})
-parts.append({'id': 'c14p2', 'chapter': 14, 'title': 'Partie 2 : La salle du trésor', 'intro': [
     beat(TWINS, VO, 'Pendant ce temps, Zackarie arrive dans la chambre des parténios et des nouveaux jumeaux, accompagnée de deux soldats.', (ZA, 'neutral'), (K, 'neutral'), (G, 'neutral')),
     beat(TWINS, ZA, 'Tout le monde va bien ici ?', (ZA, 'thinking'), (B, 'neutral')),
     beat(TWINS, ZA, 'Cette alarme retentit quand quelqu’un tente d’entrer dans la salle du trésor.', (ZA, 'angry'), (K, 'surprised')),
     beat(TWINS, VO, 'Sans attendre, Zackarie repart en direction de la salle du trésor avec ses soldats.', (ZA, 'fight'), (G, 'thinking')),
 ]})
-parts.append({'id': 'c14p3', 'chapter': 14, 'title': 'Partie 3 : La porte entrouverte', 'intro': [
+parts.append({'id': 'c14p2', 'chapter': 14, 'title': 'Partie 2 : La porte entrouverte', 'intro': [
     beat(DOOR, VO, 'De leur côté, Jhimm et Ébérien arrivent devant la porte qui mène à la salle des Nahakins. Elle est entrouverte.', (J, 'thinking'), (E, 'scared')),
     beat(DOOR, E, 'Makala ? Nekram ? Vous êtes là ?', (E, 'scared'), (J, 'thinking')),
     beat(DOOR, VO, 'Personne ne répond.', (J, 'scared'), (E, 'scared')),
@@ -72,14 +70,12 @@ parts.append({'id': 'c14p3', 'chapter': 14, 'title': 'Partie 3 : La porte entrou
     beat(HALL, J, 'Ébérien… Le parchemin de communication avec les morts. Tu l’as toujours ?', (J, 'thinking'), (E, 'sad')),
     beat(HALL, VO, 'Le parchemin que Caleïzis lui avait offert en rêve, et qu’il n’avait jamais osé utiliser.', art='assets/story/cards/p120.webp'),
     beat(HALL, E, 'Mieux que ça : je l’ai appris. Je connais le sort par cœur.', (E, 'thinking'), (J, 'surprised')),
-]})
-parts.append({'id': 'c14p4', 'chapter': 14, 'title': 'Partie 4 : Hilam', 'intro': [
     beat(TWINS, VO, 'Dans la chambre des nouveaux jumeaux, Hilam arrive à son tour, accompagné de deux autres gardes.', (HI, 'neutral'), (K, 'neutral'), (G, 'neutral')),
     beat(TWINS, HI, 'Vous n’êtes pas blessés ? Et les enfants ?', (HI, 'thinking'), (K, 'neutral'), (NJ, 'neutral')),
     beat(TWINS, K, 'Tout le monde va bien ici. Zackarie est partie vers la salle du trésor.', (K, 'thinking'), (HI, 'neutral')),
     beat(TWINS, VO, 'Rassuré, Hilam repart aussitôt rejoindre Zackarie.', (HI, 'fight'), (B, 'thinking')),
 ]})
-parts.append({'id': 'c14p5', 'chapter': 14, 'title': 'Partie 5 : Parler aux morts', 'intro': [
+parts.append({'id': 'c14p3', 'chapter': 14, 'title': 'Partie 3 : Parler aux morts', 'intro': [
     beat(SPELL, VO, 'Dans la salle des Nahakins, Ébérien lance son sort. Le corps du Nahakin s’anime, prêt à répondre à ses questions.', (E, 'fight'), (NK, 'neutral'), (J, 'scared')),
     beat(SPELL, E, 'Est-ce qu’on peut vous poser une question ?', (E, 'thinking'), (NK, 'neutral')),
     beat(SPELL, VO, 'Ébérien marque une pause… qui est prise pour une véritable première question.', (NK, 'neutral'), (J, 'blasé')),
