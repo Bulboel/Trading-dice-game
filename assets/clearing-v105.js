@@ -1,25 +1,25 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v468';
-import { createEmberlands } from './ember-v239.js?v=20270102-v468';
-import { attachHeroParts } from './hero-parts.js?v=20270102-v468';
-import { applyLook } from './variant-look.js?v=20270102-v468';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v468';
-import { autoBake } from './bake-static.js?v=20270102-v468';
-import { createLake } from './lake-v241.js?v=20270102-v468';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v468';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v468';
-import { createWoodland } from './woodland-v238.js?v=20270102-v468';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v468';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v468';
-import { createCity } from './city-v246.js?v=20270102-v468';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v468';
-import { createTavern } from './tavern-v369.js?v=20270102-v468';
-import { createCave } from './cave-v246.js?v=20270102-v468';
-import { createAutumn } from './autumn-v253.js?v=20270102-v468';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v468';
-import { createNoel } from './noel-v253.js?v=20270102-v468';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v468';
+import { orientBoardModel } from './model-facing.js?v=20270102-v469';
+import { createEmberlands } from './ember-v239.js?v=20270102-v469';
+import { attachHeroParts } from './hero-parts.js?v=20270102-v469';
+import { applyLook } from './variant-look.js?v=20270102-v469';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v469';
+import { autoBake } from './bake-static.js?v=20270102-v469';
+import { createLake } from './lake-v241.js?v=20270102-v469';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v469';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v469';
+import { createWoodland } from './woodland-v238.js?v=20270102-v469';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v469';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v469';
+import { createCity } from './city-v246.js?v=20270102-v469';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v469';
+import { createTavern } from './tavern-v369.js?v=20270102-v469';
+import { createCave } from './cave-v246.js?v=20270102-v469';
+import { createAutumn } from './autumn-v253.js?v=20270102-v469';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v469';
+import { createNoel } from './noel-v253.js?v=20270102-v469';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v469';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -425,13 +425,13 @@ function animateForecast(){const now=performance.now();for(const o of forecastPo
 let bossObj=null,bossLoading=false,bossPool=null;
 function makeBossPool(){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshStandardMaterial({color:0x1f3a22,roughness:.25,metalness:.1,emissive:0x0c2a10,emissiveIntensity:.5,transparent:true,opacity:.92}));m.rotation.x=-Math.PI/2;m.scale.set(1.15,2.15,1);m.position.y=.24;g.add(m);g.visible=false;world.add(g);return g}
 function updateBoss(){const B=state.boss;/* v429 — un boss d’un autre type (ver → ogre) remplace l’ancien modèle */if(B&&bossObj&&bossObj.kind!==(B.kind||'ver')){bossObj.group.removeFromParent();bossObj=null}/* v351 — plus de mare sous le ver */
- if(B&&!bossObj&&!bossLoading){bossLoading=true;const kind=B.kind||'ver';spawnWalker({ogre:'ogre',hydrelithe:'hydrelithe-majeure'}[kind]||'ver-geant',{ogre:2.3,hydrelithe:4.6}[kind]||2.8,null)/* v468 — l’Hydrelithe majeure de terre couvre 4 × 6 cases *//* v352 — hauteur choisie pour que le corps couvre ses 3 rangées */.then(o=>{bossLoading=false;if(!o)return;o.kind=kind;bossObj=o;/* v352 — sens d’origine, gueule tournée vers le camp du joueur qui l’attaque (+z) */o.group.children[0].rotation.y=0;o.group.traverse(c=>{c.userData.imported=true});world.add(o.group);updateBoss()/* v352 — placé dès la fin du chargement (sinon il restait au centre du plateau jusqu’au rafraîchissement suivant) */})}
- if(bossObj){bossObj.group.visible=!!B;if(B)bossObj.group.position.set(B.x+B.w/2-.5-3.5,.22,B.y+B.h/2-.5-HZ)}}
+ if(B&&!bossObj&&!bossLoading){bossLoading=true;const kind=B.kind||'ver';(kind==='hydrelithe'?spawnFighter('hydrelithe-majeure',8.5):spawnWalker(kind==='ogre'?'ogre':'ver-geant',kind==='ogre'?2.3:2.8,null))/* v469 — l’Hydrelithe majeure de terre : géante (4 × 6 cases), animation d’attente du modèle, attaque quand elle absorbe une créature *//* v352 — hauteur choisie pour que le corps couvre ses 3 rangées */.then(o=>{bossLoading=false;if(!o)return;o.kind=kind;bossObj=o;/* v352 — sens d’origine, gueule tournée vers le camp du joueur qui l’attaque (+z) */o.group.children[0].rotation.y=0;o.group.traverse(c=>{c.userData.imported=true});world.add(o.group);updateBoss()/* v352 — placé dès la fin du chargement (sinon il restait au centre du plateau jusqu’au rafraîchissement suivant) */})}
+ if(bossObj){bossObj.group.visible=!!B;if(B){bossObj.group.position.set(B.x+B.w/2-.5-3.5,.22,B.y+B.h/2-.5-HZ);if(bossObj.hp!=null&&B.hp<bossObj.hp)bossObj.attack?.();bossObj.hp=B.hp}}}
 function updateFxBoard(){updateForecast();updateBoss();const W=state.walls||[],T=state.traps||[];while(wallPool.length<W.length)wallPool.push(makeWall());while(trapPool.length<T.length)trapPool.push(makeTrap());
  const top=(x,y)=>{const c=state.b[y]?.[x];return .22+(c&&!c.f?.28:0)};
  wallPool.forEach((o,i)=>{const w=W[i];if(!w){o.g.visible=false;o.key='';return}const key=w.x+','+w.y;if(key!==o.key){o.key=key;o.born=performance.now()}o.g.position.set(w.x-3.5,top(w.x,w.y),w.y-HZ);o.g.visible=true});
  trapPool.forEach((o,i)=>{const t=T[i];if(!t){o.g.visible=false;o.key='';return}o.g.position.set(t.x-3.5,top(t.x,t.y),t.y-HZ);o.g.visible=true})}
-function animateFxBoard(){const now=performance.now();if(bossObj?.group.visible){const k=Math.sin(now/700);bossObj.group.rotation.y=.25*Math.sin(now/1300);bossObj.group.scale.set(1-.03*k,1+.05*k,1-.03*k)}for(const o of wallPool){if(!o.g.visible)continue;const k=Math.min(1,(now-(o.born||0))/600),e=1-Math.pow(1-k,3);o.g.scale.set(1,.2+.8*e,1);o.glow.material.opacity=.4+(moving?.15*Math.sin(now/400):0)}for(const o of trapPool){if(!o.g.visible)continue;o.ring.material.color.setHex(Math.floor(now/450)%2?0xff5a2a:0xaa2a10)}}
+function animateFxBoard(dt=.016){const now=performance.now();if(bossObj?.group.visible&&bossObj.attack){bossObj.update(dt)}else if(bossObj?.group.visible){const k=Math.sin(now/700);bossObj.group.rotation.y=.25*Math.sin(now/1300);bossObj.group.scale.set(1-.03*k,1+.05*k,1-.03*k)}for(const o of wallPool){if(!o.g.visible)continue;const k=Math.min(1,(now-(o.born||0))/600),e=1-Math.pow(1-k,3);o.g.scale.set(1,.2+.8*e,1);o.glow.material.opacity=.4+(moving?.15*Math.sin(now/400):0)}for(const o of trapPool){if(!o.g.visible)continue;o.ring.material.color.setHex(Math.floor(now/450)%2?0xff5a2a:0xaa2a10)}}
 // v253 — Cadeau de Noël (Nuit des Lumières) : un paquet qui tombe du ciel et scintille sur la case qui donne +1.
 const giftPool=[],GIFT_COLS=[0xd6202c,0x2e6fe0,0x1f8a4c,0x8a2be2];
 function makeGift(i){const g=new THREE.Group(),col=GIFT_COLS[i%4],box=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.34),new THREE.MeshStandardMaterial({color:col,roughness:.45,emissive:col,emissiveIntensity:.15})),rib=new THREE.MeshStandardMaterial({color:0xf2c75a,metalness:.7,roughness:.3,emissive:0x5a3a00,emissiveIntensity:.4});box.position.y=.14;g.add(box);
@@ -796,7 +796,7 @@ function renderElementWheel(t){if(previewMode||!renderer.isWebGLRenderer)return;
 window.HackeniaElementWheel={get:()=>elementWheel,anchor:()=>wheelAnchor.clone()};
 // v343 — une erreur dans une image ne doit plus laisser le plateau vide sans explication : elle est affichée sous le plateau.
 let frameErr=0;function frame(now){requestAnimationFrame(frame);try{frameStep(now)}catch(err){if(!frameErr++){console.error(err);window.__hk3dError?.(err)}}}
-function frameStep(now){if(paused||(!game.isPlaying()&&!previewMode)||!active||now-lastFrame<(renderer.isSoftware?100:light?32:16))return;adaptQuality(now-lastFrame,renderer.isSoftware?100:light?32:16);const dt=Math.min((now-lastFrame)/1000,.06);lastFrame=now;if(pureFx.length)updatePureFx(now);if(weatherFx.length)updateWeather(now);animateLotus();animateGifts();animateFxBoard();animateForecast();if(auras.size)updateAuras(now);updateCrackles(now);if(moving)for(const g of creatures.values()){const h=g.userData.hop,m=g.userData.model;if(!h||!m)continue;const u=((now/1000+h.phase)%3.2)/.55;if(u<1){const lift=Math.sin(Math.PI*u);m.position.y=h.base+.24*lift;m.scale.set(1-.05*lift,1+.08*lift,1-.05*lift)}else if(u<1.25){const s=Math.sin(Math.PI*(u-1)/.25);m.position.y=h.base;m.scale.set(1+.07*s,1-.1*s,1+.07*s)}else{m.position.y=h.base;m.scale.set(1,1,1)}}updateZoneGlow(now);const t=moving?now/1000:0;
+function frameStep(now){if(paused||(!game.isPlaying()&&!previewMode)||!active||now-lastFrame<(renderer.isSoftware?100:light?32:16))return;adaptQuality(now-lastFrame,renderer.isSoftware?100:light?32:16);const dt=Math.min((now-lastFrame)/1000,.06);lastFrame=now;if(pureFx.length)updatePureFx(now);if(weatherFx.length)updateWeather(now);animateLotus();animateGifts();animateFxBoard(dt);animateForecast();if(auras.size)updateAuras(now);updateCrackles(now);if(moving)for(const g of creatures.values()){const h=g.userData.hop,m=g.userData.model;if(!h||!m)continue;const u=((now/1000+h.phase)%3.2)/.55;if(u<1){const lift=Math.sin(Math.PI*u);m.position.y=h.base+.24*lift;m.scale.set(1-.05*lift,1+.08*lift,1-.05*lift)}else if(u<1.25){const s=Math.sin(Math.PI*(u-1)/.25);m.position.y=h.base;m.scale.set(1+.07*s,1-.1*s,1+.07*s)}else{m.position.y=h.base;m.scale.set(1,1,1)}}updateZoneGlow(now);const t=moving?now/1000:0;
  if(frostRoad?.root.visible)frostRoad.update(t,light,moving);if(cityScene?.root.visible)cityScene.update(t,light,moving);if(coliScene?.root.visible)coliScene.update(t,light,moving);if(tavernScene?.root.visible)tavernScene.update(t,light,moving);if(caveScene?.root.visible)caveScene.update(t,light,moving);if(autumnScene?.root.visible)autumnScene.update(t,light,moving);if(fairyScene?.root.visible)fairyScene.update(t,light,moving);if(noelScene?.root.visible)noelScene.update(t,light,moving);
  if(forest.visible){wind.value=t;waterNormals.offset.set(-t*.032,t*.013);
  for(let i=0;i<wp.count;i++){const x=waterOrig[i*3],z=waterOrig[i*3+2];wp.setY(i,waterHeight(x,z,t))}wp.needsUpdate=true;if(!renderer.isSoftware)wg.computeVertexNormals();

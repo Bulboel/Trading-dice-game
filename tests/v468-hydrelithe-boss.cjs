@@ -17,5 +17,5 @@ assert.equal(run('boss.hp'),30-atk,'l’Hydrelithe perd la valeur d’attaque de
 run(`boss.hp=1;moved=0;cr=[{id:2,o:0,x:${X},y:${Y},mi:0,mn:'Test',em:'',born:-1,lv:1}];`);run(`mv(cr[0],${B.x},${B.y+3})`);
 assert.equal(run('boss'),null,'à zéro, l’Hydrelithe disparaît');assert.equal(run('over'),1,'l’achever fait gagner la partie');assert.equal(run('matchResult.winner'),0);
 const story=fs.readFileSync(path.join(__dirname,'../assets/story-data-v193.js'),'utf8');assert.ok(/"id":"c13p5".*?"boss":"hydrelithe"/.test(story),'chapitre XIII, partie 5 : duel avec boss');
-assert.ok(fs.readFileSync(path.join(__dirname,'../assets/clearing-v105.js'),'utf8').includes("hydrelithe:'hydrelithe-majeure'"),'modèle 3D de l’Hydrelithe majeure sur le plateau');
+assert.ok(fs.readFileSync(path.join(__dirname,'../assets/clearing-v105.js'),'utf8').includes("spawnFighter('hydrelithe-majeure',8.5)"),'modèle 3D de l’Hydrelithe majeure sur le plateau');
 console.log('PASS: Hydrelithe majeure de terre — boss 4 × 6, 30 PV, centré, frappée puis abattue comme le ver géant.');
