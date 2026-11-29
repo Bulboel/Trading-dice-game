@@ -142,6 +142,9 @@ parts.append({'id': 'c13p9', 'chapter': 13, 'title': 'Partie 9 : La prophétie d
     gb(HALL, JG, 'Pour en apprendre davantage, nous devons maintenant nous rendre à Vox, afin de parler à un parténios vieux de deux mille ans.', (E, 'happy'), (K, 'neutral')),
     gb(HALL, JG, 'Il reste beaucoup de zones d’ombre. Mais nous devons continuer d’avancer.', (G, 'proud'), (K, 'neutral'), (E, 'neutral'), (B, 'neutral'), (J, 'neutral')),
 ]})
+# v473 — parties regroupées par grands moments du récit (texte inchangé)
+import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
+parts = merge(parts, [['c13p1', 'c13p2'], ['c13p3', 'c13p4', 'c13p5'], ['c13p6', 'c13p7'], ['c13p8', 'c13p9']], {0: 'La terre gronde', 1: 'L’Hydrelithe majeure de terre', 2: 'La porte scellée', 3: 'La prophétie des cinq héritiers'})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 13), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

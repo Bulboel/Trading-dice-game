@@ -138,6 +138,9 @@ parts.append({'id': 'c12p9', 'chapter': 12, 'title': 'Partie 9 : La fin d’une 
     eb(COUNCIL, SO, 'Je suis prêt. Allons sauver Dassom.', (SO, 'neutral'), (G, 'proud'), (K, 'fight')),
     eb(COUNCIL, JE, 'Soryan nous a enfin rejoints. Une histoire s’est terminée ce soir, celle de Velmarys. La nôtre continue… et elle nous attend sur le front.', (E, 'fight'), (K, 'fight'), (B, 'fight'), (G, 'fight'), (J, 'fight')),
 ]})
+# v473 — parties regroupées par grands moments du récit (texte inchangé)
+import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
+parts = merge(parts, [['c12p1', 'c12p2', 'c12p3'], ['c12p4', 'c12p5'], ['c12p6', 'c12p7'], ['c12p8', 'c12p9']], {0: 'Yoris', 1: 'Les Hydrelithes fusionnés', 2: 'La prophétie', 3: 'La fin d’une histoire'})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 12), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))

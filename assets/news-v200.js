@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v472',title:'Chapitre XIV disponible',items:['Le début d’un nouveau chapitre de l’Histoire vous attend : la suite arrive bientôt !']},
+ {id:'v472',title:'Chapitre XIV disponible',items:['Le début d’un nouveau chapitre de l’Histoire vous attend : la suite arrive bientôt !','Les chapitres de l’Histoire sont regroupés en parties plus longues et plus fluides.']},
  {id:'v471',title:'Des adversaires plus fidèles à l’Histoire',items:['Dans l’Histoire, chaque adversaire joue désormais des dés qui lui ressemblent : ses alliés, ses créatures, ses éléments.','La jauge de vie des boss est rangée en haut à droite, avec leur portrait.']},
  {id:'v470',title:'Encore plus grand',items:['Le boss géant de l’Histoire prend encore plus de place sur le plateau.']},
  {id:'v469',title:'Un géant plus vivant',items:['Le boss géant de l’Histoire est animé et encore plus imposant sur le plateau.']},

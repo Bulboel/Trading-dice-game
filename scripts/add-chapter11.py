@@ -165,6 +165,9 @@ parts.append({'id': 'c11p9', 'chapter': 11, 'title': 'Partie 9 : La fusion des p
 for p in parts:
     for k in ('intro', 'victory', 'lose'):
         if k in p: p[k] = [b for b in p[k] if b]
+# v473 — parties regroupées par grands moments du récit (texte inchangé)
+import sys; sys.path.insert(0, 'scripts'); from story_merge import merge
+parts = merge(parts, [['c11p1', 'c11p2', 'c11p3'], ['c11p4', 'c11p5', 'c11p6'], ['c11p7', 'c11p8'], ['c11p9']], {0: 'Les sept lamies', 1: 'Le pardon d’Égide', 2: 'La porte d’Égide', 3: 'La fusion des parténios'})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 11), len(data))
 data[at:at] = parts
 open(P, 'w', encoding='utf-8').write(head + '\n' + PRE + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';' + ('\n' if rest.endswith('\n') else ''))
