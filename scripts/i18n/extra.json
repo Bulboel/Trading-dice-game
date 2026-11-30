@@ -1173,5 +1173,10 @@
  "Des moulins plus calmes": "Calmer windmills",
  "Sur le terrain du vent, les moulins tournent lentement et régulièrement, même après une longue partie.": "On the wind terrain, windmills now turn slowly and steadily, even after a long game.",
  "Les vents de Hacko apaisés": "The winds of Hacko calmed",
- "Les événements de terrain (tornades, éclairs…) attendent que chacun ait joué, même quand l’adversaire commence.": "Terrain events (tornadoes, lightning…) now wait until both players have played, even when the opponent starts."
+ "Les événements de terrain (tornades, éclairs…) attendent que chacun ait joué, même quand l’adversaire commence.": "Terrain events (tornadoes, lightning…) now wait until both players have played, even when the opponent starts.",
+ "Des duels plus lisibles": "Clearer duels",
+ "Sur le plateau, les dalles neutres prennent la couleur de votre camp au lieu du violet.": "On the board, neutral tiles now take your camp's colour instead of purple.",
+ "Avant un duel de l’Histoire, choisissez « ✨ Deck optimal pour ce duel » : il s’adapte au terrain et aux créatures de l’adversaire.": "Before a Story duel, pick “✨ Optimal deck for this duel”: it adapts to the terrain and to the opponent's creatures.",
+ "✨ Deck optimal pour ce duel": "✨ Optimal deck for this duel",
+ "« ✨ Deck optimal » s’adapte au terrain et aux créatures de l’adversaire.": "“✨ Optimal deck” adapts to the terrain and to the opponent's creatures."
 }
