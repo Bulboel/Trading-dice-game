@@ -1017,7 +1017,7 @@ function classEffect(nc,placed){const d=M[nc.mi];if(!d?.cls)return;
 function makePick(t){const free=()=>{const sp=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!blocked(x,y)&&!lotus.some(l=>l.x===x&&l.y===y))sp.push([x,y]);return sp};
  if(t==='foudre'){const cells=[];while(cells.length<2){const x=Math.floor(rnd()*W),y=Math.floor(rnd()*H);if(!cells.some(c=>c[0]===x&&c[1]===y))cells.push([x,y])}return{t,cells}}
  if(t==='eau'||t==='noel'){const sp=free();return sp.length?{t,cells:[sp[Math.floor(rnd()*sp.length)]]}:null}
- if(t==='vent'){const zoneRow=y=>inZone(0,y)||inZone(1,y);let from;if(cr.length&&rnd()<.5){const c=cr[Math.floor(rnd()*cr.length)];from=[c.x,c.y]}else{const sp=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!blocked(x,y)&&!zoneRow(y))sp.push([x,y]);if(!sp.length)return null;from=sp[Math.floor(rnd()*sp.length)]}return{t,cells:[from]}}
+ if(t==='vent'){const zoneRow=y=>inZone(0,y)||inZone(1,y);let from;const blowable=cr.filter(c=>!c.hero);/* v476 — l’avatar n’est jamais emporté par la tornade */if(blowable.length&&rnd()<.5){const c=blowable[Math.floor(rnd()*blowable.length)];from=[c.x,c.y]}else{const sp=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!blocked(x,y)&&!zoneRow(y))sp.push([x,y]);if(!sp.length)return null;from=sp[Math.floor(rnd()*sp.length)]}return{t,cells:[from]}}
  return null}
 function prepPick(){nextPick=forecastOn&&!ONLINE&&!over?makePick(TL[TER]):null}
 const takePick=t=>{const p=nextPick&&nextPick.t===t?nextPick:null;nextPick=null;return p};
@@ -1045,8 +1045,10 @@ function terrainEvent0(){lotus=lotus.filter(l=>l.until>turnNumber);{const n=wall
  // Elle fait tournoyer la créature, l'emporte AVEC sa dalle et la dépose ailleurs : jamais dans une zone de camp, jamais à moins
  // de 4 rangées de la zone qu'elle doit envahir, jamais plus d'une rangée gagnée vers elle, jamais au contact d'une autre créature.
  if(t==='vent'){const zoneRow=y=>inZone(0,y)||inZone(1,y);let from;const pk=takePick('vent');
-  if(pk&&(at(pk.cells[0][0],pk.cells[0][1])||b[pk.cells[0][1]]?.[pk.cells[0][0]]))from=pk.cells[0];else if(cr.length&&rnd()<.5){const c=cr[Math.floor(rnd()*cr.length)];from=[c.x,c.y]}else{const spots=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!blocked(x,y)&&!zoneRow(y))spots.push([x,y]);from=spots[Math.floor(rnd()*spots.length)]}
+  const blowable=cr.filter(c=>!c.hero);/* v476 — l’avatar n’est jamais emporté par la tornade (il restait parfois déplacé dès le premier tour) */
+  if(pk&&!at(pk.cells[0][0],pk.cells[0][1])?.hero&&(at(pk.cells[0][0],pk.cells[0][1])||b[pk.cells[0][1]]?.[pk.cells[0][0]]))from=pk.cells[0];else if(blowable.length&&rnd()<.5){const c=blowable[Math.floor(rnd()*blowable.length)];from=[c.x,c.y]}else{const spots=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(!blocked(x,y)&&!zoneRow(y))spots.push([x,y]);from=spots[Math.floor(rnd()*spots.length)]}
   const [x,y]=from,c=at(x,y),tile=b[y][x],name=c?(M[c.mi]?.cn||c.mn||'Une créature'):'';
+  if(c?.hero){recordEvent('Vent','Une petite tornade frôle '+(c.mn||'l’avatar')+' en '+squareName(x,y)+' sans pouvoir l’emporter.');try{window.dispatchEvent(new CustomEvent('hackenia:tornado',{detail:{from:[x,y],to:null,id:null}}))}catch{}return '🌪️ Une petite tornade frôle '+(c.mn||'l’avatar')+' sans pouvoir l’emporter. '}
   if(c&&c.o===0&&scarfLeft>0&&!ONLINE&&ai){scarfLeft--;recordEvent('Objet porté','Écharpe de Kayla : '+name+' résiste à la tornade et reste en '+squareName(x,y)+'.');try{window.dispatchEvent(new CustomEvent('hackenia:tornado',{detail:{from:[x,y],to:null,id:null}}))}catch{}return '🧣 L’écharpe de Kayla retient '+name+' : la tornade passe sans l’emporter. '}
   if(!c&&!tile){recordEvent('Vent','Une petite tornade traverse '+squareName(x,y)+' sans rien emporter.');try{window.dispatchEvent(new CustomEvent('hackenia:tornado',{detail:{from:[x,y],to:null,id:null}}))}catch{}return '🌪️ Une petite tornade traverse '+squareName(x,y)+' sans rien emporter. '}
   const safe=(X,Y)=>{if(!inb(X,Y)||blocked(X,Y)||zoneRow(Y)||at(X,Y)||(X===x&&Y===y)||Math.abs(X-x)+Math.abs(Y-y)<2)return false;
