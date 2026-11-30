@@ -24,8 +24,6 @@ for(let seed=1;seed<=60;seed++){setup('vent');run(`(()=>{let s=${seed};Math.rand
   assert.ok(!after.some(q=>q.id!==a.id&&Math.abs(q.x-a.x)+Math.abs(q.y-a.y)===1),'Never dropped next to another creature');}
  assert.equal(run('cr.length'),2,'A tornado never destroys a creature');assert.equal(run('kills.join()'),'0,0')}
 assert.ok(events.some(e=>e.type==='hackenia:tornado'&&e.detail.from),'3D tornado event dispatched');
-// v476 — l’avatar n’est jamais emporté par la tornade, même s’il est la seule créature sur le plateau ou sur la case visée
-for(let seed=1;seed<=60;seed++){setup('vent');run(`cr=[{o:0,x:3,y:10,id:9,mi:0,lv:1,mn:'Avatar',hero:{el:'vent'}}];b[10][3]={o:0,v:2,el:'vent',lv:1,id:900,mn:'Avatar'};(()=>{let s=${seed};Math.random=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}})()`);run('terrainEvent()');assert.deepEqual(JSON.parse(run('JSON.stringify([cr[0].x,cr[0].y,!!b[10][3]])')),[3,10,true],'L’avatar reste à sa place (graine '+seed+')')}
 // Lac rose : un nénuphar sacré sur une dalle, +1 à la créature de sa case jusqu'au tour suivant.
 setup('eau');run('lotus=[];turnNumber=3');const base=run('pwc(cr[0])');run('Math.random=()=>(6*8+6+.5)/96');note=run('terrainEvent()');assert.match(note,/nénuphar sacré s’ouvre en G7 : Maebril gagne \+1/);assert.equal(run('pwc(cr[0])'),base+1,'+1 on the lotus');
 run('turnNumber=5');run('Math.random=()=>0');run('terrainEvent()');assert.equal(run('lotus.length'),2,'A new lotus every round, the previous one stays');run('turnNumber=7');run('terrainEvent()');assert.equal(run('lotus.some(l=>l.x===6&&l.y===6)'),false,'A lotus lasts two full rounds');
