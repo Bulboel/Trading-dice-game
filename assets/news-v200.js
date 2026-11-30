@@ -3,11 +3,11 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v476',title:'Des duels plus lisibles',items:['Sur le plateau, les dalles neutres prennent la couleur de votre camp au lieu du violet.','Avant un duel de l’Histoire, choisissez « ✨ Deck optimal pour ce duel » : il s’adapte au terrain et aux créatures de l’adversaire.']},
  {id:'v475',title:'Les vents de Hacko apaisés',items:['Sur le terrain du vent, les moulins tournent lentement et régulièrement, même après une longue partie.','Les événements de terrain (tornades, éclairs…) attendent que chacun ait joué, même quand l’adversaire commence.']},
  {id:'v474',title:'Histoire retouchée',items:['Les chapitres de l’Histoire retrouvent au moins huit parties chacun.','Quelques retouches de continuité dans les illustrations et les cartes.']},
  {id:'v473',title:'Accès plus rapide',items:['Si vous avez déjà une partie, le jeu s’ouvre directement sur le menu principal. Pour revenir à l’écran de démarrage : Options, puis « Déconnexion ».','Sur téléphone, les onglets des chapitres de l’Histoire défilent et restent dans l’ordre.']},
  {id:'v472',title:'Chapitre XIV disponible',items:['Le début d’un nouveau chapitre de l’Histoire vous attend : la suite arrive bientôt !','Les chapitres de l’Histoire sont regroupés en parties plus longues et plus fluides.']},
- {id:'v471',title:'Des adversaires plus fidèles à l’Histoire',items:['Dans l’Histoire, chaque adversaire joue désormais des dés qui lui ressemblent : ses alliés, ses créatures, ses éléments.','La jauge de vie des boss est rangée en haut à droite, avec leur portrait.']},
  {id:'v448',title:'Merci à nos testeurs ! 🎁',items:['Merci à toutes et à tous pour vos retours : ils font avancer Hackénia chaque jour.','Pour profiter pleinement de votre première expérience, le Pack Sage vous est offert (bague de sage, boubourses par 100, recyclage automatique, 1 000 Bubulles, sans publicité) : il est ajouté à votre compte par l’équipe dans les prochains jours.','Nous sommes désolés pour les problèmes de fluidité : le jeu a été profondément optimisé, et le mode fluide (Options › Affichage) est activé d’office sur téléphone.']}
 ];
 const latest=NEWS[0].id;

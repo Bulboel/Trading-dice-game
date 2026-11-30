@@ -1,25 +1,25 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v475';
-import { createEmberlands } from './ember-v239.js?v=20270102-v475';
-import { attachHeroParts } from './hero-parts.js?v=20270102-v475';
-import { applyLook } from './variant-look.js?v=20270102-v475';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v475';
-import { autoBake } from './bake-static.js?v=20270102-v475';
-import { createLake } from './lake-v241.js?v=20270102-v475';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v475';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v475';
-import { createWoodland } from './woodland-v238.js?v=20270102-v475';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v475';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v475';
-import { createCity } from './city-v246.js?v=20270102-v475';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v475';
-import { createTavern } from './tavern-v369.js?v=20270102-v475';
-import { createCave } from './cave-v246.js?v=20270102-v475';
-import { createAutumn } from './autumn-v253.js?v=20270102-v475';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v475';
-import { createNoel } from './noel-v253.js?v=20270102-v475';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v475';
+import { orientBoardModel } from './model-facing.js?v=20270102-v476';
+import { createEmberlands } from './ember-v239.js?v=20270102-v476';
+import { attachHeroParts } from './hero-parts.js?v=20270102-v476';
+import { applyLook } from './variant-look.js?v=20270102-v476';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v476';
+import { autoBake } from './bake-static.js?v=20270102-v476';
+import { createLake } from './lake-v241.js?v=20270102-v476';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v476';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v476';
+import { createWoodland } from './woodland-v238.js?v=20270102-v476';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v476';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v476';
+import { createCity } from './city-v246.js?v=20270102-v476';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v476';
+import { createTavern } from './tavern-v369.js?v=20270102-v476';
+import { createCave } from './cave-v246.js?v=20270102-v476';
+import { createAutumn } from './autumn-v253.js?v=20270102-v476';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v476';
+import { createNoel } from './noel-v253.js?v=20270102-v476';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v476';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -309,15 +309,15 @@ function elementGlyph(ctx,el,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s/24
  else{for(let k=0;k<4;k++){ctx.rotate(Math.PI/2);ctx.moveTo(0,-11);ctx.lineTo(3,-3);ctx.lineTo(0,0)}ctx.fill()}
  ctx.restore()}
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-function label(value,element,bonus=0,camp=-1){const campHex=camp<0?'':(camp?orange:green).color.getHexString(),key=(camp<0?'p':'c'+campHex)+':'+value+':'+element+':'+bonus;if(textures.has(key))return textures.get(key);
- const S=256,c=document.createElement('canvas');c.width=c.height=S;const ctx=c.getContext('2d'),multi=element==='multi',ec=multi?'#e9d4ff':(game.elementColors[element]||'#e8d7a8');
+function label(value,element,bonus=0,camp=-1){const campHex=camp<0?'':(camp?orange:green).color.getHexString(),campUi=camp<0?'':(getComputedStyle(document.documentElement).getPropertyValue('--camp'+camp+'-ui').trim()||''),key=(camp<0?'p':'c'+campHex+campUi)+':'+value+':'+element+':'+bonus;if(textures.has(key))return textures.get(key);
+ const S=256,c=document.createElement('canvas');c.width=c.height=S;const ctx=c.getContext('2d'),multi=element==='multi',neutral=multi||!element,campTint=neutral&&campUi?campUi:'',/* v476 — dalle neutre (sans élément ou multi) : cadre et pastille dans la couleur du camp du joueur au lieu du violet ; aperçu neutre en doré */ec=campTint?'#'+new THREE.Color(campTint).lerp(new THREE.Color('#ffffff'),.35).getHexString():neutral?'#e8d7a8':(game.elementColors[element]||'#e8d7a8');
  if(camp>=0){const base=new THREE.Color('#'+campHex),light='#'+base.clone().lerp(new THREE.Color('#fff7e0'),.28).getHexString(),dark='#'+base.clone().multiplyScalar(.55).getHexString(),grd=ctx.createLinearGradient(0,0,S,S);grd.addColorStop(0,light);grd.addColorStop(.55,'#'+campHex);grd.addColorStop(1,dark);
   roundRect(ctx,4,4,S-8,S-8,34);ctx.fillStyle=grd;ctx.fill();ctx.save();ctx.clip();let seed=value*97+(element||'x').length*13+1;for(let k=0;k<160;k++){seed=(seed*16807)%2147483647;const px=seed%S;seed=(seed*16807)%2147483647;const py=seed%S;ctx.fillStyle=k%2?'#ffffff10':'#00000014';ctx.fillRect(px,py,3,3)}ctx.restore();
   ctx.lineWidth=4;ctx.strokeStyle='#ffffff40';roundRect(ctx,6,6,S-12,S-12,32);ctx.stroke()}
- ctx.save();ctx.lineWidth=camp<0?9:11;ctx.shadowColor=ec;ctx.shadowBlur=16;let frame=ec;if(multi){frame=ctx.createLinearGradient(0,0,S,S);['#ff6b8b','#ffd36b','#7af0b5','#6fc8ff','#c79bff'].forEach((col,k)=>frame.addColorStop(k/4,col))}ctx.strokeStyle=frame;roundRect(ctx,22,22,S-44,S-44,24);ctx.stroke();ctx.restore();
+ ctx.save();ctx.lineWidth=camp<0?9:11;ctx.shadowColor=ec;ctx.shadowBlur=16;let frame=ec;if(multi&&!campTint){frame=ctx.createLinearGradient(0,0,S,S);['#ff6b8b','#ffd36b','#7af0b5','#6fc8ff','#c79bff'].forEach((col,k)=>frame.addColorStop(k/4,col))}ctx.strokeStyle=frame;roundRect(ctx,22,22,S-44,S-44,24);ctx.stroke();ctx.restore();
  const mx=S/2+8,my=S/2+10,md=ctx.createRadialGradient(mx-16,my-20,6,mx,my,80);md.addColorStop(0,'#3a2f22');md.addColorStop(1,'#0f0b07');ctx.beginPath();ctx.arc(mx,my,74,0,Math.PI*2);ctx.fillStyle=md;ctx.globalAlpha=camp<0?.82:.92;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=6;ctx.strokeStyle='#e9cf8a';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='#7a5a24';ctx.beginPath();ctx.arc(mx,my,66,0,Math.PI*2);ctx.stroke();
  ctx.font='bold 116px Georgia, serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=9;ctx.strokeStyle='#120c06';ctx.strokeText(value,mx,my+7);ctx.fillStyle='#fff4d3';ctx.fillText(value,mx,my+7);
- if(element||camp>=0){ctx.beginPath();ctx.arc(56,56,40,0,Math.PI*2);ctx.fillStyle=multi?'#7b5cc4':ec;ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff6dc';ctx.stroke();elementGlyph(ctx,multi?'':element,56,56,46)}
+ if(element||camp>=0){ctx.beginPath();ctx.arc(56,56,40,0,Math.PI*2);ctx.fillStyle=campTint||ec;ctx.fill();ctx.lineWidth=6;ctx.strokeStyle='#fff6dc';ctx.stroke();elementGlyph(ctx,multi?'':element,56,56,46)}
  if(bonus){roundRect(ctx,S-122,S-84,108,70,35);ctx.fillStyle='#f6d36b';ctx.shadowColor='#ffd76a';ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;ctx.lineWidth=6;ctx.strokeStyle='#6b4a12';ctx.stroke();ctx.font='bold 50px system-ui, sans-serif';ctx.fillStyle='#3a2606';ctx.fillText('+'+bonus,S-68,S-47)}
  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;/* v436 — décalage de profondeur : l’étiquette ne « grésille » plus contre le dessus de la dalle (z-fighting, surtout sur téléphone) */const material=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});textures.set(key,material);return material}
 
