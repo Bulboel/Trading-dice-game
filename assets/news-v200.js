@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v475',title:'Les vents de Hacko apaisés',items:['Sur le terrain du vent, les moulins tournent lentement et régulièrement, même après une longue partie.','Les tornades n’emportent plus votre avatar.']},
+ {id:'v475',title:'Les vents de Hacko apaisés',items:['Sur le terrain du vent, les moulins tournent lentement et régulièrement, même après une longue partie.','Les événements de terrain (tornades, éclairs…) attendent que chacun ait joué, même quand l’adversaire commence.']},
  {id:'v474',title:'Histoire retouchée',items:['Les chapitres de l’Histoire retrouvent au moins huit parties chacun.','Quelques retouches de continuité dans les illustrations et les cartes.']},
  {id:'v473',title:'Accès plus rapide',items:['Si vous avez déjà une partie, le jeu s’ouvre directement sur le menu principal. Pour revenir à l’écran de démarrage : Options, puis « Déconnexion ».','Sur téléphone, les onglets des chapitres de l’Histoire défilent et restent dans l’ordre.']},
  {id:'v472',title:'Chapitre XIV disponible',items:['Le début d’un nouveau chapitre de l’Histoire vous attend : la suite arrive bientôt !','Les chapitres de l’Histoire sont regroupés en parties plus longues et plus fluides.']},

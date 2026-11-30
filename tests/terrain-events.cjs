@@ -32,5 +32,9 @@ run('turnNumber=5');run('Math.random=()=>0');run('terrainEvent()');assert.equal(
 assert.equal(run('pwc(cr[1])'),run('pwc(cr[1],cr[1].x,cr[1].y)'));
 // Pas d'événement dans le tutoriel ni sur les autres terrains ; uniquement quand le premier joueur reprend la main.
 setup('foudre');run("rewardMode='tutorial'");assert.equal(run('terrainEvent()'),'');setup('terre');assert.equal(run('terrainEvent()'),'');
-assert.ok(html.includes("const terrainNote=cur===0?terrainEvent():''"),'Triggered once per full round');
+assert.ok(html.includes("const terrainNote=cur===roundLead?terrainEvent():''")&&html.includes('if(turnNumber===1)roundLead=cur;'),'Triggered once per full round, counted from the player who started (v476)');
+// v476 — l’adversaire commence : pas d’événement de terrain après son seul premier coup, seulement quand la main lui revient
+{setup('vent');run(`turnNumber=1;cur=1;turnSeat=1;over=0;pl=[{h:[0,1,2,3,4],q:[],s:0},{h:[0,1,2,3,4],q:[],s:0}];window.__te=0;const te=terrainEvent;terrainEvent=()=>{window.__te++;return te()};render=()=>{};`);
+ run('try{fin(true)}catch(e){}');assert.equal(run('window.__te'),0,'Opponent started: no tornado before the player has played');
+ run('try{fin(true)}catch(e){}');assert.equal(run('window.__te'),1,'One tornado once both have played')}
 console.log('PASS: lightning strikes 2 distinct cells and destroys tile + creature without a kill; a tornado carries a creature with its tile, never into a camp zone, never within 4 rows of its goal, never next to another creature; a sacred lotus every round, +1 for two rounds, on the pink lake; none in tutorial or other terrains.');
