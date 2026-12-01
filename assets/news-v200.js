@@ -3,11 +3,11 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v481',title:'Précédemment…',items:['Au début de chaque chapitre de l’Histoire, un court rappel de ce qui s’est passé avant.']},
  {id:'v480',title:'Synergies et dés divins',items:['13 nouvelles synergies entre personnages liés : retrouvez-les sur les fiches des dés.','Exemples : Rhydra et Naïa, Garor et Ébérien, Makala et Nekram, Krak et Krek, Jhimm et Lumérion.','Les dés divins gagnent +1 sur chaque dalle : ce sont désormais les plus puissants du jeu.','En ligne, côté orange : les schémas des dés de la main ont la même orientation que sur le plateau.']},
  {id:'v479',title:'Récompenses de l’Histoire',items:['Chaque partie de l’Histoire terminée rapporte 30 Bubulles, et un chapitre complet 50 Bubulles de plus.','Deux nouveaux dés en papier rejoignent la collection : Garor et Rhydra.','Le bandeau des parties en ligne passe sous le plateau, et les éléments des fiches de collection ne sont plus coupés sur téléphone.','En ligne : déplacez une créature après la pose de votre dé, et armez vous-même votre Blocage.','Équilibrage : les dés divins se posent désormais sur 4+ (2 dés), comme les légendaires. Canours et Ver géant se lancent à 4+ comme les autres rares.']},
  {id:'v478',title:'Nouveaux décors',items:['De nouvelles illustrations accompagnent la fin du chapitre XIV de l’Histoire.','Le chapitre XIV a sa propre carte de la région.']},
  {id:'v477',title:'Chapitre XIV disponible',items:['Le chapitre XIV de l’Histoire est complet : neuf nouvelles parties vous attendent.']},
- {id:'v476',title:'Des duels plus lisibles',items:['Sur le plateau, les dalles neutres prennent la couleur de votre camp au lieu du violet.','Avant un duel de l’Histoire, choisissez « ✨ Deck optimal pour ce duel » : il s’adapte au terrain et aux créatures de l’adversaire.']},
  {id:'v448',title:'Merci à nos testeurs ! 🎁',items:['Merci à toutes et à tous pour vos retours : ils font avancer Hackénia chaque jour.','Pour profiter pleinement de votre première expérience, le Pack Sage vous est offert (bague de sage, boubourses par 100, recyclage automatique, 1 000 Bubulles, sans publicité) : il est ajouté à votre compte par l’équipe dans les prochains jours.','Nous sommes désolés pour les problèmes de fluidité : le jeu a été profondément optimisé, et le mode fluide (Options › Affichage) est activé d’office sur téléphone.']}
 ];
 const latest=NEWS[0].id;

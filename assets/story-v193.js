@@ -68,10 +68,14 @@ function chooseDeck(go,part){const decks=P()?.legalDecks?.()||[],du=part?.duel,o
  dlg.innerHTML=`<h3 id="story-deck-title">Avec quel deck ?</h3><p>Choisissez le deck de ce duel.${opt?'<br><small>« ✨ Deck optimal » s’adapte au terrain et aux créatures de l’adversaire.</small>':''}</p><select aria-label="Deck">${opt?`<option value="__optimal">✨ Deck optimal pour ce duel</option>`:''}${decks.map(d=>`<option value="${esc(d.id)}" ${d.id===cur?'selected':''}>${esc(d.name)}</option>`).join('')}</select><p class="sd-list"></p><div class="sd-actions"><button type="button" data-sd="cancel">Retour</button><button type="button" class="sd-go" data-sd="go">Lancer le duel</button></div>`;
  const sel=dlg.querySelector('select'),list=dlg.querySelector('.sd-list'),show=()=>{const d=sel.value==='__optimal'?{dice:opt}:decks.find(x=>x.id===sel.value);list.textContent=d?names(d):''};sel.onchange=show;show();
  dlg.addEventListener('click',e=>{const a=e.target.closest('[data-sd]')?.dataset.sd;if(a==='go'){const o=sel.value==='__optimal';if(!o)P().setPreferredDeck?.(sel.value);dlg.close();go(o?opt:null)}else if(a==='cancel'){dlg.close();P()?.open('story')}});dlg.addEventListener('cancel',()=>{P()?.open('story')});dlg.addEventListener('close',()=>dlg.remove());document.body.append(dlg);dlg.showModal()}
-function start(id){const part=PARTS.find(p=>p.id===id);if(!part||!unlocked(id))return;
+/* v481 — « Précédemment… » : rappel du chapitre précédent au début de la première partie d'un chapitre (voix off, quelques répliques) */
+function recapFor(part){const ch=part.chapter||1,R=(window.HACKENIA_RECAPS||{})[ch];if(!R||ch<2||part.optional)return[];const first=PARTS.find(p=>(p.chapter||1)===ch&&!p.optional);if(!first||first.id!==part.id)return[];
+ const prev=CHAPTERS[ch-1]||{},img=prev.img||'assets/story/dassom-ville.webp',bg='linear-gradient(rgba(10, 8, 24, 0.55), rgba(4, 4, 12, 0.78)), url("'+img+'")';
+ return R.map(t=>({s:'Précédemment…',t,l:'Chapitre '+(prev.n||ch-1)+(prev.t?' · '+prev.t:''),c:['narration','recap'],bg,cast:[]}))}
+function start(id){const part=PARTS.find(p=>p.id===id);if(!part||!unlocked(id))return;const recap=recapFor(part);
  const afterIntro=()=>part.duel?chooseDeck(x=>duel(part,x),part):complete(part.id)||P()?.open('story');
  /* v379 — duel déjà tenté (ou partie déjà finie) : un bouton permet de passer directement au duel */const tried=part.duel&&(prog().done[part.id]||triedSet().has(part.id));
- play(part.intro,afterIntro,go=>{if(go==='duel')chooseDeck(x=>duel(part,x),part);else play(part.silence||[],()=>{complete(part.id);P()?.open('story')})},tried?()=>chooseDeck(x=>duel(part,x),part):null);}
+ play(recap.concat(part.intro),afterIntro,go=>{if(go==='duel')chooseDeck(x=>duel(part,x),part);else play(part.silence||[],()=>{complete(part.id);P()?.open('story')})},tried?()=>chooseDeck(x=>duel(part,x),part):null);}
 function triedSet(){try{return new Set(JSON.parse(localStorage.getItem('hackenia-story-tried')||'[]'))}catch{return new Set()}}
 function markTried(id){try{const t=triedSet();t.add(id);localStorage.setItem('hackenia-story-tried',JSON.stringify([...t]))}catch{}}
 function duel(part,dice){const d=part.duel,deck=dice?{dice}:P()?.preferredDeck();pending={id:part.id};window.__hkDuelOwner='story';markTried(part.id);document.body.classList.remove('portal-open');location.hash='partie';
