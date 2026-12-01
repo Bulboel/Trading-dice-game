@@ -125,8 +125,8 @@ parts.append({'id': 'c9p7', 'chapter': 9, 'title': 'Partie 7 : La taverne de For
 ]})
 parts.append({'id': 'c9p8', 'chapter': 9, 'title': 'Partie 8 : Ce que veut Velmarys', 'intro': [
     beat(NIGHT, JOURNAL, 'Avant la nuit, Velmarys m’a prise à part.', (V, 'neutral'), (K, 'neutral')),
-    beat(NIGHT, V, 'Yoris est ici, Kala. Je veux le tuer. Il le mérite, et tu le sais.', (V, 'angry'), (K, 'sad')),
-    beat(NIGHT, JOURNAL, 'Je comprends sa colère. Je la ressens aussi. Moi aussi, j’ai envie de me venger.', (K, 'angry'), (V, 'angry')),
+    beat(NIGHT, V, 'Yoris est ici, Kala. Je veux le tuer. Il le mérite, et tu le sais.', (V, 'neutral'), (K, 'sad')),
+    beat(NIGHT, JOURNAL, 'Je comprends sa colère. Je la ressens aussi. Moi aussi, j’ai envie de me venger.', (K, 'angry'), (V, 'neutral')),
     beat(NIGHT, K, 'Pas maintenant, Velmarys. Il y a des priorités. On le fera… mais pas en mettant les autres en danger.', (K, 'neutral'), (V, 'sad')),
     beat(NIGHT, JOURNAL, 'Il n’a rien répondu. Ce soir, Forfalla dort sous la garde de Lunargent… et nous, nous attendons demain.', art='assets/story/night-kala-courage.webp'),
 ]})
