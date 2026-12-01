@@ -1,6 +1,6 @@
 # Liste des dés d’Hackénia
 
-_Générée par `node scripts/list-dice.cjs` — 158 dés de collection, 120 versions Crépitantes, 57 dés réservés à l’Histoire._
+_Générée par `node scripts/list-dice.cjs` — 159 dés de collection, 120 versions Crépitantes, 57 dés réservés à l’Histoire._
 
 ## Résumé
 
@@ -8,13 +8,13 @@ _Générée par `node scripts/list-dice.cjs` — 158 dés de collection, 120 ver
 |---|---|---|---|---|---|---|---|---|---|
 | Commun | 41 | 6 | 7 | 5 | 7 | 6 | 7 | 2 | 1 |
 | Peu commun | 38 | 6 | 4 | 6 | 7 | 6 | 7 | 1 | 1 |
-| Rare | 39 | 6 | 6 | 5 | 5 | 5 | 3 | 4 | 5 |
+| Rare | 40 | 6 | 6 | 5 | 6 | 5 | 3 | 4 | 5 |
 | Légendaire | 23 | 4 | 3 | 3 | 2 | 3 | 4 | 1 | 3 |
 | Divin | 11 | 1 | 2 | 0 | 2 | 1 | 1 | 0 | 4 |
 | Énergie | 6 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 |
-| **Total** | **158** | 24 | 23 | 20 | 24 | 22 | 23 | 8 | 14 |
+| **Total** | **159** | 24 | 23 | 20 | 25 | 22 | 23 | 8 | 14 |
 
-Dés en papier : 46 · dés à effet spécial : 1 · Crépitants : 120 (même force que leur dé de base).
+Dés en papier : 47 · dés à effet spécial : 1 · Crépitants : 120 (même force que leur dé de base).
 
 ## Commun (41)
 
@@ -105,7 +105,7 @@ Dés en papier : 46 · dés à effet spécial : 1 · Crépitants : 120 (même fo
 | 50 | Sentier de vent | Vent | 2 | sans lancer | 2 (3 2) | élémentaire (dalles seules) |
 | 7 | Statue de Gliska | Vent | 2 | 1 × 3+ | 4 (1 2 3 4) |  |
 
-## Rare (39)
+## Rare (40)
 
 | N° interne | Dé | Élément | Niv. | Lancer | Dalles (valeurs) | Type |
 |---|---|---|---|---|---|---|
@@ -141,6 +141,7 @@ Dés en papier : 46 · dés à effet spécial : 1 · Crépitants : 120 (même fo
 | 14 | Grimgors d’argent | Terre | 3 | 1 × 4+ | 5 (2 3 4 5 6) |  |
 | 37 | Kala | Terre | 2 | 1 × 4+ | 5 (4 2 3 5 6) |  |
 | 301 | Kala de papier | Terre | 2 | 1 × 4+ | 5 (2 4 6 5 3) | papier |
+| 335 | Noldrik | Terre | 2 | 1 × 4+ | 5 (6 5 4 3 2) | papier |
 | 294 | Ogre des collines noires | Terre | 2 | 1 × 4+ | 5 (4 2 3 5 6) |  |
 | 39 | Jhimm | Vent | 2 | 1 × 4+ | 5 (4 2 3 5 6) |  |
 | 302 | Jhimm de papier | Vent | 2 | 1 × 4+ | 5 (4 2 3 5 6) | papier |
