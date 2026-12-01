@@ -1421,6 +1421,19 @@
         "win": "story/emo/rhydra-1.webp"
       },
       "paper": true
+    },
+    "noldrik": {
+      "nom": "Noldrik",
+      "boardHeight": 1.0,
+      "sprite": {
+        "idle": "story/emo/noldrik-2.webp",
+        "walk": "story/emo/noldrik-2.webp",
+        "attack": "story/emo/noldrik-3.webp",
+        "hit": "story/emo/noldrik-6.webp",
+        "ko": "story/emo/noldrik-7.webp",
+        "win": "story/emo/noldrik-1.webp"
+      },
+      "paper": true
     }
   },
   "terrains": {

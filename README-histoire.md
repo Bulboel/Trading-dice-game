@@ -35,6 +35,7 @@ Sofia (Sophia), Hacko (Ako), Nahakins (Nahakim), Rhydra (Terra, Tera), Naïa (Na
   il redevient blond dès le retour à Dassom.
 - Utiliser les illustrations existantes (dépôt et cartes de la Triade) avant d'en demander de nouvelles.
 - Maebril, dans les chapitres récents, sort du médaillon du colibri.
+- Noldrik : le maître de Jhimm (arbalétrier). Humeur « ivre » disponible pour Jhimm et Noldrik (`mm: "drunk"`), les autres personnages retombent sur leur pose joyeuse.
 
 ## Annonces et dés
 - Les annonces ne racontent jamais l'Histoire : « Chapitre N disponible », sans détail.
