@@ -4,6 +4,7 @@ FULL : le reste du contenu lourd (modèles 3D, animations, grands portraits, ima
 À relancer après chaque mise à jour : python3 scripts/build-offline.py"""
 import hashlib,json,os,re,pathlib
 ROOT=pathlib.Path(__file__).resolve().parents[1];os.chdir(ROOT)
+import subprocess,sys;subprocess.run([sys.executable,'scripts/build-story-min.py'],check=True)  # v480 — données de l'Histoire compactes (assets/story-data.min.js)
 html=open('index.html',encoding='utf8').read()
 EXT=r'(?:js|css|json|webp|png|svg|jpg|mp3)'
 refs=set(re.findall(r'''(?:src|href)=["'](assets/[^"'#\s]+)["']''',html))
@@ -25,7 +26,7 @@ shell=list(dict.fromkeys(shell))
 # v405 — démarrage léger : ce qui ne sert pas tout de suite (images de l'Histoire et du Panthéon,
 # musiques) n'est plus téléchargé au premier lancement. Ces fichiers sont chargés puis gardés sur l'appareil à la première
 # utilisation, et restent dans « Télécharger tout le jeu » (FULL) pour le mode hors ligne.
-LATER=re.compile(r'^assets/(story/|pantheon/|audio/|Musique%20|Musique )')
+LATER=re.compile(r'^assets/(story/|pantheon/|audio/|Musique%20|Musique |characters/[^/]+-512\.webp$)')  # v480 — grands portraits (18 Mo) : à la demande, les miniatures -128 restent au démarrage
 later=[u for u in shell if LATER.search(u.split('?')[0])]
 shell=[u for u in shell if u not in later]
 full=[]
