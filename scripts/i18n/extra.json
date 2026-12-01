@@ -1203,5 +1203,7 @@
  "🛡 Blocage rangé.": "🛡 Block disarmed.",
  "🛡 L’adversaire arme son Blocage.": "🛡 The opponent arms their Block.",
  "🛡 L’adversaire range son Blocage.": "🛡 The opponent disarms their Block.",
- "🛡 Blocage : arme-le ou range-le pendant ton tour.": "🛡 Block: arm or disarm it during your turn."
+ "🛡 Blocage : arme-le ou range-le pendant ton tour.": "🛡 Block: arm or disarm it during your turn.",
+ "Si tous vos dés montrent la même face, l’invocation réussit toujours, même sous le résultat demandé ! Le résultat demandé est indiqué sur chaque dé : 2+ commun, 3+ peu commun, 4+ rare, et 4+ sur 2 dés pour les légendaires et les divins.": "If all your dice show the same face, the summon always succeeds, even below the required result! The required result is shown on each die: 2+ common, 3+ uncommon, 4+ rare, and 4+ on 2 dice for legendaries and divines.",
+ "Équilibrage : les dés divins se posent désormais sur 4+ (2 dés), comme les légendaires. Canours et Ver géant se lancent à 4+ comme les autres rares.": "Balance: divine dice now need 4+ (2 dice), like legendaries. Canours and Giant worm now roll 4+ like other rares."
 }

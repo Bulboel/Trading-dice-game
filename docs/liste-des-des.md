@@ -134,9 +134,9 @@ Dés en papier : 46 · dés à effet spécial : 1 · Crépitants : 120 (même fo
 | 105 | Grande araignée blanche | Multi-élément | 3 | 1 × 4+ | 5 (3 4 3 5 3) |  |
 | 108 | Jordan | Multi-élément | 2 | 1 × 4+ | 4 (3 5 4 4) | effet |
 | 104 | Araignée blanche | Sans élément | 2 | 1 × 4+ | 5 (3 6 3 5 3) |  |
-| 263 | Canours | Sans élément | 2 | 1 × 3+ | 5 (6 3 5 3 3) |  |
+| 263 | Canours | Sans élément | 2 | 1 × 4+ | 5 (6 3 5 3 3) |  |
 | 42 | Messire Balai | Sans élément | 2 | 1 × 4+ | 5 (4 2 3 5 6) |  |
-| 264 | Ver géant | Sans élément | 2 | 1 × 3+ | 5 (3 4 6 4 3) |  |
+| 264 | Ver géant | Sans élément | 2 | 1 × 4+ | 5 (3 4 6 4 3) |  |
 | 295 | Golem de pierre | Terre | 2 | 1 × 4+ | 5 (3 4 6 4 3) | papier |
 | 14 | Grimgors d’argent | Terre | 3 | 1 × 4+ | 5 (2 3 4 5 6) |  |
 | 37 | Kala | Terre | 2 | 1 × 4+ | 5 (4 2 3 5 6) |  |
@@ -181,17 +181,17 @@ Dés en papier : 46 · dés à effet spécial : 1 · Crépitants : 120 (même fo
 
 | N° interne | Dé | Élément | Niv. | Lancer | Dalles (valeurs) | Type |
 |---|---|---|---|---|---|---|
-| 34 | La fée Pachié | Eau | 6 | 2 × 5+ | 6 (5 5 5 5 6 6) |  |
-| 86 | Zackarie l’Abyssale | Eau | 6 | 2 × 5+ | 6 (4 5 6 6 6 5) |  |
-| 126 | Trio de la Brume | Eau + Glace + Vent | 6 | 2 × 5+ | 6 (5 5 5 5 4 6) |  |
-| 35 | Soryan, phénix | Feu | 6 | 2 × 5+ | 6 (4 4 6 6 6 6) |  |
-| 127 | Trio du Brasier | Feu + Terre + Foudre | 6 | 2 × 5+ | 6 (5 5 5 5 4 6) |  |
-| 30 | Caleizis | Foudre | 6 | 2 × 5+ | 6 (4 5 5 6 6 6) |  |
-| 113 | Floréa | Multi-élément | 6 | 2 × 5+ | 6 (4 5 6 5 5 5) |  |
-| 33 | Lumérion | Multi-élément | 6 | 2 × 5+ | 6 (4 5 6 5 5 5) |  |
-| 32 | Hilam, titan de jade | Terre | 6 | 2 × 5+ | 6 (4 4 6 6 6 6) |  |
-| 90 | Hydrelithe majeure de terre | Terre | 6 | 2 × 5+ | 6 (6 5 6 5 6 4) |  |
-| 31 | Kayla céleste | Vent | 6 | 2 × 5+ | 6 (5 5 5 5 6 6) |  |
+| 34 | La fée Pachié | Eau | 6 | 2 × 4+ | 6 (5 5 5 5 6 6) |  |
+| 86 | Zackarie l’Abyssale | Eau | 6 | 2 × 4+ | 6 (4 5 6 6 6 5) |  |
+| 126 | Trio de la Brume | Eau + Glace + Vent | 6 | 2 × 4+ | 6 (5 5 5 5 4 6) |  |
+| 35 | Soryan, phénix | Feu | 6 | 2 × 4+ | 6 (4 4 6 6 6 6) |  |
+| 127 | Trio du Brasier | Feu + Terre + Foudre | 6 | 2 × 4+ | 6 (5 5 5 5 4 6) |  |
+| 30 | Caleizis | Foudre | 6 | 2 × 4+ | 6 (4 5 5 6 6 6) |  |
+| 113 | Floréa | Multi-élément | 6 | 2 × 4+ | 6 (4 5 6 5 5 5) |  |
+| 33 | Lumérion | Multi-élément | 6 | 2 × 4+ | 6 (4 5 6 5 5 5) |  |
+| 32 | Hilam, titan de jade | Terre | 6 | 2 × 4+ | 6 (4 4 6 6 6 6) |  |
+| 90 | Hydrelithe majeure de terre | Terre | 6 | 2 × 4+ | 6 (6 5 6 5 6 4) |  |
+| 31 | Kayla céleste | Vent | 6 | 2 × 4+ | 6 (5 5 5 5 6 6) |  |
 
 ## Énergie (6)
 
