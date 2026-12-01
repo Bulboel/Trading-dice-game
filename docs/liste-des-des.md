@@ -181,17 +181,17 @@ Dés en papier : 46 · dés à effet spécial : 1 · Crépitants : 120 (même fo
 
 | N° interne | Dé | Élément | Niv. | Lancer | Dalles (valeurs) | Type |
 |---|---|---|---|---|---|---|
-| 34 | La fée Pachié | Eau | 6 | 2 × 4+ | 6 (5 5 5 5 6 6) |  |
-| 86 | Zackarie l’Abyssale | Eau | 6 | 2 × 4+ | 6 (4 5 6 6 6 5) |  |
-| 126 | Trio de la Brume | Eau + Glace + Vent | 6 | 2 × 4+ | 6 (5 5 5 5 4 6) |  |
-| 35 | Soryan, phénix | Feu | 6 | 2 × 4+ | 6 (4 4 6 6 6 6) |  |
-| 127 | Trio du Brasier | Feu + Terre + Foudre | 6 | 2 × 4+ | 6 (5 5 5 5 4 6) |  |
-| 30 | Caleizis | Foudre | 6 | 2 × 4+ | 6 (4 5 5 6 6 6) |  |
-| 113 | Floréa | Multi-élément | 6 | 2 × 4+ | 6 (4 5 6 5 5 5) |  |
-| 33 | Lumérion | Multi-élément | 6 | 2 × 4+ | 6 (4 5 6 5 5 5) |  |
-| 32 | Hilam, titan de jade | Terre | 6 | 2 × 4+ | 6 (4 4 6 6 6 6) |  |
-| 90 | Hydrelithe majeure de terre | Terre | 6 | 2 × 4+ | 6 (6 5 6 5 6 4) |  |
-| 31 | Kayla céleste | Vent | 6 | 2 × 4+ | 6 (5 5 5 5 6 6) |  |
+| 34 | La fée Pachié | Eau | 6 | 2 × 4+ | 6 (6 6 6 6 7 7) |  |
+| 86 | Zackarie l’Abyssale | Eau | 6 | 2 × 4+ | 6 (5 6 7 7 7 6) |  |
+| 126 | Trio de la Brume | Eau + Glace + Vent | 6 | 2 × 4+ | 6 (6 6 6 6 5 7) |  |
+| 35 | Soryan, phénix | Feu | 6 | 2 × 4+ | 6 (5 5 7 7 7 7) |  |
+| 127 | Trio du Brasier | Feu + Terre + Foudre | 6 | 2 × 4+ | 6 (6 6 6 6 5 7) |  |
+| 30 | Caleizis | Foudre | 6 | 2 × 4+ | 6 (5 6 6 7 7 7) |  |
+| 113 | Floréa | Multi-élément | 6 | 2 × 4+ | 6 (5 6 7 6 6 6) |  |
+| 33 | Lumérion | Multi-élément | 6 | 2 × 4+ | 6 (5 6 7 6 6 6) |  |
+| 32 | Hilam, titan de jade | Terre | 6 | 2 × 4+ | 6 (5 5 7 7 7 7) |  |
+| 90 | Hydrelithe majeure de terre | Terre | 6 | 2 × 4+ | 6 (7 6 7 6 7 5) |  |
+| 31 | Kayla céleste | Vent | 6 | 2 × 4+ | 6 (6 6 6 6 7 7) |  |
 
 ## Énergie (6)
 
