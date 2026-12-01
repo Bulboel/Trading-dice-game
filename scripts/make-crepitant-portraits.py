@@ -52,6 +52,45 @@ def galaxy(key,size=512,pal='v1'):
     out=out+stars+glow
     out=np.clip(out/(1+out*.12),0,1)  # douce compression des hautes lumières
     res=np.dstack([out,alpha]);return Image.fromarray((res*255).astype(np.uint8),'RGBA')
+# v484 — nacre pailletée (comme le shader 3D) : surface nacrée irisée, reflets doux, paillettes fines et quelques éclats en étoile.
+# v484 (suite) : mélange galaxie / nacre — teintes vives et profondeurs sombres (deep), comme le shader 3D.
+PEARLS={'v1':dict(a=A(.56,.46,.86),b=A(.42,.38,.22),d=A(.05,.38,.66),g1=A(1,1,1),g2=A(.86,.92,1.),star=A(1.,.97,1.),deep=A(.05,.01,.16)),
+        'v2':dict(a=A(.10,.62,.30),b=A(.10,.30,.16),d=A(.35,.50,.62),g1=A(1.,.95,.70),g2=A(.80,1.,.86),star=A(1.,.93,.62),deep=A(0.,.07,.04))}
+def pearl(key,size=512,pal='v1'):
+    im=Image.open(CH/f'{key}-512.webp').convert('RGBA').resize((size,size),Image.Resampling.LANCZOS);a=np.asarray(im).astype(np.float32)/255;rgb=a[...,:3];alpha=a[...,3]
+    h=w=size;rng=np.random.default_rng(zlib.crc32((key+pal).encode()));P=PEARLS[pal]
+    # v485 — détourage : seuls le personnage et le cadre gardent l'effet, le décor intérieur devient transparent (masques de make-crep-masks.py)
+    mk=ROOT/'scripts'/'crep-masks'/f'{key}.png'
+    if mk.exists():alpha=np.minimum(alpha,np.clip((np.asarray(Image.open(mk).convert('L').resize((size,size),Image.Resampling.LANCZOS)).astype(np.float32)/255-.08)/.8,0,1))
+    L=(rgb*np.array([.299,.587,.114],np.float32)).sum(-1)
+    n1=sum(field(rng,h,w,s)*k for s,k in((h//4,.5),(h//8,.25),(h//16,.15),(h//32,.1)));n2=sum(field(rng,h,w,s)*k for s,k in((h//6,.5),(h//12,.25),(h//24,.15),(h//48,.1)))
+    n1=(n1-n1.min())/(n1.max()-n1.min());n2=(n2-n2.min())/(n2.max()-n2.min())
+    yy,xx=np.mgrid[0:h,0:w].astype(np.float32);u=xx/w;v=yy/h
+    t=n1*1.6+n2*.5+v*.25
+    pal_=P['a']+P['b']*np.cos(6.28318*(t[...,None]+P['d']))
+    pr=np.array([.96,.95,1.],np.float32)*.1+np.clip(pal_,0,1)*.9
+    dk=smooth(.34,.66,n1*.85+n2*.35)[...,None]
+    pr=P['deep']*(1-dk)+pr*dk
+    ca=np.sin(u*14+np.sin(v*12)*1.6)*np.sin(v*16-np.sin(u*10)*1.4);caus=(smooth(.6,1,ca)*.25+smooth(.88,1,ca)*.35)[...,None]
+    Lb=np.clip(L/.85,0,1)**.85
+    out=pr*(.45+.8*Lb[...,None])+caus*P['a']*dk+(Lb**1.3)[...,None]*np.clip(pal_,0,1)*.18*(1-dk)
+    # paillettes : poussière fine (1 px), paillettes moyennes, quelques éclats en croix
+    n=int(h*w/40);xs=rng.integers(0,w,n);ys=rng.integers(0,h,n);br=rng.random(n)**3;col=np.where(rng.random((n,1))<.5,P['g1'],P['g2'])
+    fine=np.zeros((h,w,3),np.float32);mid=np.zeros((h,w,3),np.float32);cross=np.zeros((h,w,3),np.float32)
+    for x,y,bb,c in zip(xs,ys,br,col):
+        if alpha[y,x]<.5:continue
+        (fine if bb<.6 else mid)[y,x]+=c*(.5+1.2*bb)
+        if bb>.985:
+            r=int(5+bb*5)
+            for dd in range(1,r+1):
+                f=(1-dd/(r+1))**1.5
+                for dx,dy in((dd,0),(-dd,0),(0,dd),(0,-dd)):
+                    X,Y=x+dx,y+dy
+                    if 0<=X<w and 0<=Y<h:cross[Y,X]+=P['star']*f
+    glit=ndi.gaussian_filter(fine,(.45,.45,0))*2.2+ndi.gaussian_filter(mid,(.9,.9,0))*4.+ndi.gaussian_filter(mid,(2.5,2.5,0))*1.5+ndi.gaussian_filter(cross,(.6,.6,0))*1.6
+    out=out+glit*.9
+    out=np.clip(out/(1+np.maximum(out-1,0)*.6),0,1)
+    res=np.dstack([out,alpha]);return Image.fromarray((res*255).astype(np.uint8),'RGBA')
 if __name__=='__main__':
     keys=json.loads(subprocess.check_output(['node',str(ROOT/'scripts/list-shiny-portraits.cjs')]))
     import sys
@@ -60,7 +99,7 @@ if __name__=='__main__':
     for k in keys:
         if not (CH/f'{k}-512.webp').exists():print('absent',k);continue
         for pal,suf in(('v1','crep'),('v2','crep2')):
-            big=galaxy(k,512,pal);big.save(CH/f'{k}-{suf}-512.webp',quality=88,method=6)
+            big=pearl(k,512,pal);big.save(CH/f'{k}-{suf}-512.webp',quality=88,method=6)
             small=big.resize((128,128),Image.Resampling.LANCZOS);small.save(CH/f'{k}-{suf}-128.webp',quality=88,method=6)
         n+=1
     print('miniatures Crépitantes :',n)

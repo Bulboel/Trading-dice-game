@@ -105,3 +105,12 @@
 .dv-dialog.dv-crep .dv-rays{filter:none;background:repeating-conic-gradient(from 0deg,#000000ee 0deg 1.4deg,transparent 1.4deg 7.5deg,#a54dffdd 7.5deg 8.9deg,transparent 8.9deg 15deg,#ff7ac8dd 15deg 16.4deg,transparent 16.4deg 22.5deg,#ffffffdd 22.5deg 23.9deg,transparent 23.9deg 30deg)}
 .dv-dialog.dv-emerald .dv-rays{filter:none;background:repeating-conic-gradient(from 0deg,#000000ee 0deg 1.4deg,transparent 1.4deg 7.5deg,#22e07add 7.5deg 8.9deg,transparent 8.9deg 15deg,#ffe03add 15deg 16.4deg,transparent 16.4deg 22.5deg,#ffffffdd 22.5deg 23.9deg,transparent 23.9deg 30deg)}
 .dv-legend .dv-rays{background:repeating-conic-gradient(from 0deg,#ffb12edd 0deg 1.4deg,transparent 1.4deg 7.5deg,#ff7a2acc 7.5deg 8.9deg,transparent 8.9deg 15deg)}
+
+/* v485 — figurine en papier et groupes de bébémentaires dans la cérémonie */
+.dv-hero img.dv-paper{inset:auto;left:14%;bottom:-22%;width:72%;height:96%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 6px 14px #0008);opacity:0;transform-origin:50% 100%;transition:opacity .7s ease-out}
+.dv-hero img.dv-paper.ready{opacity:1;animation:dv-paper-breath 2.6s ease-in-out infinite}
+@keyframes dv-paper-breath{0%,100%{transform:scale(1,1) rotate(-1deg)}50%{transform:scale(1.01,1.03) rotate(1deg)}}
+.dv-reduced .dv-hero img.dv-paper.ready{animation:none}
+.dv-hero.dv-group model-viewer.dv-part{width:62%;height:78%;bottom:-20%}
+.dv-hero.dv-n2 .dv-p0{left:-14%}.dv-hero.dv-n2 .dv-p1{left:52%}
+.dv-hero.dv-n3 .dv-p0{left:-22%;bottom:-12%}.dv-hero.dv-n3 .dv-p1{left:60%;bottom:-12%}.dv-hero.dv-n3 .dv-p2{left:19%;bottom:-28%}

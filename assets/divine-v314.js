@@ -26,9 +26,16 @@ function play(o){const T=window.HackeniaI18n?.t||(x=>x);o={...o};for(const k of[
  try{set?.play?.('Invocation')}catch{}
  if(reduced){dlg.classList.add('dv-go');at(900,()=>set?.play?.('Divin'));at(o.portrait?(o.id!=null?4200:3200):2100,finish);return}
  dlg.classList.add('dv-go');at(2350,()=>{try{set?.play?.('Divin')}catch{}dlg.classList.add('dv-shake')});at(o.portrait?(o.id!=null?6400:5600):4300,finish)})}
-async function addModel(dlg,id,reduced){const game=window.hackeniaGame;try{const info=await game?.modelInfo?.(id);if(!info?.glb||info.parts||!dlg.isConnected)return;
+/* v485 — les figurines en papier (élémentaires majeurs…) et les duos / trios de bébémentaires apparaissent aussi pendant la cérémonie */
+async function addModel(dlg,id,reduced){const game=window.hackeniaGame;try{const info=await game?.modelInfo?.(id);if(!info||!dlg.isConnected)return;const hero=dlg.querySelector('.dv-hero');if(!hero)return;
+ if(!info.glb&&info.sprite?.idle){const im=new Image();im.className='dv-paper';im.alt='';im.decoding='async';im.onload=()=>im.classList.add('ready');im.src='assets/'+info.sprite.idle;hero.append(im);return}
+ if(!info.glb)return;
+ if(info.parts?.length>1){const parts=(await Promise.all(info.parts.map(k=>game.partInfo?.(k)))).filter(q=>q?.glb);if(!dlg.isConnected)return;if(parts.length===info.parts.length){hero.classList.add('dv-group','dv-n'+parts.length);parts.forEach((q,k)=>{const mv=oneModel(game,id,q,reduced);mv.classList.add('dv-part','dv-p'+k);hero.append(mv)});return}
+  return}
+ hero.append(oneModel(game,id,info,reduced))}catch(e){console.warn('dv-model',e)}}
+function oneModel(game,id,info,reduced){
  game.loadModelViewer?.();const d=game.monsters?.[id]||{},mv=document.createElement('model-viewer');mv.className='dv-model';mv.setAttribute('src','assets/'+info.glb);mv.setAttribute('camera-orbit','0deg 80deg 105%');mv.setAttribute('interaction-prompt','none');mv.setAttribute('disable-zoom','');mv.setAttribute('bounds','tight');mv.setAttribute('shadow-intensity','0.6');mv.setAttribute('exposure','1.1');mv.setAttribute('alt','');
  if(!reduced){mv.setAttribute('autoplay','');/* v347 — toujours de face : plus de rotation complète, seulement un léger balancement de caméra (±14°) *//* v436 — balancement confié à model-viewer (interpolation interne) : deux positions de caméra alternées toutes les 2,8 s au lieu de 60 changements par seconde */let side=1;const sway=()=>{if(!mv.isConnected)return;mv.setAttribute('camera-orbit',(side*12)+'deg 80deg 105%');side=-side;setTimeout(sway,2800)};mv.setAttribute('interpolation-decay','900');sway()}if(info.gesture)mv.classList.add('gesture-'+info.gesture);if(d.variant)window.HackeniaVariantMV?.apply(mv,d.variant);
- mv.addEventListener('load',()=>mv.classList.add('ready'));dlg.querySelector('.dv-hero')?.append(mv)}catch(e){console.warn('dv-model',e)}}
+ mv.addEventListener('load',()=>mv.classList.add('ready'));return mv}
 window.HackeniaDivine={play};
 })();
