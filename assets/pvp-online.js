@@ -41,7 +41,7 @@ function createCore(o){
  async function listTables(){await ensureAuth();return (await rpc('open_tables',{}))||[]}
  async function listTeamTables(){await ensureAuth();return (await rpc('open_team_tables',{}))||[]}
  async function joinGame(p){await ensureAuth();reset();S.gameId=await rpc('join_game',{p_code:p.code,p_name:p.name,p_deck:p.deck});S.status='joining';watch();await refreshGame();emit();return S.gameId}
- function reset(){stopWatch();Object.assign(S,{gameId:null,code:'',seat:null,players:[],gameRow:null,applied:0,queue:[],started:false,ended:false,endSent:false,opponent:'',error:'',status:'idle',versionOK:true,lastAct:0,lastCur:null,idleLeft:null,team2:false,camp:null,aiSeats:[],driverSeat:0,needed:2,open:false})}
+ function reset(){stopWatch();Object.assign(S,{features:S.features||null,gameId:null,code:'',seat:null,players:[],gameRow:null,applied:0,queue:[],started:false,ended:false,endSent:false,opponent:'',error:'',status:'idle',versionOK:true,lastAct:0,lastCur:null,idleLeft:null,team2:false,camp:null,aiSeats:[],driverSeat:0,needed:2,open:false})}
  function watch(){stopWatch();const id=S.gameId;
   try{chan=sb.channel('hk-game-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'game_events',filter:'game_id=eq.'+id},p=>ingest([p.new])).on('postgres_changes',{event:'*',schema:'public',table:'game_players',filter:'game_id=eq.'+id},()=>refreshGame().catch(()=>{})).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'id=eq.'+id},()=>refreshGame().catch(()=>{})).subscribe()}catch(e){chan=null}
   timer=setInterval(tick,pollMs)}
@@ -56,8 +56,10 @@ function createCore(o){
   if(!S.started&&S.gameRow.status==='playing'&&S.players.length===S.needed)startMatch();
   if(S.started&&!S.ended&&S.gameRow.status==='finished'){await fetchEvents();if(S.applied>=Number(S.gameRow.last_seq||0))finishFromServer()}emit()}
  function startMatch(){try{const seats=S.team2?[0,1,2,3]:[0,1],decks=seats.map(s=>{const p=S.players.find(x=>x.seat===s);return sanitizeDeck(p?p.deck:(S.gameRow.ai_decks||{})[s],monsters)});
-   const run=()=>game.startOnline({seat:S.seat,team2:S.team2,aiSeats:S.aiSeats,driver:S.team2&&S.seat===S.driverSeat,decks,terrain:S.gameRow.terrain,seed:Number(S.gameRow.seed),send:fn=>send(fn),onError:e=>{S.error=e&&e.message||String(e);emit()}});
-   game.setFoePowers?.(null);S.started=true;S.status='playing';S.lastAct=Date.now();S.lastCur=null;S.terrain=S.gameRow.terrain;(o.enter||(f=>f()))(run);
+   const run=()=>game.startOnline({freeMove:S.features.includes('free-move')&&!S.team2,seat:S.seat,team2:S.team2,aiSeats:S.aiSeats,driver:S.team2&&S.seat===S.driverSeat,decks,terrain:S.gameRow.terrain,seed:Number(S.gameRow.seed),send:fn=>send(fn),onError:e=>{S.error=e&&e.message||String(e);emit()}});
+   game.setFoePowers?.(null);S.started=true;S.status='playing';S.lastAct=Date.now();S.lastCur=null;S.terrain=S.gameRow.terrain;
+   /* v480 — fonctions du serveur : « free-move » = déplacement après la pose (les deux joueurs interrogent le même serveur, donc la même règle) */
+   const go=()=>(o.enter||(f=>f()))(run);if(S.features)go();else rpc('online_features',{}).then(f=>{S.features=Array.isArray(f)?f.map(String):[]},()=>{S.features=[]}).then(()=>{go();fetchEvents().catch(()=>{})});
    send(rpc=>rpc('play_action',{p_kind:'hello',p_payload:Object.assign({version:cfg.version||''},S.team2?{}:{powers:(()=>{try{return window.HackeniaSkills?.powers?.(window.HackeniaPortal?.profile?.(),true)||{}}catch{return{}}})()})})).catch(()=>{});fetchEvents().catch(()=>{});emit()}
   catch(e){S.error=e.message;S.status='error';emit()}}
  function send(fn){const p=q.then(()=>fn((name,args)=>rpc(name,Object.assign({p_game:S.gameId},args))));q=p.catch(()=>{});return p}
@@ -76,6 +78,7 @@ function createCore(o){
      else if(ev.kind==='hello'){if(String(ev.payload.version||'')!==String(cfg.version||'')){S.versionOK=false;S.error='Ton adversaire n’a pas la même version du jeu : recharge la page des deux côtés.'}else if(ev.payload.powers&&!S.team2)game.setFoePowers?.(ev.payload.powers)}
      else if(ev.kind==='resign'){const mate=S.team2&&ev.seat%2===S.camp;game.endOnline(mate?1-S.camp:S.camp,mate?'Ton allié a abandonné : la partie est perdue.':(ev.payload?.reason==='idle'?'Ton adversaire est resté 2 minutes sans jouer : victoire !':'L’adversaire abandonne : victoire !'));S.ended=true}
      else if(ev.kind==='win'&&ev.payload?.reason==='idle'&&!game.onlineState().over){game.endOnline(S.team2?ev.seat%2:ev.seat,'Temps écoulé : 2 minutes sans jouer, la partie est perdue.');S.ended=true}
+     else if(ev.kind==='end'){/* v480 — fin de tour après la pose : on attend seulement que l’animation se termine */const t0=Date.now();for(;;){const st=game.onlineState();if(st.over||Date.now()-t0>(o.idleTimeout||45000))break;if(!st.busy&&((st.turnSeat??st.cur)!==ev.seat||st.mode==='i'))break;await sleep(o.idleStep||80)}game.applyRemote(ev)}
      else if(ev.kind==='place'||ev.kind==='move'){const ok=await waitIdle(ev);if(!ok&&!game.onlineState().over){S.error='Désynchronisation : impossible de rejouer l’action de l’adversaire.';S.status='desync';emit();break}
        if(ok&&!game.applyRemote(ev)){S.error='Désynchronisation : action de l’adversaire refusée par le moteur.';S.status='desync';emit();break}}
     }

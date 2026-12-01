@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v479',title:'Récompenses de l’Histoire',items:['Chaque partie de l’Histoire terminée rapporte 30 Bubulles, et un chapitre complet 50 Bubulles de plus.','Deux nouveaux dés en papier rejoignent la collection : Garor et Rhydra.','Le bandeau des parties en ligne passe sous le plateau, et les éléments des fiches de collection ne sont plus coupés sur téléphone.']},
+ {id:'v479',title:'Récompenses de l’Histoire',items:['Chaque partie de l’Histoire terminée rapporte 30 Bubulles, et un chapitre complet 50 Bubulles de plus.','Deux nouveaux dés en papier rejoignent la collection : Garor et Rhydra.','Le bandeau des parties en ligne passe sous le plateau, et les éléments des fiches de collection ne sont plus coupés sur téléphone.','En ligne : déplacez une créature après la pose de votre dé, et armez vous-même votre Blocage.']},
  {id:'v478',title:'Nouveaux décors',items:['De nouvelles illustrations accompagnent la fin du chapitre XIV de l’Histoire.','Le chapitre XIV a sa propre carte de la région.']},
  {id:'v477',title:'Chapitre XIV disponible',items:['Le chapitre XIV de l’Histoire est complet : neuf nouvelles parties vous attendent.']},
  {id:'v476',title:'Des duels plus lisibles',items:['Sur le plateau, les dalles neutres prennent la couleur de votre camp au lieu du violet.','Avant un duel de l’Histoire, choisissez « ✨ Deck optimal pour ce duel » : il s’adapte au terrain et aux créatures de l’adversaire.']},
