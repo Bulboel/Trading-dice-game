@@ -12,7 +12,7 @@ const sum=d=>d.c.reduce((a,t)=>a+t[2],0);
 for(const [i,d] of multi){const r=g.rarity(d),n=d.els.length;
  assert.ok(n===2?(r===3||r===5):(n===3&&r===6),d.cn+' : '+n+' éléments pour la rareté '+r);
  assert.equal(new Set(d.els).size,n,d.cn+' : éléments différents');assert.equal(d.el,d.els[0]);
- assert.equal(sum(d),r===3?18:r===5?26:30,d.cn+' : 2 points de force en moins (rare 18, légendaire 26, divin 30)');
+ assert.equal(sum(d),r===3?18:r===5?26:36,d.cn+' : 2 points de force en moins (rare 18, légendaire 26, divin 36 depuis v481)');
  assert.equal(d.c.length,{3:5,5:6,6:6}[r],d.cn+' : nombre de dalles de sa rareté');
  const info=manifest.creatures[d.modelKey];assert.ok(info?.parts?.length===n&&info.parts.every(k=>manifest.creatures[k]?.glb),d.cn+' : un modèle par bébémentaire');
  assert.deepEqual(info.parts,d.els.map(e=>'bebementaire-'+e),d.cn+' : modèles dans l’ordre des éléments');
