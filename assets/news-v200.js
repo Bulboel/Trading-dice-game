@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v484',title:'Crépitants plus beaux',items:['Les dés Crépitants brillent d’une galaxie nacrée aux teintes vives, avec des profondeurs sombres et des paillettes scintillantes.','Les Crépitants émeraude ont droit au même éclat, en verts et dorés.']},
+ {id:'v484',title:'Crépitants plus beaux',items:['Les dés Crépitants brillent d’une galaxie nacrée aux teintes vives, avec des profondeurs sombres et des paillettes scintillantes.','Les Crépitants émeraude ont droit au même éclat, dans des verts plus francs.','Boutique : les élémentaires majeurs et les duos et trios de bébémentaires apparaissent de nouveau pendant la cérémonie des grandes raretés.']},
  {id:'v483',title:'Attaques animées',items:['Garor, Rhydra, Noldrik, Makala, Nekram et la Licorne prennent leur élan avant de frapper : leurs attaques s’animent en deux images.']},
  {id:'v482',title:'Retouches',items:['Une illustration de l’Histoire remplacée par sa version définitive.']},
  {id:'v481',title:'Précédemment…',items:['Au début de chaque chapitre de l’Histoire, un court rappel de ce qui s’est passé avant.','Nouveau dé en papier : Noldrik, en synergie avec Jhimm.']},

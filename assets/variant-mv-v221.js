@@ -13,19 +13,19 @@ vec3 Nv=normalize(vNormal);
 vec3 Nv=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
 #endif
 vec3 Vv=normalize(vViewPosition);float fr=1.-abs(dot(Nv,Vv));
- float n1=hkF3(hp*2.2+vec3(0.,hkTime*.05,0.)),n2=hkF3(hp*4.6+vec3(hkTime*.04,1.7,0.));
- float t=fr*.45+n1*1.6+n2*.5+hp.y*.22+hkTime*.04;vec3 pal=${a}+${b}*cos(6.28318*(t+${d}));
- /* v484 — mélange galaxie / nacre : profondeurs sombres (comme avant) et zones de nacre irisée vive */float dk=smoothstep(.34,.66,n1*.85+n2*.35);vec3 pearl=mix(${deep},mix(vec3(.96,.95,1.),pal,.9),dk*(.8+.2*fr));
+ float n1=hkF3(hp*3.4+vec3(0.,hkTime*.05,0.))*.7+hkF3(hp*7.+vec3(3.1,hkTime*.03,0.))*.3,n2=hkF3(hp*6.5+vec3(hkTime*.04,1.7,0.));
+ float t=fr*.15+n1*1.6+n2*.5+hp.y*.22+hkTime*.04;vec3 pal=${a}+${b}*cos(6.28318*(t+${d}));
+ /* v484 — mélange galaxie / nacre : profondeurs sombres (comme avant) et zones de nacre irisée vive */float dk=smoothstep(.40,.72,n1*.85+n2*.35);vec3 pearl=mix(${deep},clamp(pal,0.,1.),dk);
  float ca=sin(hp.x*7.+sin(hp.y*6.+hkTime*.9)*1.6)*sin(hp.y*8.-sin(hp.z*5.-hkTime*.7)*1.4+hkTime*.4);float caus=smoothstep(.6,1.,ca)*.5+smoothstep(.88,1.,ca)*.7;
  vec3 gl=vec3(0.);for(int k=0;k<2;k++){vec2 gp=gl_FragCoord.xy/(k==0?2.:4.5);vec2 id=floor(gp),f=fract(gp)-.5;float h=hkH3(vec3(id,float(k)*7.+floor(hp.x*9.)+floor(hp.y*9.)*3.));
-  if(h>(k==0?.8:.972)){float tw=pow(.5+.5*sin(hkTime*(3.+h*9.)+h*90.+dot(Nv,vec3(h*9.,h*5.,h*3.))*7.),10.);float d=length(f);
+  if(h>(k==0?.74:.965)){float tw=pow(.5+.5*sin(hkTime*(3.+h*9.)+h*90.+dot(Nv,vec3(h*9.,h*5.,h*3.))*7.),10.);float d=length(f);
    vec3 c=mix(${glA},${glB},fract(h*13.))*(.7+.5*pal);gl+=c*smoothstep(k==0?.45:.55,0.,d)*tw*(k==0?1.6:3.2);}}
  vec3 st=vec3(0.);{vec3 g=hp*16.,id=floor(g),f=fract(g)-.5;float h=hkH3(id+77.);if(h>.965){vec3 o=vec3(hkH3(id+1.3),hkH3(id+3.9),hkH3(id+5.1))-.5;vec3 q=f-o*.5;float tw=.5+.5*sin(hkTime*(1.6+h*3.)+h*40.);
   float core=smoothstep(.09,0.,length(q));float rays=(smoothstep(.022,0.,abs(q.x))*smoothstep(.34,0.,abs(q.y))+smoothstep(.022,0.,abs(q.y))*smoothstep(.34,0.,abs(q.x)));st=${star}*(core*2.2+rays*.9)*(.45+.55*tw);}}
- float lv=pow(l,.85);vec3 pl=pow(pearl,vec3(2.2));diffuseColor.rgb=pl*(.35+.65*lv);
- totalEmissiveRadiance+=pl*(.3+.3*lv+.15*n2)+pow(${a},vec3(2.2))*caus*.4*dk+gl*2.8+st*2.6;}`;
-const HK_GLSL_MAIN=PEARL('vec3(.56,.46,.86)','vec3(.42,.38,.22)','vec3(.05,.38,.66)','vec3(1.,1.,1.)','vec3(.86,.92,1.)','vec3(1.,.97,1.)','vec3(.05,.01,.16)'),
- HK_GLSL_MAIN2=PEARL('vec3(.24,.72,.48)','vec3(.24,.28,.24)','vec3(.25,.45,.62)','vec3(1.,.95,.70)','vec3(.80,1.,.86)','vec3(1.,.93,.62)','vec3(0.,.07,.04)');
+ float lv=pow(l,.85);vec3 pl=pow(pearl,vec3(2.2));diffuseColor.rgb=pl*(.3+.7*lv);
+ totalEmissiveRadiance+=pl*(.16+.22*lv+.12*n2)+pow(${a},vec3(2.2))*caus*.4*dk+gl*2.8+st*2.6;}`;
+const HK_GLSL_MAIN=PEARL('vec3(.60,.32,.88)','vec3(.38,.30,.16)','vec3(.05,.38,.66)','vec3(1.,1.,1.)','vec3(.86,.92,1.)','vec3(1.,.97,1.)','vec3(.05,.01,.16)'),
+ HK_GLSL_MAIN2=PEARL('vec3(.10,.62,.30)','vec3(.10,.30,.16)','vec3(.35,.50,.62)','vec3(1.,.95,.70)','vec3(.80,1.,.86)','vec3(1.,.93,.62)','vec3(0.,.07,.04)');
 /* v269 : même shader galaxie que assets/variant-look.js */
 const hkTime=(window.__hkGalaxyTime??={value:0});let hkLoop=false;function startGalaxyClock(){if(hkLoop)return;hkLoop=true;const tick=t=>{hkTime.value=t/1000;requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 function sceneOf(mv){const s=Object.getOwnPropertySymbols(mv).find(x=>x.description==='scene');return s?mv[s]:null}

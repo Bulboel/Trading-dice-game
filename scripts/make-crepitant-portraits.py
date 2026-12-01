@@ -55,7 +55,7 @@ def galaxy(key,size=512,pal='v1'):
 # v484 — nacre pailletée (comme le shader 3D) : surface nacrée irisée, reflets doux, paillettes fines et quelques éclats en étoile.
 # v484 (suite) : mélange galaxie / nacre — teintes vives et profondeurs sombres (deep), comme le shader 3D.
 PEARLS={'v1':dict(a=A(.56,.46,.86),b=A(.42,.38,.22),d=A(.05,.38,.66),g1=A(1,1,1),g2=A(.86,.92,1.),star=A(1.,.97,1.),deep=A(.05,.01,.16)),
-        'v2':dict(a=A(.24,.72,.48),b=A(.24,.28,.24),d=A(.25,.45,.62),g1=A(1.,.95,.70),g2=A(.80,1.,.86),star=A(1.,.93,.62),deep=A(0.,.07,.04))}
+        'v2':dict(a=A(.10,.62,.30),b=A(.10,.30,.16),d=A(.35,.50,.62),g1=A(1.,.95,.70),g2=A(.80,1.,.86),star=A(1.,.93,.62),deep=A(0.,.07,.04))}
 def pearl(key,size=512,pal='v1'):
     im=Image.open(CH/f'{key}-512.webp').convert('RGBA').resize((size,size),Image.Resampling.LANCZOS);a=np.asarray(im).astype(np.float32)/255;rgb=a[...,:3];alpha=a[...,3]
     h=w=size;rng=np.random.default_rng(zlib.crc32((key+pal).encode()));P=PEARLS[pal]
