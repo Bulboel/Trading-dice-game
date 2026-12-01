@@ -59,6 +59,9 @@ PEARLS={'v1':dict(a=A(.56,.46,.86),b=A(.42,.38,.22),d=A(.05,.38,.66),g1=A(1,1,1)
 def pearl(key,size=512,pal='v1'):
     im=Image.open(CH/f'{key}-512.webp').convert('RGBA').resize((size,size),Image.Resampling.LANCZOS);a=np.asarray(im).astype(np.float32)/255;rgb=a[...,:3];alpha=a[...,3]
     h=w=size;rng=np.random.default_rng(zlib.crc32((key+pal).encode()));P=PEARLS[pal]
+    # v485 — détourage : seuls le personnage et le cadre gardent l'effet, le décor intérieur devient transparent (masques de make-crep-masks.py)
+    mk=ROOT/'scripts'/'crep-masks'/f'{key}.png'
+    if mk.exists():alpha=np.minimum(alpha,np.clip((np.asarray(Image.open(mk).convert('L').resize((size,size),Image.Resampling.LANCZOS)).astype(np.float32)/255-.08)/.8,0,1))
     L=(rgb*np.array([.299,.587,.114],np.float32)).sum(-1)
     n1=sum(field(rng,h,w,s)*k for s,k in((h//4,.5),(h//8,.25),(h//16,.15),(h//32,.1)));n2=sum(field(rng,h,w,s)*k for s,k in((h//6,.5),(h//12,.25),(h//24,.15),(h//48,.1)))
     n1=(n1-n1.min())/(n1.max()-n1.min());n2=(n2-n2.min())/(n2.max()-n2.min())
