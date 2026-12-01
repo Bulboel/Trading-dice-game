@@ -1395,6 +1395,32 @@
         "win": "story/emo/nekram-2.webp"
       },
       "paper": true
+    },
+    "garor": {
+      "nom": "Garor",
+      "boardHeight": 1.0,
+      "sprite": {
+        "idle": "story/emo/garor-2.webp",
+        "walk": "story/emo/garor-2.webp",
+        "attack": "story/emo/garor-3.webp",
+        "hit": "story/emo/garor-6.webp",
+        "ko": "story/emo/garor-7.webp",
+        "win": "story/emo/garor-1.webp"
+      },
+      "paper": true
+    },
+    "rhydra": {
+      "nom": "Rhydra",
+      "boardHeight": 1.0,
+      "sprite": {
+        "idle": "story/emo/rhydra-2.webp",
+        "walk": "story/emo/rhydra-2.webp",
+        "attack": "story/emo/rhydra-3.webp",
+        "hit": "story/emo/rhydra-6.webp",
+        "ko": "story/emo/rhydra-7.webp",
+        "win": "story/emo/rhydra-1.webp"
+      },
+      "paper": true
     }
   },
   "terrains": {

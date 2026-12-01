@@ -8,7 +8,7 @@ même juste après les avoir dites ou lues : un personnage peut commencer une ph
 ce qu'il vient d'affirmer. Personne ne peut donc « rappeler » ces faits aux autres, ni les expliquer.
 
 **Seuls s'en souviennent :** les aventuriers (Bolduc, Grimgors, Jhimm, Kala, Ébérien), Kayla, Hilam,
-Naïa, Terra, Orcus, Caleïzis elle-même et les divinités en général.
+Naïa, Rhydra, Orcus, Caleïzis elle-même et les divinités en général.
 
 ## Divinités
 - **Égide** : la grande armure de métal, ancien dieu de Jhimm (il l'avait maudit, puis lui a demandé pardon).
@@ -23,7 +23,7 @@ Caleïzis (Kaleisis, Kaylasis…), Maebril (Mebril), Orven (Orwen), Jhimm (Jim, 
 Hydrelithe (hydrolite, hydralite), Forfalla, Mirrhol, Lunargent (Lune Argent), Drahul (Draoul), Yoris (Joris, Loris),
 Gliska (« le sage »), Égide (Heaum, Heaume, Ohm, Hom), Floréa (Chauntéa), Ximir (Tyr), Hilam (Ilam),
 Zackarie (Zacharie), Sameron (Sam), Soryan (Sorian), Velmarys (Valmarys), Krek et Krak (Creg, Crag),
-Sofia (Sophia), Hacko (Ako), Nahakins (Nahakim), parténios.
+Sofia (Sophia), Hacko (Ako), Nahakins (Nahakim), Rhydra (Terra, Tera), Naïa (Naya), parténios.
 
 **Attention : Kala (l'elfe archère, héroïne) et Kayla (la jumelle, dirigeante de Dassom) sont deux personnes différentes.**
 
