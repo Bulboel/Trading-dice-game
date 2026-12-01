@@ -3,11 +3,11 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v485',title:'Crépitants plus intenses',items:['Les Crépitants passent à des violets, bleus et cyans plus profonds, avec moins de rose.']},
  {id:'v484',title:'Crépitants plus beaux',items:['Les dés Crépitants brillent d’une galaxie nacrée aux teintes vives, avec des profondeurs sombres et des paillettes scintillantes.','Sur leurs miniatures, le personnage et son cadre sont détourés : la galaxie n’habille plus que lui.','Les Crépitants émeraude ont droit au même éclat, dans des verts plus francs.','Boutique : les élémentaires majeurs et les duos et trios de bébémentaires apparaissent de nouveau pendant la cérémonie des grandes raretés.']},
  {id:'v483',title:'Attaques animées',items:['Garor, Rhydra, Noldrik, Makala, Nekram et la Licorne prennent leur élan avant de frapper : leurs attaques s’animent en deux images.']},
  {id:'v482',title:'Retouches',items:['Une illustration de l’Histoire remplacée par sa version définitive.']},
  {id:'v481',title:'Précédemment…',items:['Au début de chaque chapitre de l’Histoire, un court rappel de ce qui s’est passé avant.','Nouveau dé en papier : Noldrik, en synergie avec Jhimm.']},
- {id:'v480',title:'Synergies et dés divins',items:['13 nouvelles synergies entre personnages liés : retrouvez-les sur les fiches des dés.','Exemples : Rhydra et Naïa, Garor et Ébérien, Makala et Nekram, Krak et Krek, Jhimm et Lumérion.','Les dés divins gagnent +1 sur chaque dalle : ce sont désormais les plus puissants du jeu.','En ligne, côté orange : les schémas des dés de la main ont la même orientation que sur le plateau.']},
  {id:'v448',title:'Merci à nos testeurs ! 🎁',items:['Merci à toutes et à tous pour vos retours : ils font avancer Hackénia chaque jour.','Pour profiter pleinement de votre première expérience, le Pack Sage vous est offert (bague de sage, boubourses par 100, recyclage automatique, 1 000 Bubulles, sans publicité) : il est ajouté à votre compte par l’équipe dans les prochains jours.','Nous sommes désolés pour les problèmes de fluidité : le jeu a été profondément optimisé, et le mode fluide (Options › Affichage) est activé d’office sur téléphone.']}
 ];
 const latest=NEWS[0].id;
