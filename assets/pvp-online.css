@@ -36,3 +36,8 @@ body.portal-open[data-portal-view="home"] #portal #portal-nav .home-dice-ring .p
 #pvp-hud[hidden],body.portal-open #pvp-hud{display:none!important}
 .pvp-hud-idle{color:#ffd36a;font-weight:700;animation:pvp-idle 1s ease-in-out infinite alternate}
 @keyframes pvp-idle{from{opacity:1}to{opacity:.55}}
+
+/* v479 — dans la ligne du terrain (sous le plateau), compact */
+#terrain-tools #pvp-hud{position:static;transform:none;margin-left:auto;flex-wrap:nowrap;gap:6px;max-width:62%;min-width:0;padding:1px 4px 1px 8px;font-size:11px;line-height:1.2;z-index:auto;white-space:nowrap}
+#terrain-tools #pvp-hud>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#terrain-tools #pvp-hud button{padding:1px 8px;font-size:11px;min-height:0}

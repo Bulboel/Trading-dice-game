@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import {alignModelForward} from './model-facing.js?v=20270102-v478';
+import {alignModelForward} from './model-facing.js?v=20270102-v479';
 import { GLTFLoader } from './vendor/three/examples/jsm/loaders/GLTFLoader.js';
-import { applyLook } from './variant-look.js?v=20270102-v478';
-import { attachHeroParts } from './hero-parts.js?v=20270102-v478';
+import { applyLook } from './variant-look.js?v=20270102-v479';
+import { attachHeroParts } from './hero-parts.js?v=20270102-v479';
 import { OrbitControls } from './vendor/three/examples/jsm/controls/OrbitControls.js';
 
 export async function createCharacterStage(host,info,isCurrent){

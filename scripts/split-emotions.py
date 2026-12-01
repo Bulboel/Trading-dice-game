@@ -27,7 +27,9 @@ def force(xs,prof,n):
         i=max(range(len(xs)-1),key=lambda k:xs[k+1]-xs[k]);a,b=xs[i],xs[i+1];lo,hi=a+(b-a)//4,b-(b-a)//4
         xs.insert(i+1,lo+int(np.argmin(prof[lo:hi])))
     return xs
-CUTS={'maebril':[1640]}  # coupes ajoutées à la main (poses qui se chevauchent : la pose effrayée de Maebril touche sa pose K.-O.)
+CUTS={'maebril':[1640]}
+LABEL_T={'garor':64,'rhydra':64}
+EXACT={'garor':[317,590,962,1281,1550,1790],'rhydra':[330,607,978,1270,1545,1790]}  # v479 — coupes imposées (halos lumineux entre les poses)  # coupes ajoutées à la main (poses qui se chevauchent : la pose effrayée de Maebril touche sa pose K.-O.)
 FORCE={'kayla':8,'max':8,'orcus':5,'harpe-de-bulbalina':6,'velmarys':8,'minotaure':6,'licorne':8}
 ROWS={'faux-enfants'}  # planche en grille : deux rangées de poses
 SKIP={'mimic-levier','bobo'}  # mimic : fond opaque, pas de détourage possible ; bobo : pas encore utilisé dans l'Histoire
@@ -62,6 +64,7 @@ for f in sorted(glob.glob(SRC+'/*.png')):
     if name in SKIP:continue
     prof=A.sum(0).astype(float);xs=cuts(prof,H)
     if name in CUTS:xs=sorted(set(xs+CUTS[name]))
+    if name in EXACT:xs=[xs[0]]+EXACT[name]+[xs[-1]]
     if name in FORCE:xs=force(xs,np.convolve(prof,np.ones(9)/9,'same'),FORCE[name])
     index[name]=[];boxes=[]
     for i in range(len(xs)-1):
@@ -72,7 +75,8 @@ for f in sorted(glob.glob(SRC+'/*.png')):
     # v450 — détourage par morceaux connexes : un morceau appartient en entier à la pose où se trouve l'essentiel de sa matière
     # (plus de bout de hache coupé, plus de fragment de la pose voisine). Seuls les morceaux vraiment partagés (poses qui se touchent)
     # sont coupés, au creux entre les deux poses.
-    lab,nl=ndimage.label(np.array(im.getchannel('A'))>0,structure=np.ones((3,3)))
+    LT=LABEL_T.get(name,0)  # v479 — halo très léger qui relie deux poses : on étiquette au-dessus de ce seuil, le halo rejoint ensuite la pose la plus proche
+    lab,nl=ndimage.label(np.array(im.getchannel('A'))>LT,structure=np.ones((3,3)))
     reg=np.full(A.shape,-1,dtype=int)
     for j,(i,y0,y1) in enumerate(boxes):reg[y0:y1,xs[i]:xs[i+1]]=j
     keep=np.zeros((len(boxes),)+A.shape,dtype=bool)
@@ -93,6 +97,11 @@ for f in sorted(glob.glob(SRC+'/*.png')):
         for c,sl,m in small:
             d=[dist[j][sl][m].min() for j in range(len(boxes))];keep[int(np.argmin(d))][sl]|=m
     alpha=np.array(im.getchannel('A'))
+    if LT:
+        rest=(alpha>0)&~keep.any(0)
+        if rest.any():
+            dist=np.stack([ndimage.distance_transform_edt(~keep[j]) if keep[j].any() else np.full(A.shape,1e9) for j in range(len(boxes))]);near=dist.argmin(0)
+            for j in range(len(boxes)):keep[j]|=rest&(near==j)
     for j,(i,y0,y1) in enumerate(boxes):
         mk=keep[j]&(alpha>24);ys=np.nonzero(mk.any(1))[0];cs=np.nonzero(mk.any(0))[0]
         if len(ys)==0:continue

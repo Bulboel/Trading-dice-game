@@ -16,7 +16,7 @@ function calmLoops(){if(!settings.fluid){calmObserver?.disconnect();calmObserver
  if(!calmObserver&&typeof MutationObserver!=='undefined'&&document.body){calmObserver=new MutationObserver(()=>{if(!calmTimer)calmTimer=setTimeout(calmNow,300)});calmObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','open']})}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',calmLoops);else calmLoops();
 function set(patch){const next=normalize({...settings,...patch});try{localStorage.setItem(KEY,JSON.stringify(next))}catch{return false}settings=next;document.documentElement.classList.toggle('no-motion',!settings.motion);document.documentElement.classList.toggle('hk-fluid',!!settings.fluid);calmLoops();document.documentElement.classList.toggle('menu-classic',settings.menuStyle==='classic');syncMusic();window.dispatchEvent(new CustomEvent('hackenia:settings',{detail:{...settings}}));return true}
-const MUSIC_URL='assets/audio/musique-en-duel.mp3',MENU_MUSIC_URL='assets/Musique%20menu%20jeu.mp3';
+const MUSIC_URL='assets/audio/musique-duel-v480.mp3',MENU_MUSIC_URL='assets/audio/musique-menu-v480.mp3';/* v480 — musiques réencodées en 22 kHz / 64 kb/s (le jeu les décodait déjà en 22 kHz) : 3 fois plus légères */
 // Musique du menu dans les menus, musique de duel en partie ; passage de l'une à l'autre en fondu.
 /* v410 — Musique jouée par Web Audio, comme les bruitages, et non plus par un lecteur <audio>.
    Sur téléphone, un lecteur <audio> prend la main sur le son du système : Android mettait en pause la musique

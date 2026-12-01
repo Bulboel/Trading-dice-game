@@ -167,3 +167,6 @@ html body #portal .cc-fav:hover{transform:scale(1.12);color:#f3d98b!important}
 html body #portal .cc-fav.on{color:#f6c945!important;text-shadow:0 0 8px #f6c94599,0 1px 0 #7a5410!important}
 @media(max-width:600px){html body #portal .cc-fav{width:34px!important;height:34px!important;font-size:26px!important}}
 html body #portal .fav-ico{font-style:normal;font-size:1.25em;line-height:1;color:#f6c945;text-shadow:0 0 6px #f6c94566;vertical-align:-1px}
+/* v479 — en-tête des fiches sur téléphone : le nom de l'élément n'est plus coupé (« EAI », « GLAC ») ; cœur et gemmes plus compacts */
+html body #portal .cc2 .cc-top .cc-el{flex:1 1 auto;min-width:0;overflow:visible;text-overflow:clip;letter-spacing:.03em}
+@media(max-width:600px){html body #portal .cc2 .cc-top{gap:3px;padding:5px 6px}html body #portal .cc2 .cc-top .cc-el{font-size:9px;letter-spacing:.02em;gap:3px}html body #portal .cc2 .cc-el i .el-ico{width:15px;height:15px;vertical-align:-4px}html body #portal .cc-fav{width:24px!important;height:24px!important;font-size:19px!important;flex:0 0 24px}html body #portal .cc2 .cc-top .cc-gems{margin-left:2px;letter-spacing:0;font-size:8px}}

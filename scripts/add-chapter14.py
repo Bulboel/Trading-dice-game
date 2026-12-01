@@ -121,7 +121,7 @@ OUTSKIRTS = ('Les alentours de Vox', ['forest'], bg('assets/story/mirrhol-misty-
 VOX = ('Les rues de Vox', ['dassom-market'], bg('assets/story/vox-streets-background.webp', 'rgba(255, 255, 255, 0), rgba(10, 14, 30, 0.18)'))
 INN = ('L’auberge de Vox', ['tavern'], bg('assets/story/vox-inn-background.webp', 'rgba(255, 200, 140, 0.04), rgba(20, 12, 8, 0.25)'))
 ACADEMY = ('L’Académie de Vox', ['dassom-council'], bg('assets/story/vox-academy-background.webp', 'rgba(255, 255, 255, 0), rgba(10, 14, 30, 0.2)'))
-TOWER = ('La tour de Terra', ['dassom-council'], bg('assets/story/vox-terra-tower-background.webp', 'rgba(255, 255, 255, 0), rgba(10, 14, 30, 0.2)'))
+TOWER = ('La tour de Rhydra', ['dassom-council'], bg('assets/story/vox-rhydra-tower-background.webp', 'rgba(255, 255, 255, 0), rgba(10, 14, 30, 0.2)'))
 
 parts.append({'id': 'c14p4', 'chapter': 14, 'title': 'Partie 4 : La dernière question', 'intro': [
     kb(TWINS, JK, 'Évidemment, je ne pouvais pas savoir ce qui se passait du côté de Jhimm et d’Ébérien. Ils nous l’ont raconté plus tard… J’aurais aimé que nous puissions communiquer à distance. Nous avons encore quelques lacunes dans ce domaine.', (K, 'thinking'), (B, 'neutral'), (G, 'neutral')),
@@ -199,19 +199,23 @@ parts.append({'id': 'c14p11', 'chapter': 14, 'title': 'Partie 11 : Naïa', 'intr
     beat(OUTSKIRTS, NA, 'Certaines personnes retrouvent des souvenirs… juste avant de disparaître.', (NA, 'sad'), (E, 'scared')),
     beat(OUTSKIRTS, E, 'Nous en reparlerons plus tard.', (E, 'sad'), (NA, 'neutral')),
     kb(VOX, JK, 'Naïa nous a ensuite guidés jusqu’à la ville. En chemin, lorsque Jhimm a évoqué les parténios, Naïa a semblé attendre de voir si nous allions oublier notre conversation. Constatant que nous nous en souvenions toujours, elle nous a enfin révélé un nom.', (J, 'thinking'), (NA, 'neutral')),
-    beat(VOX, NA, 'Le parténios que vous cherchez s’appelle Terra. Elle se trouve à l’Académie de Vox.', (NA, 'happy'), (K, 'surprised')),
+    beat(VOX, NA, 'Le parténios que vous cherchez s’appelle Rhydra. Elle se trouve à l’Académie de Vox.', (NA, 'happy'), (K, 'surprised')),
     kb(VOX, JK, 'Nous avons aussi appris que Naïa appartenait à la guilde de Maebril. Ébérien lui a expliqué que les Nahakins avaient été assassinés peu après nous avoir livré leurs révélations : mieux valait ne pas perdre de temps.', (NA, 'scared'), (E, 'thinking')),
     kb(INN, JK, 'Après un rapide passage à l’auberge, nous avons pris la direction de l’Académie.', (B, 'neutral'), (G, 'neutral'), (J, 'neutral')),
 ]})
-parts.append({'id': 'c14p12', 'chapter': 14, 'title': 'Partie 12 : Terra', 'intro': [
-    kb(ACADEMY, JK, 'À l’Académie, nous avons rencontré Garor, le sage de Vox et directeur de l’établissement, qu’Ébérien connaissait bien. Il nous a conduits auprès de Terra… après plusieurs centaines de marches.', (E, 'happy'), (B, 'sad')),
-    kb(TOWER, JK, 'Terra nous a accueillis par une déclaration étrange : elle savait qu’elle nous attendait et connaissait nos visages, mais ignorait pourquoi.', (K, 'surprised'), (J, 'thinking')),
-    kb(TOWER, JK, 'Elle avait eu des visions assez abstraites de chacun de nous : Grimgors dans quelque chose de très obscur, Jhimm en double, Bolduc en charmante compagnie… et moi avec Kayla.', (G, 'surprised'), (J, 'surprised'), (B, 'happy')),
-    kb(TOWER, JK, 'Quant à Ébérien, elle semblait convaincue qu’il devait revenir la voir, pour comprendre pourquoi elle ne voyait pas ses rêves.', (E, 'thinking')),
-    kb(TOWER, JK, 'Interrogée sur Caleïzis, Terra nous a expliqué que celle-ci était déjà seule, et considérée comme une menace, plusieurs milliers d’années avant sa propre époque.', (K, 'thinking'), (G, 'thinking')),
-    kb(TOWER, JK, 'Elle ignorait ce qu’il était advenu de son jumeau, mais souhaitait nous accompagner à Filandrin pour poursuivre nos recherches, sans savoir précisément ce que nous pourrions y découvrir.', (J, 'thinking'), (E, 'thinking')),
-    kb(TOWER, JK, 'Terra nous a aussi prévenus qu’elle souffrait d’absences. Elle semblait avoir une théorie sur la raison pour laquelle les parténios n’avaient pas réussi à réveiller leurs jumeaux, mais préférait en être certaine avant de nous en parler.', (K, 'thinking'), (B, 'thinking')),
-    kb(INN, JK, 'Elle devait prendre deux heures pour se préparer avec Naïa avant notre départ pour Filandrin. Nous avons convenu de nous retrouver à l’auberge, ce qui nous laissait le temps de rencontrer le sage de Vox… ou de faire quelques achats.', (K, 'happy'), (B, 'happy'), (G, 'neutral')),
+GA = 'Garor'; RH = 'Rhydra'
+TPL[GA] = emo('garor-2'); TPL[RH] = emo('rhydra-2')
+parts.append({'id': 'c14p12', 'chapter': 14, 'title': 'Partie 12 : Rhydra', 'intro': [
+    kb(ACADEMY, JK, 'À l’Académie, nous avons rencontré Garor, le sage de Vox et directeur de l’établissement, qu’Ébérien connaissait bien.', (GA, 'happy'), (E, 'happy')),
+    beat(ACADEMY, GA, 'Ébérien ! Quelle joie de te revoir. Suivez-moi : celle que vous cherchez vit tout en haut.', (GA, 'happy'), (E, 'happy'), (B, 'neutral')),
+    kb(ACADEMY, JK, 'Il nous a conduits auprès de Rhydra… après plusieurs centaines de marches.', (GA, 'neutral'), (B, 'sad'), (G, 'neutral')),
+    beat(TOWER, RH, 'Je savais que je vous attendais. Je connais vos visages… mais j’ignore pourquoi.', (RH, 'thinking'), (K, 'surprised'), (J, 'thinking')),
+    kb(TOWER, JK, 'Rhydra avait eu des visions assez abstraites de chacun de nous : Grimgors dans quelque chose de très obscur, Jhimm en double, Bolduc en charmante compagnie… et moi avec Kayla.', (RH, 'thinking'), (G, 'surprised'), (J, 'surprised'), (B, 'happy')),
+    beat(TOWER, RH, 'Toi, Ébérien, tu devras revenir me voir. Je dois comprendre pourquoi je ne vois pas tes rêves.', (RH, 'neutral'), (E, 'thinking')),
+    kb(TOWER, JK, 'Interrogée sur Caleïzis, Rhydra nous a expliqué que celle-ci était déjà seule, et considérée comme une menace, plusieurs milliers d’années avant sa propre époque.', (RH, 'sad'), (K, 'thinking'), (G, 'thinking')),
+    beat(TOWER, RH, 'J’ignore ce qu’il est advenu de son jumeau. Mais je viendrai avec vous à Filandrin : nous y trouverons peut-être quelque chose… sans que je sache quoi.', (RH, 'happy'), (J, 'thinking'), (E, 'thinking')),
+    beat(TOWER, RH, 'Il faut que vous sachiez une chose : je souffre d’absences. Et j’ai une théorie sur la raison pour laquelle les parténios n’ont pas réussi à réveiller leurs jumeaux… mais je préfère en être certaine avant de vous en parler.', (RH, 'thinking'), (K, 'thinking'), (B, 'thinking')),
+    kb(INN, JK, 'Rhydra devait prendre deux heures pour se préparer avec Naïa avant notre départ pour Filandrin. Nous avons convenu de nous retrouver à l’auberge, ce qui nous laissait le temps de rencontrer le sage de Vox… ou de faire quelques achats.', (K, 'happy'), (B, 'happy'), (G, 'neutral')),
 ]})
 at = next((i for i, p in enumerate(data) if p['chapter'] > 14), len(data))
 data[at:at] = parts

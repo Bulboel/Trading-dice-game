@@ -2,7 +2,7 @@
    Données : assets/story-data-v193.js (window.HACKENIA_STORY). Progression enregistrée dans le profil (profile.story). */
 (()=>{'use strict';
 const PARTS=window.HACKENIA_STORY||[],game=window.hackeniaGame,P=()=>window.HackeniaPortal;
-const REWARD=50,LOAN=[36,37,38,39,1,3,5,7,9,11];// deck prêté (Ébérien, Kala, Grimgors, Jhimm + dés communs) si aucun deck valide
+const REWARD=30,CHAPTER_REWARD=50,/* v479 — Histoire : 30 Bubulles par partie terminée, 50 de plus pour un chapitre complet, plus de boubourse */LOAN=[36,37,38,39,1,3,5,7,9,11];// deck prêté (Ébérien, Kala, Grimgors, Jhimm + dés communs) si aucun deck valide
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pending=null;// duel d'histoire en cours : {id}
 
@@ -11,9 +11,11 @@ function prog(){const s=P()?.profile()?.story,done={...(s?.done||{})};/* v370 �
 function mainline(){return PARTS.filter(p=>!p.optional)}
 function unlocked(id){const part=PARTS.find(p=>p.id===id),d=prog().done;if(!part)return false;if(part.optional){const i=PARTS.indexOf(part);return !!d[PARTS[i-1]?.id]}const line=mainline(),i=line.indexOf(part);return line.slice(0,i).every(p=>d[p.id]||(p.id==='c1p1'&&triedSet().has('c1p1'))/* v418 — duel contre Kayla : il suffit de l’avoir tenté, même abandonné en cours */)}
 function complete(id){const portal=P();if(!portal)return;const pr=portal.profile(),first=!pr.story?.rewarded?.[id];let next=structuredClone(pr);next.story={done:{...(pr.story?.done||{}),[id]:true},rewarded:{...(pr.story?.rewarded||{}),[id]:true}};
- let gift='';if(first){const withPouch=portal.planPouch({...next,gold:next.gold+10});if(withPouch){next=withPouch;gift=' et une boubourse offerte'}else next.gold+=10;next.gold+=REWARD}
+ const part=PARTS.find(p=>p.id===id),ch=part?.chapter||1,ck='chapter-'+ch,chapterDone=!next.story.rewarded[ck]&&PARTS.filter(p=>(p.chapter||1)===ch&&!p.optional).every(p=>next.story.done[p.id]);
+ let gain=first?REWARD:0;if(chapterDone){next.story.rewarded[ck]=true;gain+=CHAPTER_REWARD}next.gold+=gain;
  const C=window.HackeniaChallenges,before=C?C.unlocked(pr).map(d=>d.id):[];
- if(portal.commit(next)){const fresh=C?C.unlocked(next).filter(d=>!before.includes(d.id)):[];portal.toast((first?`Partie terminée ! +${REWARD} Bubulles${gift||' (+10)'} · ouvrez votre boubourse dans la Boutique.`:'Partie terminée.')+fresh.map(d=>` ✦ Défi « ${d.title} » accompli : ${d.reward} ! Équipez-la dans Options › Objet porté.`).join(''))}}
+ const CHN=CHAPTERS[ch]?.n||ch,msg=chapterDone?`Chapitre ${CHN} terminé ! +${gain} Bubulles.`:first?`Partie terminée ! +${REWARD} Bubulles.`:'Partie terminée.';
+ if(portal.commit(next)){const fresh=C?C.unlocked(next).filter(d=>!before.includes(d.id)):[];portal.toast(msg+fresh.map(d=>` ✦ Défi « ${d.title} » accompli : ${d.reward} ! Équipez-la dans Options › Objet porté.`).join(''))}}
 
 // ——— Scène de dialogue ———
 let scene,seq=[],step=0,onDone=null;
@@ -97,7 +99,7 @@ const splitTitle=t=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(t);return m?[m[1],m[2]]:[
 const VIEWKEY='hackenia-story-view';const getView=()=>{try{return localStorage.getItem(VIEWKEY)||'map'}catch{return 'map'}};
 function render(box){if((getView()==='map'&&window.HackeniaStoryMap||window.HackeniaStoryMap?.isEditing?.())&&window.HackeniaStoryMap){window.HackeniaStoryMap.render(box,{parts:PARTS,chapters:CHAPTERS,prog,mainline,unlocked,start,thumb,splitTitle,setView:v=>{try{localStorage.setItem(VIEWKEY,v)}catch{}render(box)}});return}renderList(box)}
 function renderList(box){const d=prog(),line=mainline(),doneCount=line.filter(p=>d.done[p.id]).length,nextPart=line.find(p=>!d.done[p.id]),pct=Math.round(doneCount/Math.max(1,line.length)*100);
- box.innerHTML=`<div class="portal-title story-head compact"><h2 class="story-sr">Histoire</h2><div class="story-progress" aria-label="${doneCount} parties terminées sur ${line.length}"><span><b>${doneCount}</b> / ${line.length} parties</span><i><em style="width:${pct}%"></em></i></div></div><p class="story-intro">Revivez l’histoire de la Triade d’Hackénia, avec ses dialogues et ses illustrations. Chaque duel se joue aux dés. Première réussite d’une partie : <b>+${REWARD} Bubulles</b> et une boubourse offerte.</p><div class="story-list-tools"><button type="button" class="story-view-toggle" data-view="map">🗺 Voir la carte</button></div><div class="story-chapters">`+
+ box.innerHTML=`<div class="portal-title story-head compact"><h2 class="story-sr">Histoire</h2><div class="story-progress" aria-label="${doneCount} parties terminées sur ${line.length}"><span><b>${doneCount}</b> / ${line.length} parties</span><i><em style="width:${pct}%"></em></i></div></div><p class="story-intro">Revivez l’histoire de la Triade d’Hackénia, avec ses dialogues et ses illustrations. Chaque duel se joue aux dés. Première réussite d’une partie : <b>+${REWARD} Bubulles</b>, et <b>+${CHAPTER_REWARD}</b> pour un chapitre terminé.</p><div class="story-list-tools"><button type="button" class="story-view-toggle" data-view="map">🗺 Voir la carte</button></div><div class="story-chapters">`+
  /* v435 — tous les chapitres, pas seulement I à IV */Object.keys(CHAPTERS).map(Number).filter(ch=>PARTS.some(p=>p.chapter===ch)).map((ch,i,all)=>{const C=CHAPTERS[ch],parts=PARTS.filter(p=>p.chapter===ch),done=parts.filter(p=>d.done[p.id]).length,open=parts.includes(nextPart)||(!nextPart&&ch===all[all.length-1]),unl=parts.some(p=>unlocked(p.id));
   return `<details class="story-chapter${done===parts.length?' complete':''}${unl?'':' locked'}" ${open?'open':''}><summary><span class="story-banner" style="background-image:url('${C.img}')"></span><span class="story-chapter-text"><small>Chapitre ${C.n}</small><strong>${esc(C.t)}</strong></span><span class="story-chapter-count">${done} / ${parts.length}</span></summary><ol class="story-parts">`+parts.map(p=>{const un=unlocked(p.id),dn=!!d.done[p.id],cur=p===nextPart,[label,name]=splitTitle(p.title),img=thumb(p);
    const state=dn?'done':cur?'current':un?'open':'locked',seal=dn?'✓':p.optional?'★':(label.match(/\d+\s*bis|\d+/)?.[0]||'·').replace(/\s*bis/,'b');

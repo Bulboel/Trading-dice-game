@@ -83,3 +83,8 @@ body.start-menu-open #portal,body.start-menu-open #app,body.start-menu-open #pro
 #pouch-discovery-dialog .fallback-floor>i,#pouch-discovery-dialog .fallback-lid{background:linear-gradient(135deg,#ffffff16,#00000075),var(--invocation-accent,#b294ce);border-color:#e4d5b4}
 
 #launch-intro .intro-credit{position:absolute;left:0;right:0;bottom:calc(4.5vh + env(safe-area-inset-bottom));margin:0;text-align:center;font:italic 400 clamp(11px,1.9vw,14px)/1.4 Georgia,serif;letter-spacing:.2em;color:#b8a77c;opacity:0;animation:intro-title 1.4s ease 5.2s both;pointer-events:none}
+
+/* v479 — joueur avec une sauvegarde : écran nuit le temps que le menu principal s’ouvre (plus de plateau vide au rechargement) */
+html.boot-pending{background:#030715 url('night-sky-v180.svg') center top/cover fixed}
+.boot-pending body>*,.boot-pending body>* *{visibility:hidden!important}
+html.boot-pending body{background:transparent!important}
