@@ -5,6 +5,7 @@ attaque = pose de combat puis, s'il existe une planche « <perso> attaque », se
 Relancer après avoir ajouté une planche : python3 scripts/split-emotions.py && python3 scripts/paper-sprites.py"""
 import json,re,subprocess,os
 os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..')
+ATTACK_SEQ={'garor':['garor-4','garor-3'],'rhydra':['rhydra-4','rhydra-3'],'noldrik':['noldrik-4','noldrik-3'],'makala':['makala-6','makala-5'],'nekram':['nekram-5','nekram-6'],'licorne':['licorne-4','licorne-5']}
 P=json.loads(subprocess.check_output(['node','-e',"global.window={};require('./assets/story-emotions-v429.js');console.log(JSON.stringify(window.HackeniaEmo.poses))"]))
 idx=json.load(open('assets/story/emo/index.json'))
 raw=open('assets/manifest.json',encoding='utf-8').read();m=json.loads(raw);n=0
@@ -17,6 +18,7 @@ for k,v in m['creatures'].items():
     calm=E.get('neutral') or E.get('happy') or next(iter(E.values()))
     new={'idle':f(calm),'walk':f(calm)}
     atk=[f(E[x]) for x in ('fight','angry') if E.get(x)][:1]
+    if e in ATTACK_SEQ:atk=[f(x) for x in ATTACK_SEQ[e]]  # v483 — attaque en plusieurs images tirées de la planche (élan, puis coup)
     atk+=[p.replace('assets/','') for p in idx.get(e+'-attaque',[])]
     if not atk:atk=[f(calm)]
     new['attack']=atk if len(atk)>1 else atk[0]

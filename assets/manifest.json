@@ -1337,7 +1337,10 @@
       "sprite": {
         "idle": "story/emo/licorne-2.webp",
         "walk": "story/emo/licorne-2.webp",
-        "attack": "story/emo/licorne-4.webp",
+        "attack": [
+          "story/emo/licorne-4.webp",
+          "story/emo/licorne-5.webp"
+        ],
         "hit": "story/emo/licorne-7.webp",
         "ko": "story/emo/licorne-8.webp",
         "win": "story/emo/licorne-1.webp"
@@ -1376,7 +1379,10 @@
       "sprite": {
         "idle": "story/emo/makala-1.webp",
         "walk": "story/emo/makala-1.webp",
-        "attack": "story/emo/makala-5.webp",
+        "attack": [
+          "story/emo/makala-6.webp",
+          "story/emo/makala-5.webp"
+        ],
         "hit": "story/emo/makala-4.webp",
         "ko": "story/emo/makala-7.webp",
         "win": "story/emo/makala-2.webp"
@@ -1389,7 +1395,10 @@
       "sprite": {
         "idle": "story/emo/nekram-1.webp",
         "walk": "story/emo/nekram-1.webp",
-        "attack": "story/emo/nekram-5.webp",
+        "attack": [
+          "story/emo/nekram-5.webp",
+          "story/emo/nekram-6.webp"
+        ],
         "hit": "story/emo/nekram-4.webp",
         "ko": "story/emo/nekram-7.webp",
         "win": "story/emo/nekram-2.webp"
@@ -1402,7 +1411,10 @@
       "sprite": {
         "idle": "story/emo/garor-2.webp",
         "walk": "story/emo/garor-2.webp",
-        "attack": "story/emo/garor-3.webp",
+        "attack": [
+          "story/emo/garor-4.webp",
+          "story/emo/garor-3.webp"
+        ],
         "hit": "story/emo/garor-6.webp",
         "ko": "story/emo/garor-7.webp",
         "win": "story/emo/garor-1.webp"
@@ -1415,7 +1427,10 @@
       "sprite": {
         "idle": "story/emo/rhydra-2.webp",
         "walk": "story/emo/rhydra-2.webp",
-        "attack": "story/emo/rhydra-3.webp",
+        "attack": [
+          "story/emo/rhydra-4.webp",
+          "story/emo/rhydra-3.webp"
+        ],
         "hit": "story/emo/rhydra-6.webp",
         "ko": "story/emo/rhydra-7.webp",
         "win": "story/emo/rhydra-1.webp"
@@ -1428,7 +1443,10 @@
       "sprite": {
         "idle": "story/emo/noldrik-2.webp",
         "walk": "story/emo/noldrik-2.webp",
-        "attack": "story/emo/noldrik-3.webp",
+        "attack": [
+          "story/emo/noldrik-4.webp",
+          "story/emo/noldrik-3.webp"
+        ],
         "hit": "story/emo/noldrik-6.webp",
         "ko": "story/emo/noldrik-7.webp",
         "win": "story/emo/noldrik-1.webp"

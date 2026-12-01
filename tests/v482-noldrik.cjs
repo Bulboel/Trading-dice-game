@@ -10,5 +10,6 @@ const c=vm.createContext({window:{dispatchEvent(){}},document:{getElementById(i)
 const M=vm.runInContext('M',c),i=M.findIndex(d=>d.cn==='Noldrik'),d=M[i];assert.ok(d&&d.paper&&d.el==='terre'&&d.rarity===3&&d.need===4,'dé en papier rare Terre');
 assert.ok(!M.some(x=>x.shiny&&x.shinyOf===i),'pas de Crépitant pour un dé en papier');assert.ok(fs.existsSync(path.join(R,'assets/characters/noldrik-512.webp')),'médaillon');
 const man=JSON.parse(fs.readFileSync(path.join(R,'assets/manifest.json'),'utf8'));assert.ok(man.creatures.noldrik?.sprite?.attack,'figurine animée');
+for(const k of['garor','rhydra','noldrik','makala','nekram','licorne'])assert.ok(Array.isArray(man.creatures[k].sprite.attack)&&man.creatures[k].sprite.attack.length===2,k+' : attaque en deux images (élan, coup)');
 assert.match(vm.runInContext('synergyText',c)(i),/Jhimm/);
 console.log('PASS: Noldrik (7 poses + drunk, rare Earth paper die, Jhimm synergy) and Jhimm drunk pose.');
