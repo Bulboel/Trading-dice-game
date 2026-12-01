@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v478',title:'Nouveaux décors',items:['De nouvelles illustrations accompagnent la fin du chapitre XIV de l’Histoire.']},
+ {id:'v478',title:'Nouveaux décors',items:['De nouvelles illustrations accompagnent la fin du chapitre XIV de l’Histoire.','Le chapitre XIV a sa propre carte de la région.']},
  {id:'v477',title:'Chapitre XIV disponible',items:['Le chapitre XIV de l’Histoire est complet : neuf nouvelles parties vous attendent.']},
  {id:'v476',title:'Des duels plus lisibles',items:['Sur le plateau, les dalles neutres prennent la couleur de votre camp au lieu du violet.','Avant un duel de l’Histoire, choisissez « ✨ Deck optimal pour ce duel » : il s’adapte au terrain et aux créatures de l’adversaire.']},
  {id:'v475',title:'Les vents de Hacko apaisés',items:['Sur le terrain du vent, les moulins tournent lentement et régulièrement, même après une longue partie.','Les événements de terrain (tornades, éclairs…) attendent que chacun ait joué, même quand l’adversaire commence.']},
