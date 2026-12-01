@@ -6,9 +6,30 @@ import * as THREE from 'three';
 /* v338 — Crépitant v1 retouché (plus de noir, moins de rose : noir / violet / blanc) et Crépitant v2 « émeraude » (noir / vert, éclats dorés).
    Étoiles plus fines : surtout de petits points, quelques-unes un peu plus grosses. */
 export const HK_GLSL_FUNCS=`varying vec3 hkPos;uniform float hkTime;float hkH3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}float hkN3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hkH3(i),hkH3(i+vec3(1,0,0)),f.x),mix(hkH3(i+vec3(0,1,0)),hkH3(i+vec3(1,1,0)),f.x),f.y),mix(mix(hkH3(i+vec3(0,0,1)),hkH3(i+vec3(1,0,1)),f.x),mix(hkH3(i+vec3(0,1,1)),hkH3(i+vec3(1,1,1)),f.x),f.y),f.z);}float hkF3(vec3 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*hkN3(p);p*=2.03;a*=.5;}return v;}vec3 hkStars(vec3 p,vec3 c1,vec3 c2){vec3 s=vec3(0.);for(int k=0;k<4;k++){float sc=k==0?11.:k==1?22.:k==2?40.:75.;vec3 g=p*sc,id=floor(g),f=fract(g)-.5;float h=hkH3(id+float(k)*17.);float thr=k==0?.94:k==1?.86:k==2?.8:.74;if(h>thr){vec3 o=vec3(hkH3(id+1.7),hkH3(id+3.1),hkH3(id+5.3))-.5;float d=length(f-o*.6);float tw=.55+.45*sin(hkTime*(2.+h*6.)+h*60.);float rad=k==0?.3:k==1?.22:k==2?.17:.14;float st=smoothstep(rad,.0,d)*(.45+.55*tw);vec3 c=mix(c1,c2,hkH3(id+9.));s+=c*st*(k==0?4.:k==1?2.6:k==2?1.8:1.3);}}return s;}`;
-const GAL=(deep,mid,acc,hi,band,s1,s2,ht='.7',hw='.35',lit='vec3(.62,.56,.86)')=>`{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));vec3 hp=hkPos;float n1=hkF3(hp*2.4+vec3(hkTime*.03,0.,0.)),n2=hkF3(hp*5.+vec3(0.,hkTime*.04,3.7));float bnd=exp(-pow((hp.y*.9+hp.x*.55-.55)*2.4+(n1-.5)*1.1,2.));vec3 gal=mix(${deep},${mid},smoothstep(.42,.8,n1));gal=mix(gal,${acc},smoothstep(.62,.9,n2)*.55);gal=mix(gal,${hi},smoothstep(${ht},.95,n1*n2*2.)*${hw});gal+=bnd*${band}*(.2+n2*.8);gal=pow(max(gal,vec3(0.)),vec3(2.2));float lv=pow(l,1.1);diffuseColor.rgb=gal*(.12+.3*lv);totalEmissiveRadiance+=hkStars(hp,${s1},${s2})*2.2+gal*(.75+.6*lv+.35*bnd)+pow(lv,1.6)*pow(${lit},vec3(2.2))*.12;}`;
-export const HK_GLSL_MAIN=GAL('vec3(.02,0.,.07)','vec3(.40,.08,.92)','vec3(.66,.36,1.)','vec3(.96,.93,1.)','vec3(.55,.40,1.)','vec3(1.)','vec3(.86,.80,1.)','.68','.45','vec3(.70,.62,1.)'),
- HK_GLSL_MAIN2=GAL('vec3(0.,.035,.012)','vec3(0.,.62,.24)','vec3(.12,.95,.46)','vec3(1.,.80,.22)','vec3(.10,.80,.38)','vec3(1.,.93,.62)','vec3(.88,1.,.90)','.66','.55','vec3(.55,.95,.62)');
+/* v484 — Crépitants « nacre pailletée » (d'après les vidéos de référence) : surface nacrée irisée dont la teinte glisse avec l'angle de vue,
+   reflets ondulants, paillettes très fines qui scintillent selon le regard et le temps, quelques éclats en étoile.
+   kind 3 = nacre lavande / rose / bleu / menthe ; kind 5 = émeraude (vert d'eau, menthe, or pâle). */
+const PEARL=(a,b,d,glA,glB,star,deep)=>`{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));vec3 hp=hkPos;
+
+#ifndef FLAT_SHADED
+vec3 Nv=normalize(vNormal);
+#else
+vec3 Nv=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+#endif
+vec3 Vv=normalize(vViewPosition);float fr=1.-abs(dot(Nv,Vv));
+ float n1=hkF3(hp*2.2+vec3(0.,hkTime*.05,0.)),n2=hkF3(hp*4.6+vec3(hkTime*.04,1.7,0.));
+ float t=fr*.45+n1*1.6+n2*.5+hp.y*.22+hkTime*.04;vec3 pal=${a}+${b}*cos(6.28318*(t+${d}));
+ /* v484 — mélange galaxie / nacre : profondeurs sombres (comme avant) et zones de nacre irisée vive */float dk=smoothstep(.34,.66,n1*.85+n2*.35);vec3 pearl=mix(${deep},mix(vec3(.96,.95,1.),pal,.9),dk*(.8+.2*fr));
+ float ca=sin(hp.x*7.+sin(hp.y*6.+hkTime*.9)*1.6)*sin(hp.y*8.-sin(hp.z*5.-hkTime*.7)*1.4+hkTime*.4);float caus=smoothstep(.6,1.,ca)*.5+smoothstep(.88,1.,ca)*.7;
+ vec3 gl=vec3(0.);for(int k=0;k<2;k++){vec2 gp=gl_FragCoord.xy/(k==0?2.:4.5);vec2 id=floor(gp),f=fract(gp)-.5;float h=hkH3(vec3(id,float(k)*7.+floor(hp.x*9.)+floor(hp.y*9.)*3.));
+  if(h>(k==0?.8:.972)){float tw=pow(.5+.5*sin(hkTime*(3.+h*9.)+h*90.+dot(Nv,vec3(h*9.,h*5.,h*3.))*7.),10.);float d=length(f);
+   vec3 c=mix(${glA},${glB},fract(h*13.))*(.7+.5*pal);gl+=c*smoothstep(k==0?.45:.55,0.,d)*tw*(k==0?1.6:3.2);}}
+ vec3 st=vec3(0.);{vec3 g=hp*16.,id=floor(g),f=fract(g)-.5;float h=hkH3(id+77.);if(h>.965){vec3 o=vec3(hkH3(id+1.3),hkH3(id+3.9),hkH3(id+5.1))-.5;vec3 q=f-o*.5;float tw=.5+.5*sin(hkTime*(1.6+h*3.)+h*40.);
+  float core=smoothstep(.09,0.,length(q));float rays=(smoothstep(.022,0.,abs(q.x))*smoothstep(.34,0.,abs(q.y))+smoothstep(.022,0.,abs(q.y))*smoothstep(.34,0.,abs(q.x)));st=${star}*(core*2.2+rays*.9)*(.45+.55*tw);}}
+ float lv=pow(l,.85);vec3 pl=pow(pearl,vec3(2.2));diffuseColor.rgb=pl*(.35+.65*lv);
+ totalEmissiveRadiance+=pl*(.3+.3*lv+.15*n2)+pow(${a},vec3(2.2))*caus*.4*dk+gl*2.8+st*2.6;}`;
+export const HK_GLSL_MAIN=PEARL('vec3(.56,.46,.86)','vec3(.42,.38,.22)','vec3(.05,.38,.66)','vec3(1.,1.,1.)','vec3(.86,.92,1.)','vec3(1.,.97,1.)','vec3(.05,.01,.16)'),
+ HK_GLSL_MAIN2=PEARL('vec3(.24,.72,.48)','vec3(.24,.28,.24)','vec3(.25,.45,.62)','vec3(1.,.95,.70)','vec3(.80,1.,.86)','vec3(1.,.93,.62)','vec3(0.,.07,.04)');
 const hkTime=(globalThis.__hkGalaxyTime??={value:0});let hkLoop=false;function startGalaxyClock(){if(hkLoop||typeof requestAnimationFrame==='undefined')return;hkLoop=true;const tick=t=>{hkTime.value=t/1000;requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 const HK_SKIN=`{vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn,h=0.;if(d>.0001){if(mx==c.r)h=mod((c.g-c.b)/d,6.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;}h*=60.;float s=mx>0.?d/mx:0.;float lum=dot(c,vec3(.299,.587,.114));float skinM=smoothstep(-4.,8.,h)*(1.-smoothstep(36.,52.,h))*smoothstep(.14,.28,s)*smoothstep(.2,.34,mx);float eyeM=smoothstep(135.,165.,h)*(1.-smoothstep(255.,290.,h))*smoothstep(.12,.26,s)*smoothstep(.04,.14,mx);diffuseColor.rgb=mix(diffuseColor.rgb,hkTint*clamp(lum/.52,.15,1.7),skinM);diffuseColor.rgb=mix(diffuseColor.rgb,hkTint2*clamp(mx/.4,.3,1.8),eyeM);}`;
 export function applyLook(root,look){if(!root||!look)return;const kind=look.kind==='stone'?1:look.kind==='metal'?2:look.kind==='galaxy'?3:look.kind==='skin'?4:look.kind==='galaxy2'?5:0,tint=new THREE.Color(kind===4?(look.skin||'#e8b08c'):(look.color||(kind===1?'#b9b1a2':'#ffffff'))),tint2=new THREE.Color(look.eye||'#3a8fd0'),amount=look.amount??(kind===0?.92:1);
