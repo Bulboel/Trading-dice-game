@@ -117,10 +117,11 @@ DINNER = ('Une taverne de Dassom', ['tavern'], bg('assets/story/griffon-dore-int
 MORNING = ('Le réfectoire du palais', ['dassom-council'], bg('assets/story/dassom-guest-bedroom-morning.webp', 'rgba(255, 230, 180, 0.08), rgba(20, 16, 10, 0.3)'))
 DREAM = ('Le rêve de Kala', ['night'], bg('assets/story/dassom-ville.webp', 'rgba(60, 40, 90, 0.35), rgba(14, 8, 30, 0.7)'))
 HILAM = ('La chambre de Hilam', ['dassom-council'], bg('assets/story/dassom-guest-bedroom.webp', 'rgba(90, 60, 20, 0.2), rgba(20, 12, 6, 0.55)'))
-VOX = ('Vox', ['dassom-market'], bg('assets/story/dassom-market-background.webp', 'rgba(120, 140, 200, 0.18), rgba(10, 14, 30, 0.45)'))
-INN = ('L’auberge de Vox', ['tavern'], bg('assets/story/griffon-dore-interior.webp', 'rgba(120, 140, 200, 0.12), rgba(14, 12, 24, 0.45)'))
-ACADEMY = ('L’Académie de Vox', ['night'], bg('assets/story/dragon-hall-background.webp', 'rgba(60, 80, 140, 0.2), rgba(8, 10, 24, 0.5)'))
-TOWER = ('La tour de Terra', ['night'], bg('assets/story/kala-tower-background.webp', 'rgba(80, 60, 140, 0.2), rgba(10, 8, 24, 0.5)'))
+OUTSKIRTS = ('Les alentours de Vox', ['forest'], bg('assets/story/mirrhol-misty-road-background.webp', 'rgba(120, 150, 170, 0.18), rgba(10, 16, 24, 0.4)'))
+VOX = ('Les rues de Vox', ['dassom-market'], bg('assets/story/vox-streets-background.webp', 'rgba(255, 255, 255, 0), rgba(10, 14, 30, 0.18)'))
+INN = ('L’auberge de Vox', ['tavern'], bg('assets/story/vox-inn-background.webp', 'rgba(255, 200, 140, 0.04), rgba(20, 12, 8, 0.25)'))
+ACADEMY = ('L’Académie de Vox', ['dassom-council'], bg('assets/story/vox-academy-background.webp', 'rgba(255, 255, 255, 0), rgba(10, 14, 30, 0.2)'))
+TOWER = ('La tour de Terra', ['dassom-council'], bg('assets/story/vox-terra-tower-background.webp', 'rgba(255, 255, 255, 0), rgba(10, 14, 30, 0.2)'))
 
 parts.append({'id': 'c14p4', 'chapter': 14, 'title': 'Partie 4 : La dernière question', 'intro': [
     kb(TWINS, JK, 'Évidemment, je ne pouvais pas savoir ce qui se passait du côté de Jhimm et d’Ébérien. Ils nous l’ont raconté plus tard… J’aurais aimé que nous puissions communiquer à distance. Nous avons encore quelques lacunes dans ce domaine.', (K, 'thinking'), (B, 'neutral'), (G, 'neutral')),
@@ -192,12 +193,12 @@ parts.append({'id': 'c14p10', 'chapter': 14, 'title': 'Partie 10 : Sous une bonn
     beat(TREASURY, TR, 'Chaque transport est un danger pour celui qui l’effectue…', (TR, 'scared'), (G, 'sad')),
 ]})
 parts.append({'id': 'c14p11', 'chapter': 14, 'title': 'Partie 11 : Naïa', 'intro': [
-    kb(VOX, JK, 'Ses craintes étaient malheureusement justifiées : il est mort dès notre arrivée à Vox.', (TR, 'ko'), (K, 'sad')),
-    kb(VOX, JK, 'Nous avons été accueillis par Naïa, qui n’a pas semblé particulièrement étonnée par ce décès. Pendant que nous discutions, Grimgors a pris le temps d’enterrer dignement le transporteur.', (NA, 'neutral'), (G, 'sad')),
-    beat(VOX, NA, 'J’étudie depuis des années le « nettoyage » qui touche ta ville d’origine, Ébérien. C’est une opération divine, et elle continue de s’étendre.', (NA, 'neutral'), (E, 'sad')),
-    beat(VOX, NA, 'Certaines personnes retrouvent des souvenirs… juste avant de disparaître.', (NA, 'sad'), (E, 'scared')),
-    beat(VOX, E, 'Nous en reparlerons plus tard.', (E, 'sad'), (NA, 'neutral')),
-    kb(VOX, JK, 'Lorsque Jhimm a évoqué les parténios, Naïa a semblé attendre de voir si nous allions oublier notre conversation. Constatant que nous nous en souvenions toujours, elle nous a enfin révélé un nom.', (J, 'thinking'), (NA, 'neutral')),
+    kb(OUTSKIRTS, JK, 'Ses craintes étaient malheureusement justifiées : il est mort dès notre arrivée, dans les alentours de Vox.', (TR, 'ko'), (K, 'sad')),
+    kb(OUTSKIRTS, JK, 'Nous avons été accueillis par Naïa, qui n’a pas semblé particulièrement étonnée par ce décès. Pendant que nous discutions, Grimgors a pris le temps d’enterrer dignement le transporteur.', (NA, 'neutral'), (G, 'sad')),
+    beat(OUTSKIRTS, NA, 'J’étudie depuis des années le « nettoyage » qui touche ta ville d’origine, Ébérien. C’est une opération divine, et elle continue de s’étendre.', (NA, 'neutral'), (E, 'sad')),
+    beat(OUTSKIRTS, NA, 'Certaines personnes retrouvent des souvenirs… juste avant de disparaître.', (NA, 'sad'), (E, 'scared')),
+    beat(OUTSKIRTS, E, 'Nous en reparlerons plus tard.', (E, 'sad'), (NA, 'neutral')),
+    kb(VOX, JK, 'Naïa nous a ensuite guidés jusqu’à la ville. En chemin, lorsque Jhimm a évoqué les parténios, Naïa a semblé attendre de voir si nous allions oublier notre conversation. Constatant que nous nous en souvenions toujours, elle nous a enfin révélé un nom.', (J, 'thinking'), (NA, 'neutral')),
     beat(VOX, NA, 'Le parténios que vous cherchez s’appelle Terra. Elle se trouve à l’Académie de Vox.', (NA, 'happy'), (K, 'surprised')),
     kb(VOX, JK, 'Nous avons aussi appris que Naïa appartenait à la guilde de Maebril. Ébérien lui a expliqué que les Nahakins avaient été assassinés peu après nous avoir livré leurs révélations : mieux valait ne pas perdre de temps.', (NA, 'scared'), (E, 'thinking')),
     kb(INN, JK, 'Après un rapide passage à l’auberge, nous avons pris la direction de l’Académie.', (B, 'neutral'), (G, 'neutral'), (J, 'neutral')),
