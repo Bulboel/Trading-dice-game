@@ -9,7 +9,7 @@ export const HK_GLSL_FUNCS=`varying vec3 hkPos;uniform float hkTime;float hkH3(v
 /* v484 — Crépitants « nacre pailletée » (d'après les vidéos de référence) : surface nacrée irisée dont la teinte glisse avec l'angle de vue,
    reflets ondulants, paillettes très fines qui scintillent selon le regard et le temps, quelques éclats en étoile.
    kind 3 = nacre lavande / rose / bleu / menthe ; kind 5 = émeraude (vert d'eau, menthe, or pâle). */
-const PEARL=(a,b,d,glA,glB,star,deep,sat='1.')=>`{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));vec3 hp=hkPos;
+const PEARL=(a,b,d,glA,glB,star,deep,sat='1.',ramp=false)=>`{float l=dot(diffuseColor.rgb,vec3(.299,.587,.114));vec3 hp=hkPos;
 
 #ifndef FLAT_SHADED
 vec3 Nv=normalize(vNormal);
@@ -19,7 +19,7 @@ vec3 Nv=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
 vec3 Vv=normalize(vViewPosition);float fr=1.-abs(dot(Nv,Vv));
  float n1=hkF3(hp*3.4+vec3(0.,hkTime*.05,0.))*.7+hkF3(hp*7.+vec3(3.1,hkTime*.03,0.))*.3,n2=hkF3(hp*6.5+vec3(hkTime*.04,1.7,0.));
  float t=fr*.15+n1*1.6+n2*.5+hp.y*.22+hkTime*.04;vec3 pal=${a}+${b}*cos(6.28318*(t+${d}));pal=mix(vec3(dot(pal,vec3(.3333))),pal,${sat});
- /* v484 — mélange galaxie / nacre : profondeurs sombres (comme avant) et zones de nacre irisée vive */float dk=smoothstep(.40,.72,n1*.85+n2*.35);vec3 pearl=mix(${deep},clamp(pal,0.,1.),dk);
+ /* v484 — mélange galaxie / nacre : profondeurs sombres (comme avant) et zones de nacre irisée vive */float dk=smoothstep(.40,.72,n1*.85+n2*.35);vec3 pearl=mix(${deep},clamp(pal,0.,1.),dk);${ramp?`/* v486 — dégradé noir → violet → bleu → bleu ciel → blanc */float rv=clamp(smoothstep(.36,.80,n1*.85+n2*.35)*.9+pow(l,.85)*.3-.1+fr*.12,0.,1.);vec3 rc=vec3(0.,0.,.02);rc=mix(rc,vec3(.10,0.,.26),smoothstep(0.,.22,rv));rc=mix(rc,vec3(.40,.06,.92),smoothstep(.22,.40,rv));rc=mix(rc,vec3(.22,.24,1.),smoothstep(.40,.56,rv));rc=mix(rc,vec3(.10,.58,1.),smoothstep(.56,.70,rv));rc=mix(rc,vec3(.55,.88,1.),smoothstep(.70,.84,rv));rc=mix(rc,vec3(1.),smoothstep(.84,1.,rv));pearl=rc;pal=rc;dk=smoothstep(.3,.6,rv);`:''}
  float ca=sin(hp.x*7.+sin(hp.y*6.+hkTime*.9)*1.6)*sin(hp.y*8.-sin(hp.z*5.-hkTime*.7)*1.4+hkTime*.4);float caus=smoothstep(.6,1.,ca)*.5+smoothstep(.88,1.,ca)*.7;
  vec3 gl=vec3(0.);for(int k=0;k<2;k++){vec2 gp=gl_FragCoord.xy/(k==0?2.:4.5);vec2 id=floor(gp),f=fract(gp)-.5;float h=hkH3(vec3(id,float(k)*7.+floor(hp.x*9.)+floor(hp.y*9.)*3.));
   if(h>(k==0?.74:.965)){float tw=pow(.5+.5*sin(hkTime*(3.+h*9.)+h*90.+dot(Nv,vec3(h*9.,h*5.,h*3.))*7.),10.);float d=length(f);
@@ -28,7 +28,7 @@ vec3 Vv=normalize(vViewPosition);float fr=1.-abs(dot(Nv,Vv));
   float core=smoothstep(.09,0.,length(q));float rays=(smoothstep(.022,0.,abs(q.x))*smoothstep(.34,0.,abs(q.y))+smoothstep(.022,0.,abs(q.y))*smoothstep(.34,0.,abs(q.x)));st=${star}*(core*2.2+rays*.9)*(.45+.55*tw);}}
  float lv=pow(l,.85);vec3 pl=pow(pearl,vec3(2.2));diffuseColor.rgb=pl*(.3+.7*lv);
  totalEmissiveRadiance+=pl*(.16+.22*lv+.12*n2)+pow(${a},vec3(2.2))*caus*.4*dk+gl*2.8+st*2.6;}`;
-export const HK_GLSL_MAIN=PEARL('vec3(.44,.30,.90)','vec3(.26,.32,.16)','vec3(.05,.38,.66)','vec3(1.,1.,1.)','vec3(.86,.92,1.)','vec3(1.,.97,1.)','vec3(.05,.01,.16)','1.5'),
+export const HK_GLSL_MAIN=PEARL('vec3(.44,.30,.90)','vec3(.26,.32,.16)','vec3(.05,.38,.66)','vec3(1.,1.,1.)','vec3(.86,.92,1.)','vec3(1.,.97,1.)','vec3(.05,.01,.16)','1.5',true),
  HK_GLSL_MAIN2=PEARL('vec3(.10,.62,.30)','vec3(.10,.30,.16)','vec3(.35,.50,.62)','vec3(1.,.95,.70)','vec3(.80,1.,.86)','vec3(1.,.93,.62)','vec3(0.,.07,.04)');
 const hkTime=(globalThis.__hkGalaxyTime??={value:0});let hkLoop=false;function startGalaxyClock(){if(hkLoop||typeof requestAnimationFrame==='undefined')return;hkLoop=true;const tick=t=>{hkTime.value=t/1000;requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 const HK_SKIN=`{vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),d=mx-mn,h=0.;if(d>.0001){if(mx==c.r)h=mod((c.g-c.b)/d,6.);else if(mx==c.g)h=(c.b-c.r)/d+2.;else h=(c.r-c.g)/d+4.;}h*=60.;float s=mx>0.?d/mx:0.;float lum=dot(c,vec3(.299,.587,.114));float skinM=smoothstep(-4.,8.,h)*(1.-smoothstep(36.,52.,h))*smoothstep(.14,.28,s)*smoothstep(.2,.34,mx);float eyeM=smoothstep(135.,165.,h)*(1.-smoothstep(255.,290.,h))*smoothstep(.12,.26,s)*smoothstep(.04,.14,mx);diffuseColor.rgb=mix(diffuseColor.rgb,hkTint*clamp(lum/.52,.15,1.7),skinM);diffuseColor.rgb=mix(diffuseColor.rgb,hkTint2*clamp(mx/.4,.3,1.8),eyeM);}`;

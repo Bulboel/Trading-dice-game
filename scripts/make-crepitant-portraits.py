@@ -54,8 +54,14 @@ def galaxy(key,size=512,pal='v1'):
     res=np.dstack([out,alpha]);return Image.fromarray((res*255).astype(np.uint8),'RGBA')
 # v484 — nacre pailletée (comme le shader 3D) : surface nacrée irisée, reflets doux, paillettes fines et quelques éclats en étoile.
 # v484 (suite) : mélange galaxie / nacre — teintes vives et profondeurs sombres (deep), comme le shader 3D.
-PEARLS={'v1':dict(sat=1.6,white=0.,a=A(.42,.32,.88),b=A(.26,.34,.18),d=A(.05,.38,.66),g1=A(1,1,1),g2=A(.86,.92,1.),star=A(1.,.97,1.),deep=A(.05,.01,.16)),
+PEARLS={'v1':dict(ramp=True,sat=1.6,white=0.,a=A(.42,.32,.88),b=A(.26,.34,.18),d=A(.05,.38,.66),g1=A(1,1,1),g2=A(.86,.92,1.),star=A(1.,.97,1.),deep=A(.05,.01,.16)),
         'v2':dict(a=A(.10,.62,.30),b=A(.10,.30,.16),d=A(.35,.50,.62),g1=A(1.,.95,.70),g2=A(.80,1.,.86),star=A(1.,.93,.62),deep=A(0.,.07,.04))}
+RAMP=[(0.,A(0.,0.,.02)),(.22,A(.10,.0,.26)),(.40,A(.40,.06,.92)),(.56,A(.22,.24,1.)),(.70,A(.10,.58,1.)),(.84,A(.55,.88,1.)),(1.,A(1.,1.,1.))]
+def ramp(val):
+    out=np.zeros(val.shape+(3,),np.float32)+RAMP[0][1]
+    for (p0,c0),(p1,c1) in zip(RAMP,RAMP[1:]):
+        t=smooth(p0,p1,val)[...,None];out=out*(1-t)+c1*t if False else np.where((val>=p0)[...,None],c0*(1-t)+c1*t,out)
+    return out
 def pearl(key,size=512,pal='v1'):
     im=Image.open(CH/f'{key}-512.webp').convert('RGBA').resize((size,size),Image.Resampling.LANCZOS);a=np.asarray(im).astype(np.float32)/255;rgb=a[...,:3];alpha=a[...,3]
     h=w=size;rng=np.random.default_rng(zlib.crc32((key+pal).encode()));P=PEARLS[pal]
@@ -76,6 +82,10 @@ def pearl(key,size=512,pal='v1'):
     ca=np.sin(u*14+np.sin(v*12)*1.6)*np.sin(v*16-np.sin(u*10)*1.4);caus=(smooth(.6,1,ca)*.25+smooth(.88,1,ca)*.35)[...,None]
     Lb=np.clip(L/.85,0,1)**.85
     out=pr*(.45+.8*Lb[...,None])+caus*P['a']*dk+(Lb**1.3)[...,None]*np.clip(pal_,0,1)*.18*(1-dk)
+    if P.get('ramp'):
+        # v486 — dégradé contrasté noir → violet → bleu → bleu ciel → blanc (sans rose), le relief du personnage module la position dans le dégradé
+        val=np.clip(np.clip((n1*.75+n2*.35-.18)/.82,0,1)**1.3*.86+Lb*.30-.04,0,1)
+        out=ramp(val)+caus*np.array([.55,.85,1.],np.float32)*smooth(.5,.8,val)[...,None]*.8
     # paillettes : poussière fine (1 px), paillettes moyennes, quelques éclats en croix
     n=int(h*w/40);xs=rng.integers(0,w,n);ys=rng.integers(0,h,n);br=rng.random(n)**3;col=np.where(rng.random((n,1))<.5,P['g1'],P['g2'])
     fine=np.zeros((h,w,3),np.float32);mid=np.zeros((h,w,3),np.float32);cross=np.zeros((h,w,3),np.float32)
