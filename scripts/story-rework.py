@@ -19,6 +19,22 @@ for p in s.data:
             if isinstance(b.get('t'), str): b['t'] = b['t'].replace('Caleizis', 'Caleïzis')
             for c in b.get('cast') or []:
                 if c.get('n') == 'Caleizis': c['n'] = 'Caleïzis'
+# Numéros de partie cités dans le texte (« Fin de la partie N ») alignés sur le titre ; retirés en milieu de section
+import re
+FIN = re.compile(r'(Fin de la partie|[Ll]a partie|Partie|reprendre la partie) (\d+)(?=[ .:]| s’| terminée| du chapitre)')
+for p in s.data:
+    m = re.match(r'Partie (\d+)', p['title'])
+    if not m: continue
+    num = m.group(1)
+    for k in ('intro', 'victory', 'lose', 'silence'):
+        v = p.get(k)
+        if not isinstance(v, list): continue
+        for i, b in enumerate(v):
+            t = b.get('t') or ''
+            if not FIN.search(t): continue
+            if k == 'intro' and i < len(v) - 1 and re.search(r'Fin de la partie \d+\.', t):
+                t = re.sub(r'\s*Fin de la partie \d+\.', '', t)
+            b['t'] = FIN.sub(lambda x: f'{x.group(1)} {num}', t)
 s.save()
 print('chapitres retravaillés :', chs)
 subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), 'tag-story-emotions.py')], check=True)
