@@ -48,6 +48,14 @@ const definitions=[
  {id:'lovepouch',title:'Kala et Velmarys',goal:'Gagnez dix matchs au lac rose.',kind:'terrain',terrain:'eau',target:10,reward:'Boubourse « Kala et Velmarys » : les deux amoureux en chibi (illustration de la Triade d’Hackénia)',pouch:'amour'},
  {id:'jordanpouch',title:'L’étalon des prés',goal:'Gagnez huit matchs dans le Bois tendre.',kind:'terrain',terrain:'terre',target:8,reward:'Boubourse « Jordan, l’étalon » (illustration de la Triade d’Hackénia)',pouch:'jordan'},
  {id:'caleizispouch',title:'Les larmes de Caleïzis',goal:'Gagnez dix matchs dans la Grotte souterraine.',kind:'terrain',terrain:'grotte',target:10,reward:'Boubourse « Caleïzis en larmes » (illustration de la Triade d’Hackénia)',pouch:'caleizis'},
+ /* v491 — nouvelles cordelettes de boubourse */
+ {id:'cordbraise',title:'Le nœud des braises',goal:'Gagnez dix matchs dans les Terres embrasées.',kind:'terrain',terrain:'feu',target:10,reward:'Cordelette « Braise ardente »',cord:'braise'},
+ {id:'cordgivre',title:'Tressée dans le givre',goal:'Gagnez huit matchs sur la Route vers Forfalla.',kind:'terrain',terrain:'glace',target:8,reward:'Cordelette « Givre tressé »',cord:'givre'},
+ {id:'cordlierre',title:'Le lierre du Bois tendre',goal:'Gagnez cinq matchs dans le Bois tendre.',kind:'terrain',terrain:'terre',target:5,reward:'Cordelette « Lierre »',cord:'lierre'},
+ {id:'cordfoudre',title:'Fil d’orage',goal:'Gagnez huit matchs sur l’Île céleste.',kind:'terrain',terrain:'foudre',target:8,reward:'Cordelette « Fil d’orage »',cord:'foudre'},
+ {id:'cordbrise',title:'Brise de Hacko',goal:'Gagnez cinq matchs dans les Vents de Hacko.',kind:'terrain',terrain:'vent',target:5,reward:'Cordelette « Brise de Hacko »',cord:'brise'},
+ {id:'cordnuit',title:'Sous la nuit étoilée',goal:'Gagnez soixante-quinze matchs.',kind:'wins',target:75,reward:'Cordelette « Nuit étoilée »',cord:'nuit'},
+ {id:'cordpourpre',title:'Trésor de collectionneur',goal:'Possédez 100 dés différents.',kind:'collect',target:100,reward:'Cordelette « Pourpre et or »',cord:'pourpre'},
  {id:'noel1',title:'Premier flocon',goal:'Gagnez un match sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:1,reward:'Dés à lancer sucre d’orge et 100 Bubulles',roll:'candy',gold:100,event:'noel'},
  {id:'noel5',title:'L’esprit des Lumières',goal:'Gagnez cinq matchs sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:5,reward:'Grelot des neiges (objet porté) : une relance automatique par duel',item:'grelot-des-neiges',event:'noel'},
  {id:'noel12',title:'Gardien de l’hiver',goal:'Gagnez douze matchs sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:12,reward:'500 Bubulles',gold:500,event:'noel'}
