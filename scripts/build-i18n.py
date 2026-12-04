@@ -13,5 +13,7 @@ for f in sorted(glob.glob('scripts/i18n/en-*.tsv')):
 # traductions manuelles complémentaires (hors extraction)
 extra=json.load(open('scripts/i18n/extra.json')) if glob.glob('scripts/i18n/extra.json') else {}
 out.update(extra)
+# histoire : une traduction par chapitre (scripts/i18n/story-cNN.json)
+for f in sorted(glob.glob('scripts/i18n/story-*.json')):out.update(json.load(open(f,encoding='utf8')))
 open('assets/i18n-en-v316.js','w',encoding='utf8').write('/* v316 — dictionnaire français → anglais (généré par scripts/build-i18n.py) */\nwindow.HACKENIA_EN='+json.dumps(out,ensure_ascii=False,separators=(',',':'))+';\n')
 print(len(out),'entrées',len(bad),'ids invalides',bad[:5])

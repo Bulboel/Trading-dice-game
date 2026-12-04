@@ -245,7 +245,7 @@ body[data-portal-view="skills"] #portal .portal-head,body[data-portal-view="skil
 .sk-galaxy .skg-stars,.sk-galaxy .sk-orbit,.sk-galaxy .sk-core-ring,.sk-galaxy .sk-spark{will-change:transform,opacity}
 .sk-galaxy .sk-link.open{filter:none}
 .skg-stars.s1{background-image:radial-gradient(circle at 12% 18%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 63% 41%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 37% 77%,#dfe9ff 0 1px,transparent 1.6px),radial-gradient(circle at 85% 88%,#fff 0 1px,transparent 1.6px)}
-body:has(.skill-dialog[open]) .sk-galaxy *,body:has(.skill-dialog[open]) .sk-galaxy *::before,body:has(.skill-dialog[open]) .sk-galaxy *::after{animation-play-state:paused!important}
+/* v492 — classe posée par skills-v414.js : un body:has(...) forçait le recalcul de toute la page à chaque changement de style */body.sk-dialog-open .sk-galaxy *,body.sk-dialog-open .sk-galaxy *::before,body.sk-dialog-open .sk-galaxy *::after{animation-play-state:paused!important}
 
 /* v444 — Arbre de compétences « léger » sur téléphone (application et site) : l’arbre ralentissait fortement et la fiche d’une
    compétence s’ouvrait en retard, le téléphone étant occupé à redessiner sans cesse ~25 dés à plusieurs ombres lumineuses,

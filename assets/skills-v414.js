@@ -98,3 +98,5 @@ function describe(key,rank){const d=BY[key];return d?{name:d.name+(d.max>1?' v.'
 const api={DEFS,KEYS,LEVELS,NEED,RESET_COST,ONLINE_MAX,owned,points,earned,spent,ultimate,canLearn,why,learn,reset,onlineSet,toggleOnline,powers,treeHTML,describe,levelOf,celebrate,needFor};
 window.HackeniaSkills=api;if(typeof module!=='undefined')module.exports=api;
 })();
+/* v492 — met la galaxie des compétences en pause pendant qu'une fenêtre de compétence est ouverte (remplace un sélecteur :has très coûteux) */
+(()=>{if(typeof document==='undefined'||typeof MutationObserver==='undefined')return;const sync=()=>document.body.classList.toggle('sk-dialog-open',!!document.querySelector('body>.skill-dialog'));const go=()=>{new MutationObserver(sync).observe(document.body,{childList:true});sync()};document.body?go():addEventListener('DOMContentLoaded',go)})();
