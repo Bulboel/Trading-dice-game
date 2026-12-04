@@ -81,17 +81,19 @@ async function show({rolls,winner,crit,names,id,me=0,online=false}){box?.remove(
  <div class="ini-duel">${[0,1].map(o=>`<div class="ini-player p${o}" style="--camp:${camps[O[o]]?.ui||'#ccc'}"><b>${esc(o===0?'Vous':foe)}</b><div class="ini-stage"><i class="ini-halo"></i><div class="ini-die"></div></div><span class="ini-score" aria-hidden="true">·</span><span class="ini-crit" hidden>20 naturel ! +1 dé bonus</span></div>${o===0?'<span class="ini-vs" aria-hidden="true">⚔</span>':''}`).join('')}</div>
  <p class="ini-result" role="status">Les dés roulent…</p><span class="ini-hint">${matchMedia('(hover:hover)').matches?'Espace ou clic : résultat immédiat':'Toucher pour passer'}</span></div>`;
  document.body.append(box);const players=[...box.querySelectorAll('.ini-player')],hosts=players.map(p=>p.querySelector('.ini-die')),scores=players.map(p=>p.querySelector('.ini-score')),result=box.querySelector('.ini-result');
+ /* v488 — les D20 restent cachés jusqu'à leur lancer (avant, ils apparaissaient immobiles pendant le chargement, puis partaient) */
+ if(!fast)hosts.forEach(h=>{h.parentElement.style.opacity='0'});
  requestAnimationFrame(()=>box.classList.add('in'));
  const dice=await Promise.all(hosts.map(h=>make3D(h,P).catch(()=>null).then(d=>d||flat(h,P))));
  let done=false,skip=false;const cur=[0,0];
  const finish=()=>{if(done)return;done=true;removeEventListener('keydown',onKey,true);dice.forEach(d=>d.dispose());box.classList.add('out');setTimeout(()=>{box?.remove();box=null},380);if(!online)window.hackeniaGame?.initiativeDone?.(id)};
- const skipNow=()=>{if(skip){finish();return}skip=true;box.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch{}});dice.forEach((d,i)=>d.land(cur[i]))};
+ const skipNow=()=>{if(skip){finish();return}skip=true;hosts.forEach(h=>{h.parentElement.style.opacity=''});box.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch{}});dice.forEach((d,i)=>d.land(cur[i]))};
  const onKey=e=>{if(e.code==='Space'||e.key===' '||e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();skipNow()}};addEventListener('keydown',onKey,true);box.addEventListener('click',skipNow);
  await wait(fast?60:320);
  const throwIn=i=>{const side=i?1:-1;hosts[i].parentElement.animate([{transform:`translate(${side*150}px,-110px) scale(.5)`,opacity:0},{opacity:1,offset:.16},{transform:'translate(0,0) scale(1)',offset:.44},{transform:'translate(0,0) scale(1)'}],{duration:ROLL_MS,easing:'cubic-bezier(.25,.7,.3,1)',fill:'both'})};
  for(let k=0;k<rolls.length&&!done;k++){cur[0]=rolls[k][0];cur[1]=rolls[k][1];players.forEach(p=>p.classList.remove('win','lose','landed'));scores.forEach(s=>{s.textContent='·';s.classList.remove('show')});
   result.textContent=k?'Égalité ! On relance…':'Les dés roulent…';if(!fast&&!skip)sfx('Roulement');
-  await Promise.all([0,1].map(i=>wait(fast||skip||!i?0:110).then(()=>{const quick=fast||skip;if(!quick)throwIn(i);return dice[i].roll(cur[i],quick)}).then(()=>{players[i].classList.add('landed');scores[i].textContent=cur[i];scores[i].classList.add('show')})));
+  await Promise.all([0,1].map(i=>wait(fast||skip||!i?0:110).then(()=>{const quick=fast||skip;if(!quick)throwIn(i);hosts[i].parentElement.style.opacity='';return dice[i].roll(cur[i],quick)}).then(()=>{players[i].classList.add('landed');scores[i].textContent=cur[i];scores[i].classList.add('show')})));
   if(k<rolls.length-1){result.textContent=`Égalité : ${cur[0]} partout ! On relance…`;await wait(skip||fast?300:1100)}}
  if(done)return;const last=rolls[rolls.length-1];players[winner].classList.add('win');players[1-winner].classList.add('lose');dice[winner].setState('win');dice[1-winner].setState('lose');
  crit.forEach((c,o)=>{if(c){players[o].classList.add('crit');players[o].querySelector('.ini-crit').hidden=false}});if(crit.some(Boolean))sfx('Rareté');sfx(winner===0?'Victoire':'Point');

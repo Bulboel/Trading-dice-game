@@ -13,9 +13,9 @@ function unlocked(id){const part=PARTS.find(p=>p.id===id),d=prog().done;if(!part
 function complete(id){const portal=P();if(!portal)return;const pr=portal.profile(),first=!pr.story?.rewarded?.[id];let next=structuredClone(pr);next.story={done:{...(pr.story?.done||{}),[id]:true},rewarded:{...(pr.story?.rewarded||{}),[id]:true}};
  const part=PARTS.find(p=>p.id===id),ch=part?.chapter||1,ck='chapter-'+ch,chapterDone=!next.story.rewarded[ck]&&PARTS.filter(p=>(p.chapter||1)===ch&&!p.optional).every(p=>next.story.done[p.id]);
  let gain=first?REWARD:0;if(chapterDone){next.story.rewarded[ck]=true;gain+=CHAPTER_REWARD}next.gold+=gain;
- const C=window.HackeniaChallenges,before=C?C.unlocked(pr).map(d=>d.id):[];
+ const C=window.HackeniaChallenges,before=C?C.unlocked(pr).map(d=>d.id):[];if(C?.payGold)next=C.payGold(next);/* v488 — défis d’histoire (dont « dix chapitres ») récompensés tout de suite */
  const CHN=CHAPTERS[ch]?.n||ch,msg=chapterDone?`Chapitre ${CHN} terminé ! +${gain} Bubulles.`:first?`Partie terminée ! +${REWARD} Bubulles.`:'Partie terminée.';
- if(portal.commit(next)){const fresh=C?C.unlocked(next).filter(d=>!before.includes(d.id)):[];portal.toast(msg+fresh.map(d=>` ✦ Défi « ${d.title} » accompli : ${d.reward} ! Équipez-la dans Options › Objet porté.`).join(''))}}
+ if(portal.commit(next)){const fresh=C?C.unlocked(next).filter(d=>!before.includes(d.id)):[];portal.toast(msg+fresh.map(d=>d.crep?` ✦ Défi « ${d.title} » accompli : choisissez votre dé Crépitant !`:` ✦ Défi « ${d.title} » accompli : ${d.reward} ! Équipez-la dans Options › Objet porté.`).join(''));if(fresh.some(d=>d.crep))setTimeout(()=>window.HackeniaCrepChoice?.open?.(),1200)}}
 
 // ——— Scène de dialogue ———
 let scene,seq=[],step=0,onDone=null;

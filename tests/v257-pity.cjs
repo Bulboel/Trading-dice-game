@@ -16,7 +16,7 @@ leg.slice(1).forEach(i=>prof.inventory[i]=1);prof.pity={leg:49,div:0};n=P.plan(p
 prof={gold:10,inventory:{},boosters:0,pity:{leg:3,div:79}};n=P.plan(prof,1,low);assert.ok(n.pouchQueue[0].dice.some(i=>r(i)===6),'divin garanti à la 80e boubourse');assert.equal(n.pity.div,0);assert.equal(n.pity.leg,4);
 prof={gold:10,inventory:{},boosters:0,pity:{leg:49,div:79}};n=P.plan(prof,1,low);const dd=n.pouchQueue[0].dice;assert.ok(dd.some(i=>r(i)===6)&&dd.some(i=>r(i)===5),'les deux garanties dans la même boubourse');assert.deepEqual([n.pity.leg,n.pity.div],[0,0]);
 // compteurs
-assert.deepEqual(JSON.parse(JSON.stringify(P.pityLeft({pity:{leg:20,div:30}}))),{leg:30,div:50});assert.deepEqual(JSON.parse(JSON.stringify(P.pityLeft({}))),{leg:50,div:80});
+assert.deepEqual(JSON.parse(JSON.stringify(P.pityLeft({pity:{leg:20,div:30,crep:100}}))),{leg:30,div:50,crep:400});assert.deepEqual(JSON.parse(JSON.stringify(P.pityLeft({}))),{leg:50,div:80,crep:500});
 // Échanges : légendaire et divin seulement avec un double
 const {applyTrade}=require('../assets/pvp-online.js');const rar=i=>r(i);
 const L=leg[0],D=div[0];
