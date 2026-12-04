@@ -3,11 +3,11 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v489',title:'Crépitants reconnaissables',items:['Les miniatures Crépitantes gardent maintenant les traits, le contour et le relief de chaque personnage : on reconnaît à nouveau qui se cache dans la galaxie.']},
  {id:'v488',title:'Crépitants à choisir',items:['Nouveau défi : terminez dix chapitres de l’histoire et choisissez un dé Crépitant parmi ceux qui vous manquent.','Boutique : toutes les 500 boubourses, un dé Crépitant au choix vous attend. Les garanties légendaire (50) et divine (80) tombent désormais à palier fixe, même si vous en avez tiré un au hasard entre-temps.','Jouer : un bouton dans l’aperçu du terrain montre les défis liés à ce terrain et ce qu’il vous reste à relever.','Les dés d’initiative restent cachés jusqu’à leur lancer.']},
  {id:'v487',title:'De vraies galaxies',items:['Les Crépitants abritent désormais de vraies galaxies spirales, avec des bleus nuit et des bleus roi plus profonds.','En 3D, la galaxie tourne lentement sur le personnage.']},
  {id:'v486',title:'Crépitants éclatants',items:['Nouveau dégradé pour les Crépitants : du noir profond au violet, au bleu, au bleu ciel et jusqu’au blanc, pour un éclat bien plus intense.']},
  {id:'v485',title:'Crépitants plus intenses',items:['Les Crépitants passent à des violets, bleus et cyans plus profonds, avec moins de rose.']},
- {id:'v484',title:'Crépitants plus beaux',items:['Les dés Crépitants brillent d’une galaxie nacrée aux teintes vives, avec des profondeurs sombres et des paillettes scintillantes.','Sur leurs miniatures, le personnage et son cadre sont détourés : la galaxie n’habille plus que lui.','Les Crépitants émeraude ont droit au même éclat, dans des verts plus francs.','Boutique : les élémentaires majeurs et les duos et trios de bébémentaires apparaissent de nouveau pendant la cérémonie des grandes raretés.']},
  {id:'v448',title:'Merci à nos testeurs ! 🎁',items:['Merci à toutes et à tous pour vos retours : ils font avancer Hackénia chaque jour.','Pour profiter pleinement de votre première expérience, le Pack Sage vous est offert (bague de sage, boubourses par 100, recyclage automatique, 1 000 Bubulles, sans publicité) : il est ajouté à votre compte par l’équipe dans les prochains jours.','Nous sommes désolés pour les problèmes de fluidité : le jeu a été profondément optimisé, et le mode fluide (Options › Affichage) est activé d’office sur téléphone.']}
 ];
 const latest=NEWS[0].id;
