@@ -109,9 +109,13 @@ def pearl(key,size=512,pal='v1'):
         # v486 — dégradé contrasté noir → violet → bleu → bleu ciel → blanc (sans rose), le relief du personnage module la position dans le dégradé
         gx=galaxies(key,h,w,alpha)
         base=np.clip((n1*.75+n2*.35-.18)/.82,0,1)**1.6
-        val=np.clip(base*.45+np.clip(gx,0,1)*.5+Lb*.34-.04,0,1)
+        val=np.clip(base*.3+np.clip(gx,0,1)*.36+Lb*.62-.1,0,1)  # v489 — le relief du personnage pèse plus : il reste reconnaissable
         out=ramp(val)+caus*np.array([.4,.7,1.],np.float32)*smooth(.5,.8,val)[...,None]*.5
         glow=gx[...,None]*np.array([.35,.62,1.],np.float32)*.72;out=out+glow/(1+glow)
+    # v489 — traits du personnage : les contours sombres et les reflets de l'illustration d'origine sont reportés sur la galaxie
+    Lg=ndi.gaussian_filter(L,2.2);ink=np.clip((Lg-L)*5.5,0,1)**.8;hi=np.clip((L-Lg)*4,0,1)
+    Lw=ndi.gaussian_filter(L,9);form=np.clip((L-Lw)*2.2,-.5,.5)
+    out=out*(1+form[...,None]*.9)*(1-.78*ink[...,None])+hi[...,None]*np.clip(P['g2'],0,1)*.45
     # paillettes : poussière fine (1 px), paillettes moyennes, quelques éclats en croix
     n=int(h*w/40);xs=rng.integers(0,w,n);ys=rng.integers(0,h,n);br=rng.random(n)**3;col=np.where(rng.random((n,1))<.5,P['g1'],P['g2'])
     fine=np.zeros((h,w,3),np.float32);mid=np.zeros((h,w,3),np.float32);cross=np.zeros((h,w,3),np.float32)
