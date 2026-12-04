@@ -37,7 +37,7 @@ const poke=amount=>{try{window.dispatchEvent(new CustomEvent('hackenia:moon-poke
 const moon=sky.querySelector('.sky-moon'),disc=sky.querySelector('.moon-disc');
 function fx(html,cls,ms){const el=document.createElement('div');el.className='sky-fx '+cls;el.innerHTML=html;sky.append(el);setTimeout(()=>el.remove(),ms);return el}
 function scene(){const r=moon.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,k=Math.floor(Math.random()*2);
- if(k===0){/* v412 — vraie silhouette de Messire Balai (tête en soleil de crins, manche sculpté), en ombre chinoise */const el=fx('<span class="fx-balai-body"><img src="assets/sky/balai-silhouette.webp?v=20270102-v491" alt=""></span><i class="fx-balai-dust"></i>','fx-balai',3200);el.style.left=(cx-r.width*1.25)+'px';el.style.top=(cy-r.height*.32)+'px';el.style.setProperty('--w',r.width*.42+'px');el.style.setProperty('--dx',r.width*2.5+'px');SFX.whoosh()}
+ if(k===0){/* v412 — vraie silhouette de Messire Balai (tête en soleil de crins, manche sculpté), en ombre chinoise */const el=fx('<span class="fx-balai-body"><img src="assets/sky/balai-silhouette.webp?v=20270102-v492" alt=""></span><i class="fx-balai-dust"></i>','fx-balai',3200);el.style.left=(cx-r.width*1.25)+'px';el.style.top=(cy-r.height*.32)+'px';el.style.setProperty('--w',r.width*.42+'px');el.style.setProperty('--dx',r.width*2.5+'px');SFX.whoosh()}
  else{for(let i=0;i<6;i++){const el=fx('<em></em>','fx-star',2400);el.style.left=(cx+(Math.random()-.5)*r.width*.6)+'px';el.style.top=(cy+(Math.random()-.5)*r.height*.6)+'px';el.style.setProperty('--ang',(20+Math.random()*60)+'deg');el.style.setProperty('--d',(i*.16).toFixed(2)+'s');el.style.setProperty('--dist',(180+Math.random()*220)+'px')}SFX.shimmer()}}
 let busy=0;function pokeMoon(){if(busy)return;busy=1;disc.classList.remove('poked');void disc.offsetWidth;disc.classList.add('poked');SFX.ding();poke(1);setTimeout(()=>{if(!calm())scene()},650);setTimeout(()=>{busy=0},1500)}
 const hit=document.createElement('button');hit.type='button';hit.id='moon-hit';hit.setAttribute('aria-label','La lune');hit.title='La lune';hit.addEventListener('click',pokeMoon);document.body.append(hit);
@@ -47,7 +47,8 @@ setInterval(placeHit,700);addEventListener('resize',placeHit);
    Le noyau émet à chaque image des particules d'ions (fines, bleu-blanc → indigo) et de poussière (douces, rose → rouge → violet)
    qui s'écoulent vers l'arrière, s'évasent et s'estompent : la queue ondule et vit pendant que la comète avance. */
 const cv=document.createElement('canvas');cv.id='comet-canvas';sky.append(cv);const cx2=cv.getContext('2d');let DPR=1;
-function sizeCanvas(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR}sizeCanvas();addEventListener('resize',sizeCanvas);
+/* v492 — mode fluide (téléphones) : comète en résolution 1×, 30 images/s et 6 fois moins de particules, plus lumineuses */const lite=()=>document.documentElement.classList.contains('hk-fluid');
+function sizeCanvas(){DPR=Math.min(lite()?1:2,window.devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR}sizeCanvas();addEventListener('resize',sizeCanvas);
 const sprite=(stops,r=32)=>{const c=document.createElement('canvas');c.width=c.height=r*2;const g=c.getContext('2d'),gr=g.createRadialGradient(r,r,0,r,r,r);stops.forEach(([o,col])=>gr.addColorStop(o,col));g.fillStyle=gr;g.fillRect(0,0,r*2,r*2);return c};
 const SPR={ion:sprite([[0,'rgba(235,245,255,1)'],[.25,'rgba(150,190,255,.7)'],[1,'rgba(90,90,255,0)']]),
  dust0:sprite([[0,'rgba(255,170,190,.85)'],[.35,'rgba(230,70,110,.4)'],[1,'rgba(150,30,90,0)']]),
@@ -57,10 +58,10 @@ const C={on:false,caught:false,t0:0,dur:34000,x0:0,y0:0,x1:0,y1:0,parts:[],last:
 const comet=document.createElement('button');comet.type='button';comet.id='sky-comet';comet.setAttribute('aria-label','Une comète');comet.hidden=true;document.body.append(comet);
 function emit(n,kind,hx,hy){const back=[-C.dx,-C.dy],perp=[-C.dy,C.dx];for(let k=0;k<n;k++){const ion=kind==='ion',sp=ion?rnd(95,150):rnd(45,85),spread=ion?rnd(-3,3):rnd(-14,14),drift=ion?0:rnd(3,9);
   C.parts.push({x:hx+rnd(-1.5,1.5),y:hy+rnd(-1.5,1.5),vx:back[0]*sp+perp[0]*spread,vy:back[1]*sp+perp[1]*spread+drift,life:0,max:ion?rnd(1.5,2.3):rnd(2,3.2),s:ion?rnd(1.6,2.6):rnd(4,7.5),g:ion?.9:1.25,kind:ion?'ion':(Math.random()<.55?'dust0':'dust1')})}}
-function frame(now){if(!C.on)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-(C.last||now))/1000);C.last=now;const t=Math.min(1,(now-C.t0)/C.dur);
- if(!C.caught&&t<1){C.hx=C.x0+(C.x1-C.x0)*t;C.hy=C.y0+(C.y1-C.y0)*t+Math.sin(t*Math.PI)*-8;emit(6,'ion',C.hx,C.hy);emit(6,'dust',C.hx,C.hy);comet.style.transform=`translate(${C.hx}px,${C.hy}px)`}
+function frame(now){if(!C.on)return;requestAnimationFrame(frame);const L=lite();if(L&&C.last&&now-C.last<31)return;const dt=Math.min(.05,(now-(C.last||now))/1000);C.last=now;const t=Math.min(1,(now-C.t0)/C.dur);
+ if(!C.caught&&t<1){C.hx=C.x0+(C.x1-C.x0)*t;C.hy=C.y0+(C.y1-C.y0)*t+Math.sin(t*Math.PI)*-8;emit(L?2:6,'ion',C.hx,C.hy);emit(L?2:6,'dust',C.hx,C.hy);comet.style.transform=`translate(${C.hx}px,${C.hy}px)`}
  const ctx=cx2;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,innerWidth,innerHeight);ctx.globalCompositeOperation='lighter';
- C.parts=C.parts.filter(p=>(p.life+=dt)<p.max);for(const p of C.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.992;p.vy*=.992;const a=1-p.life/p.max,sz=p.s*(1+p.life*p.g);ctx.globalAlpha=a*(p.kind==='ion'?.2:.055);ctx.drawImage(SPR[p.kind],p.x-sz,p.y-sz,sz*2,sz*2)}
+ C.parts=C.parts.filter(p=>(p.life+=dt)<p.max);for(const p of C.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.992;p.vy*=.992;const a=1-p.life/p.max,sz=p.s*(1+p.life*p.g);ctx.globalAlpha=Math.min(1,a*(p.kind==='ion'?.2:.055)*(L?2.6:1));ctx.drawImage(SPR[p.kind],p.x-sz,p.y-sz,sz*2,sz*2)}
  if(!C.caught&&t<1){const pulse=1+Math.sin(now/420)*.08;ctx.globalAlpha=1;ctx.drawImage(SPR.glow,C.hx-22*pulse,C.hy-22*pulse,44*pulse,44*pulse);ctx.globalAlpha=1;ctx.drawImage(SPR.glow,C.hx-7,C.hy-7,14,14)}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  if((t>=1||C.caught)&&(!C.parts.length||now-C.t0>C.dur+6000)){C.parts=[];C.on=false;comet.hidden=true;ctx.clearRect(0,0,innerWidth,innerHeight)}else if(t>=1)comet.hidden=true}
