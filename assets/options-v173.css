@@ -129,3 +129,18 @@ body.portal-open[data-portal-view="options"] #portal-content{padding:14px!import
 @media(max-width:700px){#portal .opt-bag-inline{float:none!important;display:grid!important;width:100%!important;max-width:none!important;height:150px!important;margin:0 0 10px!important}#portal .opt-bag-inline .dice-pouch{transform:scale(.85)!important;width:120px!important;height:120px!important}}
 @media(max-width:700px){html body.portal-open[data-portal-view="options"] #portal .opt-bag-inline.settings-bag-preview{flex:none!important;width:100%!important;height:160px!important;max-height:none!important;overflow:visible!important;margin:0 0 10px!important}
  html body.portal-open[data-portal-view="options"] #portal .opt-bag-inline .dice-pouch{width:130px!important;max-width:130px!important;height:150px!important;max-height:150px!important;transform:none!important}}
+/* v493 — Boubourse : l’aperçu reste collé en haut pendant qu’on choisit le style, la texture ou la cordelette ;
+   les pastilles sont plus petites et plus serrées (5 à 7 par ligne) pour que tout tienne sans faire défiler longtemps. */
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-bag-inline.settings-bag-preview{position:sticky!important;top:0;z-index:6;float:none!important;display:grid!important;width:100%!important;max-width:none!important;height:132px!important;margin:0 0 8px!important;overflow:hidden!important;box-shadow:0 8px 14px -8px #000c}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-bag-inline .dice-pouch{width:110px!important;max-width:110px!important;height:124px!important;max-height:124px!important;transform:none!important}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-row{margin:6px 0 4px}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-row-label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#cdbb86;margin-bottom:4px}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-swatches{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(58px,1fr))!important;gap:6px 4px!important}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-swatch{width:auto!important;min-width:0!important;margin:0!important;gap:2px!important}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-swatch-dot{width:26px!important;height:26px!important}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-swatch-label{font-size:10px!important;line-height:1.1!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:anywhere}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-chips{gap:5px!important}
+html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-chip span{padding:5px 12px!important;font-size:13px!important;min-height:0!important}
+@media(min-width:701px){html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-bag-inline.settings-bag-preview{height:150px!important}}
+/* le corps de page ne doit pas devenir un conteneur de défilement, sinon l’aperçu « collant » de la boubourse ne colle pas */
+html body.portal-open[data-portal-view="options"]{overflow:clip!important}
