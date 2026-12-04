@@ -32,12 +32,12 @@ const definitions=[
  {id:'hundred',title:'Héros d’Hackénia',goal:'Gagnez cent matchs.',kind:'wins',target:100,reward:'1 000 Bubulles',gold:1000},
  // Événement de Noël : la nuit des Lumières (du 1er décembre au 6 janvier)
  /* v490 — nouveaux dés de jet et boubourses à gagner */
- {id:'lavacore',title:'Cœur de lave',goal:'Gagnez cinq matchs dans les Terres embrasées.',kind:'terrain',terrain:'feu',target:5,reward:'Dés à lancer « Roche de lave » aux fissures incandescentes',roll:'lava'},
- {id:'frostheart',title:'Givre éternel',goal:'Gagnez cinq matchs sur la Route vers Forfalla.',kind:'terrain',terrain:'glace',target:5,reward:'Dés à lancer « Givre » aux cristaux de glace',roll:'frost'},
+ {id:'lavacore',title:'Cœur de lave',goal:'Gagnez cinq matchs dans les Terres embrasées.',kind:'terrain',terrain:'feu',target:5,reward:'Dés à lancer « Cœur de magma » aux fissures incandescentes',roll:'lava'},
+ {id:'frostheart',title:'Givre éternel',goal:'Gagnez cinq matchs sur la Route vers Forfalla.',kind:'terrain',terrain:'glace',target:5,reward:'Dés à lancer « Cristal de givre »',roll:'frost'},
  {id:'marbledassom',title:'Les marbres de Dassom',goal:'Gagnez six matchs dans la ville de Dassom.',kind:'terrain',terrain:'ville',target:6,reward:'Dés à lancer « Marbre noir et or »',roll:'marble'},
  {id:'aurorabrumes',title:'Lueurs des brumes',goal:'Gagnez six matchs dans le Quartier des brumes féeriques.',kind:'terrain',terrain:'brumes',target:6,reward:'Dés à lancer « Aurore boréale »',roll:'aurora'},
  {id:'runedeep',title:'Les runes des profondeurs',goal:'Gagnez six matchs dans la Grotte souterraine.',kind:'terrain',terrain:'grotte',target:6,reward:'Dés à lancer « Pierre runique »',roll:'rune'},
- {id:'opalcollect',title:'Œil de collectionneur',goal:'Possédez 80 dés différents.',kind:'collect',target:80,reward:'Dés à lancer « Opale » aux reflets changeants',roll:'opal'},
+ {id:'opalcollect',title:'Œil de collectionneur',goal:'Possédez 80 dés différents.',kind:'collect',target:80,reward:'Dés à lancer « Opale noire » aux reflets changeants',roll:'opal'},
  {id:'dragonhunter',title:'Chasseur de dragons',goal:'Gagnez vingt-cinq matchs.',kind:'wins',target:25,reward:'Boubourse en écailles de dragon',pouch:'dragon'},
  {id:'frostpouch',title:'Cœur de Forfalla',goal:'Gagnez dix matchs sur la Route vers Forfalla.',kind:'terrain',terrain:'glace',target:10,reward:'Boubourse en cristal de givre',pouch:'givre'},
  {id:'emberpouch',title:'Forgé dans les braises',goal:'Gagnez trois duels en difficulté divine.',kind:'divine',target:3,reward:'Boubourse de braises incandescentes',pouch:'braise'},
@@ -56,6 +56,12 @@ const definitions=[
  {id:'cordbrise',title:'Brise de Hacko',goal:'Gagnez cinq matchs dans les Vents de Hacko.',kind:'terrain',terrain:'vent',target:5,reward:'Cordelette « Brise de Hacko »',cord:'brise'},
  {id:'cordnuit',title:'Sous la nuit étoilée',goal:'Gagnez soixante-quinze matchs.',kind:'wins',target:75,reward:'Cordelette « Nuit étoilée »',cord:'nuit'},
  {id:'cordpourpre',title:'Trésor de collectionneur',goal:'Possédez 100 dés différents.',kind:'collect',target:100,reward:'Cordelette « Pourpre et or »',cord:'pourpre'},
+ /* v492 — nouveaux effets de dé bonus */
+ {id:'fxhearts',title:'Un amour de lac rose',goal:'Gagnez quinze matchs au lac rose.',kind:'terrain',terrain:'eau',target:15,reward:'Effet de dé bonus « Cœurs liés » (Kala et Velmarys)',fx:'hearts'},
+ {id:'fxphoenix',title:'Né des cendres',goal:'Gagnez quinze matchs dans les Terres embrasées.',kind:'terrain',terrain:'feu',target:15,reward:'Effet de dé bonus « Plume de phénix »',fx:'phoenix'},
+ {id:'fxcomet',title:'Poussière d’étoiles',goal:'Battez cinq fois l’IA divine.',kind:'divine',target:5,reward:'Effet de dé bonus « Comète galactique »',fx:'comet'},
+ {id:'fxbutterfly',title:'Ailes de brume',goal:'Gagnez dix matchs dans le Quartier des brumes féeriques.',kind:'terrain',terrain:'brumes',target:10,reward:'Effet de dé bonus « Papillon des brumes »',fx:'butterfly'},
+ {id:'fxrune',title:'Le cercle des anciens',goal:'Gagnez quinze matchs dans la Grotte souterraine.',kind:'terrain',terrain:'grotte',target:15,reward:'Effet de dé bonus « Cercle runique »',fx:'runecircle'},
  {id:'noel1',title:'Premier flocon',goal:'Gagnez un match sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:1,reward:'Dés à lancer sucre d’orge et 100 Bubulles',roll:'candy',gold:100,event:'noel'},
  {id:'noel5',title:'L’esprit des Lumières',goal:'Gagnez cinq matchs sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:5,reward:'Grelot des neiges (objet porté) : une relance automatique par duel',item:'grelot-des-neiges',event:'noel'},
  {id:'noel12',title:'Gardien de l’hiver',goal:'Gagnez douze matchs sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:12,reward:'500 Bubulles',gold:500,event:'noel'}
