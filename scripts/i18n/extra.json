@@ -1420,5 +1420,8 @@
  "Fiole de verre tèbre plus claire": "A clearer tebre-glass vial",
  "Mes decks : les dés double élément (comme le Duo de la Vapeur) sont maintenant comptés à part, et non plus dans leur premier élément.": "My decks: dual-element dice (such as the Steam Duo) are now counted separately, no longer under their first element.",
  "Mes decks : si vous portez la fiole de verre tèbre, l’éditeur indique si elle est active avec le deck, ou quel dé la bloque.": "My decks: if you wear the tebre-glass vial, the editor shows whether it is active with the deck, or which die blocks it.",
- "Fiole de verre tèbre active : +1 dé à chaque jet.": "Tebre-glass vial active: +1 die on every roll."
+ "Si tous les dés de votre deck partagent un même élément (les dés double ou triple élément comptent s’ils possèdent cet élément ; aucun dé multi-élément ni sans élément), tous vos jets de dés se font avec un dé supplémentaire.": "If every die in your deck shares one element (dual- or triple-element dice count if they have that element; no multi-element or element-less dice), all your rolls get one extra die.",
+ "Fiole de verre tèbre sacrée (objet porté) : un dé de jet supplémentaire si tous les dés de votre deck partagent un même élément": "Sacred tebre-glass vial (worn item): one extra roll die if every die in your deck shares one element",
+ "Fiole de verre tèbre : duos et trios acceptés": "Tebre-glass vial: duos and trios accepted",
+ "Fiole de verre tèbre : les dés double et triple élément comptent maintenant pour chacun de leurs éléments. Un Duo de la Vapeur (eau et feu) n’empêche plus la fiole de marcher dans un deck d’eau.": "Tebre-glass vial: dual- and triple-element dice now count for each of their elements. A Steam Duo (water and fire) no longer stops the vial from working in a water deck."
 }
