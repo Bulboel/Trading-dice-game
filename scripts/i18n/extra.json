@@ -1415,5 +1415,6 @@
  "{0} : sans effet en ligne. Les objets portés ne s’appliquent que contre l’ordinateur (Jouer, Partie rapide, Histoire).": "{0}: no effect online. Worn items only apply against the computer (Play, Quick match, Story).",
  "Téléphones : le plateau du Bois tendre ne s’affiche plus tout sombre sur certains appareils.": "Phones: the Tender Wood board no longer appears all dark on some devices.",
  "Objets portés : la partie en ligne indique clairement qu’ils sont sans effet en ligne (ils ne comptent que contre l’ordinateur).": "Worn items: online games now clearly state that they have no effect online (they only count against the computer).",
- "Plateau plus clair sur téléphone": "A brighter board on phones"
+ "Plateau plus clair sur téléphone": "A brighter board on phones",
+ "Fiole de verre tèbre : le dé supplémentaire s’affiche maintenant sur vos cartes et au moment du lancer. Si elle reste inactive, l’historique de la partie dit pourquoi.": "Sacred tebre-glass vial: the extra die now shows on your cards and when you roll. If it stays inactive, the match history tells you why."
 }
