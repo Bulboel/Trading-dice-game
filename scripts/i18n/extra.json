@@ -1416,5 +1416,9 @@
  "Téléphones : le plateau du Bois tendre ne s’affiche plus tout sombre sur certains appareils.": "Phones: the Tender Wood board no longer appears all dark on some devices.",
  "Objets portés : la partie en ligne indique clairement qu’ils sont sans effet en ligne (ils ne comptent que contre l’ordinateur).": "Worn items: online games now clearly state that they have no effect online (they only count against the computer).",
  "Plateau plus clair sur téléphone": "A brighter board on phones",
- "Fiole de verre tèbre : le dé supplémentaire s’affiche maintenant sur vos cartes et au moment du lancer. Si elle reste inactive, l’historique de la partie dit pourquoi.": "Sacred tebre-glass vial: the extra die now shows on your cards and when you roll. If it stays inactive, the match history tells you why."
+ "Fiole de verre tèbre : le dé supplémentaire s’affiche maintenant sur vos cartes et au moment du lancer. Si elle reste inactive, l’historique de la partie dit pourquoi.": "Sacred tebre-glass vial: the extra die now shows on your cards and when you roll. If it stays inactive, the match history tells you why.",
+ "Fiole de verre tèbre plus claire": "A clearer tebre-glass vial",
+ "Mes decks : les dés double élément (comme le Duo de la Vapeur) sont maintenant comptés à part, et non plus dans leur premier élément.": "My decks: dual-element dice (such as the Steam Duo) are now counted separately, no longer under their first element.",
+ "Mes decks : si vous portez la fiole de verre tèbre, l’éditeur indique si elle est active avec le deck, ou quel dé la bloque.": "My decks: if you wear the tebre-glass vial, the editor shows whether it is active with the deck, or which die blocks it.",
+ "Fiole de verre tèbre active : +1 dé à chaque jet.": "Tebre-glass vial active: +1 die on every roll."
 }
