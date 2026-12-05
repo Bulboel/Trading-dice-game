@@ -1410,5 +1410,11 @@
  "Les dés de jet sont rangés en grille dans Options.": "Roll dice are now laid out in a grid in Options.",
  "Histoire : les chapitres I à III ont été enrichis et relus pour suivre fidèlement les récits d’origine.": "Story: chapters I to III have been expanded and proofread to closely follow the original tales.",
  "Options › Boubourse : l’aperçu de la bourse reste visible en haut pendant que vous choisissez le style, la texture ou la cordelette, et les choix sont plus compacts.": "Options › Pouch: the pouch preview stays visible at the top while you choose the style, texture or cord, and the choices are more compact.",
- "Anglais : l’histoire est maintenant traduite jusqu’au chapitre VI.": "English: the story is now translated up to chapter VI."
+ "Anglais : l’histoire est maintenant traduite jusqu’au chapitre VI.": "English: the story is now translated up to chapter VI.",
+ "Son effet s’applique dans vos duels contre l’ordinateur : Jouer, Partie rapide et Histoire. Il est sans effet en ligne et en PVP.": "Its effect applies in your duels against the computer: Play, Quick match and Story. It has no effect online or in PVP.",
+ "{0} : sans effet en ligne. Les objets portés ne s’appliquent que contre l’ordinateur (Jouer, Partie rapide, Histoire).": "{0}: no effect online. Worn items only apply against the computer (Play, Quick match, Story).",
+ "Téléphones : le plateau du Bois tendre ne s’affiche plus tout sombre sur certains appareils.": "Phones: the Tender Wood board no longer appears all dark on some devices.",
+ "Objets portés : la partie en ligne indique clairement qu’ils sont sans effet en ligne (ils ne comptent que contre l’ordinateur).": "Worn items: online games now clearly state that they have no effect online (they only count against the computer).",
+ "Plateau plus clair sur téléphone": "A brighter board on phones",
+ "Fiole de verre tèbre : le dé supplémentaire s’affiche maintenant sur vos cartes et au moment du lancer. Si elle reste inactive, l’historique de la partie dit pourquoi.": "Sacred tebre-glass vial: the extra die now shows on your cards and when you roll. If it stays inactive, the match history tells you why."
 }

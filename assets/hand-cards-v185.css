@@ -77,3 +77,5 @@
  #app #hand .hc-net svg{width:min(calc(var(--nw,3) * 12px),100%,calc(34px * var(--nw,3) / var(--nh,3)))!important}
  #app #hand .hc-roll{padding:1px 5px;font-size:9.5px}
 }
+/* v494 — fiole de verre tèbre active : le dé supplémentaire apparaît sur la carte */
+#app #hand .hc-roll.fiole{border-color:#7fe3ff;box-shadow:0 0 6px #7fe3ff88;color:#dff7ff}
