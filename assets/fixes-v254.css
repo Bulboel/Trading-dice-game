@@ -442,17 +442,17 @@ html.no-motion [data-roll-skin] .roll-plane::after,html.no-motion [data-roll-ski
 .bonusfx-comet::before{content:"☄";font-size:24px;line-height:1;color:#e6ecff;text-shadow:0 0 8px #a99bff,0 0 2px #fff}
 .bonusfx-butterfly::before{content:"🦋";font-size:22px;filter:hue-rotate(60deg) drop-shadow(0 0 6px #d9a6ffaa)}
 .bonusfx-runecircle::before{content:"ᛟ";font-size:22px;line-height:1;color:#bff8ff;text-shadow:0 0 8px #6fe6ff,0 0 2px #fff}
+/* v500 — icônes des effets de dé bonus de l’histoire */
+.bonusfx-carrots::before{content:"🥕";font-size:22px;filter:drop-shadow(0 0 6px #ff8a1faa)}
+.bonusfx-balaifx::before{content:"";width:30px;height:30px;background:url("roll/balai-pip.webp") center/contain no-repeat;filter:drop-shadow(0 0 6px #ffcf3aaa)}
+.bonusfx-notes::before{content:"♫";font-size:24px;line-height:1;color:#ffe08a;text-shadow:0 0 8px #e8b03a,0 0 2px #fff}
+.bonusfx-cheese::before{content:"🧀";font-size:22px;filter:drop-shadow(0 0 6px #f6c945aa)}
 /* v492 — boubourses de défi : lueur des braises et des runes qui respire */
 .pouch-ember-glow{animation:pouch-skin-breathe 2.8s ease-in-out infinite;mix-blend-mode:screen}
 .pouch-rune-glow{animation:pouch-skin-breathe 3.6s ease-in-out infinite;mix-blend-mode:screen}
 @keyframes pouch-skin-breathe{0%,100%{opacity:.25}50%{opacity:1}}
 html.no-motion .pouch-skin-glow,html.hk-fluid .pouch-skin-glow{animation:none;opacity:.7}
 @media(prefers-reduced-motion:reduce){.pouch-skin-glow{animation:none;opacity:.7}}
-/* v499 — notes de musique de la boubourse « Harpe de Bulbalina » */
-.pouch-notes path{transform-box:fill-box;transform-origin:center;animation:pouch-note 3s ease-in-out infinite;animation-delay:var(--d,0s)}
-@keyframes pouch-note{0%,100%{transform:translateY(0) rotate(-6deg);opacity:.75}50%{transform:translateY(-7px) rotate(6deg);opacity:1}}
-html.no-motion .pouch-notes path{animation:none}
-@media (prefers-reduced-motion:reduce){.pouch-notes path{animation:none}}
 /* v499 — dés de jet de l’histoire : carottes de Jordan, têtes de Messire Balai, fromage de Bolduc, Drahul */
 :is([data-roll-skin="carrot"],[data-roll-skin="balai"],[data-roll-skin="cheese"],[data-roll-skin="drahul"]) .roll-pip{width:clamp(6px,calc(var(--roll-size,48px)*.2),14px)!important;height:clamp(6px,calc(var(--roll-size,48px)*.2),14px)!important;border-radius:0!important;box-shadow:none!important;background-color:transparent!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important}
 [data-roll-skin="carrot"] .roll-plane{background:radial-gradient(circle at 18% 22%,#ffffff55 0 6%,transparent 7%),repeating-linear-gradient(100deg,#0000 0 7px,#ffffff14 7px 9px),linear-gradient(160deg,#b8e68a,#6cb24a 60%,#3f7f2c)!important;border-color:#e9ffd0!important}
@@ -463,3 +463,16 @@ html.no-motion .pouch-notes path{animation:none}
 [data-roll-skin="cheese"] .roll-pip{border-radius:50%!important;background:radial-gradient(circle at 60% 65%,#f3c240 0 35%,#b9780c 60%,#7a4a04)!important;box-shadow:inset 0 1px 2px #0006!important;width:clamp(5px,calc(var(--roll-size,48px)*.15),10px)!important;height:clamp(5px,calc(var(--roll-size,48px)*.15),10px)!important}
 [data-roll-skin="drahul"] .roll-plane{overflow:hidden;background:radial-gradient(ellipse at 22% 78%,#6f9a4a88 0 9%,transparent 16%),radial-gradient(ellipse at 85% 15%,#7fae5266 0 6%,transparent 12%),radial-gradient(circle at 70% 70%,#00000022 0 18%,transparent 30%),radial-gradient(circle at 30% 30%,#ffffff30 0 20%,transparent 40%),linear-gradient(150deg,#b4b8ac,#8a8f84 50%,#5f645a)!important;border-color:#c9d0c0!important;box-shadow:inset 0 0 0 1px #ffffff55,inset 0 -6px 10px #2f4a1e55!important}
 [data-roll-skin="drahul"] .roll-pip{background-image:url(roll/drahul-pip.webp)!important;filter:drop-shadow(0 1px 1px #000a)}
+/* v501 — boubourses crépitantes, diamant, Bubulle et sac sans fond : étoiles qui scintillent, bulles qui montent, tourbillon qui tourne */
+.pouch-tw-a{animation:pouch-tw 2.6s ease-in-out infinite;mix-blend-mode:screen}
+.pouch-tw-b{animation:pouch-tw 2.6s ease-in-out -1.3s infinite;mix-blend-mode:screen}
+@keyframes pouch-tw{0%,100%{opacity:.15}50%{opacity:1}}
+.pouch-prism{animation:pouch-prism 5s ease-in-out infinite}
+@keyframes pouch-prism{0%,100%{opacity:.2}50%{opacity:.9}}
+.pouch-bubbles image{transform-box:fill-box;transform-origin:center;animation:pouch-bubble 4.2s ease-in infinite;animation-delay:var(--d,0s);opacity:0}
+@keyframes pouch-bubble{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.95}80%{opacity:.8}100%{transform:translateY(-190px) scale(1.1);opacity:0}}
+.pouch-vortex{transform-box:fill-box;transform-origin:center;animation:pouch-vortex 16s linear infinite;mix-blend-mode:screen}
+@keyframes pouch-vortex{to{transform:rotate(-360deg)}}
+html.no-motion :is(.pouch-tw-a,.pouch-tw-b,.pouch-prism,.pouch-vortex),html.hk-fluid :is(.pouch-tw-a,.pouch-tw-b,.pouch-prism,.pouch-vortex){animation:none;opacity:.8}
+html.no-motion .pouch-bubbles image,html.hk-fluid .pouch-bubbles image{animation:none;opacity:.8}
+@media(prefers-reduced-motion:reduce){:is(.pouch-tw-a,.pouch-tw-b,.pouch-prism,.pouch-vortex){animation:none;opacity:.8}.pouch-bubbles image{animation:none;opacity:.8}}
