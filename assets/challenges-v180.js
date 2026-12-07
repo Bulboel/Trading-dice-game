@@ -27,7 +27,7 @@ const definitions=[
  {id:'deep',title:'Mineur de fond',goal:'Gagnez trois matchs dans la grotte souterraine.',kind:'terrain',terrain:'grotte',target:3,reward:'150 Bubulles',gold:150},
  {id:'divine',title:'Défier les dieux',goal:'Battez l’adversaire Divin dans « Jouer ».',kind:'divine',target:1,reward:'300 Bubulles',gold:300},
  {id:'pure',title:'Fidèle à son élément',goal:'Gagnez un duel en difficulté divine sur chaque terrain élémentaire de base : eau, feu, terre, vent, foudre et glace (terrains d’événement, multi-éléments ou neutres exclus).',kind:'divineTerrain',target:6,reward:'Fiole de verre tèbre sacrée (objet porté) : un dé de jet supplémentaire si tous les dés de votre deck partagent un même élément',item:'fiole-de-verre-tebre'},
- {id:'fullset',title:'Gardien de la collection',goal:'Complétez toute la collection de dés (hors Crépitants).',kind:'fullset',get target(){return fullSetIds().length||999},reward:'Boubourse et dés de jet « Galaxie bleue »',pouch:'galaxie',roll:'galaxy'},/* v402 */
+ {id:'fullset',title:'Gardien de la collection',goal:'Complétez toute la collection de dés (hors Crépitants).',kind:'fullset',get target(){return fullSetIds().length||999},reward:'Boubourse « Galaxie crépitante » et dés de jet « Galaxie bleue »',pouch:'galaxie',roll:'galaxy'},/* v402 */
  {id:'collector',title:'Collectionneur',goal:'Possédez 50 dés différents.',kind:'collect',target:50,reward:'Le sac sans fond (objet porté) : un dé rare supplémentaire au début de chaque duel',item:'sac-sans-fond'},
  {id:'hundred',title:'Héros d’Hackénia',goal:'Gagnez cent matchs.',kind:'wins',target:100,reward:'1 000 Bubulles',gold:1000},
  // Événement de Noël : la nuit des Lumières (du 1er décembre au 6 janvier)
@@ -67,6 +67,16 @@ const definitions=[
  {id:'rollbalai',title:'Coup de balai magistral',goal:'Battez quinze monstres avec Messire Balai.',kind:'balai',target:15,reward:'Dés à lancer « Messire Balai » : sa tête à la place des points',roll:'balai'},
  {id:'rollcheese',title:'Une tournée de fromage',goal:'Gagnez cinq matchs à la taverne du Griffon Doré.',kind:'terrain',terrain:'taverne',target:5,reward:'Dés à lancer « Fromage de Bolduc » aux trous bien ronds',roll:'cheese'},
  {id:'rolldrahul',title:'Un caillou porte-bonheur',goal:'Gagnez trente matchs.',kind:'wins',target:30,reward:'Dés à lancer « Drahul le caillou » : le petit visage de Drahul à la place des points',roll:'drahul'},
+ {id:'pouchbubulle',title:'Bulle de savon',goal:'Possédez 30 dés différents.',kind:'collect',target:30,reward:'Boubourse « Bubulle » : irisée comme une bulle de savon, des bubulles s’en échappent',pouch:'bubulle'},
+ {id:'pouchdrahul',title:'Le caillou des profondeurs',goal:'Gagnez douze matchs dans la Grotte souterraine.',kind:'terrain',terrain:'grotte',target:12,reward:'Boubourse « Drahul le caillou » : pierre moussue aux fissures lumineuses',pouch:'drahul'},
+ {id:'pouchsac',title:'Un sac sans fond',goal:'Gagnez quarante matchs.',kind:'wins',target:40,reward:'Boubourse « Le sac sans fond » : un tourbillon d’étoiles tourne en son cœur',pouch:'sac'},
+ {id:'pouchgalaxieverte',title:'Galaxie émeraude',goal:'Battez dix fois l’IA divine.',kind:'divine',target:10,reward:'Boubourse « Galaxie émeraude » : l’éclat du Crépitant émeraude',pouch:'galaxieverte'},
+ {id:'pouchdiamant',title:'Taillé dans le diamant',goal:'Gagnez cent cinquante matchs.',kind:'wins',target:150,reward:'Boubourse « Diamant nacré » : taillée dans le diamant, irisée et scintillante',pouch:'diamant'},
+ {id:'cordcarotte',title:'La tresse de Jordan',goal:'Gagnez vingt matchs dans le Bois tendre.',kind:'terrain',terrain:'terre',target:20,reward:'Cordelette « Tresse de Jordan »',cord:'carotte'},
+ {id:'cordlacrose',title:'Les rives du lac rose',goal:'Gagnez sept matchs sur le Lac rose.',kind:'terrain',terrain:'eau',target:7,reward:'Cordelette « Rives du lac rose »',cord:'lacrose'},
+ {id:'cordetoiles',title:'Fil d’étoiles',goal:'Terminez sept chapitres de l’histoire.',kind:'chapters',target:7,reward:'Cordelette « Fil d’étoiles »',cord:'etoiles'},
+ {id:'cordemeraude',title:'Fil d’émeraude',goal:'Battez sept fois l’IA divine.',kind:'divine',target:7,reward:'Cordelette « Fil d’émeraude »',cord:'emeraude'},
+ {id:'cordnacre',title:'Nacre irisée',goal:'Gagnez cent vingt matchs.',kind:'wins',target:120,reward:'Cordelette « Nacre irisée »',cord:'nacre'},
  {id:'pouchbolduc',title:'Le festin du nain',goal:'Gagnez dix matchs à la taverne du Griffon Doré.',kind:'terrain',terrain:'taverne',target:10,reward:'Boubourse « Bolduc et son fromage »',pouch:'bolduc'},
  {id:'fxcarrots',title:'Au galop !',goal:'Gagnez quinze matchs dans le Bois tendre.',kind:'terrain',terrain:'terre',target:15,reward:'Effet de dé bonus « Carotte de Jordan »',fx:'carrots'},
  {id:'fxbalai',title:'Messire Balai rebondit',goal:'Battez trente monstres avec Messire Balai.',kind:'balai',target:30,reward:'Effet de dé bonus « Messire Balai »',fx:'balaifx'},
