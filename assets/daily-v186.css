@@ -49,3 +49,11 @@ body.portal-open[data-portal-view="home"] #daily-die{position:absolute;right:14p
 #daily-die .daily-cube .dcore{position:absolute;inset:2%;border-radius:8%;background:linear-gradient(135deg,#ffb347,#c79a3c 50%,#8e7dff);transform:none}
 #daily-die .daily-cube .dcore.y{transform:rotateY(90deg)}
 #daily-die .daily-cube .dcore.z{transform:rotateX(90deg)}
+/* v496 — dé quotidien : allumé quand la récompense du jour attend, grisé une fois prise (plus de compteur « X/7 ») */
+#daily-die.ready .daily-stage{filter:drop-shadow(0 6px 10px #000a) drop-shadow(0 0 14px #ffd36bcc) drop-shadow(0 0 26px #ffb84d88);animation:daily-glow 1.8s ease-in-out infinite}
+@keyframes daily-glow{50%{filter:drop-shadow(0 6px 10px #000a) drop-shadow(0 0 20px #ffe08aee) drop-shadow(0 0 38px #ffb84daa)}}
+#daily-die.taken .daily-count{display:none}
+#daily-die.taken .daily-stage{filter:grayscale(1) brightness(.62) drop-shadow(0 4px 8px #0008);opacity:.75}
+#daily-die.taken .daily-cube{animation-play-state:paused}
+#daily-die.taken .daily-label{background:none;color:#a9b0ab;-webkit-text-fill-color:#a9b0ab}
+@media(prefers-reduced-motion:reduce){#daily-die.ready .daily-stage{animation:none}}

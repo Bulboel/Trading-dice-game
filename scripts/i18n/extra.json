@@ -1423,5 +1423,14 @@
  "Si tous les dés de votre deck partagent un même élément (les dés double ou triple élément comptent s’ils possèdent cet élément ; aucun dé multi-élément ni sans élément), tous vos jets de dés se font avec un dé supplémentaire.": "If every die in your deck shares one element (dual- or triple-element dice count if they have that element; no multi-element or element-less dice), all your rolls get one extra die.",
  "Fiole de verre tèbre sacrée (objet porté) : un dé de jet supplémentaire si tous les dés de votre deck partagent un même élément": "Sacred tebre-glass vial (worn item): one extra roll die if every die in your deck shares one element",
  "Fiole de verre tèbre : duos et trios acceptés": "Tebre-glass vial: duos and trios accepted",
- "Fiole de verre tèbre : les dés double et triple élément comptent maintenant pour chacun de leurs éléments. Un Duo de la Vapeur (eau et feu) n’empêche plus la fiole de marcher dans un deck d’eau.": "Tebre-glass vial: dual- and triple-element dice now count for each of their elements. A Steam Duo (water and fire) no longer stops the vial from working in a water deck."
+ "Fiole de verre tèbre : les dés double et triple élément comptent maintenant pour chacun de leurs éléments. Un Duo de la Vapeur (eau et feu) n’empêche plus la fiole de marcher dans un deck d’eau.": "Tebre-glass vial: dual- and triple-element dice now count for each of their elements. A Steam Duo (water and fire) no longer stops the vial from working in a water deck.",
+ "La harpe et Canarduc en personne": "The harp and Canarduc in person",
+ "Chapitre IV : la harpe de Bulbalina apparaît enfin quand elle parle, avec ses expressions, et Bolduc transformé en canard prend les traits de Canarduc.": "Chapter IV: Bulbalina’s harp finally appears when she speaks, with her own expressions, and Bolduc turned into a duck now looks like Canarduc.",
+ "Chapitre IV : Bulbalina parle avec ses propres expressions au lieu d’une illustration fixe.": "Chapter IV: Bulbalina speaks with her own expressions instead of a fixed illustration.",
+ "Le dé des récompenses quotidiennes brille quand la récompense du jour vous attend, et se grise une fois récupérée.": "The daily reward die glows when today’s reward is waiting, and turns grey once you have claimed it.",
+ "Demain": "Tomorrow",
+ "Récompense du jour déjà prise : revenez demain": "Today’s reward already claimed: come back tomorrow",
+ "Récompense du jour à récupérer !": "Today’s reward is ready to claim!",
+ "Récompense du jour prise : revenez demain": "Today’s reward claimed: come back tomorrow",
+ "Récompense quotidienne disponible": "Daily reward available"
 }
