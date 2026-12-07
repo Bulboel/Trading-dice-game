@@ -67,8 +67,6 @@ const definitions=[
  {id:'rollbalai',title:'Coup de balai magistral',goal:'Battez quinze monstres avec Messire Balai.',kind:'balai',target:15,reward:'Dés à lancer « Messire Balai » : sa tête à la place des points',roll:'balai'},
  {id:'rollcheese',title:'Une tournée de fromage',goal:'Gagnez cinq matchs à la taverne du Griffon Doré.',kind:'terrain',terrain:'taverne',target:5,reward:'Dés à lancer « Fromage de Bolduc » aux trous bien ronds',roll:'cheese'},
  {id:'rolldrahul',title:'Un caillou porte-bonheur',goal:'Gagnez trente matchs.',kind:'wins',target:30,reward:'Dés à lancer « Drahul le caillou » : le petit visage de Drahul à la place des points',roll:'drahul'},
- {id:'pouchharpe',title:'La mélodie des vents',goal:'Gagnez dix matchs dans les Vents de Hacko.',kind:'terrain',terrain:'vent',target:10,reward:'Boubourse « Harpe de Bulbalina » et ses notes de musique',pouch:'harpe'},
- {id:'pouchcanarduc',title:'Coin-coin !',goal:'Terminez quatre chapitres de l’histoire.',kind:'chapters',target:4,reward:'Boubourse « Canarduc »',pouch:'canarduc'},
  {id:'pouchbolduc',title:'Le festin du nain',goal:'Gagnez dix matchs à la taverne du Griffon Doré.',kind:'terrain',terrain:'taverne',target:10,reward:'Boubourse « Bolduc et son fromage »',pouch:'bolduc'},
  {id:'fxcarrots',title:'Au galop !',goal:'Gagnez quinze matchs dans le Bois tendre.',kind:'terrain',terrain:'terre',target:15,reward:'Effet de dé bonus « Carotte de Jordan »',fx:'carrots'},
  {id:'fxbalai',title:'Messire Balai rebondit',goal:'Battez trente monstres avec Messire Balai.',kind:'balai',target:30,reward:'Effet de dé bonus « Messire Balai »',fx:'balaifx'},

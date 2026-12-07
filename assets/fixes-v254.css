@@ -448,11 +448,6 @@ html.no-motion [data-roll-skin] .roll-plane::after,html.no-motion [data-roll-ski
 @keyframes pouch-skin-breathe{0%,100%{opacity:.25}50%{opacity:1}}
 html.no-motion .pouch-skin-glow,html.hk-fluid .pouch-skin-glow{animation:none;opacity:.7}
 @media(prefers-reduced-motion:reduce){.pouch-skin-glow{animation:none;opacity:.7}}
-/* v499 — notes de musique de la boubourse « Harpe de Bulbalina » */
-.pouch-notes path{transform-box:fill-box;transform-origin:center;animation:pouch-note 3s ease-in-out infinite;animation-delay:var(--d,0s)}
-@keyframes pouch-note{0%,100%{transform:translateY(0) rotate(-6deg);opacity:.75}50%{transform:translateY(-7px) rotate(6deg);opacity:1}}
-html.no-motion .pouch-notes path{animation:none}
-@media (prefers-reduced-motion:reduce){.pouch-notes path{animation:none}}
 /* v499 — dés de jet de l’histoire : carottes de Jordan, têtes de Messire Balai, fromage de Bolduc, Drahul */
 :is([data-roll-skin="carrot"],[data-roll-skin="balai"],[data-roll-skin="cheese"],[data-roll-skin="drahul"]) .roll-pip{width:clamp(6px,calc(var(--roll-size,48px)*.2),14px)!important;height:clamp(6px,calc(var(--roll-size,48px)*.2),14px)!important;border-radius:0!important;box-shadow:none!important;background-color:transparent!important;background-position:center!important;background-size:contain!important;background-repeat:no-repeat!important}
 [data-roll-skin="carrot"] .roll-plane{background:radial-gradient(circle at 18% 22%,#ffffff55 0 6%,transparent 7%),repeating-linear-gradient(100deg,#0000 0 7px,#ffffff14 7px 9px),linear-gradient(160deg,#b8e68a,#6cb24a 60%,#3f7f2c)!important;border-color:#e9ffd0!important}
