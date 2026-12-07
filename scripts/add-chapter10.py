@@ -110,7 +110,7 @@ parts.append({'id': 'c10p6', 'chapter': 10, 'title': 'Partie 6 : Les faux gardes
 ], 'victory': [
     jb(CITY, JJ, 'Nous avions récupéré le sac quand les quatre hommes se sont mis à s’étouffer sous nos yeux, comme étranglés par une force invisible.', (FG, 'scared'), (K, 'surprised')),
     jb(CITY, J, 'Ils sont attaqués, eux aussi ! L’air… c’est l’air qu’on leur vole !', (J, 'fight'), (FG, 'scared')),
-    jb(CITY, JJ, 'Après plusieurs tentatives infructueuses, mon affinité avec l’air a fini par dissiper le phénomène.', (J, 'fight'), (FG, 'sad')),
+    jb(CITY, JJ, 'Après plusieurs tentatives infructueuses, mon affinité avec l’air a fini par dissiper le phénomène.', art='assets/story/cards/p23.webp'),
     jb(CITY, E, 'Là-haut ! C’est lui, le responsable !', (E, 'fight'), (G, 'fight')),
     jb(CITY, JJ, 'Grimgors s’est lancé à sa poursuite, sans parvenir à le rattraper.', (G, 'angry'), (E, 'sad')),
 ], 'lose': [

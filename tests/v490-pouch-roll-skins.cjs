@@ -14,4 +14,4 @@ console.log('v490 skins OK');
 // v491 — nouvelles cordelettes, chacune gagnée par un défi
 {const fs=require('fs'),a=require('assert'),st=fs.readFileSync(__dirname+'/../assets/settings-v171.js','utf8'),ch=fs.readFileSync(__dirname+'/../assets/challenges-v180.js','utf8'),po=fs.readFileSync(__dirname+'/../assets/portal-v159.js','utf8');
 for(const k of['braise','givre','lierre','foudre','brise','nuit','pourpre']){a.ok(new RegExp(k+":\\['#").test(st),'cordelette '+k);a.ok(ch.includes("cord:'"+k+"'"),'défi '+k);a.ok(po.includes(k+":'"),'nom '+k)}
-a.ok(/balai\?312:222/.test(st),'le sceau reste à sa place sur les bourses illustrées')}
+a.ok(/translate\(159 222\)/.test(st),'le sceau est centré sur toutes les bourses')}

@@ -14,7 +14,12 @@ const STYLES=[
  {id:'phoenix',challenge:'fxphoenix',name:'Plume de phénix',desc:'Un oiseau de feu jaillit du dé et file vers votre compteur dans une traînée de braises.',hintText:'Défi « Né des cendres » : gagnez quinze matchs dans les Terres embrasées'},
  {id:'comet',challenge:'fxcomet',name:'Comète galactique',desc:'Le dé se dissout en poussière d’étoiles qui tourbillonne en galaxie, puis part en comète.',hintText:'Défi « Poussière d’étoiles » : battez cinq fois l’IA divine'},
  {id:'butterfly',challenge:'fxbutterfly',name:'Papillon des brumes',desc:'Un papillon de lumière s’envole en semant des paillettes féeriques jusqu’à votre compteur.',hintText:'Défi « Ailes de brume » : gagnez dix matchs dans le Quartier des brumes féeriques'},
- {id:'runecircle',challenge:'fxrune',name:'Cercle runique',desc:'Un cercle de runes s’ouvre sous le dé, tourne, puis tire un rayon de lumière vers votre compteur.',hintText:'Défi « Le cercle des anciens » : gagnez quinze matchs dans la Grotte souterraine'}];
+ {id:'runecircle',challenge:'fxrune',name:'Cercle runique',desc:'Un cercle de runes s’ouvre sous le dé, tourne, puis tire un rayon de lumière vers votre compteur.',hintText:'Défi « Le cercle des anciens » : gagnez quinze matchs dans la Grotte souterraine'},
+ /* v499 — effets tirés de l’histoire */
+ {id:'carrots',challenge:'fxcarrots',name:'Carotte de Jordan',desc:'Une carotte jaillit du dé et file au galop jusqu’à votre compteur, en trois bonds, comme Jordan dans les prés.',hintText:'Défi « Au galop ! » : gagnez quinze matchs dans le Bois tendre'},
+ {id:'balaifx',challenge:'fxbalai',name:'Messire Balai',desc:'Messire Balai surgit du dé, rebondit sur place puis bondit jusqu’à votre compteur en semant ses brins dorés.',hintText:'Défi « Messire Balai rebondit » : battez trente monstres avec Messire Balai'},
+ {id:'notes',challenge:'fxnotes',name:'Notes de la harpe',desc:'La harpe de Bulbalina joue : des notes dorées s’envolent du dé, ondulent, puis filent en mélodie vers votre compteur.',hintText:'Défi « La harpe enchantée » : gagnez quinze matchs dans les Vents de Hacko'},
+ {id:'cheese',challenge:'fxcheese',name:'Fromage de Bolduc',desc:'Un morceau de fromage tombe sur le dé, Bolduc y croque deux fois, puis le reste file vers votre compteur.',hintText:'Défi « Et de se restaurer ! » : gagnez quinze matchs à la taverne du Griffon Doré'}];
 // v219 — Les effets « Éclair » et « Feuille » se débloquent avec le niveau de joueur.
 /* v426 — la Goutte d'eau se gagne avec le défi « Les gouttes du lac rose » (trois victoires au lac rose) */
 const challengeDone=id=>{try{return(window.HackeniaChallenges?.unlocked?.(window.HackeniaPortal?.profile?.())||[]).some(d=>d.id===id)}catch{return false}};
@@ -172,9 +177,69 @@ function runeCircleFx(a,b,done){const {c,g}=canvasLayer(),ox=a.left+a.width/2,oy
    for(const [w,a2] of [[10,.25],[4,.6],[1.6,1]]){g.strokeStyle=`rgba(127,240,255,${a2})`;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(ox,oy);g.lineTo(hx,hy);g.stroke()}g.restore();
    if(k>=1&&!arrived){arrived=true;done()}}
   if(e<T1+T2+600)requestAnimationFrame(frame);else c.remove()};requestAnimationFrame(frame)}
+/* ===== v499 — Carotte de Jordan, Messire Balai, Notes de la harpe, Fromage de Bolduc ===== */
+const IMG={};const img=src=>{if(!IMG[src]){const i=new Image();i.src=src;IMG[src]=i}return IMG[src]};img('assets/pouch/balai-head.webp');
+function drawCarrot(g,x,y,s,ang,al=1){g.save();g.translate(x,y);g.rotate(ang);g.globalAlpha=al;
+ g.strokeStyle='#2f9a2a';g.lineWidth=s*.16;g.lineCap='round';for(const d of [-.45,0,.45]){g.beginPath();g.moveTo(0,-s*.55);g.quadraticCurveTo(d*s*.6,-s*1.05,d*s*.9,-s*1.3);g.stroke()}
+ const gr=g.createLinearGradient(-s*.4,0,s*.4,0);gr.addColorStop(0,'#ffb04a');gr.addColorStop(.5,'#ff8a1f');gr.addColorStop(1,'#c65a0c');g.fillStyle=gr;g.shadowColor='#ff9a3a';g.shadowBlur=s*.5;
+ g.beginPath();g.moveTo(-s*.42,-s*.58);g.quadraticCurveTo(0,-s*.78,s*.42,-s*.58);g.quadraticCurveTo(s*.3,s*.4,0,s*1.25);g.quadraticCurveTo(-s*.3,s*.4,-s*.42,-s*.58);g.fill();g.shadowBlur=0;
+ g.strokeStyle='#b44f0a';g.lineWidth=s*.07;for(const yy of [-.2,.2,.6]){g.beginPath();g.moveTo(-s*.22,s*yy);g.lineTo(s*.05,s*yy+s*.05);g.stroke()}g.restore()}
+function carrotsFx(a,b,done){const {c,g}=canvasLayer(),ox=a.left+a.width/2,oy=a.top+a.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2,t0=performance.now(),T0=520,T=1500,bits=[];let arrived=false,hop=-1;
+ const leaf=(x,y,n,sp)=>{for(let i=0;i<n;i++){const an=-Math.PI*Math.random(),v=sp*(.5+Math.random());bits.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:1,r:2+Math.random()*2.5,c:Math.random()<.6?'#5cbf4a':'#c9a06a',rot:Math.random()*6})}};
+ const frame=now=>{const e=now-t0;g.clearRect(0,0,c.width,c.height);
+  for(const p of bits){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.rot+=.2;p.life-=.024;if(p.life>0){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.globalAlpha=p.life;g.fillStyle=p.c;g.beginPath();g.ellipse(0,0,p.r*1.4,p.r*.6,0,0,Math.PI*2);g.fill();g.restore()}}
+  if(e<T0){const k=e/T0,s=4+12*ease(k);drawCarrot(g,ox,oy-36*ease(k),s,k*Math.PI*2,1);if(k<.1&&hop<0){hop=0;leaf(ox,oy,10,2.5)}}
+  else if(!arrived){const k=Math.min(1,(e-T0)/T),sx=ox,sy=oy-36,n=3,seg=Math.min(n-1,Math.floor(k*n)),u=k*n-seg,f0=seg/n,f1=(seg+1)/n,x0=sx+(tx-sx)*f0,y0=sy+(ty-sy)*f0,x1=sx+(tx-sx)*f1,y1=sy+(ty-sy)*f1,h=70-seg*14;
+   const x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*h,ang=Math.atan2((y1-y0)-Math.cos(u*Math.PI)*h*Math.PI,(x1-x0))*0.6+Math.PI/2-.4;
+   if(seg!==hop){hop=seg;leaf(x0,y0,8,2.2)}
+   if(Math.random()<.4)bits.push({x,y,vx:(Math.random()-.5),vy:.5,life:.7,r:1.6,c:'#ffb04a',rot:0});
+   drawCarrot(g,x,y,22-5*k,ang,1);
+   if(k>=1){arrived=true;leaf(tx,ty,24,3.6);done()}}
+  if(e<T0+T+900)requestAnimationFrame(frame);else c.remove()};requestAnimationFrame(frame)}
+function balaiFx(a,b,done){const {c,g}=canvasLayer(),ox=a.left+a.width/2,oy=a.top+a.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2,t0=performance.now(),T0=900,T=1250,pet=[];let arrived=false;const head=img('assets/pouch/balai-head.webp');
+ const draw=(x,y,s,sq,rot)=>{g.save();g.translate(x,y);g.rotate(rot);g.scale(1+sq*.25,1-sq*.25);if(head.complete&&head.naturalWidth){const w=s*2.3,h=w*head.naturalHeight/head.naturalWidth;g.shadowColor='#ffcf3a';g.shadowBlur=12;g.drawImage(head,-w/2,-h*.6,w,h)}else{g.fillStyle='#8ec63f';g.beginPath();g.arc(0,0,s,0,Math.PI*2);g.fill()}g.restore()};
+ const petals=(x,y,n,v0)=>{for(let i=0;i<n;i++){const an=Math.random()*Math.PI*2,v=v0*(.4+Math.random());pet.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1,life:1,r:2+Math.random()*2.5,rot:an})}};
+ const frame=now=>{const e=now-t0;g.clearRect(0,0,c.width,c.height);
+  for(const p of pet){p.x+=p.vx;p.y+=p.vy;p.vy+=.08;p.vx*=.98;p.rot+=.15;p.life-=.022;if(p.life>0){g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.globalAlpha=p.life;g.fillStyle='#ffc21a';g.beginPath();g.ellipse(0,0,p.r*1.6,p.r*.45,0,0,Math.PI*2);g.fill();g.restore()}}
+  if(e<T0){const k=e/T0,grow=ease(Math.min(1,k*3)),b2=Math.abs(Math.sin(k*Math.PI*2)),y=oy-14-b2*34*grow,sq=b2<.15?(.15-b2)*4:0;draw(ox,y,16*grow+2,sq,0);if(sq>.3&&Math.random()<.5)petals(ox,oy-8,3,2)}
+  else if(!arrived){const k=Math.min(1,(e-T0)/T),n=2,seg=Math.min(n-1,Math.floor(k*n)),u=k*n-seg,sx=ox,sy=oy-14,x0=sx+(tx-sx)*seg/n,y0=sy+(ty-sy)*seg/n,x1=sx+(tx-sx)*(seg+1)/n,y1=sy+(ty-sy)*(seg+1)/n,x=x0+(x1-x0)*u,y=y0+(y1-y0)*u-Math.sin(u*Math.PI)*(90-seg*30);
+   if(Math.random()<.6)petals(x,y,1,1);draw(x,y,18-5*k,u<.08||u>.92?.4:0,Math.sin(e/120)*.18);
+   if(k>=1){arrived=true;petals(tx,ty,30,4);done()}}
+  if(e<T0+T+1000)requestAnimationFrame(frame);else c.remove()};requestAnimationFrame(frame)}
+function notesFx(a,b,done){const {c,g}=canvasLayer(),ox=a.left+a.width/2,oy=a.top+a.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2,t0=performance.now(),T1=1000,T2=1100,G='♪♫♩♬♪',sp=[];let arrived=false;
+ const N=G.length,notes=[...G].map((ch,i)=>({ch,off:(i-(N-1)/2)*26,ph:i*1.3,delay:i*90}));
+ const note=(ch,x,y,size,rot,al)=>{g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=al;g.font=`bold ${size}px serif`;g.textAlign='center';g.textBaseline='middle';const gr=g.createLinearGradient(0,-size/2,0,size/2);gr.addColorStop(0,'#fff6c8');gr.addColorStop(.5,'#ffd24a');gr.addColorStop(1,'#c88a10');g.fillStyle=gr;g.shadowColor='#ffcf5a';g.shadowBlur=10;g.fillText(ch,0,0);g.restore()};
+ const frame=now=>{const e=now-t0;g.clearRect(0,0,c.width,c.height);
+  g.globalCompositeOperation='lighter';for(const p of sp){p.x+=p.vx;p.y+=p.vy;p.life-=.025;if(p.life>0){g.fillStyle=`rgba(255,220,120,${p.life})`;g.beginPath();g.arc(p.x,p.y,1.6*p.life+.3,0,Math.PI*2);g.fill()}}g.globalCompositeOperation='source-over';
+  let all=true;
+  for(const n of notes){const le=e-n.delay;if(le<0){all=false;continue}
+   let x,y,sz=28,rot=Math.sin(le/180+n.ph)*.3,al=1;
+   if(le<T1){const k=le/T1;x=ox+n.off*ease(Math.min(1,k*1.5))+Math.sin(le/160+n.ph)*8;y=oy-10-70*ease(k)+Math.cos(le/200+n.ph)*6;sz=10+18*ease(Math.min(1,k*2));all=false}
+   else{const k=Math.min(1,(le-T1)/T2),q=ease(k),sx=ox+n.off,sy=oy-80,x2=sx+(tx-sx)*q,y2=sy+(ty-sy)*q-Math.sin(q*Math.PI)*60;x=x2+Math.sin(q*Math.PI*4+n.ph)*16*(1-q);y=y2;sz=28-10*q;if(k<1)all=false;else{al=0;if(!n.done){n.done=1;for(let i=0;i<8;i++){const an=Math.random()*Math.PI*2;sp.push({x:tx,y:ty,vx:Math.cos(an)*2.5,vy:Math.sin(an)*2.5,life:1})}}}}
+   if(al>0){note(n.ch,x,y,sz,rot,al);if(Math.random()<.35)sp.push({x,y,vx:(Math.random()-.5)*.6,vy:.4,life:.8})}}
+  if(all&&!arrived){arrived=true;done()}
+  if(e<T1+T2+N*90+900)requestAnimationFrame(frame);else c.remove()};requestAnimationFrame(frame)}
+function cheeseFx(a,b,done){const {c,g}=canvasLayer(),ox=a.left+a.width/2,oy=a.top+a.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2,t0=performance.now(),T0=450,TB=900,T=1000,crumbs=[];let arrived=false,bites=0;
+ const holes=[[.15,.1,.13],[-.25,.25,.09],[.35,.35,.08],[-.05,.5,.06]];
+ const wedge=(x,y,s,rot,eaten)=>{g.save();g.translate(x,y);g.rotate(rot);g.shadowColor='#ffd24a';g.shadowBlur=10;
+  const gr=g.createLinearGradient(0,-s,0,s);gr.addColorStop(0,'#fff0a0');gr.addColorStop(1,'#e9a91e');g.fillStyle=gr;g.beginPath();g.moveTo(-s,s*.7);g.lineTo(s,s*.7);g.lineTo(s*.75,-s*.6);g.closePath();g.fill();g.shadowBlur=0;
+  g.fillStyle='#d9961a';g.beginPath();g.moveTo(s*.75,-s*.6);g.lineTo(s,s*.7);g.lineTo(s*1.12,s*.55);g.lineTo(s*.88,-s*.72);g.closePath();g.fill();
+  g.fillStyle='#c98d12';for(const [hx,hy,hr] of holes){g.beginPath();g.arc(hx*s+s*.3,hy*s+s*.15,hr*s,0,Math.PI*2);g.fill()}
+  g.globalCompositeOperation='destination-out';for(let i=0;i<eaten;i++){const bx=-s*.75+i*s*.5,by=s*.7;for(const d of [-.18,0,.18]){g.beginPath();g.arc(bx+d*s,by,s*.17,0,Math.PI*2);g.fill()}}g.restore()};
+ const crumb=(x,y,n,v0)=>{for(let i=0;i<n;i++){const an=-Math.PI*Math.random(),v=v0*(.4+Math.random());crumbs.push({x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:1,r:1.5+Math.random()*2.2})}};
+ const frame=now=>{const e=now-t0;g.clearRect(0,0,c.width,c.height);
+  for(const p of crumbs){p.x+=p.vx;p.y+=p.vy;p.vy+=.14;p.life-=.022;if(p.life>0){g.globalAlpha=p.life;g.fillStyle='#f3c240';g.fillRect(p.x,p.y,p.r,p.r);g.globalAlpha=1}}
+  const S=24;
+  if(e<T0){const k=e/T0;wedge(ox,oy-120+ease(k)*90,S,(1-k)*.8,0)}
+  else if(e<T0+TB){const k=(e-T0)/TB,nb=k<.45?1:2;if(nb>bites){bites=nb;crumb(ox-S*.5+bites*S*.4,oy-30+S*.7,12,2.8)}const sh=k%.45<.12?Math.sin(e/15)*2:0;wedge(ox+sh,oy-30,S,0,bites);
+   g.save();g.font='bold 14px sans-serif';g.textAlign='center';g.fillStyle=`rgba(255,240,200,${Math.max(0,1-((k%.45)/.3))})`;g.fillText('Miam !',ox+S*1.6,oy-58);g.restore()}
+  else if(!arrived){const k=Math.min(1,(e-T0-TB)/T),q=ease(k),sx=ox,sy=oy-30,mx=(sx+tx)/2,my=Math.min(sy,ty)-90,x=(1-q)*(1-q)*sx+2*(1-q)*q*mx+q*q*tx,y=(1-q)*(1-q)*sy+2*(1-q)*q*my+q*q*ty;
+   if(Math.random()<.5)crumbs.push({x,y,vx:(Math.random()-.5),vy:.3,life:.8,r:1.6});wedge(x,y,S*(1-.35*k),k*Math.PI*3,2);
+   if(k>=1){arrived=true;crumb(tx,ty,26,3.5);done()}}
+  if(e<T0+TB+T+900)requestAnimationFrame(frame);else c.remove()};requestAnimationFrame(frame)}
 function pulse(target,c='#7fd3ff'){target?.animate?.([{boxShadow:`0 0 0 0 ${c}00`},{boxShadow:`0 0 18px 6px ${c}aa`},{boxShadow:`0 0 0 0 ${c}00`}],{duration:900})}
 // Joue un effet entre deux rectangles (partie ou aperçu des Options).
-function play(style,a,b,target){if(reduced()||style==='star'||!a||!b){return false}if(style==='drop'||style==='droppink'){DP=style==='droppink'?DROP_PAL.pink:DROP_PAL.blue;const pc=DP.pulse;dropFx(a,b,()=>pulse(target,pc));return true}if(style==='spark'){sparkFx(a,b,()=>pulse(target));return true}if(style==='leaf'){leafFx(a,b,()=>pulse(target));return true}if(style==='snow'){snowFx(a,b,()=>pulse(target,'#bfe9ff'));return true}if(style==='hearts'){heartsFx(a,b,()=>pulse(target,'#ff7fb0'));return true}if(style==='phoenix'){phoenixFx(a,b,()=>pulse(target,'#ff8a2a'));return true}if(style==='comet'){cometFx(a,b,()=>pulse(target,'#a99bff'));return true}if(style==='butterfly'){butterflyFx(a,b,()=>pulse(target,'#d9a6ff'));return true}if(style==='runecircle'){runeCircleFx(a,b,()=>pulse(target,'#7ff0ff'));return true}return false}
+function play(style,a,b,target){if(reduced()||style==='star'||!a||!b){return false}if(style==='drop'||style==='droppink'){DP=style==='droppink'?DROP_PAL.pink:DROP_PAL.blue;const pc=DP.pulse;dropFx(a,b,()=>pulse(target,pc));return true}if(style==='spark'){sparkFx(a,b,()=>pulse(target));return true}if(style==='leaf'){leafFx(a,b,()=>pulse(target));return true}if(style==='snow'){snowFx(a,b,()=>pulse(target,'#bfe9ff'));return true}if(style==='hearts'){heartsFx(a,b,()=>pulse(target,'#ff7fb0'));return true}if(style==='phoenix'){phoenixFx(a,b,()=>pulse(target,'#ff8a2a'));return true}if(style==='comet'){cometFx(a,b,()=>pulse(target,'#a99bff'));return true}if(style==='butterfly'){butterflyFx(a,b,()=>pulse(target,'#d9a6ff'));return true}if(style==='runecircle'){runeCircleFx(a,b,()=>pulse(target,'#7ff0ff'));return true}if(style==='carrots'){carrotsFx(a,b,()=>pulse(target,'#ff9a3a'));return true}if(style==='balaifx'){balaiFx(a,b,()=>pulse(target,'#ffcf3a'));return true}if(style==='notes'){notesFx(a,b,()=>pulse(target,'#ffd24a'));return true}if(style==='cheese'){cheeseFx(a,b,()=>pulse(target,'#f3c240'));return true}return false}
 
 const A=window.HackeniaActions;let original=null;
 if(A?.bonusEarned){original=A.bonusEarned;A.bonusEarned=(camp,origin)=>{const style=current();if(style==='star')return original(camp,origin);const target=document.getElementById('bonus-counter-'+camp),a=origin||A.captureRollOrigin?.(),b=target?.getBoundingClientRect();if(!play(style,a,b&&b.width?b:null,target))return original(camp,origin)}}
