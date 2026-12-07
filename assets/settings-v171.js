@@ -116,3 +116,8 @@ function pouchMarkup(extra=''){
 }
 window.HackeniaSettings={camps,leathers:palette,cords,cleanName,campColors(seat=0){const mine=camps[settings.playerColor]?settings.playerColor:'vert',wanted=camps[settings.foeColor]?settings.foeColor:'rouge',other=wanted!==mine?wanted:mine==='rouge'?'orange':'rouge',out=[];out[seat]={key:mine,name:camps[mine][0],ui:camps[mine][1],tile:camps[mine][2]};out[1-seat]={key:other,name:camps[other][0],ui:camps[other][1],tile:camps[other][2]};return out},get:()=>({...settings}),set,play,pouchMarkup,syncMusic};document.documentElement.classList.toggle('no-motion',!settings.motion);document.documentElement.classList.toggle('hk-fluid',!!settings.fluid);document.documentElement.classList.toggle('menu-classic',settings.menuStyle==='classic');
 })();
+/* v501 — en partie, le bouton de la boubourse montre la vraie bourse choisie (couleur, matière, cordelette) */
+(()=>{'use strict';
+function paint(){if(typeof document.getElementById!=='function')return;const b=document.getElementById('pouch-button'),S=window.HackeniaSettings;if(!b||!S?.pouchMarkup)return;let m=b.querySelector('.pb-pouch');if(!m){m=document.createElement('span');m.className='pb-pouch';m.setAttribute('aria-hidden','true');b.prepend(m);b.classList.add('has-pouch')}m.innerHTML=S.pouchMarkup('pouch-mini')}
+try{if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint,{once:true});else paint();window.addEventListener('hackenia:settings',paint)}catch{}
+})();
