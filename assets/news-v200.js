@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v500',title:'Boubourses retouchées',items:['Messire Balai est maintenant bien centré sur sa boubourse.','La boubourse « Bolduc et son fromage » est toujours à gagner avec son défi.']},
+ {id:'v500',title:'Boubourses retouchées',items:['Messire Balai est maintenant bien centré sur sa boubourse.','La boubourse « Bolduc et son fromage » est toujours à gagner avec son défi.','Les effets de dé bonus de l’histoire ont maintenant leur icône dans les options.']},
  {id:'v499',title:'Dés, bourses et effets aux couleurs de l’aventure',items:['Quatre nouveaux dés de jet : les carottes de Jordan, les têtes de Messire Balai, le fromage de Bolduc et Drahul le caillou.','Une nouvelle boubourse : Bolduc et son fromage.','Quatre nouveaux effets de dé bonus : Carotte de Jordan, Messire Balai, Notes de la harpe et Fromage de Bolduc.','Tout se gagne avec de nouveaux défis.','Boubourse Messire Balai : sa tête et le sceau sont maintenant bien centrés.']},
  {id:'v498',title:'Hackénia en anglais',items:['Anglais : l’histoire est maintenant traduite jusqu’au dernier chapitre.','Anglais : les derniers textes de l’interface (descriptions de dés, pouvoirs, leçons, boutique) sont traduits.']},
  {id:'v497',title:'Maestro entre en scène',items:['Chapitre IV : Maestro, le canard de Bulbalina, apparaît enfin dans l’histoire avec ses expressions.','Chapitre IV : quelques retouches de mise en scène et de texte.']},

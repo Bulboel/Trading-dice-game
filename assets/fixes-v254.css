@@ -442,6 +442,11 @@ html.no-motion [data-roll-skin] .roll-plane::after,html.no-motion [data-roll-ski
 .bonusfx-comet::before{content:"☄";font-size:24px;line-height:1;color:#e6ecff;text-shadow:0 0 8px #a99bff,0 0 2px #fff}
 .bonusfx-butterfly::before{content:"🦋";font-size:22px;filter:hue-rotate(60deg) drop-shadow(0 0 6px #d9a6ffaa)}
 .bonusfx-runecircle::before{content:"ᛟ";font-size:22px;line-height:1;color:#bff8ff;text-shadow:0 0 8px #6fe6ff,0 0 2px #fff}
+/* v500 — icônes des effets de dé bonus de l’histoire */
+.bonusfx-carrots::before{content:"🥕";font-size:22px;filter:drop-shadow(0 0 6px #ff8a1faa)}
+.bonusfx-balaifx::before{content:"";width:30px;height:30px;background:url("roll/balai-pip.webp") center/contain no-repeat;filter:drop-shadow(0 0 6px #ffcf3aaa)}
+.bonusfx-notes::before{content:"♫";font-size:24px;line-height:1;color:#ffe08a;text-shadow:0 0 8px #e8b03a,0 0 2px #fff}
+.bonusfx-cheese::before{content:"🧀";font-size:22px;filter:drop-shadow(0 0 6px #f6c945aa)}
 /* v492 — boubourses de défi : lueur des braises et des runes qui respire */
 .pouch-ember-glow{animation:pouch-skin-breathe 2.8s ease-in-out infinite;mix-blend-mode:screen}
 .pouch-rune-glow{animation:pouch-skin-breathe 3.6s ease-in-out infinite;mix-blend-mode:screen}
