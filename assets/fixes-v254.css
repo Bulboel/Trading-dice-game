@@ -511,3 +511,7 @@ html body #pouch-panel .pouch-roll small{font-size:10px;opacity:.7}
 html body #pouch-panel .pouch-roll b{color:#ffe08a}
 html body #pouch-panel .pouch-roll.pure{font-size:11px;white-space:normal;text-align:center;line-height:1.1}
 @media(max-width:380px){html body #pouch-panel .pouch-die{grid-template-columns:46px minmax(0,1fr) 48px 58px;gap:7px}html body #pouch-panel .pouch-die-art,html body #pouch-panel .pouch-die-art img{width:46px!important;height:46px!important}}
+/* v501 — fluidité : la mini-boubourse de la barre du haut reste immobile pendant la partie (pas d’animation ni de calques de fusion) */
+#pouch-button .pb-pouch *{animation:none!important;transition:none!important}
+#pouch-button .pb-pouch :is(.pouch-tw-a,.pouch-tw-b,.pouch-prism,.pouch-bubbles,.pouch-skin-glow,.pouch-rune-glow){display:none!important}
+#pouch-button .pb-pouch .pouch-vortex{mix-blend-mode:normal!important}
