@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v516',title:'Couleurs du héros, en mieux',items:['Les tenues se teintent d’un seul tenant : les parties claires et sombres d’une même étoffe changent ensemble, sans taches.','Les pans de robe couleur crème ne sont plus confondus avec la peau, ni les ceintures avec les cheveux.','Les pastilles de couleur tiennent sur une ligne, même sur téléphone ; la palette libre est la pastille arc-en-ciel.']},
  {id:'v515',title:'Les couleurs de votre héros',items:['Choisissez la couleur de peau, des yeux, des cheveux et trois teintes de tenue de votre avatar dans la fiche du héros : pastilles prêtes à l’emploi ou palette libre, aperçu 3D en direct et retour à la couleur d’origine en un geste.','Vos couleurs suivent votre héros partout : plateau, fiche en partie et vignette du menu.']},
  {id:'v514',title:'Votre héros, par son nom',items:['Votre héros est désormais appelé par son nom partout en partie : déplacement à valider, combats, pièges et historique (il était parfois nommé comme un autre personnage).']},
  {id:'v513',title:'Un D20 plus lisible',items:['D20 d’initiative : les numéros sont plus grands et cernés d’un contour contrasté. Ils se lisent bien sur tous les dés de jet (lave, opale, runes, aurore…), qui gardent leur habillage.']},

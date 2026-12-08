@@ -176,7 +176,16 @@ def build(key, debug=None):
         skinish = cov & (hsv_h > 5) & (hsv_h < 45) & (hsv_s > .12) & (hsv_s < .55) & (hsv_v > .6)
     sref = np.median(L[skinish], 0)
     dskin = np.linalg.norm(L - sref, axis=-1)
-    skin = by_island(cov & (dskin < tune.get('skin', 16)), .3)
+    # v516 — os dominant de chaque texel : la chair n'existe que sur la tête, le cou et les mains/avant-bras
+    # (un pan de robe crème a la couleur de la peau mais bouge avec le bassin ou les jambes).
+    dom = jo[np.arange(len(jo)), we.argmax(1)]
+    tdom = dom[idx[:, 0]]
+    bone = np.full((N, N), -1); bone[cov] = tdom[tri[cov]]
+    def bones(names_):
+        ok_ = np.isin(bone, [k_ for k_, n_ in enumerate(names) if n_ in names_]); return ok_ & cov
+    skinbone = bones({'Head', 'head_end', 'headfront', 'neck', 'LeftHand', 'RightHand', 'LeftForeArm', 'RightForeArm'})
+    lowbone = bones({'Hips', 'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase'})
+    skin = by_island(cov & (dskin < tune.get('skin', 16)), .3) & by_island(skinbone, .5)
     zone = np.zeros((N, N), np.uint8)
     zone[skin] = 1
     # Cheveux : parmi les familles de couleurs des pièces qui touchent la tête, celle qui reste en haut du modèle
@@ -196,13 +205,30 @@ def build(key, debug=None):
         if best_q is not None:
             near = cov & ~skin & (np.linalg.norm(L - cc2[best_q], axis=-1) < tune.get('hair', 24))
             # mèches longues : pièces surtout couleur cheveux, même sans poids sur la tête
-            hair = (near & touch) | (by_island(near, .5) & (yy > .3))
+            hair = (near & touch) | (by_island(near, .5) & (yy > .45) & ~lowbone)
             zone[hair] = 3
     # Tenue : familles de couleurs du reste des pièces qui ne touchent pas la tête.
     body = cov & ~skin & ~hair & ~touch
     k = tune.get('k', 3)
-    lb, cc = kmeans(L[body], k + 1, seed=3)
-    cnt = np.bincount(lb, minlength=k + 1)
+    # v516 — familles regroupées par teinte (a, b) plus que par clarté : un violet clair et un violet sombre
+    # restent la même tenue (sinon la robe se teinte par taches).
+    wl = tune.get('wl', .35)
+    F = np.concatenate([L[..., 1:], L[..., :1] * wl], -1)
+    lb, cc = kmeans(F[body], k + 3, seed=3)
+    # familles de même teinte (écart a,b faible) fusionnées : clair et sombre d'une même étoffe
+    grp = list(range(len(cc)))
+    def gf(x):
+        while grp[x] != x: x = grp[x]
+        return x
+    chrom = np.hypot(cc[:, 0], cc[:, 1])
+    for i in range(len(cc)):
+        for j in range(i + 1, len(cc)):
+            if np.linalg.norm(cc[i, :2] - cc[j, :2]) < tune.get('merge', 15) and min(chrom[i], chrom[j]) > 8:
+                grp[gf(j)] = gf(i)
+    roots = sorted({gf(i) for i in range(len(cc))}); rid = {r: n for n, r in enumerate(roots)}
+    lb = np.array([rid[gf(v)] for v in range(len(cc))])[lb]
+    cc = np.array([np.average(F[body][lb == n], 0) for n in range(len(roots))])
+    cnt = np.bincount(lb, minlength=len(cc))
     order = np.argsort(-cnt)[:k]
     # Yeux : peints sur les pièces du visage (tête, face avant, part de chair). Iris bleu : sa teinte suffit ;
     # sinon (iris brun), taches sombres arrondies — les sourcils, allongés, restent aux cheveux.
@@ -240,12 +266,26 @@ def build(key, debug=None):
     more = facep & (zone == 0) & (dskin < tune.get('face', 30)) & ~white
     zone[more] = 1; skin |= more
     bmask = cov & (zone == 0)
-    d = np.stack([np.linalg.norm(L[bmask] - cc[q], axis=-1) for q in order], -1)
-    best = np.argmin(d, 1)
-    lim = np.where(touch[bmask], 18, 1e9)  # sur la tête, seulement ce qui ressemble vraiment à la tenue
-    ok = d[np.arange(len(best)), best] < lim
-    z = np.zeros(bmask.sum(), np.uint8); z[ok] = 4 + best[ok]
+    dall = np.stack([np.linalg.norm(F[bmask] - c, axis=-1) for c in cc], -1)
+    near = np.argmin(dall, 1)
+    rank = {q: r for r, q in enumerate(order)}
+    z = np.zeros(bmask.sum(), np.uint8)
+    for q, r in rank.items():
+        z[near == q] = 4 + r  # les familles secondaires (petits détails) gardent leur couleur d'origine
+    # reflets et ombres d'une famille (même teinte, autre clarté) : rattachés à elle
+    rest = z == 0
+    if rest.any():
+        dab = np.stack([np.linalg.norm(F[bmask][rest][:, :2] - cc[q][:2], axis=-1) for q in order], -1)
+        j = dab.argmin(1); okr = dab[np.arange(len(j)), j] < tune.get('hue', 18)
+        zz = np.zeros(rest.sum(), np.uint8); zz[okr] = 4 + j[okr]; z[rest] = zz
+    lim = np.where(touch[bmask], 14, 1e9)  # sur la tête (chapeau, capuche), seulement ce qui ressemble vraiment à la tenue
+    z[dall[np.arange(len(near)), near] >= lim] = 0
     zone[bmask] = z
+    # Taches isolées : chaque texel de tenue prend la zone majoritaire autour de lui (fenêtre 5×5, même pièce).
+    sel = cov & ((zone == 0) | (zone >= 4)) & ~touch
+    cnts = np.stack([ndimage.uniform_filter(((zone == v) & sel).astype(np.float32), 5) for v in (0, 4, 5, 6)], -1)
+    maj = np.array([0, 4, 5, 6], np.uint8)[cnts.argmax(-1)]
+    zone[sel] = maj[sel]
     ref = {}
     # Petits trous : on étend chaque zone d'un texel pour couvrir les bords des îlots UV (filtrage bilinéaire).
     img = Image.fromarray(zone * 40)
