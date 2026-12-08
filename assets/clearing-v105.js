@@ -1,24 +1,24 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v513';
-import { createEmberlands } from './ember-v239.js?v=20270102-v513';
-import { applyLook } from './variant-look.js?v=20270102-v513';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v513';
-import { autoBake } from './bake-static.js?v=20270102-v513';
-import { createLake } from './lake-v241.js?v=20270102-v513';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v513';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v513';
-import { createWoodland } from './woodland-v238.js?v=20270102-v513';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v513';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v513';
-import { createCity } from './city-v246.js?v=20270102-v513';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v513';
-import { createTavern } from './tavern-v369.js?v=20270102-v513';
-import { createCave } from './cave-v246.js?v=20270102-v513';
-import { createAutumn } from './autumn-v253.js?v=20270102-v513';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v513';
-import { createNoel } from './noel-v253.js?v=20270102-v513';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v513';
+import { orientBoardModel } from './model-facing.js?v=20270102-v514';
+import { createEmberlands } from './ember-v239.js?v=20270102-v514';
+import { applyLook } from './variant-look.js?v=20270102-v514';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v514';
+import { autoBake } from './bake-static.js?v=20270102-v514';
+import { createLake } from './lake-v241.js?v=20270102-v514';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v514';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v514';
+import { createWoodland } from './woodland-v238.js?v=20270102-v514';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v514';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v514';
+import { createCity } from './city-v246.js?v=20270102-v514';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v514';
+import { createTavern } from './tavern-v369.js?v=20270102-v514';
+import { createCave } from './cave-v246.js?v=20270102-v514';
+import { createAutumn } from './autumn-v253.js?v=20270102-v514';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v514';
+import { createNoel } from './noel-v253.js?v=20270102-v514';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v514';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -346,7 +346,7 @@ function updateCreaturePowers(place){
  const combat=window.HackeniaCombat?.current(),live=new Set();
  for(const [id,g]of creatures){live.add(id);const k=g.userData.k;let badge=powerCaptions.get(id);if(!badge){badge=document.createElement('span');badge.className='creature-pa';boardCaptions.append(badge);powerCaptions.set(id,badge)}
   const i=combat?.fighters.findIndex(c=>c.id===id)??-1,x=Math.max(0,Math.min(7,Math.round(g.position.x+3.5))),y=Math.max(0,Math.min(BH-1,Math.round(g.position.z+HZ))),power=i>=0?combat.stats[i].attack:game.creatureAttack(k,x,y,state.b),text='PA : '+power;
-  if(badge.textContent!==text)badge.textContent=text;badge.setAttribute('aria-label',(game.monsters[k.mi]?.cn||k.mn||'Créature')+' · '+text);badge.classList.toggle('opponent',k.o!==game.viewerSeat());badge.style.setProperty?.('--pa',({feu:'#ff5b3a',eau:'#4fb0ff',glace:'#86f2ff',terre:'#f0a548',vent:'#5dff86',foudre:'#c78dff'})[game.monsters[k.mi]?.el]||'#e3a8ff');/* v246 — palette vive dédiée aux PA */badge.style.setProperty?.('--camp-dot','var(--camp'+k.o+'-ui)');
+  if(badge.textContent!==text)badge.textContent=text;badge.setAttribute('aria-label',(k.hero?k.mn:(game.monsters[k.mi]?.cn||k.mn)||'Créature')+' · '+text);badge.classList.toggle('opponent',k.o!==game.viewerSeat());badge.style.setProperty?.('--pa',({feu:'#ff5b3a',eau:'#4fb0ff',glace:'#86f2ff',terre:'#f0a548',vent:'#5dff86',foudre:'#c78dff'})[game.monsters[k.mi]?.el]||'#e3a8ff');/* v246 — palette vive dédiée aux PA */badge.style.setProperty?.('--camp-dot','var(--camp'+k.o+'-ui)');
   const height=.9*(g.userData.animationInfo?.boardHeight||1)+.27;place(badge,g.position.x,g.position.y+height,g.position.z);if(!g.visible)badge.hidden=true;const pose=combat?window.HackeniaCombat.pose(combat,k):null;badge.style.opacity=String((pose?1-pose.defeat:1)*(i>=0?1:.88));/* v244 — texte seul : plus besoin de le rendre aussi transparent *//* v242 — PA semi-transparent hors combat : le terrain reste lisible */
  }
  for(const [id,badge]of powerCaptions)if(!live.has(id)){badge.remove();powerCaptions.delete(id)}
