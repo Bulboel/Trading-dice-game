@@ -87,15 +87,16 @@ body.portal-open[data-portal-view="home"] #portal .portal-head .portal-level.has
 #hero-dialog .hero-cls .hero-piece b{font-weight:400}
 #hero-dialog .hero-sx{display:flex;justify-content:center;gap:6px}
 #hero-dialog .hero-sx[hidden],#hero-dialog .hero-custom[hidden]{display:none}
-/* v515 — couleurs de l'avatar */
-#hero-dialog .hero-colors{display:grid;gap:6px}
+/* v515 → v516 — couleurs de l'avatar : une ligne par zone, même sur téléphone */
+#hero-dialog .hero-colors{display:grid;gap:7px}
 #hero-dialog .hero-colors legend em{font-weight:400;opacity:.7;font-size:11px}
-#hero-dialog .hero-col{display:grid;grid-template-columns:62px 1fr 34px 28px;align-items:center;gap:6px}
+#hero-dialog .hero-col{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:6px}
 #hero-dialog .hc-name{font:600 12.5px system-ui;color:#efe7cf}
-#hero-dialog .hc-sw{display:flex;flex-wrap:wrap;gap:5px}
-#hero-dialog .hc-dot{flex:none;width:24px!important;height:24px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;border:2px solid #0006;background:var(--c);cursor:pointer;box-shadow:inset 0 0 0 1px #fff3}
-#hero-dialog .hc-dot[aria-pressed="true"]{border-color:#ffe6a6;box-shadow:0 0 0 2px #ffe6a666,0 0 8px #e2c47788}
-#hero-dialog .hero-col input[type=color]{width:34px;height:26px;padding:0;border:2px solid #baa66e44;border-radius:8px;background:#17291f;cursor:pointer}
-#hero-dialog .hc-reset{width:28px!important;height:26px!important;min-width:0!important;min-height:0!important;padding:0!important;font-size:14px;border-radius:8px;border:2px solid #baa66e44;background:#17291f;color:#efe7cf;cursor:pointer;opacity:.45}
+#hero-dialog .hc-sw{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;min-width:0}
+#hero-dialog .hc-dot,#hero-dialog .hc-pick,#hero-dialog .hc-reset{flex:0 1 24px;width:24px!important;height:24px!important;min-width:16px!important;min-height:0!important;max-width:24px;padding:0!important;border-radius:50%!important;aspect-ratio:1;cursor:pointer;box-sizing:border-box}
+#hero-dialog .hc-dot{border:2px solid #0006;background:var(--c);box-shadow:inset 0 0 0 1px #fff3}
+#hero-dialog .hc-dot[aria-pressed="true"],#hero-dialog .hc-pick.on{border-color:#ffe6a6!important;box-shadow:0 0 0 2px #ffe6a666,0 0 8px #e2c47788}
+#hero-dialog .hc-pick{position:relative;display:block;border:2px solid #0006;background:radial-gradient(circle,var(--c,transparent) 0 42%,transparent 44%),conic-gradient(#e33,#ee3,#3e3,#3ee,#33e,#e3e,#e33);overflow:hidden}
+#hero-dialog .hc-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+#hero-dialog .hc-reset{margin-left:4px;border:2px solid #baa66e44;background:#17291f;color:#efe7cf;font-size:13px;line-height:1;opacity:.4}
 #hero-dialog .hero-col.custom .hc-reset{opacity:1}
-#hero-dialog .hero-col:not(.custom) input[type=color]{opacity:.55}

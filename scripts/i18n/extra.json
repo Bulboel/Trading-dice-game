@@ -2086,5 +2086,10 @@
  "Tenue 1": "Outfit 1",
  "Tenue 2": "Outfit 2",
  "Tenue 3": "Outfit 3",
- "Couleur d’origine": "Original colour"
+ "Couleur d’origine": "Original colour",
+ "Couleurs du héros, en mieux": "Hero colours, improved",
+ "Les tenues se teintent d’un seul tenant : les parties claires et sombres d’une même étoffe changent ensemble, sans taches.": "Outfits now recolour as a whole: light and dark parts of the same fabric change together, without patches.",
+ "Les pans de robe couleur crème ne sont plus confondus avec la peau, ni les ceintures avec les cheveux.": "Cream robe panels are no longer mistaken for skin, nor belts for hair.",
+ "Les pastilles de couleur tiennent sur une ligne, même sur téléphone ; la palette libre est la pastille arc-en-ciel.": "Colour swatches fit on one line, even on phones; the free picker is the rainbow swatch.",
+ "Autre couleur": "Other colour"
 }
