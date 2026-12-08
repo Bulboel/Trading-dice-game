@@ -363,9 +363,11 @@ html:not(.menu-classic) body #news-die .news-cube i>*,html:not(.menu-classic) bo
 #portal .bonusfx-snow::before{content:"❄";font-size:22px;line-height:1;color:#f4fbff;text-shadow:0 0 8px #9fdcff,0 0 2px #fff}
 .bonus-counter .bonus-fx-glyph.snow{color:#f4fbff;text-shadow:0 0 4px #9fdcff}/* v428 */
 /* v428 — après la pose d'un dé, les dés de la main sont grisés (plus de pose possible ce tour) */
-#hand.hand-spent button,#hand.hand-spent .card{filter:grayscale(.95) brightness(.62);opacity:.7;transition:filter .3s,opacity .3s}
-#hand.hand-spent{position:relative}
-#hand.hand-spent::after{content:"Dé posé : déplacez une créature ou finissez le tour";position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%);padding:3px 10px;border-radius:99px;background:#0b1a14e6;border:1px solid #ffffff2a;color:#e7dfc7;font:600 11px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:3}
+/* v512 — les cartes de la main sont des .dc : grisées dès qu'un dé est posé (la règle visait des boutons) ; le bandeau est porté par #bot pour ne pas être coupé par le défilement de la main */
+#app #hand.hand-spent .dc,#hand.hand-spent button,#hand.hand-spent .card{filter:grayscale(1) brightness(.55)!important;opacity:.55!important;transform:none!important;box-shadow:none!important;transition:filter .3s,opacity .3s}
+#app #bot.hand-spent{position:relative}
+#app #bot.hand-spent::after{content:"✔ Dé posé ce tour : déplacez une créature ou finissez le tour";position:absolute;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);max-width:92%;padding:5px 12px;border-radius:99px;background:#0b1a14f0;border:1px solid #f0d58a66;color:#f6e7bd;font:600 12px/1.25 system-ui,sans-serif;text-align:center;pointer-events:none;z-index:6;box-shadow:0 4px 14px #0008}
+html[lang="en"] #app #bot.hand-spent::after{content:"✔ Die placed this turn: move a creature or end your turn"}
 /* v428 — pendant la création du héros, le décor animé du menu se met en pause (la scène 3D reste fluide sur téléphone) */
 body.hk-busy-3d #portal *,body.hk-busy-3d #portal *::before,body.hk-busy-3d #portal *::after,body.hk-busy-3d #night-sky,body.hk-busy-3d .night-sky *{animation-play-state:paused!important}
 /* v490 — dés de jet de défi : motifs sur les faces */
