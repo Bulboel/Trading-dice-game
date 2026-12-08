@@ -19,7 +19,7 @@ CUES=[('ko',r"assomm|inconscien|évanoui|k\.-?o\b|perd connaissance|est étourdi
 GROUP_MOODS={'fight','happy','surprised','thinking','scared'}
 GROUP=r"\bils\b|la compagnie|les aventuriers|le groupe|tout le monde|ses amis|nos héros|nos aventuriers"
 # Réglages à la main (partie, séquence, n° de réplique, personnage) → humeur, prioritaires sur les mots-clés.
-OVERRIDES={('c1p5','intro',1,'Jhimm'):'neutral',('c1p5','intro',2,'Jhimm'):'fight',('c1p5','intro',3,'Jhimm'):'fight',('c1p5','intro',4,'Jhimm'):'neutral'}
+OVERRIDES={('c5p2','intro',0,'Bobo'):'surprised',('c5p2','intro',1,'Bobo'):'neutral',('c5p2','intro',2,'Bobo'):'neutral',('c5p2','intro',3,'Bobo'):'neutral',('c5p2','intro',4,'Bobo'):'sad',('c5p2','intro',5,'Bobo'):'scared',('c1p5','intro',1,'Jhimm'):'neutral',('c1p5','intro',2,'Jhimm'):'fight',('c1p5','intro',3,'Jhimm'):'fight',('c1p5','intro',4,'Jhimm'):'neutral'}
 KEEP={'happy','proud','haughty','blasé','friendly','crying','embarrassed'}
 def mood(text):
     t=text.lower()

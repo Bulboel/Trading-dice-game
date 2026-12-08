@@ -29,10 +29,10 @@ def force(xs,prof,n):
     return xs
 CUTS={'maebril':[1640]}
 LABEL_T={'garor':64,'rhydra':64,'noldrik':64}
-EXACT={'noldrik':[278,552,960,1248,1532,1770],'garor':[317,590,962,1281,1550,1790],'rhydra':[330,607,978,1270,1545,1790]}  # v479 — coupes imposées (halos lumineux entre les poses)  # coupes ajoutées à la main (poses qui se chevauchent : la pose effrayée de Maebril touche sa pose K.-O.)
+EXACT={'bobo':[335,639,1096,1376,1672],'noldrik':[278,552,960,1248,1532,1770],'garor':[317,590,962,1281,1550,1790],'rhydra':[330,607,978,1270,1545,1790]}  # v479 — coupes imposées (halos lumineux entre les poses)  # coupes ajoutées à la main (poses qui se chevauchent : la pose effrayée de Maebril touche sa pose K.-O.)
 FORCE={'kayla':8,'max':8,'orcus':5,'harpe-de-bulbalina':6,'velmarys':8,'minotaure':6,'licorne':8}
 ROWS={'faux-enfants'}  # planche en grille : deux rangées de poses
-SKIP={'mimic-levier','bobo'}  # mimic : fond opaque, pas de détourage possible ; bobo : pas encore utilisé dans l'Histoire
+SKIP={'mimic-levier'}  # mimic : fond opaque, pas de détourage possible
 def split_touching(m,rg,cnt):
     """Deux poses qui se touchent (lame contre cape…) : on érode jusqu'à ce que le point de contact cède, chaque noyau revient à la pose
     où il se trouve, puis chaque pixel rejoint le noyau le plus proche. À défaut, coupe droite entre les poses."""
