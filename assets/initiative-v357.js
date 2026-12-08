@@ -34,9 +34,15 @@ function atlas(P,nums){const c=document.createElement('canvas');c.width=CELL*COL
   g.save();g.clip();g.globalAlpha=.05;for(let k=0;k<260;k++){g.fillStyle=k%2?'#fff':'#000';g.fillRect(x0+Math.random()*CELL,y0+Math.random()*CELL,1.4,1.4)}g.restore();/* grain léger */
   g.lineJoin='round';g.strokeStyle=P.edge;g.lineWidth=13;g.stroke();/* arête dorée */
   const ins=(q,k=.93)=>[x0+CEN[0]+(q[0]-CEN[0])*k,y0+CEN[1]+(q[1]-CEN[1])*k];g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=2.5;g.beginPath();g.moveTo(...ins(t.top));g.lineTo(...ins(t.bl));g.lineTo(...ins(t.br));g.closePath();g.stroke();
-  const cx=x0+CEN[0],cy=y0+CEN[1]+6,size=n>=10?74:86;g.font=`700 ${size}px Georgia,"Times New Roman",serif`;g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle=P.dark?'rgba(0,0,0,.6)':'rgba(255,255,255,.45)';g.fillText(String(n),cx+1.5,cy+2);if(P.dark){g.shadowColor=P.ink;g.shadowBlur=14}g.fillStyle=P.ink;g.fillText(String(n),cx,cy);/* numéro gravé, centré */
-  if(n===6||n===9)g.fillRect(cx-16,cy+size*.42,32,6);g.shadowBlur=0});return c}
+  /* v513 — numéros lisibles sur tous les habillages : un peu plus grands, cernés d'un contour contrasté (sombre sous une encre claire,
+     clair sous une encre foncée) et d'un halo doux ; la couleur d'encre du dé reste la même. */
+  const cx=x0+CEN[0],cy=y0+CEN[1]+8,size=n>=10?84:98,halo=inkHalo(P.ink),t$=String(n);g.font=`700 ${size}px Georgia,"Times New Roman",serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  g.save();g.shadowColor=halo;g.shadowBlur=18;g.strokeStyle=halo;g.lineWidth=15;g.strokeText(t$,cx,cy);g.restore();
+  g.strokeStyle=halo;g.lineWidth=9;g.strokeText(t$,cx,cy);
+  if(P.dark){g.shadowColor=P.ink;g.shadowBlur=8}g.fillStyle=P.ink;g.fillText(t$,cx,cy);g.shadowBlur=0;/* numéro centré */
+  if(n===6||n===9){const y=cy+size*.44;g.fillStyle=halo;g.fillRect(cx-21,y-4,42,14);g.fillStyle=P.ink;g.fillRect(cx-17,y,34,6)}});return c}
+/* Contour du numéro : l'opposé de l'encre en luminosité. */
+function inkHalo(ink){const m=/^#?([0-9a-f]{6})$/i.exec(String(ink||''));if(!m)return 'rgba(10,14,20,.85)';const v=parseInt(m[1],16),r=v>>16&255,gr=v>>8&255,bl=v&255,L=(.2126*r+.7152*gr+.0722*bl)/255;return L>.5?'rgba(10,14,20,.88)':'rgba(255,250,236,.92)'}
 /* v497 — habillage du dé de jet choisi (textures de assets/roll/) préchargé avant le lancer */
 const TEX={lava:['lava','lava-glow'],frost:['frost'],marble:['marble'],opal:['opal'],rune:['rune','rune-glow'],love:['love']},DARK=['lava','marble','rune','galaxy','aurora','obsidian'];
 function loadImg(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;setTimeout(()=>r(null),2500)})}
@@ -81,7 +87,7 @@ async function make3D(host,P){const THREE=await getThree();if(!THREE)return null
   dispose(){alive=false;try{geo.dispose();mat.dispose();tex.dispose();renderer.dispose();renderer.forceContextLoss?.()}catch{}}}}
 
 /* ---------- secours sans WebGL : D20 dessiné ---------- */
-function flat(host,P){host.insertAdjacentHTML('afterbegin',`<svg class="ini-flat" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0,-46 39.8,-23 39.8,23 0,46 -39.8,23 -39.8,-23" fill="${P.face}" stroke="${P.edge}" stroke-width="3"/><polygon points="0,-25 21.6,12.5 -21.6,12.5" fill="${P.light}" stroke="${P.edge}" stroke-width="1.6"/><text x="0" y="1" fill="${P.ink}" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="17">?</text></svg>`);
+function flat(host,P){host.insertAdjacentHTML('afterbegin',`<svg class="ini-flat" viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0,-46 39.8,-23 39.8,23 0,46 -39.8,23 -39.8,-23" fill="${P.face}" stroke="${P.edge}" stroke-width="3"/><polygon points="0,-25 21.6,12.5 -21.6,12.5" fill="${P.light}" stroke="${P.edge}" stroke-width="1.6"/><text x="0" y="1" fill="${P.ink}" stroke="${inkHalo(P.ink)}" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-weight="700" font-size="19">?</text></svg>`);
  const t=host.querySelector('.ini-flat text');let stop=false;return{roll(v,fast){return new Promise(async r=>{stop=false;if(!fast){for(let g=40;g<260&&!stop;g*=1.25){t.textContent=1+Math.floor(Math.random()*20);await wait(g)}}t.textContent=v;r()})},land(v){stop=true;t.textContent=v},setState(){},dispose(){}}}
 
 /* ---------- mise en scène ---------- */

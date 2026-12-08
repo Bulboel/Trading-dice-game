@@ -35,7 +35,7 @@ function open(edit){const prof=P()?.profile?.();if(dlg||!prof)return;const cur=p
    const wasOnb=prof.onb==='hero';if(wasOnb)delete pr.onb;if(P().commit(pr)){dlg.close();if(wasOnb){P().onbNext('shop');return}window.HackeniaPortalToast?.(edit?'Votre héros a été mis à jour.':'Votre héros « '+name+' » est prêt : il vous attend dans chaque partie contre un adversaire du jeu !')}}});
  dlg.addEventListener('close',()=>{document.body.classList.remove('hk-busy-3d');clearTimeout(t);stage?.dispose();stage=null;dlg.remove();dlg=null;refreshAvatar()});dlg.addEventListener('cancel',e=>{if(required){e.preventDefault();return}if(!edit)later()});
  dlg.showModal();document.body.classList.add('hk-busy-3d')/* v428 — fond du menu en pause pendant la création du héros (fluidité) */;
- let gen=0;async function build(){const my=++gen;try{const game=g();game.loadModelViewer?.();const info=await game.heroModelInfo(st);if(!info||!dlg||my!==gen)return;const mod=await import('./character-stage.js?v=20270102-v512');const host=dlg?.querySelector('.hero-stage');if(!host||my!==gen)return;
+ let gen=0;async function build(){const my=++gen;try{const game=g();game.loadModelViewer?.();const info=await game.heroModelInfo(st);if(!info||!dlg||my!==gen)return;const mod=await import('./character-stage.js?v=20270102-v513');const host=dlg?.querySelector('.hero-stage');if(!host||my!==gen)return;
   /* v510 — changement de classe ou de sexe : on remplace l'aperçu */stage?.dispose();stage=null;host.querySelectorAll('canvas,.hero-stage-3d').forEach(n=>n.remove());if(!host.querySelector('.hero-loading'))host.insertAdjacentHTML('afterbegin','<span class="hero-loading">Chargement du héros…</span>');
   const s=await mod.createCharacterStage(host,{...info,variant:null,heroParts:null},()=>!!dlg&&dlg.open&&my===gen);if(!dlg||my!==gen){s.dispose();return}stage=s;window.__heroStage=s;host.querySelector('.hero-loading')?.remove();s.zoom('in');s.playClip('assets/'+info.idleClip).catch(()=>s.setPose('idle'))}catch(err){const h=dlg?.querySelector('.hero-loading');if(h&&my===gen)h.textContent='Aperçu 3D indisponible sur cet appareil.'}}
  build()}
@@ -57,14 +57,14 @@ setInterval(()=>{refreshAvatar();if(dlg||skipped()||!document.body.classList.con
 window.addEventListener('hackenia-profile-saved',refreshAvatar);
 /* Fiche de créature (en partie) : même rendu 3D que le zoom. */
 async function mount(stageEl,hero){try{const game=g(),info=await game.heroModelInfo(hero);if(!info||!stageEl.isConnected)return;const host=document.createElement('div');host.className='hero-card-3d';host.style.cssText='position:absolute;inset:0;z-index:2';stageEl.append(host);
- const mod=await import('./character-stage.js?v=20270102-v512');const s=await mod.createCharacterStage(host,{...info,variant:null,heroParts:null},()=>host.isConnected);const fb=stageEl.querySelector('.sc,.hv-emoji,.hv-portrait');if(fb)fb.style.visibility='hidden';s.zoom('in');s.playClip('assets/'+info.idleClip).catch(()=>s.setPose('idle'));
+ const mod=await import('./character-stage.js?v=20270102-v513');const s=await mod.createCharacterStage(host,{...info,variant:null,heroParts:null},()=>host.isConnected);const fb=stageEl.querySelector('.sc,.hv-emoji,.hv-portrait');if(fb)fb.style.visibility='hidden';s.zoom('in');s.playClip('assets/'+info.idleClip).catch(()=>s.setPose('idle'));
  const mo=new MutationObserver(()=>{if(!host.isConnected){s.dispose();mo.disconnect()}});mo.observe(document.body,{childList:true,subtree:true})}catch{}}
 /* v419 — les vignettes générées avant cette version cadraient mal le héros (tête coupée, prise trop tôt) :
    on la refait une fois, en arrière-plan, en idle, cadrée du dessus des genoux jusqu'à la tête. */
 let regenBusy=false;
 async function regenAvatar(){const pr=P()?.profile?.();if(regenBusy||!pr?.hero||(pr.hero.avatarV|0)>=4)return;/* v512 — refaite une fois : l'ancien modèle neutre et le barde sont remplacés par un avatar de classe *//* v424 — refaite pour tous : vêtements et coiffures étaient mal placés depuis la compression des modèles */if(!document.body.classList.contains('portal-open'))return;regenBusy=true;const hero=pr.hero;let host,s;
  try{const game=g(),info=await game.heroModelInfo(hero);if(!info)return;host=document.createElement('div');host.setAttribute('aria-hidden','true');host.style.cssText='position:fixed;left:-10000px;top:0;width:320px;height:320px;pointer-events:none';document.body.append(host);
-  const mod=await import('./character-stage.js?v=20270102-v512');s=await mod.createCharacterStage(host,{...info,variant:null,heroParts:null},()=>host.isConnected);
+  const mod=await import('./character-stage.js?v=20270102-v513');s=await mod.createCharacterStage(host,{...info,variant:null,heroParts:null},()=>host.isConnected);
   await s.playClip('assets/'+info.idleClip).catch(()=>s.setPose('idle'));await new Promise(r=>setTimeout(r,900));
   const url=s.snapshot({frame:'knees',size:320}),cur=P()?.profile?.();if(url&&cur?.hero&&cur.hero.at===hero.at){const next=structuredClone(cur);next.hero.avatar=url;next.hero.avatarV=4;P().commit(next);refreshAvatar()}}
  catch{}finally{try{s?.dispose()}catch{}host?.remove();regenBusy=false}}
