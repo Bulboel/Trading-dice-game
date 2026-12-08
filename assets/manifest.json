@@ -1451,6 +1451,38 @@
         "spell": "characters/avatar-clerc-h-spell1.glb",
         "victory": "characters/avatar-clerc-h-victory1.glb",
         "walk": "characters/avatar-clerc-h-walk1.glb"
+      },
+      "zones": {
+        "skin": {
+          "rgb": "#f0bc9f",
+          "lum": 0.7847,
+          "area": 0.084
+        },
+        "eye": {
+          "rgb": "#7f5d4e",
+          "lum": 0.3926,
+          "area": 0.0012
+        },
+        "hair": {
+          "rgb": "#523e38",
+          "lum": 0.2645,
+          "area": 0.2003
+        },
+        "cloth1": {
+          "rgb": "#777683",
+          "lum": 0.4712,
+          "area": 0.1577
+        },
+        "cloth2": {
+          "rgb": "#403739",
+          "lum": 0.2242,
+          "area": 0.1172
+        },
+        "cloth3": {
+          "rgb": "#c9bbb3",
+          "lum": 0.7463,
+          "area": 0.0979
+        }
       }
     },
     "avatar-clerc-f": {
@@ -1462,6 +1494,38 @@
         "spell": "characters/avatar-clerc-f-spell1.glb",
         "victory": "characters/avatar-clerc-f-victory1.glb",
         "walk": "characters/avatar-clerc-f-walk1.glb"
+      },
+      "zones": {
+        "skin": {
+          "rgb": "#fac1a2",
+          "lum": 0.8049,
+          "area": 0.0409
+        },
+        "eye": {
+          "rgb": "#5b3f36",
+          "lum": 0.2774,
+          "area": 0.0011
+        },
+        "hair": {
+          "rgb": "#69473a",
+          "lum": 0.3132,
+          "area": 0.271
+        },
+        "cloth1": {
+          "rgb": "#cdb6b5",
+          "lum": 0.7321,
+          "area": 0.1417
+        },
+        "cloth2": {
+          "rgb": "#443a3a",
+          "lum": 0.2411,
+          "area": 0.121
+        },
+        "cloth3": {
+          "rgb": "#77757f",
+          "lum": 0.4646,
+          "area": 0.0829
+        }
       }
     },
     "avatar-magicien-h": {
@@ -1473,6 +1537,38 @@
         "spell": "characters/avatar-magicien-h-spell1.glb",
         "victory": "characters/avatar-magicien-h-victory1.glb",
         "walk": "characters/avatar-magicien-h-walk1.glb"
+      },
+      "zones": {
+        "skin": {
+          "rgb": "#f7ba94",
+          "lum": 0.7834,
+          "area": 0.0522
+        },
+        "eye": {
+          "rgb": "#102750",
+          "lum": 0.1507,
+          "area": 0.0007
+        },
+        "hair": {
+          "rgb": "#5d2d19",
+          "lum": 0.2238,
+          "area": 0.0745
+        },
+        "cloth1": {
+          "rgb": "#2c1855",
+          "lum": 0.1453,
+          "area": 0.2413
+        },
+        "cloth2": {
+          "rgb": "#3d2638",
+          "lum": 0.181,
+          "area": 0.1447
+        },
+        "cloth3": {
+          "rgb": "#d4945f",
+          "lum": 0.6335,
+          "area": 0.1384
+        }
       }
     },
     "avatar-magicien-f": {
@@ -1484,6 +1580,38 @@
         "spell": "characters/avatar-magicien-f-spell1.glb",
         "victory": "characters/avatar-magicien-f-victory1.glb",
         "walk": "characters/avatar-magicien-f-walk1.glb"
+      },
+      "zones": {
+        "skin": {
+          "rgb": "#f8cdaf",
+          "lum": 0.8404,
+          "area": 0.0254
+        },
+        "eye": {
+          "rgb": "#297db2",
+          "lum": 0.4292,
+          "area": 0.0005
+        },
+        "hair": {
+          "rgb": "#763521",
+          "lum": 0.2754,
+          "area": 0.1247
+        },
+        "cloth1": {
+          "rgb": "#2d133c",
+          "lum": 0.1235,
+          "area": 0.2743
+        },
+        "cloth2": {
+          "rgb": "#441d53",
+          "lum": 0.1845,
+          "area": 0.1308
+        },
+        "cloth3": {
+          "rgb": "#cb9153",
+          "lum": 0.6187,
+          "area": 0.0996
+        }
       }
     },
     "avatar-paladin-h": {
@@ -1495,6 +1623,38 @@
         "spell": "characters/avatar-paladin-h-spell1.glb",
         "victory": "characters/avatar-paladin-h-victory1.glb",
         "walk": "characters/avatar-paladin-h-walk1.glb"
+      },
+      "zones": {
+        "skin": {
+          "rgb": "#fccaa7",
+          "lum": 0.8328,
+          "area": 0.0282
+        },
+        "eye": {
+          "rgb": "#0d3b7c",
+          "lum": 0.2175,
+          "area": 0.0007
+        },
+        "hair": {
+          "rgb": "#733b27",
+          "lum": 0.2884,
+          "area": 0.1906
+        },
+        "cloth1": {
+          "rgb": "#282a55",
+          "lum": 0.1826,
+          "area": 0.1335
+        },
+        "cloth2": {
+          "rgb": "#bc8855",
+          "lum": 0.5732,
+          "area": 0.1349
+        },
+        "cloth3": {
+          "rgb": "#5c3829",
+          "lum": 0.2576,
+          "area": 0.145
+        }
       }
     },
     "avatar-paladin-f": {
@@ -1506,6 +1666,38 @@
         "spell": "characters/avatar-paladin-f-spell1.glb",
         "victory": "characters/avatar-paladin-f-victory1.glb",
         "walk": "characters/avatar-paladin-f-walk1.glb"
+      },
+      "zones": {
+        "skin": {
+          "rgb": "#f9bfa1",
+          "lum": 0.8036,
+          "area": 0.0195
+        },
+        "eye": {
+          "rgb": "#134977",
+          "lum": 0.2546,
+          "area": 0.0007
+        },
+        "hair": {
+          "rgb": "#7c3c25",
+          "lum": 0.3011,
+          "area": 0.2546
+        },
+        "cloth1": {
+          "rgb": "#c5833e",
+          "lum": 0.5583,
+          "area": 0.1302
+        },
+        "cloth2": {
+          "rgb": "#332b2b",
+          "lum": 0.1798,
+          "area": 0.1413
+        },
+        "cloth3": {
+          "rgb": "#7d7a7e",
+          "lum": 0.4836,
+          "area": 0.0772
+        }
       }
     }
   },
