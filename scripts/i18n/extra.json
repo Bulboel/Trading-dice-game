@@ -2074,5 +2074,17 @@
  "Un D20 plus lisible": "A more readable D20",
  "D20 d’initiative : les numéros sont plus grands et cernés d’un contour contrasté. Ils se lisent bien sur tous les dés de jet (lave, opale, runes, aurore…), qui gardent leur habillage.": "Initiative D20: the numbers are bigger and outlined in a contrasting colour. They are easy to read on every rolling die (lava, opal, runes, aurora…), which keep their look.",
  "Votre héros, par son nom": "Your hero, by name",
- "Votre héros est désormais appelé par son nom partout en partie : déplacement à valider, combats, pièges et historique (il était parfois nommé comme un autre personnage).": "Your hero is now called by their own name everywhere in a game: move to confirm, fights, traps and history (they were sometimes named like another character)."
+ "Votre héros est désormais appelé par son nom partout en partie : déplacement à valider, combats, pièges et historique (il était parfois nommé comme un autre personnage).": "Your hero is now called by their own name everywhere in a game: move to confirm, fights, traps and history (they were sometimes named like another character).",
+ "Les couleurs de votre héros": "Your hero's colours",
+ "Choisissez la couleur de peau, des yeux, des cheveux et trois teintes de tenue de votre avatar dans la fiche du héros : pastilles prêtes à l’emploi ou palette libre, aperçu 3D en direct et retour à la couleur d’origine en un geste.": "Pick your avatar's skin, eye and hair colour plus three outfit shades in the hero sheet: ready-made swatches or a free colour picker, live 3D preview, and back to the original colour in one tap.",
+ "Vos couleurs suivent votre héros partout : plateau, fiche en partie et vignette du menu.": "Your colours follow your hero everywhere: board, in-game sheet and menu portrait.",
+ "Couleurs": "Colours",
+ "(touchez une pastille ou ouvrez la palette)": "(tap a swatch or open the picker)",
+ "Peau": "Skin",
+ "Yeux": "Eyes",
+ "Cheveux": "Hair",
+ "Tenue 1": "Outfit 1",
+ "Tenue 2": "Outfit 2",
+ "Tenue 3": "Outfit 3",
+ "Couleur d’origine": "Original colour"
 }
