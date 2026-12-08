@@ -2063,5 +2063,10 @@
  "🗿 L’adversaire arme Inébranlable.": "🗿 The opponent arms Unshakeable.",
  "🗿 L’adversaire range Inébranlable.": "🗿 The opponent puts Unshakeable away.",
  "🗿 Inébranlable : déjà utilisé dans cette partie.": "🗿 Unshakeable: already used this game.",
- "🗿 Inébranlable : arme-le ou range-le pendant ton tour.": "🗿 Unshakeable: arm it or put it away during your turn."
+ "🗿 Inébranlable : arme-le ou range-le pendant ton tour.": "🗿 Unshakeable: arm it or put it away during your turn.",
+ "Un nouvel ultime et des héros revus": "A new ultimate and reworked heroes",
+ "Héros : le modèle libre personnalisable est retiré. Chaque héros est maintenant un avatar de classe, Clerc, Magicien(ne) ou Paladin, en homme ou en femme. Les anciens héros deviennent des Paladins.": "Heroes: the customisable free model is removed. Every hero is now a class avatar, Cleric, Wizard or Paladin, as a man or a woman. Former heroes become Paladins.",
+ "Les avatars de classe jouent désormais leurs animations d’origine, sans réglage à faire.": "Class avatars now play their original animations, with nothing to set up.",
+ "Le Barde fait une courte pause : il revient bientôt avec un nouveau modèle. En attendant, les Bardes deviennent des Paladins.": "The Bard is taking a short break: it will soon return with a new model. In the meantime, Bards become Paladins.",
+ "Objets portés : les modèles 3D tournent maintenant sur eux-mêmes, vus de face.": "Worn items: the 3D models now spin on themselves, seen from the front."
 }

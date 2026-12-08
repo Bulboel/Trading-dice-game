@@ -739,17 +739,6 @@
         "bebementaire-foudre"
       ]
     },
-    "heros": {
-      "glb": "models-web/Modele neutre idle 1.glb",
-      "nom": "Héros",
-      "boardYaw": 3.141592653589793,
-      "boardHeight": 2.05,
-      "animations": {
-        "spell": "characters/hero-spell1.glb",
-        "victory": "characters/hero-victory1.glb",
-        "walk": "characters/hero-walk1.glb"
-      }
-    },
     "loup": {
       "glb": "models-web/Loup idle.glb",
       "nom": "Loup affamé",
@@ -1452,28 +1441,6 @@
         "win": "story/emo/noldrik-1.webp"
       },
       "paper": true
-    },
-    "avatar-barde-h": {
-      "glb": "models-web/avatar-barde-h.glb",
-      "nom": "Barde (homme)",
-      "boardYaw": 3.141592653589793,
-      "boardHeight": 2.05,
-      "animations": {
-        "spell": "characters/avatar-barde-h-spell1.glb",
-        "victory": "characters/avatar-barde-h-victory1.glb",
-        "walk": "characters/avatar-barde-h-walk1.glb"
-      }
-    },
-    "avatar-barde-f": {
-      "glb": "models-web/avatar-barde-f.glb",
-      "nom": "Barde (femme)",
-      "boardYaw": 3.141592653589793,
-      "boardHeight": 2.05,
-      "animations": {
-        "spell": "characters/avatar-barde-f-spell1.glb",
-        "victory": "characters/avatar-barde-f-victory1.glb",
-        "walk": "characters/avatar-barde-f-walk1.glb"
-      }
     },
     "avatar-clerc-h": {
       "glb": "models-web/avatar-clerc-h.glb",
