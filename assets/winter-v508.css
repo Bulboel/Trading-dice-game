@@ -1,0 +1,20 @@
+/* v508 — Hiver et Noël : nuit d'hiver dans les menus (ciel glacé, aurore, collines enneigées) + flocons (winter-v508.js). */
+#winter-scene{display:none}
+#winter-scene.on{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#winter-scene canvas{position:absolute;inset:0;width:100%;height:100%}
+html.hk-winter body.portal-open{background:radial-gradient(ellipse at 50% 112%,#5d86b866,transparent 55%),linear-gradient(180deg,#060d1f 0%,#0b1a36 38%,#143058 72%,#24497a 100%) fixed!important}
+html.hk-winter body.start-menu-open{background:radial-gradient(ellipse at 50% 112%,#5d86b866,transparent 55%),linear-gradient(180deg,#060d1f 0%,#0b1a36 38%,#143058 72%,#24497a 100%) fixed!important}
+html.hk-winter #start-menu{background:radial-gradient(ellipse at 50% 31%,#3d6a9a40,transparent 55%)!important}
+/* aurore : deux voiles très doux qui ondulent lentement (transform/opacity seulement) */
+#winter-scene .winter-aurora{position:absolute;left:-20%;right:-20%;top:-8%;height:46%;background:radial-gradient(ellipse 38% 40% at 30% 45%,#4fe3b533,transparent 70%),radial-gradient(ellipse 34% 34% at 68% 35%,#7aa8ff30,transparent 70%),radial-gradient(ellipse 30% 30% at 52% 58%,#b48cff1f,transparent 70%);filter:blur(8px);animation:winter-aurora 26s ease-in-out infinite alternate}
+@keyframes winter-aurora{from{transform:translateX(-4%) skewX(-6deg);opacity:.7}to{transform:translateX(4%) skewX(6deg);opacity:1}}
+/* collines enneigées */
+#winter-scene .winter-ground{position:absolute;left:0;right:0;bottom:0;height:clamp(110px,22vh,210px)}
+#winter-scene .hill{position:absolute;left:0;right:0;bottom:0;background-repeat:no-repeat;background-size:100% 100%}
+#winter-scene .hill.far{height:100%;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 200%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 120 C120 70 240 95 360 80 S600 50 720 85 S960 60 1080 78 S1200 90 1200 90 V200 H0Z%22 fill=%22%239cb6d6%22 fill-opacity=%22.22%22/%3E%3C/svg%3E")}
+#winter-scene .hill.mid{height:78%;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 200%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 140 C150 100 300 130 450 112 S700 90 860 120 S1080 100 1200 118 V200 H0Z%22 fill=%22%23c7d9ef%22 fill-opacity=%22.38%22/%3E%3C/svg%3E")}
+#winter-scene .hill.near{height:62%;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1200 200%22 preserveAspectRatio=%22none%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23f4f9ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23cfe0f5%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M0 158 C200 136 380 166 600 150 S980 134 1200 156 V200 H0Z%22 fill=%22url%28%23g%29%22 fill-opacity=%22.9%22/%3E%3C/svg%3E");filter:drop-shadow(0 -2px 6px #bcd8ff33)}
+@media(max-width:700px){#winter-scene .winter-ground{height:clamp(120px,20vh,180px)}#winter-scene .hill.near{background-size:160% 100%;background-position:30% bottom}#winter-scene .hill.mid{background-size:180% 100%}}
+html.hk-winter #night-sky .sky-band{opacity:.5}
+@media(prefers-reduced-motion:reduce){#winter-scene .winter-aurora{animation:none}}
+html.no-motion #winter-scene .winter-aurora{animation:none}
