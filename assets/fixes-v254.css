@@ -530,3 +530,5 @@ html body #portal .bonusfx-copy strong{font-size:12.5px!important;line-height:1.
 html body #portal .bonusfx-copy small{font-size:10px!important;line-height:1.25!important;opacity:.85;overflow-wrap:anywhere}
 html body #portal .bonusfx-copy small b{font-weight:600}
 @media(max-width:340px){html body #portal .bonusfx-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+/* v507 — liens dans les annonces (site d’un testeur) */
+#news-dialog .news-item a{color:#ffcf5a;font-weight:700;text-decoration:underline;text-underline-offset:2px}
