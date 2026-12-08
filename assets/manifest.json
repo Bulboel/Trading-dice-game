@@ -1452,6 +1452,94 @@
         "win": "story/emo/noldrik-1.webp"
       },
       "paper": true
+    },
+    "avatar-barde-h": {
+      "glb": "models-web/avatar-barde-h.glb",
+      "nom": "Barde (homme)",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "spell": "characters/avatar-barde-h-spell1.glb",
+        "victory": "characters/avatar-barde-h-victory1.glb",
+        "walk": "characters/avatar-barde-h-walk1.glb"
+      }
+    },
+    "avatar-barde-f": {
+      "glb": "models-web/avatar-barde-f.glb",
+      "nom": "Barde (femme)",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "spell": "characters/avatar-barde-f-spell1.glb",
+        "victory": "characters/avatar-barde-f-victory1.glb",
+        "walk": "characters/avatar-barde-f-walk1.glb"
+      }
+    },
+    "avatar-clerc-h": {
+      "glb": "models-web/avatar-clerc-h.glb",
+      "nom": "Clerc (homme)",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "spell": "characters/avatar-clerc-h-spell1.glb",
+        "victory": "characters/avatar-clerc-h-victory1.glb",
+        "walk": "characters/avatar-clerc-h-walk1.glb"
+      }
+    },
+    "avatar-clerc-f": {
+      "glb": "models-web/avatar-clerc-f.glb",
+      "nom": "Clerc (femme)",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "spell": "characters/avatar-clerc-f-spell1.glb",
+        "victory": "characters/avatar-clerc-f-victory1.glb",
+        "walk": "characters/avatar-clerc-f-walk1.glb"
+      }
+    },
+    "avatar-magicien-h": {
+      "glb": "models-web/avatar-magicien-h.glb",
+      "nom": "Magicien (homme)",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "spell": "characters/avatar-magicien-h-spell1.glb",
+        "victory": "characters/avatar-magicien-h-victory1.glb",
+        "walk": "characters/avatar-magicien-h-walk1.glb"
+      }
+    },
+    "avatar-magicien-f": {
+      "glb": "models-web/avatar-magicien-f.glb",
+      "nom": "Magicienne (femme)",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "spell": "characters/avatar-magicien-f-spell1.glb",
+        "victory": "characters/avatar-magicien-f-victory1.glb",
+        "walk": "characters/avatar-magicien-f-walk1.glb"
+      }
+    },
+    "avatar-paladin-h": {
+      "glb": "models-web/avatar-paladin-h.glb",
+      "nom": "Paladin (homme)",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "spell": "characters/avatar-paladin-h-spell1.glb",
+        "victory": "characters/avatar-paladin-h-victory1.glb",
+        "walk": "characters/avatar-paladin-h-walk1.glb"
+      }
+    },
+    "avatar-paladin-f": {
+      "glb": "models-web/avatar-paladin-f.glb",
+      "nom": "Paladin (femme)",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "spell": "characters/avatar-paladin-f-spell1.glb",
+        "victory": "characters/avatar-paladin-f-victory1.glb",
+        "walk": "characters/avatar-paladin-f-walk1.glb"
+      }
     }
   },
   "terrains": {
