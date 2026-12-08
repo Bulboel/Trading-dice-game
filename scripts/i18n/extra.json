@@ -2068,5 +2068,7 @@
  "Héros : le modèle libre personnalisable est retiré. Chaque héros est maintenant un avatar de classe, Clerc, Magicien(ne) ou Paladin, en homme ou en femme. Les anciens héros deviennent des Paladins.": "Heroes: the customisable free model is removed. Every hero is now a class avatar, Cleric, Wizard or Paladin, as a man or a woman. Former heroes become Paladins.",
  "Les avatars de classe jouent désormais leurs animations d’origine, sans réglage à faire.": "Class avatars now play their original animations, with nothing to set up.",
  "Le Barde fait une courte pause : il revient bientôt avec un nouveau modèle. En attendant, les Bardes deviennent des Paladins.": "The Bard is taking a short break: it will soon return with a new model. In the meantime, Bards become Paladins.",
- "Objets portés : les modèles 3D tournent maintenant sur eux-mêmes, vus de face.": "Worn items: the 3D models now spin on themselves, seen from the front."
+ "Objets portés : les modèles 3D tournent maintenant sur eux-mêmes, vus de face.": "Worn items: the 3D models now spin on themselves, seen from the front.",
+ "Une main plus lisible": "A clearer hand",
+ "En partie, dès que vous avez posé un dé, les dés de votre main se grisent et un rappel s’affiche : plus besoin de se demander si l’on a déjà posé ce tour.": "In a game, as soon as you have placed a die, the dice in your hand turn grey and a reminder appears: no more wondering whether you already placed one this turn."
 }
