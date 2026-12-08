@@ -2070,5 +2070,7 @@
  "Le Barde fait une courte pause : il revient bientôt avec un nouveau modèle. En attendant, les Bardes deviennent des Paladins.": "The Bard is taking a short break: it will soon return with a new model. In the meantime, Bards become Paladins.",
  "Objets portés : les modèles 3D tournent maintenant sur eux-mêmes, vus de face.": "Worn items: the 3D models now spin on themselves, seen from the front.",
  "Une main plus lisible": "A clearer hand",
- "En partie, dès que vous avez posé un dé, les dés de votre main se grisent et un rappel s’affiche : plus besoin de se demander si l’on a déjà posé ce tour.": "In a game, as soon as you have placed a die, the dice in your hand turn grey and a reminder appears: no more wondering whether you already placed one this turn."
+ "En partie, dès que vous avez posé un dé, les dés de votre main se grisent et un rappel s’affiche : plus besoin de se demander si l’on a déjà posé ce tour.": "In a game, as soon as you have placed a die, the dice in your hand turn grey and a reminder appears: no more wondering whether you already placed one this turn.",
+ "Un D20 plus lisible": "A more readable D20",
+ "D20 d’initiative : les numéros sont plus grands et cernés d’un contour contrasté. Ils se lisent bien sur tous les dés de jet (lave, opale, runes, aurore…), qui gardent leur habillage.": "Initiative D20: the numbers are bigger and outlined in a contrasting colour. They are easy to read on every rolling die (lava, opal, runes, aurora…), which keep their look."
 }
