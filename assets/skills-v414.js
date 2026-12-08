@@ -2,7 +2,7 @@
    Points aux niveaux 3, 5, 10, 15, 20, 25, 30 et 35 (8 points pour 22 rangs : il faut choisir).
    Les origines (niveau 3) : Vision, Impact, Blocage — v.2 au niveau 5, v.3 au niveau 20.
    L'éveil (niveau 10) : Bénédiction, Entrave, Rappel, Élan, Sabotage, Prévoyance — v.2 au niveau 15.
-   Les ultimes (niveau 25) : Phénix, Portail, Tempête, Faveur des dés — un seul au choix.
+   Les ultimes (niveau 25) : Inébranlable (v511, remplace Phénix), Portail, Tempête, Faveur des dés — un seul au choix.
    En ligne (1 contre 1), seuls 3 pouvoirs choisis sont emportés (profile.skillsOnline).
    Profil : profile.skills = { clé: rang }. */
 (()=>{'use strict';
@@ -25,8 +25,8 @@ const DEFS=[
   v:['Une fois par partie : détruit une dalle adverse sans créature dessus, pour lui couper la route.','Une fois par partie : détruit deux dalles adverses sans créature dessus.']},
  {key:'foresight',ring:2,max:2,icon:'🔮',name:'Prévoyance',color:'#d59cff',
   v:['Une fois par partie : regardez vos trois prochains dés et choisissez celui qui arrivera dans votre main.','Deux fois par partie : regardez vos trois prochains dés et choisissez celui qui arrivera dans votre main.']},
- {key:'phoenix',ring:3,max:1,icon:'🔥',name:'Phénix',color:'#ff9a3c',
-  v:['Ultime : la première de vos créatures vaincue renaît aussitôt sur sa case d’apparition, ou un peu en retrait si un ennemi s’y trouve à côté.']},
+ {key:'bastion',ring:3,max:1,icon:'🗿',name:'Inébranlable',color:'#e0b46a',
+  v:['Ultime : une fois par partie, quand un dé adverse devrait écraser vos créatures, elles restent debout et leurs dalles restent intactes. Armé dès le début ; vous pouvez le ranger pour le garder pour plus tard.']},
  {key:'portal',ring:3,max:1,icon:'🌀',name:'Portail',color:'#8f9bff',
   v:['Ultime : téléporte une de vos créatures, avec sa dalle, sur n’importe quelle case libre de votre moitié du plateau.']},
  {key:'storm',ring:3,max:1,icon:'⛈',name:'Tempête',color:'#9fd0ff',
@@ -39,7 +39,7 @@ const KEYS=DEFS.map(d=>d.key),BY=Object.fromEntries(DEFS.map(d=>[d.key,d])),ONLI
 const RINGS=[{ring:1,title:'Les origines',sub:'Chaque ligne se débloque au niveau indiqué à gauche.'},{ring:2,title:'L’éveil',sub:'Chaque ligne se débloque au niveau indiqué à gauche.'},{ring:3,title:'Les ultimes',sub:'Un seul ultime au choix, dès le niveau indiqué au centre.'}];
 const levelOf=p=>{try{return window.HackeniaProgress?.levelOf?.(p?.xp||0)?.level||1}catch{return 1}};
 const needFor=(key,rank)=>NEED[BY[key]?.ring]?.[rank-1]||99;
-function owned(p){const s=p&&typeof p.skills==='object'&&p.skills||{},o={};for(const d of DEFS)o[d.key]=Math.max(0,Math.min(d.max,s[d.key]|0));return o}
+function owned(p){const s0=p&&typeof p.skills==='object'&&p.skills||{},s=s0.phoenix&&!s0.bastion?{...s0,bastion:1}:s0,o={};/* v511 — Phénix est remplacé par Inébranlable : le point est conservé */for(const d of DEFS)o[d.key]=Math.max(0,Math.min(d.max,s[d.key]|0));return o}
 const spent=p=>Object.values(owned(p)).reduce((a,n)=>a+n,0);
 const earned=p=>LEVELS.filter(l=>levelOf(p)>=l).length;
 const points=p=>Math.max(0,earned(p)-spent(p));

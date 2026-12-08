@@ -17,7 +17,7 @@ assert.ok(S.canLearn({...a,xp:500},'block',1));assert.ok(!S.canLearn({xp:500,ski
 // v.3 au niveau 20, éveil au niveau 10, ultimes au niveau 25 (un seul)
 assert.ok(!S.canLearn({xp:1500,skills:{vision:2}},'vision',3));assert.ok(S.canLearn({xp:2000,skills:{vision:2}},'vision',3));
 assert.ok(!S.canLearn({xp:500},'bless',1));assert.ok(S.canLearn({xp:1000},'bless',1));assert.ok(!S.canLearn({xp:1000,skills:{bless:1}},'bless',2));
-assert.ok(!S.canLearn({xp:2000},'phoenix',1));assert.ok(S.canLearn({xp:2500},'phoenix',1));assert.ok(!S.canLearn({xp:3500,skills:{phoenix:1}},'storm',1));
+assert.ok(!S.canLearn({xp:2000},'bastion',1));assert.ok(S.canLearn({xp:2500},'bastion',1));assert.ok(!S.canLearn({xp:3500,skills:{bastion:1}},'storm',1));
 // en ligne : 3 pouvoirs au plus
 const big={xp:3500,skills:{vision:1,impact:1,block:1,bless:1}};assert.equal(S.onlineSet(big).length,3);const pw=S.powers(big,true);assert.equal(Object.values(pw).filter(Boolean).length,3);assert.equal(S.powers(big).bless,1);
 const t1=S.toggleOnline({...big,skillsOnline:['vision','impact','block']},'bless');assert.equal(t1,null);const t2=S.toggleOnline({...big,skillsOnline:['vision','impact','block']},'block');assert.deepEqual(t2.skillsOnline,['vision','impact']);
@@ -45,4 +45,6 @@ run('mv(foe,3,5)');assert.equal(run('powLeft[0].block'),1);assert.ok(run('cr.len
 // Pas de pouvoirs dans le tutoriel ni en 2 contre 2
 skills={vision:2,impact:2,block:2};fresh();run(`rewardMode='tutorial';initPowers()`);assert.equal(run('powLeft[0].vision'),0);
 fresh();run(`TEAM2=true;initPowers()`);assert.equal(run('powLeft[0].block'),0);
+// v511 — un ancien Phénix devient Inébranlable (le point n'est pas perdu)
+assert.equal(S.owned({skills:{phoenix:1}}).bastion,1);assert.equal(S.ultimate({skills:{phoenix:1}}),'bastion');assert.equal(S.points({xp:2500,skills:{phoenix:1}}),6-6+0+S.earned({xp:2500})-1);
 console.log('v414 powers OK');

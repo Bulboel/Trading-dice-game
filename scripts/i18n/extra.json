@@ -2046,5 +2046,22 @@
  "Création du héros : choisissez désormais un avatar complet parmi quatre classes, Barde, Clerc, Magicien(ne) et Paladin, en version homme ou femme.": "Hero creation: you can now choose a complete avatar from four classes, Bard, Cleric, Wizard and Paladin, as a man or a woman.",
  "Chaque avatar a ses propres animations : deux attentes, deux démarches, une attaque, une victoire et un geste d’humeur. Le modèle libre personnalisable reste disponible.": "Each avatar has its own animations: two idles, two walks, an attack, a victory and a mood gesture. The customisable free model is still available.",
  "Objets portés : la Bague de sage, la dague sans-chiffres, l’Écharpe de Kayla, la Feuille d’or et le sac sans fond s’affichent maintenant en 3D.": "Worn items: the Sage's Ring, the numberless dagger, Kayla's Scarf, the Golden Leaf and the bottomless bag are now shown in 3D.",
- "Nouvel objet porté, la Médaille du colibri : 10 Bubulles de plus par victoire en mode Jouer ou en Partie rapide. Elle se gagne en terminant le chapitre II.": "New worn item, the Hummingbird Medal: 10 extra Bubbles per win in Play or Quick game mode. Earn it by finishing chapter II."
+ "Nouvel objet porté, la Médaille du colibri : 10 Bubulles de plus par victoire en mode Jouer ou en Partie rapide. Elle se gagne en terminant le chapitre II.": "New worn item, the Hummingbird Medal: 10 extra Bubbles per win in Play or Quick game mode. Earn it by finishing chapter II.",
+ "Un nouvel ultime : Inébranlable": "A new ultimate: Unshakeable",
+ "Nouvel ultime dans l’arbre de compétences : Inébranlable. Une fois par partie, quand un dé adverse devrait écraser vos créatures, elles restent debout et leurs dalles restent intactes.": "New ultimate in the skill tree: Unshakeable. Once per game, when an enemy die should crush your creatures, they stay standing and their tiles stay intact.",
+ "Inébranlable est armé dès le début de la partie. Touchez son bouton pour le ranger et le garder pour un moment plus important.": "Unshakeable is armed from the start of the game. Tap its button to put it away and save it for a more important moment.",
+ "Il remplace l’ultime Phénix : si vous l’aviez appris, vous avez maintenant Inébranlable, sans perdre de point.": "It replaces the Phoenix ultimate: if you had learned it, you now have Unshakeable, without losing a point.",
+ "Inébranlable": "Unshakeable",
+ "Ultime : une fois par partie, quand un dé adverse devrait écraser vos créatures, elles restent debout et leurs dalles restent intactes. Armé dès le début ; vous pouvez le ranger pour le garder pour plus tard.": "Ultimate: once per game, when an enemy die should crush your creatures, they stay standing and their tiles stay intact. Armed from the start; you can put it away to save it for later.",
+ "Armé : protège vos créatures du prochain écrasement": "Armed: protects your creatures from the next crush",
+ "Rangé : vos créatures peuvent être écrasées": "Put away: your creatures can be crushed",
+ "Ranger Inébranlable": "Put Unshakeable away",
+ "Armer Inébranlable": "Arm Unshakeable",
+ "🗿 Inébranlable !": "🗿 Unshakeable!",
+ "🗿 Inébranlable armé : le prochain dé adverse qui devrait écraser tes créatures les épargnera.": "🗿 Unshakeable armed: the next enemy die that should crush your creatures will spare them.",
+ "🗿 Inébranlable rangé : tes créatures peuvent être écrasées, le pouvoir est gardé pour plus tard.": "🗿 Unshakeable put away: your creatures can be crushed, the power is saved for later.",
+ "🗿 L’adversaire arme Inébranlable.": "🗿 The opponent arms Unshakeable.",
+ "🗿 L’adversaire range Inébranlable.": "🗿 The opponent puts Unshakeable away.",
+ "🗿 Inébranlable : déjà utilisé dans cette partie.": "🗿 Unshakeable: already used this game.",
+ "🗿 Inébranlable : arme-le ou range-le pendant ton tour.": "🗿 Unshakeable: arm it or put it away during your turn."
 }
