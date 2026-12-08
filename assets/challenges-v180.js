@@ -81,7 +81,7 @@ const definitions=[
  {id:'fxcarrots',title:'Au galop !',goal:'Gagnez quinze matchs dans le Bois tendre.',kind:'terrain',terrain:'terre',target:15,reward:'Effet de dé bonus « Carotte de Jordan »',fx:'carrots'},
  {id:'fxbalai',title:'Messire Balai rebondit',goal:'Battez trente monstres avec Messire Balai.',kind:'balai',target:30,reward:'Effet de dé bonus « Messire Balai »',fx:'balaifx'},
  {id:'fxnotes',title:'La harpe enchantée',goal:'Gagnez quinze matchs dans les Vents de Hacko.',kind:'terrain',terrain:'vent',target:15,reward:'Effet de dé bonus « Notes de la harpe »',fx:'notes'},
- {id:'fxcheese',title:'Et de se restaurer !',goal:'Gagnez quinze matchs à la taverne du Griffon Doré.',kind:'terrain',terrain:'taverne',target:15,reward:'Effet de dé bonus « Fromage de Bolduc »',fx:'cheese'},
+ {id:'fxcheese',title:'Et de se restaurer !',goal:'Gagnez quinze matchs à la taverne du Griffon Doré.',kind:'terrain',terrain:'taverne',target:15,reward:'Effet de dé bonus « Comté de Bolduc »',fx:'cheese'},
  {id:'noel1',title:'Premier flocon',goal:'Gagnez un match sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:1,reward:'Dés à lancer sucre d’orge et 100 Bubulles',roll:'candy',gold:100,event:'noel'},
  {id:'noel5',title:'L’esprit des Lumières',goal:'Gagnez cinq matchs sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:5,reward:'Grelot des neiges (objet porté) : une relance automatique par duel',item:'grelot-des-neiges',event:'noel'},
  {id:'noel12',title:'Gardien de l’hiver',goal:'Gagnez douze matchs sur la nuit des Lumières.',kind:'terrain',terrain:'noel',target:12,reward:'500 Bubulles',gold:500,event:'noel'}

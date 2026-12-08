@@ -1976,5 +1976,19 @@
  "Remporté : défi": "Won: challenge",
  "Menus plus clairs": "Clearer menus",
  "Options : les effets de dé bonus sont rangés par quatre, plus faciles à parcourir.": "Options: bonus die effects are now laid out four per row, easier to browse.",
- "Accueil : la pastille sur ton niveau n’apparaît plus que lorsqu’un point de compétence attend dans ton arbre.": "Home: the badge on your level now only shows when a skill point is waiting in your tree."
+ "Accueil : la pastille sur ton niveau n’apparaît plus que lorsqu’un point de compétence attend dans ton arbre.": "Home: the badge on your level now only shows when a skill point is waiting in your tree.",
+ "Touchez votre niveau, en haut à droite, pour voir vos quêtes du jour et de la semaine et votre arbre de compétences.": "Tap your level, top right, to see your daily and weekly quests and your skill tree.",
+ "Chaque niveau rapporte des Bubulles, et les niveaux 5 et 10 débloquent de nouveaux effets de dé bonus. D’autres effets se gagnent avec les défis.": "Every level gives Bubulles, and levels 5 and 10 unlock new bonus die effects. Other effects are won through challenges.",
+ "Le bouton Boubourse, pendant la partie, montre en 3D les dés qui vous restent à piocher : utile pour préparer vos prochains tours.": "The Pouch button, during a match, shows in 3D the dice you still have to draw: handy to plan your next turns.",
+ "Objets portés (Options › Objet porté) : Bague de l’Apprenti(e), Feuille d’or, Lanterne du mineur, la dague sans-chiffres… se gagnent avec l’Histoire et les défis. Au niveau 40, vous en portez deux à la fois !": "Worn items (Options › Equipped item): the Apprentice’s Ring, Golden Leaf, Miner’s Lantern, the Numberless Dagger… are won through the Story and challenges. At level 40, you can wear two at once!",
+ "Bolduc, Eberien, Kala… existent en plusieurs versions (d’argent, Crépitant, parfois légendaire) : la Collection les regroupe par personnage.": "Bolduc, Eberien, Kala… come in several versions (silver, Crackling, sometimes legendary): the Collection groups them by character.",
+ "Un ✦ sur votre pastille de niveau ? Un point de compétence vous attend : dépensez-le dans votre arbre de compétences.": "A ✦ on your level badge? A skill point is waiting: spend it in your skill tree.",
+ "Points de compétence aux niveaux 3, 5, 10, 15, 20, 25, 30 et 35 : il n’y en a pas assez pour tout apprendre, choisissez vos pouvoirs !": "Skill points at levels 3, 5, 10, 15, 20, 25, 30 and 35: there aren’t enough to learn everything, so choose your powers!",
+ "Certains effets de dé bonus ne s’obtiennent qu’en réussissant un défi : Options › Dés & boubourse indique lequel.": "Some bonus die effects can only be earned by completing a challenge: Options › Dice & pouch tells you which one.",
+ "Comté de Bolduc": "Bolduc’s Comté",
+ "Une grosse meule de comté dévale jusqu’au dé, rebondit deux fois avec fracas, puis file vers votre compteur.": "A big wheel of Comté rolls down to the die, bounces twice with a crash, then races to your counter.",
+ "Effet de dé bonus « Comté de Bolduc »": "“Bolduc’s Comté” bonus die effect",
+ "Le comté de Bolduc": "Bolduc’s Comté",
+ "L’effet de dé bonus de Bolduc change : une grosse meule de comté dévale jusqu’au dé, rebondit deux fois avec fracas, puis file vers ton compteur.": "Bolduc’s bonus die effect changes: a big wheel of Comté rolls down to the die, bounces twice with a crash, then races to your counter.",
+ "Les astuces de l’accueil sont mises à jour, avec de nouveaux conseils sur l’arbre de compétences.": "The home screen tips are updated, with new advice about the skill tree."
 }
