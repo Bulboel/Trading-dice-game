@@ -16,7 +16,6 @@ CLIPS = ROOT / 'assets/characters'
 TOOL = sys.argv[1:] or ['npx', '--yes', '@gltf-transform/cli@4.5.1']
 
 AVATARS = {  # (classe, sexe) → fichier source
- ('barde', 'h'): 'Barde homme animation.glb', ('barde', 'f'): 'Barde femme animation.glb',
  ('clerc', 'h'): 'Clerc homme animation.glb', ('clerc', 'f'): 'clerc femme animation.glb',
  ('magicien', 'h'): 'magicien homme animation.glb', ('magicien', 'f'): 'magicienne animation.glb',
  ('paladin', 'h'): 'Paladin homme animation.glb', ('paladin', 'f'): 'paladin femme animation.glb',
