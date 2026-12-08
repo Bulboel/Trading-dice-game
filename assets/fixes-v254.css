@@ -515,3 +515,8 @@ html body #pouch-panel .pouch-roll.pure{font-size:11px;white-space:normal;text-a
 #pouch-button .pb-pouch *{animation:none!important;transition:none!important}
 #pouch-button .pb-pouch :is(.pouch-tw-a,.pouch-tw-b,.pouch-prism,.pouch-bubbles,.pouch-skin-glow,.pouch-rune-glow){display:none!important}
 #pouch-button .pb-pouch .pouch-vortex{mix-blend-mode:normal!important}
+/* v503 — Braises : étincelles qui s’élèvent du brasier */
+.pouch-sparks circle{transform-box:fill-box;transform-origin:center;animation:pouch-spark 3.4s ease-out infinite;animation-delay:var(--d,0s);opacity:0;mix-blend-mode:screen}
+@keyframes pouch-spark{0%{transform:translate(0,0) scale(.5);opacity:0}12%{opacity:1}60%{transform:translate(6px,-110px) scale(1);opacity:.85}100%{transform:translate(-4px,-200px) scale(.3);opacity:0}}
+html.no-motion .pouch-sparks,html.hk-fluid .pouch-sparks,#pouch-button .pb-pouch .pouch-sparks{display:none}
+@media(prefers-reduced-motion:reduce){.pouch-sparks{display:none}}
