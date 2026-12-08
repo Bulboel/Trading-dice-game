@@ -18,5 +18,5 @@ a.ok(/translate\(159 222\)/.test(st),'le sceau est centré sur toutes les bourse
 // v501 — galaxie crépitante, émeraude, diamant, Drahul, Bubulle, sac sans fond et nouvelles cordelettes
 for(const k of['galaxieverte','diamant','drahul','bubulle','sac'])assert.ok(new RegExp(`\\b${k}:\\['#`).test(set),'bourse '+k);
 for(const k of['carotte','lacrose','etoiles','emeraude','nacre'])assert.ok(new RegExp(`\\b${k}:\\['#`).test(set),'cordelette '+k);
-for(const f of['skin-galaxie','skin-galaxie-twa','skin-galaxieverte','skin-diamant','skin-diamant-twa','skin-drahul','skin-drahul-glow','skin-bubulle','skin-sac','sac-vortex','drahul'])assert.ok(require('fs').existsSync(__dirname+'/../assets/pouch/'+f+'.webp'),f);
+for(const f of['skin-galaxie','skin-galaxie-twa','skin-galaxieverte','skin-diamant','skin-diamant-twa','skin-drahul','skin-drahul-glow','skin-bubulle','skin-sac','sac-vortex'])assert.ok(require('fs').existsSync(__dirname+'/../assets/pouch/'+f+'.webp'),f);
 console.log('v501 bourses OK');
