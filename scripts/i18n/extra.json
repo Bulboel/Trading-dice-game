@@ -2094,5 +2094,8 @@
  "Autre couleur": "Other colour",
  "Couleurs du héros : correctif": "Hero colours: fix",
  "Plus de taches sur la tenue après une mise à jour : l’appareil ne peut plus garder une ancienne carte des zones de couleur.": "No more patches on outfits after an update: the device can no longer keep an outdated colour-zone map.",
- "Les galons et reflets gardent la couleur choisie au lieu de blanchir.": "Trims and highlights keep the chosen colour instead of turning white."
+ "Les galons et reflets gardent la couleur choisie au lieu de blanchir.": "Trims and highlights keep the chosen colour instead of turning white.",
+ "Couleurs du héros, finitions": "Hero colours, finishing touches",
+ "Les reflets peints sur les étoffes (traits clairs de la robe) prennent la couleur choisie au lieu de rester blancs.": "Highlights painted on fabrics (light strokes on the robe) take the chosen colour instead of staying white.",
+ "Bords plus doux entre deux couleurs : fini l’effet d’escalier.": "Softer edges between two colours: no more staircase effect."
 }

@@ -286,6 +286,24 @@ def build(key, debug=None):
     cnts = np.stack([ndimage.uniform_filter(((zone == v) & sel).astype(np.float32), 5) for v in (0, 4, 5, 6)], -1)
     maj = np.array([0, 4, 5, 6], np.uint8)[cnts.argmax(-1)]
     zone[sel] = maj[sel]
+    # v518 — touches peintes (reflets lavande, liserés) restées sans zone au milieu d'une étoffe :
+    # elles prennent la zone majoritaire de leur pièce (sinon elles ressortent en blanc sur la nouvelle couleur).
+    ids2 = isl[cov] - isl[cov].min(); zc = zone[cov]
+    best_z = np.zeros(ids2.max() + 1, np.uint8); share = np.zeros(ids2.max() + 1)
+    tot2 = np.bincount(ids2)
+    for v in (4, 5, 6):
+        c_ = np.bincount(ids2, weights=(zc == v), minlength=len(tot2))
+        better = c_ > share; best_z[better] = v; share[better] = c_[better]
+    clothy = (np.bincount(ids2, weights=(zc >= 4), minlength=len(tot2)) / np.maximum(tot2, 1)) > .6
+    fill = (zc == 0) & clothy[ids2] & ~touch[cov]
+    zc = zc.copy(); zc[fill] = best_z[ids2][fill]; zone[cov] = zc
+    # même pièce, même teinte (reflet ou ombre de l'étoffe) mais rangée dans une autre tenue : elle suit l'étoffe
+    Fc = F[cov]; maj = best_z[ids2]
+    for v in (4, 5, 6):
+        cen = cc[order[v - 4]][:2]
+        mv = clothy[ids2] & (maj == v) & (zc >= 4) & (zc != v) & ~touch[cov] & (np.linalg.norm(Fc[:, :2] - cen, axis=-1) < tune.get('same', 26))
+        zc[mv] = v
+    zone[cov] = zc
     ref = {}
     # Petits trous : on étend chaque zone d'un texel pour couvrir les bords des îlots UV (filtrage bilinéaire).
     img = Image.fromarray(zone * 40)
