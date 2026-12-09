@@ -534,3 +534,18 @@ html body #portal .bonusfx-copy small b{font-weight:600}
 @media(max-width:340px){html body #portal .bonusfx-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 /* v507 — liens dans les annonces (site d’un testeur) */
 #news-dialog .news-item a{color:#ffcf5a;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+/* v522 — « Boule de feu » (défi Eberien) : faces de charbon parcourues de filaments de feu qui montent,
+   couronne de flammes et volutes de fumée autour du dé (8 images en boucle), points blancs incandescents cerclés de sombre.
+   Seuls transform, opacity et la position d'une petite image sont animés : rien de lourd pour le téléphone. */
+[data-roll-skin="fireball"] .roll-plane{overflow:hidden;background:url(roll/fireball.webp) 50% 50%/100% 100%!important;border-color:#ffb347!important;box-shadow:inset 0 0 0 1px #ffd27a99,inset 0 0 9px #ff5a00cc,inset 0 0 2px 2px #2a0800!important;animation:none!important}
+[data-roll-skin="fireball"] .roll-plane::after{content:"";position:absolute;left:0;top:0;width:100%;height:400%;background:url(roll/fireball-veins.webp) 0 0/100% 50% repeat-y;mix-blend-mode:screen;opacity:.9;animation:roll-fire-rise 2.2s linear infinite;pointer-events:none}
+[data-roll-skin="fireball"] .roll-plane.face-2::after{animation-delay:-.5s}[data-roll-skin="fireball"] .roll-plane.face-3::after{animation-delay:-1.1s;animation-duration:2.6s}[data-roll-skin="fireball"] .roll-plane.face-4::after{animation-delay:-1.6s}[data-roll-skin="fireball"] .roll-plane.face-5::after{animation-delay:-.8s;animation-duration:2.5s}[data-roll-skin="fireball"] .roll-plane.face-6::after{animation-delay:-1.9s}
+@keyframes roll-fire-rise{to{transform:translateY(-50%)}}
+[data-roll-skin="fireball"] .roll-inlay{z-index:1}
+[data-roll-skin="fireball"] .roll-pip{background:radial-gradient(circle at 42% 38%,#fff 0 35%,#fff4c8 55%,#ffc25a 80%)!important;box-shadow:0 0 0 1.5px #3a0d00,0 0 0 2.5px #ff9a2acc,0 0 5px 2px #ff6a00aa!important}
+[data-roll-skin="fireball"] .roll-volume::before,[data-roll-skin="fireball"].roll-volume::before{content:"";position:absolute;left:-69%;top:-153%;width:238%;height:317%;background:url(roll/fireball-aura.webp) 0 0/800% 100% no-repeat;pointer-events:none;transform-origin:50% 64%;animation:roll-fire-aura .64s steps(8) infinite,roll-fire-flicker 1.9s ease-in-out infinite}
+@keyframes roll-fire-aura{to{background-position:114.2857% 0}}
+@keyframes roll-fire-flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(1.04,1.09)}55%{transform:scale(.98,1.02)}80%{transform:scale(1.03,1.07)}}
+[data-roll-skin="fireball"] .roll-volume::after{background:radial-gradient(ellipse,#ff7a1ab0,#ff3d0040 55%,transparent 72%)!important;filter:blur(3px)}
+html.no-motion [data-roll-skin="fireball"] .roll-volume::before{animation:none!important}
+@media(prefers-reduced-motion:reduce){[data-roll-skin="fireball"] .roll-volume::before{animation:none!important}}
