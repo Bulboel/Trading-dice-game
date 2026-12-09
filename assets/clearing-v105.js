@@ -1,28 +1,28 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v518';
-import { createEmberlands } from './ember-v239.js?v=20270102-v518';
-import { applyLook } from './variant-look.js?v=20270102-v518';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v518';
-import { autoBake } from './bake-static.js?v=20270102-v518';
-import { createLake } from './lake-v241.js?v=20270102-v518';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v518';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v518';
-import { createWoodland } from './woodland-v238.js?v=20270102-v518';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v518';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v518';
-import { createCity } from './city-v246.js?v=20270102-v518';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v518';
-import { createTavern } from './tavern-v369.js?v=20270102-v518';
-import { createCave } from './cave-v246.js?v=20270102-v518';
-import { createAutumn } from './autumn-v253.js?v=20270102-v518';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v518';
-import { createNoel } from './noel-v253.js?v=20270102-v518';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v518';
+import { orientBoardModel } from './model-facing.js?v=20270102-v519';
+import { createEmberlands } from './ember-v239.js?v=20270102-v519';
+import { applyLook } from './variant-look.js?v=20270102-v519';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v519';
+import { autoBake } from './bake-static.js?v=20270102-v519';
+import { createLake } from './lake-v241.js?v=20270102-v519';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v519';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v519';
+import { createWoodland } from './woodland-v238.js?v=20270102-v519';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v519';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v519';
+import { createCity } from './city-v246.js?v=20270102-v519';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v519';
+import { createTavern } from './tavern-v369.js?v=20270102-v519';
+import { createCave } from './cave-v246.js?v=20270102-v519';
+import { createAutumn } from './autumn-v253.js?v=20270102-v519';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v519';
+import { createNoel } from './noel-v253.js?v=20270102-v519';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v519';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
-let previewMode=false,previewTerrain=null;
+let previewMode=false,previewTerrain=null,crSeen=false;
 /* v442 — Démarrage robuste. Sur certains téléphones (ex. Pixel 10, nouvelle puce graphique), la WebGL existe mais la 3D plante
    au démarrage : on réessaie alors avec le rendu de compatibilité (dessiné en 2D, le vrai plateau en plus simple), on retient ce
    choix jusqu’à la prochaine version du jeu, et on affiche l’erreur exacte pour pouvoir la corriger. */
@@ -569,7 +569,9 @@ async function attachCreatureModel(g,k){
  // v207 — Personnage sans clips d'animation (ex. Messire Balai) : petits bonds sur place de temps en temps.
  if(!info.animations&&!info.gesture)g.userData.hop={base:holder.position.y,phase:Math.random()*3.2};
  if(game.rarity?.(game.monsters[mi]||{})===6)addDivineAura(g,game.monsters[mi]);
- if(asset.gltf.animations.length){const mixer=new THREE.AnimationMixer(root),idle=asset.gltf.animations.find(a=>/idle|stand|breath/i.test(a.name))||asset.gltf.animations[0];g.userData.idleAction=mixer.clipAction(idle);g.userData.idleAction.play();g.userData.activeAction=g.userData.idleAction;g.userData.mixer=mixer;if(info.idleClip)getCombatClip(info.idleClip).then(c=>{if(c&&g.parent&&g.userData.modelId===mi){const a=mixer.clipAction(c,root);g.userData.idleAction.stop();g.userData.idleAction=a;a.play();g.userData.activeAction=a}}).catch(()=>null);for(const kind of ['spell','victory','walk'])if(info.animations?.[kind])getCombatClip(info.animations[kind]).catch(()=>null)}
+ if(asset.gltf.animations.length){const mixer=new THREE.AnimationMixer(root),idle=asset.gltf.animations.find(a=>/idle|stand|breath/i.test(a.name))||asset.gltf.animations[0];g.userData.idleAction=mixer.clipAction(idle);g.userData.idleAction.play();g.userData.activeAction=g.userData.idleAction;g.userData.mixer=mixer;if(info.idleClip)getCombatClip(info.idleClip).then(c=>{if(c&&g.parent&&g.userData.modelId===mi){const a=mixer.clipAction(c,root);g.userData.idleAction.stop();g.userData.idleAction=a;a.play();g.userData.activeAction=a}}).catch(()=>null);preloadClips(info);
+  /* v519 — animation d'entrée (ex. Clent Kart qui tombe de sa corde) : jouée une fois quand la créature vient d'être posée, puis retour à l'attente */
+  if(info.animations?.appear&&g.userData.born&&performance.now()-g.userData.born<5000)getCombatClip(info.animations.appear).then(c=>{if(!c||!g.parent||g.userData.modelId!==mi||g.userData.activeAction!==g.userData.idleAction)return;const a=mixer.clipAction(c,root);a.reset().setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;g.userData.idleAction.fadeOut(.1);a.fadeIn(.1).play();g.userData.activeAction=a;const done=e=>{if(e.action!==a)return;mixer.removeEventListener('finished',done);if(g.userData.activeAction===a){a.fadeOut(.3);g.userData.idleAction.reset().fadeIn(.3).play();g.userData.activeAction=g.userData.idleAction}};mixer.addEventListener('finished',done)}).catch(()=>null)}
  }catch(error){console.info('Figurine provisoire conservée pour ce modèle.',mi)}
 }
 /* v256 — Gestuelle procédurale des créatures sans clip (araignées) : respiration au repos, coup de tête en avant
@@ -585,12 +587,15 @@ function animateGesture(g,k,f,combat,t){if(g.userData.gest.kind==='paper')return
   if(!f.loser&&p>.7&&combat.stats[0].attack!==combat.stats[1].attack){const s=Math.abs(Math.sin((p-.7)*Math.PI*6));rx=-.38*s;y=.1*s}}
  else if(G.celebrate&&moving){const s=Math.abs(Math.sin(T*4+G.phase));rx=-.34*s;y=.08*s}
  n.position.set(0,y,z);n.rotation.set(rx,0,rz);n.scale.set(sxz,sy,sxz)}
+function preloadClips(info){for(const kind of ['spell','victory','walk','appear'])for(const p of new Set([info?.animations?.[kind],...(info?.variants?.[kind]||[])]))if(p)getCombatClip(p).catch(()=>null)}
 async function getCombatClip(path){const url='assets/'+path;if(!combatClipCache.has(url))combatClipCache.set(url,getModelTools().then(tools=>tools.loader.loadAsync(url)).then(data=>data.animations[0]||null).catch(()=>null));return combatClipCache.get(url)}
-async function playCombatClip(g,kind,combat){const tag=combat.sequence+':'+kind;if(g.userData.combatClipTag===tag)return;const path=g.userData.animationInfo?.animations?.[kind];if(!path||!g.userData.mixer)return;g.userData.combatClipTag=tag;const clip=await getCombatClip(path);if(!clip||!g.parent||g.userData.combatClipTag!==tag||window.HackeniaCombat?.current()?.sequence!==combat.sequence)return;if(kind==='spell'&&combat.progress>.65)return;const next=g.userData.mixer.clipAction(clip,g.userData.modelRoot),previous=g.userData.activeAction;if(previous!==next)previous?.fadeOut(.12);next.reset().setLoop(THREE.LoopOnce,1);next.clampWhenFinished=true;if(kind==='victory'){const speed=Math.max(1,clip.duration/4);next.setEffectiveTimeScale(speed);window.HackeniaCombat?.holdVictory(combat.sequence,clip.duration/speed)}else next.setEffectiveTimeScale(1);next.fadeIn(.12).play();g.userData.activeAction=next}
+async function playCombatClip(g,kind,combat){const tag=combat.sequence+':'+kind;if(g.userData.combatClipTag===tag)return;if(!g.userData.mixer)return;const path=clipFor(g.userData.animationInfo,kind);if(!path)return;g.userData.combatClipTag=tag;const clip=await getCombatClip(path);if(!clip||!g.parent||g.userData.combatClipTag!==tag||window.HackeniaCombat?.current()?.sequence!==combat.sequence)return;if(kind==='spell'&&combat.progress>.65)return;const next=g.userData.mixer.clipAction(clip,g.userData.modelRoot),previous=g.userData.activeAction;if(previous!==next)previous?.fadeOut(.12);next.reset().setLoop(THREE.LoopOnce,1);next.clampWhenFinished=true;if(kind==='victory'){const speed=Math.max(1,clip.duration/4);next.setEffectiveTimeScale(speed);window.HackeniaCombat?.holdVictory(combat.sequence,clip.duration/speed)}else next.setEffectiveTimeScale(1);next.fadeIn(.12).play();g.userData.activeAction=next}
+/* v519 — plusieurs clips possibles par geste (info.variants.walk = [...]) : un au hasard à chaque fois */
+function clipFor(info,kind){const v=info?.variants?.[kind];return v?.length?v[Math.floor(Math.random()*v.length)]:info?.animations?.[kind]}
 // v198 — Fin de partie : les personnages du camp gagnant jouent leur animation de victoire en boucle.
-async function celebrateWinners(seat){for(const g of [...creatures.values()]){const k=g.userData.k;if(k&&g.userData.gest)g.userData.gest.celebrate=k.o===seat;if(!k||k.o!==seat||!g.userData.mixer)continue;const path=g.userData.animationInfo?.animations?.victory;if(!path)continue;const clip=await getCombatClip(path);if(!clip||!g.parent||!g.userData.mixer)continue;const next=g.userData.mixer.clipAction(clip,g.userData.modelRoot),previous=g.userData.activeAction;if(previous!==next)previous?.fadeOut(.25);next.reset().setLoop(THREE.LoopRepeat,Infinity);next.clampWhenFinished=false;next.setEffectiveTimeScale(1);next.fadeIn(.25).play();g.userData.activeAction=next}}
+async function celebrateWinners(seat){for(const g of [...creatures.values()]){const k=g.userData.k;if(k&&g.userData.gest)g.userData.gest.celebrate=k.o===seat;if(!k||k.o!==seat||!g.userData.mixer)continue;const path=clipFor(g.userData.animationInfo,'victory');if(!path)continue;const clip=await getCombatClip(path);if(!clip||!g.parent||!g.userData.mixer)continue;const next=g.userData.mixer.clipAction(clip,g.userData.modelRoot),previous=g.userData.activeAction;if(previous!==next)previous?.fadeOut(.25);next.reset().setLoop(THREE.LoopRepeat,Infinity);next.clampWhenFinished=false;next.setEffectiveTimeScale(1);next.fadeIn(.25).play();g.userData.activeAction=next}}
 window.addEventListener?.('hackenia-match-end',event=>{const seat=event.detail?.winner;if(seat===0||seat===1)setTimeout(()=>celebrateWinners(seat),400)});
-async function playWalkClip(g,k){if(g.userData.walkTag===k.walk.started)return;g.userData.walkTag=k.walk.started;const path=g.userData.animationInfo?.animations?.walk;if(!path||!g.userData.mixer)return;const clip=await getCombatClip(path);if(!clip||!g.parent||g.userData.walkTag!==k.walk.started||Date.now()>k.walk.started+k.walk.duration)return;const next=g.userData.mixer.clipAction(clip,g.userData.modelRoot);g.userData.activeAction?.fadeOut(.12);next.reset().setLoop(THREE.LoopRepeat,Infinity);next.clampWhenFinished=false;next.fadeIn(.12).play();g.userData.activeAction=next}
+async function playWalkClip(g,k){if(g.userData.walkTag===k.walk.started)return;g.userData.walkTag=k.walk.started;if(!g.userData.mixer)return;const path=clipFor(g.userData.animationInfo,'walk');if(!path)return;const clip=await getCombatClip(path);if(!clip||!g.parent||g.userData.walkTag!==k.walk.started||Date.now()>k.walk.started+k.walk.duration)return;const next=g.userData.mixer.clipAction(clip,g.userData.modelRoot);g.userData.activeAction?.fadeOut(.12);next.reset().setLoop(THREE.LoopRepeat,Infinity);next.clampWhenFinished=false;next.fadeIn(.12).play();g.userData.activeAction=next}
 const combatFX=new THREE.Group();world.add(combatFX);
 const combatRingMaterial=new THREE.MeshBasicMaterial({color:0xffdfa4,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false});
 const combatRings=[0,1].map(()=>{const ring=new THREE.Mesh(new THREE.RingGeometry(.35,.40,40),combatRingMaterial.clone());ring.rotation.x=-Math.PI/2;combatFX.add(ring);return ring});
@@ -632,7 +637,8 @@ function sync(){state=game.snapshot();updateLayout();const type=previewMode?prev
  const live=new Set();for(let y=0;y<BH;y++)for(let x=0;x<8;x++){const c=state.b[y][x],key=x+','+y;if(!c)continue;live.add(key);let t=tiles.get(key);if(!t){const pivot=new THREE.Group();pieces.add(pivot);const solid=mesh(tileGeo,c.o?orange:green,pivot),top=new THREE.Mesh(topGeo,label(c.v,c.mu?'multi':c.el,0,c.o?1:0));top.rotation.x=-Math.PI/2;pivot.add(top);t={pivot,solid,top};tiles.set(key,t)}
  const h=c.f?.035:.28;t.pivot.position.set(x-3.5,.22,y-HZ);t.pivot.rotation.set(0,0,0);t.solid.scale.y=h;t.solid.position.set(0,h/2,0);t.solid.material=c.o?orange:green;t.top.position.set(0,h+.012,0);t.top.visible=!c.f;t.top.material=label(c.v,c.mu?'multi':c.el,Math.max(0,game.power(x,y)-c.v),c.o?1:0);t.c=c;t.x=x;t.y=y;t.an=state.anim?.o[key];}
  for(const[key,t]of tiles)if(!live.has(key)){pieces.remove(t.pivot);t.pivot.userData.fadeMaterials?.forEach(m=>m.dispose());tiles.delete(key)}
- const liveCr=new Set();for(const k of state.cr){const key=k.id;liveCr.add(key);let g=creatures.get(key);if(!g){g=creature(k);g.position.set(k.x-3.5,.23,k.y-HZ);creatures.set(key,g)}if(g.userData.modelId!==k.mi){g.userData.mixer?.stopAllAction();if(g.userData.model){g.remove(g.userData.model);g.userData.model=null}g.userData.mixer=null;g.children.forEach(o=>o.visible=true);attachCreatureModel(g,k)}g.userData.k=k;const c=state.b[k.y][k.x];g.userData.target=new THREE.Vector3(k.x-3.5,.23+(c&&!c.f?.28:0),k.y-HZ);}
+ const liveCr=new Set();for(const k of state.cr){const key=k.id;liveCr.add(key);let g=creatures.get(key);if(!g){g=creature(k);g.userData.born=crSeen?performance.now():0;/* v519 : posée pendant la partie (pas au rechargement) */g.position.set(k.x-3.5,.23,k.y-HZ);creatures.set(key,g)}if(g.userData.modelId!==k.mi){g.userData.mixer?.stopAllAction();if(g.userData.model){g.remove(g.userData.model);g.userData.model=null}g.userData.mixer=null;g.children.forEach(o=>o.visible=true);attachCreatureModel(g,k)}g.userData.k=k;const c=state.b[k.y][k.x];g.userData.target=new THREE.Vector3(k.x-3.5,.23+(c&&!c.f?.28:0),k.y-HZ);}
+ crSeen=true;
  for(const[key,g]of creatures)if(!liveCr.has(key)){pieces.remove(g);g.userData.fadeMaterials?.forEach(m=>m.dispose());g.userData.mixer?.stopAllAction();g.traverse(o=>{if(o.isMesh&&!o.userData.imported&&o.geometry!==sphere)o.geometry.dispose()});creatures.delete(key)}
  disposeHighlights();const previewElement=game.monsters[state.die]?.el,previewColor=game.elementColors[previewElement]||0xf2d880;for(const a of state.preview)if(a[0]>=0&&a[0]<8&&a[1]>=0&&a[1]<BH&&!game.isBlocked(a[0],a[1])){const c=state.b[a[1]][a[0]];highlight(a[0],a[1],previewColor,.24+(c&&!c.f?.28:0),.88)}
   if(state.previewBlocked){const[bx,by]=state.previewBlocked,c=state.b[by]?.[bx];for(const lv of[.245,.255])highlight(bx,by,0xff2a2a,lv+(c&&!c.f?.28:0),.95)}/* v385 — face ✦ sur une créature non écrasable : case rouge vif */

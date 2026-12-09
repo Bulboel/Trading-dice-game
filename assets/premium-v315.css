@@ -31,3 +31,7 @@
 #portal .pack-card .pack-el-btn[aria-checked="true"]{border-color:#d6b26a!important;box-shadow:0 0 0 1px #d6b26a inset!important;background:linear-gradient(135deg,#d6b26a33,#0a0e16a0)!important}
 #portal .pack-card .pack-el-btn:hover{border-color:#d6b26a99!important}
 #portal .pack-card{align-items:start}
+
+/* v519 — offrir un dé testeur depuis la liste des joueurs */
+.pl-die{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pl-die select{min-height:36px;border-radius:8px;padding:4px 8px;max-width:100%}

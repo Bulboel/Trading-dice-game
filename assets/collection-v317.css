@@ -195,3 +195,10 @@ html body #portal .cc2 .cc-top .cc-el{flex:1 1 auto;min-width:0;overflow:visible
 html body #portal .deck-fiole{margin:6px 0;padding:6px 10px;border-radius:10px;font-size:12.5px;line-height:1.35}
 html body #portal .deck-fiole.on{background:#7fe3ff1f;border:1px solid #7fe3ff66;color:#dff7ff}
 html body #portal .deck-fiole.off{background:#ff9d5c1a;border:1px solid #ff9d5c66;color:#ffd9bf}
+
+/* v519 — signature « Testeur » des dés imaginés avec les testeurs */
+.tester-mark{display:inline-flex;align-items:center;gap:.25em;padding:.12em .55em .16em;border-radius:999px;font:italic 600 .74rem/1.1 Georgia,'Times New Roman',serif;letter-spacing:.02em;color:#3a2606;background:linear-gradient(135deg,#fff1b8,#e8b84a 55%,#c98d1e);box-shadow:0 0 0 1px #fff6cf inset,0 2px 6px #0006;white-space:nowrap}
+.tester-mark i{font-style:normal;font-size:.9em}
+.cc-body{position:relative}
+.cc-body .tester-mark{position:absolute;left:4px;bottom:-4px;transform:rotate(-6deg);font-size:.62rem;z-index:2}
+.detail-showcase-bottom .tester-mark{margin-left:.5em;transform:rotate(-4deg)}
