@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v521',title:'Carte de l’Histoire retouchée',items:['Les points des parties sont replacés sur toutes les cartes de l’Histoire.','Quand un chapitre change de région en cours de route, sa carte suit : un petit sélecteur permet de passer d’une carte à l’autre.']},
+ {id:'v521',title:'Carte de l’Histoire retouchée',items:['Les points des parties sont replacés sur toutes les cartes de l’Histoire.','Quand un chapitre change de région en cours de route, sa carte suit : un petit sélecteur permet de passer d’une carte à l’autre.','En partie, les pouvoirs restent sur une seule ligne : leurs médaillons rétrécissent un peu quand vous en avez beaucoup, pour ne plus cacher le plateau.']},
  {id:'v520',title:'Eon et Clent Kart, pour tous',items:['Eon et Clent Kart rejoignent la collection : vous pouvez maintenant les trouver dans les boubourses et à la boutique, comme les autres dés divins, ainsi que leurs versions Crépitantes.']},
  {id:'v519',title:'Deux dés signés « Testeur » ✒',items:['Eon (Vent) et Clent Kart (Feu) rejoignent Hackénia : deux dés divins imaginés avec nos testeurs, chacun avec ses versions Crépitantes.','Eon ne marche pas, il défile : démarche au sac à main, tapis rouge et coup de pied sauté. Clent Kart, lui, arrive sur le plateau en tombant de sa corde, salto compris.','Ces dés portent une petite signature dorée « Testeur ».']},
  {id:'v518',title:'Couleurs du héros, finitions',items:['Les reflets peints sur les étoffes (traits clairs de la robe) prennent la couleur choisie au lieu de rester blancs.','Bords plus doux entre deux couleurs : fini l’effet d’escalier.']},

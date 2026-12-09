@@ -2115,5 +2115,6 @@
  "Les points des parties sont replacés sur toutes les cartes de l’Histoire.": "Part markers have been repositioned on every Story map.",
  "Quand un chapitre change de région en cours de route, sa carte suit : un petit sélecteur permet de passer d’une carte à l’autre.": "When a chapter moves to another region along the way, its map follows: a small selector lets you switch from one map to the other.",
  "Route de Mirrhol": "Mirrhol road",
- "Cartes du chapitre": "Chapter maps"
+ "Cartes du chapitre": "Chapter maps",
+ "En partie, les pouvoirs restent sur une seule ligne : leurs médaillons rétrécissent un peu quand vous en avez beaucoup, pour ne plus cacher le plateau.": "In a match, powers stay on a single row: their medallions shrink a little when you have many, so they no longer hide the board."
 }
