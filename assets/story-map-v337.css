@@ -64,7 +64,7 @@
 .sm-edit-bar button{min-height:34px!important;padding:5px 10px!important;font-size:13px!important}
 .sm-json{width:100%;min-height:70px;font:12px ui-monospace,monospace;background:#0d1420;color:#e8e2c8;border:1px solid #d6b77c66;border-radius:8px;padding:6px;box-sizing:border-box}
 .sm-viewport.editing .sm-node{cursor:move;touch-action:none}
-.sm-viewport.editing .sm-tag{background:linear-gradient(#7a2a2a,#4a1414)}
+.sm-viewport.editing .sm-tag,.sm-viewport.editing .sm-node.current .sm-tag{background:linear-gradient(#7a2a2a,#4a1414);color:#fff;border-color:#2a0a0a}/* v521 : étiquette du point en cours lisible en mode placement */
 
 /* v386 — vue Histoire compacte : plus de titre, progression sur une ligne, carte à la hauteur de l'écran, pas de sélection de texte en glissant */
 #portal .story-head.compact{display:flex!important;align-items:center;margin:0 0 2px!important;padding:0!important;min-height:0!important}
@@ -79,3 +79,8 @@
 /* v474 — beaucoup de chapitres : bandeau d'onglets défilant (plus de colonnes écrasées sur téléphone) */
 .sm-tabs{display:flex!important;gap:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:thin}
 .sm-tab{flex:0 0 auto;width:clamp(118px,32vw,168px);scroll-snap-align:start}
+/* v521 — chapitre sur deux cartes (ex. chapitre XII : route de Mirrhol puis Dassom) */
+.sm-sub{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 0}
+.sm-sub button{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid #d6b77c55;background:#141c2c;color:#cfd3e2;font-size:.82rem;cursor:pointer}
+.sm-sub button small{opacity:.75}
+.sm-sub button.on{background:linear-gradient(145deg,#e9c97b,#b98a32);color:#241707;border-color:#f3dc9f;font-weight:700}
