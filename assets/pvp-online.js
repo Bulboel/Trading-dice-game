@@ -131,8 +131,7 @@ function legalDecks(){const p=bridge.getProfile();return p.decks.filter(d=>bridg
 function draw(){if(!host)return;const f=U.view==='wait'?waitView:U.view==='trade'?tradeView:homeView;host.innerHTML=f()}
 function homeView(){const decks=legalDecks();if(!U.deck||!decks.some(d=>d.id===U.deck))U.deck=decks[0]?decks[0].id:'';
  const dOpts=decks.map(d=>'<option value="'+esc(d.id)+'"'+(U.deck===d.id?' selected':'')+'>'+esc(d.name)+' · 10 dés</option>').join(''),tOpts=TERRAINS.filter(t=>root.HackeniaEvents?.terrainOpen?.(t[0])??t[0]!=='noel').map(t=>'<option value="'+t[0]+'"'+(U.terrain===t[0]?' selected':'')+'>'+t[2]+'</option>').join('');
- return '<div class="portal-title"><div><h2>PVP en ligne</h2></div><span class="portal-muted">'+(pvpMode()==='2v2'?'Parties par équipes de deux':'Duel contre un autre joueur')+'</span></div>'+
- '<p class="portal-muted">Aucune récompense en Bubulles pour l’instant. Les dés sont lancés par le serveur : personne ne peut les truquer.</p>'+
+ return '<div class="portal-title"><div><h2>PVP en ligne</h2></div></div>'+/* v526 — sous-titre et mention superflus retirés */
  (U.err?'<p class="pvp-error" role="alert">'+esc(U.err)+'</p>':'')+
  '<section class="pvp-card"><label for="pvp-name">Ton pseudo</label><input id="pvp-name" maxlength="24" value="'+esc(myName())+'"></section>'+
  '<section class="pvp-card"><h3>🎲 Ta partie</h3>'+(decks.length?'<label for="pvp-deck">Ton deck</label><select id="pvp-deck">'+dOpts+'</select><label for="pvp-terrain">Terrain (choisi par celui qui crée la partie)</label><select id="pvp-terrain">'+tOpts+'</select>':'<p class="pvp-error">Tu n’as aucun deck complet de 10 dés. Crée-en un dans « Mes decks ».</p>')+'</section>'+
