@@ -19,6 +19,7 @@ const STYLES=[
  {id:'carrots',challenge:'fxcarrots',name:'Carotte de Jordan',desc:'Une carotte jaillit du dé et file au galop jusqu’à votre compteur, en trois bonds, comme Jordan dans les prés.',hintText:'Défi « Au galop ! » : gagnez quinze matchs dans le Bois tendre'},
  {id:'balaifx',challenge:'fxbalai',name:'Messire Balai',desc:'Messire Balai surgit du dé, rebondit sur place puis bondit jusqu’à votre compteur en semant ses brins dorés.',hintText:'Défi « Messire Balai rebondit » : battez trente monstres avec Messire Balai'},
  {id:'notes',challenge:'fxnotes',name:'Notes de la harpe',desc:'La harpe de Bulbalina joue : des notes dorées s’envolent du dé, ondulent, puis filent en mélodie vers votre compteur.',hintText:'Défi « La harpe enchantée » : gagnez quinze matchs dans les Vents de Hacko'},
+ {id:'firemiss',challenge:'fxfiremiss',name:'Trait de feu raté',desc:'Un trait de feu part du dé… complètement à côté : il file vers le bord droit de l’écran, le brûle comme une feuille de papier, puis la brûlure s’éteint peu à peu.',hintText:'Défi « Eberien vise à côté » : vainquez vingt-cinq ennemis avec Eberien'},/* v522 */
  {id:'cheese',challenge:'fxcheese',name:'Comté de Bolduc',desc:'Une grosse meule de comté dévale jusqu’au dé, rebondit deux fois avec fracas, puis file vers votre compteur.',hintText:'Défi « Et de se restaurer ! » : gagnez quinze matchs à la taverne du Griffon Doré'}];
 // v219 — Les effets « Éclair » et « Feuille » se débloquent avec le niveau de joueur.
 /* v426 — la Goutte d'eau se gagne avec le défi « Les gouttes du lac rose » (trois victoires au lac rose) */
@@ -257,9 +258,48 @@ function cheeseFx(a,b,done){/* v505 — Le comté de Bolduc : une grosse meule d
   if(!arrived)wheel(x,y,r,dir*(x-x0)/R,sq);
   g.restore();
   if(e<END+900)requestAnimationFrame(frame);else c.remove()};requestAnimationFrame(frame)}
+/* v522 — « Trait de feu raté » : le trait part du dé, file à côté vers le bord droit, brûle l'écran (trou de charbon au bord
+   incandescent, flammes, fumée, braises), puis la brûlure refroidit et s'efface peu à peu. Sprites pré-dessinés, pas de flou en direct. */
+let FIRE_SPR=null;
+function fireSprites(){if(FIRE_SPR)return FIRE_SPR;const mk=(n,stops)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);for(const [o,col] of stops)gr.addColorStop(o,col);g.fillStyle=gr;g.fillRect(0,0,n,n);return c};
+ FIRE_SPR={flame:mk(64,[[0,'rgba(255,250,220,1)'],[.25,'rgba(255,200,80,.95)'],[.55,'rgba(255,100,10,.55)'],[1,'rgba(200,30,0,0)']]),
+  glow:mk(128,[[0,'rgba(255,170,60,.9)'],[.4,'rgba(255,90,0,.35)'],[1,'rgba(255,60,0,0)']]),
+  smoke:mk(64,[[0,'rgba(70,64,76,.55)'],[.6,'rgba(60,55,70,.25)'],[1,'rgba(50,45,60,0)']]),
+  smokeV:mk(64,[[0,'rgba(95,60,130,.45)'],[.6,'rgba(80,50,120,.2)'],[1,'rgba(70,40,110,0)']])};return FIRE_SPR}
+function firemissFx(a,b,done){const {c,g}=canvasLayer(),S=fireSprites(),W=innerWidth,H=innerHeight,ox=a.left+a.width/2,oy=a.top+a.height/2,t0=performance.now();
+ const iy=Math.max(H*.18,Math.min(H*.82,oy-H*.12+Math.random()*H*.1)),ix=W+4,R=Math.min(W,H)*.2+30;// point d'impact sur le bord droit
+ const T_CH=260,T_FLY=560,T_GROW=900,T_HOLD=1100,T_FADE=1700,T_END=T_CH+T_FLY+T_GROW+T_HOLD+T_FADE;
+ const N=72,noise=Array.from({length:N},(_,i)=>.78+.22*Math.sin(i*1.7+Math.random()*6)*Math.random()+.12*Math.random()),P=[];let hit=false,paid=false,last=t0;
+ const blob=(r,now)=>{g.beginPath();for(let i=0;i<=N;i++){const k=i%N,an=Math.PI/2+k/N*Math.PI,w=noise[k]*(1+.03*Math.sin(now/180+k)),x=ix+Math.cos(an)*r*w,y=iy+Math.sin(an)*r*w*1.08;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
+ const spr=(im,x,y,s,al)=>{g.globalAlpha=al;g.drawImage(im,x-s/2,y-s/2,s,s)};
+ const frame=now=>{const e=now-t0,dt=Math.min(50,now-last)/16.7;last=now;g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';
+  if(e<T_CH){const k=e/T_CH;g.globalCompositeOperation='lighter';spr(S.glow,ox,oy,40+60*k,.9);spr(S.flame,ox,oy,14+20*k,1)}
+  else if(e<T_CH+T_FLY){const k=(e-T_CH)/T_FLY,q=k*k*(3-2*k),cx1=ox+(ix-ox)*.35,cy1=Math.min(oy,iy)-140,u=1-q,x=u*u*ox+2*u*q*cx1+q*q*ix,y=u*u*oy+2*u*q*cy1+q*q*iy+Math.sin(k*18)*6*(1-k);
+   for(let i=0;i<3;i++)P.push({k:'f',x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*8,vx:(Math.random()-.5)*.8,vy:-.3-Math.random()*.6,l:1,d:.05,s:10+Math.random()*12});
+   g.globalCompositeOperation='lighter';spr(S.glow,x,y,90,.85);spr(S.flame,x,y,30,1);spr(S.flame,x,y,16,1)}
+  else{if(!hit){hit=true;for(let i=0;i<46;i++){const an=Math.PI/2+Math.random()*Math.PI,v=2+Math.random()*6;P.push({k:'e',x:ix,y:iy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1,l:1,d:.018+Math.random()*.02,s:2+Math.random()*2.5})}}
+   const eb=e-T_CH-T_FLY,grow=Math.min(1,eb/T_GROW),r=R*(1-Math.pow(1-grow,3)),fade=Math.max(0,Math.min(1,(eb-T_GROW-T_HOLD)/T_FADE)),live=1-fade,cool=Math.min(1,fade*1.4);
+   if(!paid&&eb>T_GROW*.6){paid=true;done()}
+   // roussi autour, trou de charbon, bord incandescent
+   g.globalAlpha=.55*live;blob(r*1.22,now);g.fillStyle='rgba(70,30,8,.55)';g.fill();
+   g.globalAlpha=live;blob(r,now);const gr=g.createRadialGradient(ix,iy,0,ix,iy,r);gr.addColorStop(0,'#050201');gr.addColorStop(.75,'#140703');gr.addColorStop(1,'#2a0f04');g.fillStyle=gr;g.fill();
+   g.globalCompositeOperation='lighter';g.lineJoin='round';blob(r,now);
+   g.globalAlpha=live*(1-cool*.6);g.strokeStyle=`rgb(255,${Math.round(110-60*cool)},${Math.round(20-15*cool)})`;g.lineWidth=7;g.stroke();g.globalAlpha=live*(1-cool);g.strokeStyle='#ffe39a';g.lineWidth=2.4;g.stroke();
+   // flammes sur le bord (moitié visible), fumée et braises
+   const rate=(1-fade)*(grow<1?5:3);for(let i=0;i<rate*dt;i++){const an=Math.PI/2+Math.random()*Math.PI,w=noise[Math.floor((an-Math.PI/2)/Math.PI*N)%N]*r;P.push({k:'f',x:ix+Math.cos(an)*w,y:iy+Math.sin(an)*w*1.08,vx:(Math.random()-.5)*.6,vy:-.8-Math.random()*1.4,l:1,d:.03+Math.random()*.03,s:12+Math.random()*16})}
+   if(Math.random()<(1-fade*.6)*.5*dt)P.push({k:'s',x:ix-Math.random()*r*.9,y:iy-r*.4+Math.random()*r*.8,vx:-.2-Math.random()*.4,vy:-.6-Math.random()*.6,l:1,d:.007+Math.random()*.005,s:24+Math.random()*20,v:Math.random()<.35});
+   if(Math.random()<.35*live*dt)P.push({k:'e',x:ix-Math.random()*r,y:iy+(Math.random()-.5)*r*1.6,vx:-.4-Math.random(),vy:-1-Math.random()*1.5,l:1,d:.012,s:1.5+Math.random()*2})}
+  // particules
+  if(P.length>260)P.splice(0,P.length-260);
+  for(let i=P.length-1;i>=0;i--){const p=P[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=p.d*dt;if(p.l<=0){P.splice(i,1);continue}
+   if(p.k==='s'){g.globalCompositeOperation='source-over';p.s+=.35*dt;spr(p.v?S.smokeV:S.smoke,p.x,p.y,p.s,p.l*.9)}
+   else if(p.k==='f'){g.globalCompositeOperation='lighter';p.vx+=(Math.random()-.5)*.15;spr(S.flame,p.x,p.y,p.s*(.4+.6*p.l),p.l)}
+   else{g.globalCompositeOperation='lighter';p.vy+=.04*dt;spr(S.flame,p.x,p.y,p.s*2,p.l)}}
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  if(e<T_END||P.length)requestAnimationFrame(frame);else{c.remove();if(!paid)done()}};requestAnimationFrame(frame)}
 function pulse(target,c='#7fd3ff'){target?.animate?.([{boxShadow:`0 0 0 0 ${c}00`},{boxShadow:`0 0 18px 6px ${c}aa`},{boxShadow:`0 0 0 0 ${c}00`}],{duration:900})}
 // Joue un effet entre deux rectangles (partie ou aperçu des Options).
-function play(style,a,b,target){if(reduced()||style==='star'||!a||!b){return false}if(style==='drop'||style==='droppink'){DP=style==='droppink'?DROP_PAL.pink:DROP_PAL.blue;const pc=DP.pulse;dropFx(a,b,()=>pulse(target,pc));return true}if(style==='spark'){sparkFx(a,b,()=>pulse(target));return true}if(style==='leaf'){leafFx(a,b,()=>pulse(target));return true}if(style==='snow'){snowFx(a,b,()=>pulse(target,'#bfe9ff'));return true}if(style==='hearts'){heartsFx(a,b,()=>pulse(target,'#ff7fb0'));return true}if(style==='phoenix'){phoenixFx(a,b,()=>pulse(target,'#ff8a2a'));return true}if(style==='comet'){cometFx(a,b,()=>pulse(target,'#a99bff'));return true}if(style==='butterfly'){butterflyFx(a,b,()=>pulse(target,'#d9a6ff'));return true}if(style==='runecircle'){runeCircleFx(a,b,()=>pulse(target,'#7ff0ff'));return true}if(style==='carrots'){carrotsFx(a,b,()=>pulse(target,'#ff9a3a'));return true}if(style==='balaifx'){balaiFx(a,b,()=>pulse(target,'#ffcf3a'));return true}if(style==='notes'){notesFx(a,b,()=>pulse(target,'#ffd24a'));return true}if(style==='cheese'){cheeseFx(a,b,()=>pulse(target,'#f3c240'));return true}return false}
+function play(style,a,b,target){if(reduced()||style==='star'||!a||!b){return false}if(style==='drop'||style==='droppink'){DP=style==='droppink'?DROP_PAL.pink:DROP_PAL.blue;const pc=DP.pulse;dropFx(a,b,()=>pulse(target,pc));return true}if(style==='spark'){sparkFx(a,b,()=>pulse(target));return true}if(style==='leaf'){leafFx(a,b,()=>pulse(target));return true}if(style==='snow'){snowFx(a,b,()=>pulse(target,'#bfe9ff'));return true}if(style==='hearts'){heartsFx(a,b,()=>pulse(target,'#ff7fb0'));return true}if(style==='phoenix'){phoenixFx(a,b,()=>pulse(target,'#ff8a2a'));return true}if(style==='comet'){cometFx(a,b,()=>pulse(target,'#a99bff'));return true}if(style==='butterfly'){butterflyFx(a,b,()=>pulse(target,'#d9a6ff'));return true}if(style==='runecircle'){runeCircleFx(a,b,()=>pulse(target,'#7ff0ff'));return true}if(style==='carrots'){carrotsFx(a,b,()=>pulse(target,'#ff9a3a'));return true}if(style==='balaifx'){balaiFx(a,b,()=>pulse(target,'#ffcf3a'));return true}if(style==='notes'){notesFx(a,b,()=>pulse(target,'#ffd24a'));return true}if(style==='cheese'){cheeseFx(a,b,()=>pulse(target,'#f3c240'));return true}if(style==='firemiss'){firemissFx(a,b,()=>pulse(target,'#ff7a1a'));return true}return false}
 
 const A=window.HackeniaActions;let original=null;
 if(A?.bonusEarned){original=A.bonusEarned;A.bonusEarned=(camp,origin)=>{const style=current();if(style==='star')return original(camp,origin);const target=document.getElementById('bonus-counter-'+camp),a=origin||A.captureRollOrigin?.(),b=target?.getBoundingClientRect();if(!play(style,a,b&&b.width?b:null,target))return original(camp,origin)}}

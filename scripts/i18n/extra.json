@@ -2116,5 +2116,19 @@
  "Quand un chapitre change de région en cours de route, sa carte suit : un petit sélecteur permet de passer d’une carte à l’autre.": "When a chapter moves to another region along the way, its map follows: a small selector lets you switch from one map to the other.",
  "Route de Mirrhol": "Mirrhol road",
  "Cartes du chapitre": "Chapter maps",
- "En partie, les pouvoirs restent sur une seule ligne : leurs médaillons rétrécissent un peu quand vous en avez beaucoup, pour ne plus cacher le plateau.": "In a match, powers stay on a single row: their medallions shrink a little when you have many, so they no longer hide the board."
+ "En partie, les pouvoirs restent sur une seule ligne : leurs médaillons rétrécissent un peu quand vous en avez beaucoup, pour ne plus cacher le plateau.": "In a match, powers stay on a single row: their medallions shrink a little when you have many, so they no longer hide the board.",
+ "Eberien met le feu": "Eberien sets things on fire",
+ "Nouveaux dés à lancer « Boule de feu » : des dés en fusion, couronnés de flammes et de fumée, qui restent bien lisibles. À gagner avec le défi « La boule de feu d’Eberien » : vainquez dix ennemis avec Eberien.": "New “Fireball” rolling dice: molten dice crowned with flames and smoke, still easy to read. Earn them with the “Eberien’s fireball” challenge: defeat ten enemies with Eberien.",
+ "Nouvel effet de dé bonus « Trait de feu raté » : le trait part complètement à côté et brûle le bord de l’écran avant de s’éteindre. À gagner avec le défi « Eberien vise à côté » : vainquez vingt-cinq ennemis avec Eberien.": "New bonus die effect “Missed fire bolt”: the bolt flies completely off target and burns the edge of the screen before dying out. Earn it with the “Eberien misses” challenge: defeat twenty-five enemies with Eberien.",
+ "La boule de feu d’Eberien": "Eberien’s fireball",
+ "Vainquez dix ennemis avec Eberien.": "Defeat ten enemies with Eberien.",
+ "Dés à lancer « Boule de feu » : des dés en flammes, couronnés de feu et de fumée": "“Fireball” rolling dice: blazing dice crowned with fire and smoke",
+ "Eberien vise à côté": "Eberien misses",
+ "Vainquez vingt-cinq ennemis avec Eberien.": "Defeat twenty-five enemies with Eberien.",
+ "Effet de dé bonus « Trait de feu raté »": "Bonus die effect “Missed fire bolt”",
+ "Trait de feu raté": "Missed fire bolt",
+ "Un trait de feu part du dé… complètement à côté : il file vers le bord droit de l’écran, le brûle comme une feuille de papier, puis la brûlure s’éteint peu à peu.": "A fire bolt leaves the die… completely off target: it streaks to the right edge of the screen, burns it like a sheet of paper, then the burn slowly dies out.",
+ "Défi « Eberien vise à côté » : vainquez vingt-cinq ennemis avec Eberien": "“Eberien misses” challenge: defeat twenty-five enemies with Eberien",
+ "Défi Eberien accompli ! Dés à lancer « Boule de feu » débloqués.": "Eberien challenge complete! “Fireball” rolling dice unlocked.",
+ "Boule de feu": "Fireball"
 }

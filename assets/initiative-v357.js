@@ -44,7 +44,7 @@ function atlas(P,nums){const c=document.createElement('canvas');c.width=CELL*COL
 /* Contour du numéro : l'opposé de l'encre en luminosité. */
 function inkHalo(ink){const m=/^#?([0-9a-f]{6})$/i.exec(String(ink||''));if(!m)return 'rgba(10,14,20,.85)';const v=parseInt(m[1],16),r=v>>16&255,gr=v>>8&255,bl=v&255,L=(.2126*r+.7152*gr+.0722*bl)/255;return L>.5?'rgba(10,14,20,.88)':'rgba(255,250,236,.92)'}
 /* v497 — habillage du dé de jet choisi (textures de assets/roll/) préchargé avant le lancer */
-const TEX={lava:['lava','lava-glow'],frost:['frost'],marble:['marble'],opal:['opal'],rune:['rune','rune-glow'],love:['love']},DARK=['lava','marble','rune','galaxy','aurora','obsidian'];
+const TEX={lava:['lava','lava-glow'],frost:['frost'],marble:['marble'],opal:['opal'],rune:['rune','rune-glow'],love:['love'],fireball:['fireball','fireball-veins']},DARK=['fireball','lava','marble','rune','galaxy','aurora','obsidian'];
 function loadImg(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src;setTimeout(()=>r(null),2500)})}
 async function dressed(P){const s=window.HackeniaSettings?.get?.().rollSkin,ok=window.HackeniaRoll?.skins?.().includes(s);if(!ok)return P;const Q={...P,skin:s,dark:DARK.includes(s)};const t=TEX[s];if(t){const v=document.querySelector('script[src*="initiative-v357"]')?.src.split('?')[1]||'';const [a,b]=await Promise.all(t.map(n=>loadImg('assets/roll/'+n+'.webp'+(v?'?'+v:''))));Q.img=a;Q.glow=b||null}return Q}
 async function make3D(host,P){const THREE=await getThree();if(!THREE)return null;
