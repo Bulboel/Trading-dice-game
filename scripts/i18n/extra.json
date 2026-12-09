@@ -2177,5 +2177,7 @@
  "Un rayon de feu jaillit du dé… complètement à côté : il frappe le bord droit de l’écran, le brûle comme une feuille de papier, puis la brûlure s’éteint peu à peu.": "A fire beam bursts from the die… completely off target: it strikes the right edge of the screen, burns it like a sheet of paper, then the burn slowly dies out.",
  "L’effet « Trait de feu raté » devient un vrai rayon de feu : un faisceau enflammé jaillit du dé jusqu’au bord de l’écran. Il a aussi sa miniature dans les Options.": "The “Missed fire bolt” effect becomes a real fire beam: a blazing ray bursts from the die to the edge of the screen. It also has its thumbnail in Options.",
  "Correctif : fumée du Trait de feu": "Fix: Missed fire bolt smoke",
- "La fumée de l’effet « Trait de feu raté » ne reste plus figée à l’écran : elle se dissipe et l’effet se termine proprement.": "The smoke from the “Missed fire bolt” effect no longer stays frozen on screen: it fades away and the effect ends cleanly."
+ "La fumée de l’effet « Trait de feu raté » ne reste plus figée à l’écran : elle se dissipe et l’effet se termine proprement.": "The smoke from the “Missed fire bolt” effect no longer stays frozen on screen: it fades away and the effect ends cleanly.",
+ "PVP en ligne allégé": "Lighter online PVP",
+ "L’écran du PVP en ligne va droit au but : les textes d’introduction superflus sont retirés.": "The online PVP screen gets straight to the point: the unnecessary intro texts are gone."
 }
