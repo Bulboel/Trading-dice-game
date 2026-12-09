@@ -297,7 +297,15 @@ def build(key, debug=None):
             c = col[m]
             lum = (c @ np.array([.299, .587, .114]))
             ref[ZONES[zi]] = {'rgb': '#%02x%02x%02x' % tuple(int(v * 255) for v in np.median(c, 0)), 'lum': round(float(np.median(lum)), 4), 'area': round(float(m.mean()), 4)}
-    Image.fromarray(zone2).save('assets/avatars/mask-%s.png' % key, optimize=True)
+    # v517 — le nom du masque porte son empreinte : un appareil ne peut pas garder un ancien masque
+    # avec les nouvelles couleurs de référence (le cache hors ligne range les images par chemin).
+    buf = io.BytesIO(); Image.fromarray(zone2).save(buf, 'PNG', optimize=True)
+    import hashlib, glob
+    name = 'avatars/mask-%s-%s.png' % (key, hashlib.sha1(buf.getvalue()).hexdigest()[:8])
+    for old in glob.glob('assets/avatars/mask-%s*.png' % key):
+        if old != 'assets/' + name: os.remove(old)
+    open('assets/' + name, 'wb').write(buf.getvalue())
+    ref['_mask'] = name
     if debug:
         fm = head & (front > .5) & skin
         ii = isl[fm]; best = np.bincount(ii - ii.min()).argmax() + ii.min()
@@ -321,9 +329,10 @@ def main():
     for k in AVATARS:
         if os.environ.get('ONLY') and k != os.environ['ONLY']: continue
         out[k] = build(k, debug)
-        print(k, {z: v['area'] for z, v in out[k].items()})
+        print(k, {z: v['area'] for z, v in out[k].items() if z != '_mask'})
     man = json.load(open('assets/manifest.json'))
     for k, z in out.items():
+        man['creatures']['avatar-' + k]['zonesMask'] = z.pop('_mask')
         man['creatures']['avatar-' + k]['zones'] = z
     with open('assets/manifest.json', 'w') as f:
         json.dump(man, f, indent=2, ensure_ascii=False); f.write('\n')

@@ -2091,5 +2091,8 @@
  "Les tenues se teintent d’un seul tenant : les parties claires et sombres d’une même étoffe changent ensemble, sans taches.": "Outfits now recolour as a whole: light and dark parts of the same fabric change together, without patches.",
  "Les pans de robe couleur crème ne sont plus confondus avec la peau, ni les ceintures avec les cheveux.": "Cream robe panels are no longer mistaken for skin, nor belts for hair.",
  "Les pastilles de couleur tiennent sur une ligne, même sur téléphone ; la palette libre est la pastille arc-en-ciel.": "Colour swatches fit on one line, even on phones; the free picker is the rainbow swatch.",
- "Autre couleur": "Other colour"
+ "Autre couleur": "Other colour",
+ "Couleurs du héros : correctif": "Hero colours: fix",
+ "Plus de taches sur la tenue après une mise à jour : l’appareil ne peut plus garder une ancienne carte des zones de couleur.": "No more patches on outfits after an update: the device can no longer keep an outdated colour-zone map.",
+ "Les galons et reflets gardent la couleur choisie au lieu de blanchir.": "Trims and highlights keep the chosen colour instead of turning white."
 }

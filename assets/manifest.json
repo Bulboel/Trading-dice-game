@@ -1483,7 +1483,8 @@
           "lum": 0.2281,
           "area": 0.1521
         }
-      }
+      },
+      "zonesMask": "avatars/mask-clerc-h-b1f290d8.png"
     },
     "avatar-clerc-f": {
       "glb": "models-web/avatar-clerc-f.glb",
@@ -1526,7 +1527,8 @@
           "lum": 0.3891,
           "area": 0.1183
         }
-      }
+      },
+      "zonesMask": "avatars/mask-clerc-f-83ac92a4.png"
     },
     "avatar-magicien-h": {
       "glb": "models-web/avatar-magicien-h.glb",
@@ -1569,7 +1571,8 @@
           "lum": 0.6194,
           "area": 0.1338
         }
-      }
+      },
+      "zonesMask": "avatars/mask-magicien-h-7179e52f.png"
     },
     "avatar-magicien-f": {
       "glb": "models-web/avatar-magicien-f.glb",
@@ -1612,7 +1615,8 @@
           "lum": 0.1491,
           "area": 0.0475
         }
-      }
+      },
+      "zonesMask": "avatars/mask-magicien-f-a20465be.png"
     },
     "avatar-paladin-h": {
       "glb": "models-web/avatar-paladin-h.glb",
@@ -1655,7 +1659,8 @@
           "lum": 0.2292,
           "area": 0.1391
         }
-      }
+      },
+      "zonesMask": "avatars/mask-paladin-h-28e9b026.png"
     },
     "avatar-paladin-f": {
       "glb": "models-web/avatar-paladin-f.glb",
@@ -1698,7 +1703,8 @@
           "lum": 0.1736,
           "area": 0.0929
         }
-      }
+      },
+      "zonesMask": "avatars/mask-paladin-f-a15dfa1a.png"
     }
   },
   "terrains": {

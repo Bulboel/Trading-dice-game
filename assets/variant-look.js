@@ -38,7 +38,7 @@ const HK_SKIN=`{vec3 c=diffuseColor.rgb;float mx=max(c.r,max(c.g,c.b)),mn=min(c.
 const AV_ZONES=['skin','eye','hair','cloth1','cloth2','cloth3'],maskCache=new Map();
 function avatarMask(url){if(!maskCache.has(url)){const t=new THREE.TextureLoader().load(url);t.flipY=false;t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.NoColorSpace;maskCache.set(url,t)}return maskCache.get(url)}
 const HK_AVATAR=`{vec3 srgb=pow(max(diffuseColor.rgb,vec3(0.)),vec3(1./2.2));float z=floor(texture2D(hkMask,vMapUv).r*255./40.+.5);float l=dot(srgb,vec3(.299,.587,.114));
- for(int i=0;i<6;i++){if(abs(z-float(i+1))<.5&&hkOn[i]>.5){float r=l/max(hkRef[i],.03);vec3 t=hkCol[i];vec3 c=r<=1.?t*r:mix(t,vec3(1.),clamp((r-1.)*.55,0.,.85));diffuseColor.rgb=pow(clamp(c,0.,1.),vec3(2.2));}}}`;
+ for(int i=0;i<6;i++){if(abs(z-float(i+1))<.5&&hkOn[i]>.5){float r=l/max(hkRef[i],.03);vec3 t=hkCol[i];vec3 c=r<=1.?t*r:mix(t,vec3(1.),clamp((r-1.)/max(1./max(hkRef[i],.05)-1.,.2),0.,1.)*.6);diffuseColor.rgb=pow(clamp(c,0.,1.),vec3(2.2));}}}`;
 const hexRGB=h=>/^#[0-9a-f]{6}$/i.test(h||'')?[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255):[1,1,1];/* couleurs sRGB (le shader travaille en sRGB) */
 export function avatarLookKey(look){return AV_ZONES.map(z=>look?.colors?.[z]||'-').join(',')}
 /* v487 — boîte englobante du personnage (positions d'origine des maillages) : centre et taille pour placer la galaxie spirale */
