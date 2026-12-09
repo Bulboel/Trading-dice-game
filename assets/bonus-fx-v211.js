@@ -293,7 +293,7 @@ function firemissFx(a,b,done){const {c,g}=canvasLayer(),S=fireSprites(),W=innerW
    g.globalAlpha=live*(1-cool*.6);g.strokeStyle=`rgb(255,${Math.round(110-60*cool)},${Math.round(20-15*cool)})`;g.lineWidth=7;g.stroke();g.globalAlpha=live*(1-cool);g.strokeStyle='#ffe39a';g.lineWidth=2.4;g.stroke();
    // flammes sur le bord (moitié visible), fumée et braises
    const rate=(1-fade)*(grow<1?5:3);for(let i=0;i<rate*dt;i++){const an=Math.PI/2+Math.random()*Math.PI,w=noise[Math.floor((an-Math.PI/2)/Math.PI*N)%N]*r;P.push({k:'f',x:ix+Math.cos(an)*w,y:iy+Math.sin(an)*w*1.08,vx:(Math.random()-.5)*.6,vy:-.8-Math.random()*1.4,l:1,d:.03+Math.random()*.03,s:12+Math.random()*16})}
-   if(Math.random()<(1-fade*.6)*.5*dt)P.push({k:'s',x:ix-Math.random()*r*.9,y:iy-r*.4+Math.random()*r*.8,vx:-.2-Math.random()*.4,vy:-.6-Math.random()*.6,l:1,d:.007+Math.random()*.005,s:24+Math.random()*20,v:Math.random()<.35});
+   if(e<T_END&&Math.random()<(1-fade*.6)*.5*dt)P.push({k:'s',x:ix-Math.random()*r*.9,y:iy-r*.4+Math.random()*r*.8,vx:-.2-Math.random()*.4,vy:-.6-Math.random()*.6,l:1,d:.007+Math.random()*.005,s:24+Math.random()*20,v:Math.random()<.35});
    if(Math.random()<.35*live*dt)P.push({k:'e',x:ix-Math.random()*r,y:iy+(Math.random()-.5)*r*1.6,vx:-.4-Math.random(),vy:-1-Math.random()*1.5,l:1,d:.012,s:1.5+Math.random()*2})}
   // particules
   if(P.length>260)P.splice(0,P.length-260);
@@ -302,7 +302,7 @@ function firemissFx(a,b,done){const {c,g}=canvasLayer(),S=fireSprites(),W=innerW
    else if(p.k==='f'){g.globalCompositeOperation='lighter';p.vx+=(Math.random()-.5)*.15;spr(S.flame,p.x,p.y,p.s*(.4+.6*p.l),p.l)}
    else{g.globalCompositeOperation='lighter';p.vy+=.04*dt;spr(S.flame,p.x,p.y,p.s*2,p.l)}}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
-  if(e<T_END||P.length)requestAnimationFrame(frame);else{c.remove();if(!paid)done()}};requestAnimationFrame(frame)}
+  /* v525 — fin garantie : plus rien ne naît après T_END, et le calque est retiré au plus tard 3 s après */if((e<T_END||P.length)&&e<T_END+3000)requestAnimationFrame(frame);else{c.remove();if(!paid)done()}};requestAnimationFrame(frame)}
 function pulse(target,c='#7fd3ff'){target?.animate?.([{boxShadow:`0 0 0 0 ${c}00`},{boxShadow:`0 0 18px 6px ${c}aa`},{boxShadow:`0 0 0 0 ${c}00`}],{duration:900})}
 // Joue un effet entre deux rectangles (partie ou aperçu des Options).
 function play(style,a,b,target){if(reduced()||style==='star'||!a||!b){return false}if(style==='drop'||style==='droppink'){DP=style==='droppink'?DROP_PAL.pink:DROP_PAL.blue;const pc=DP.pulse;dropFx(a,b,()=>pulse(target,pc));return true}if(style==='spark'){sparkFx(a,b,()=>pulse(target));return true}if(style==='leaf'){leafFx(a,b,()=>pulse(target));return true}if(style==='snow'){snowFx(a,b,()=>pulse(target,'#bfe9ff'));return true}if(style==='hearts'){heartsFx(a,b,()=>pulse(target,'#ff7fb0'));return true}if(style==='phoenix'){phoenixFx(a,b,()=>pulse(target,'#ff8a2a'));return true}if(style==='comet'){cometFx(a,b,()=>pulse(target,'#a99bff'));return true}if(style==='butterfly'){butterflyFx(a,b,()=>pulse(target,'#d9a6ff'));return true}if(style==='runecircle'){runeCircleFx(a,b,()=>pulse(target,'#7ff0ff'));return true}if(style==='carrots'){carrotsFx(a,b,()=>pulse(target,'#ff9a3a'));return true}if(style==='balaifx'){balaiFx(a,b,()=>pulse(target,'#ffcf3a'));return true}if(style==='notes'){notesFx(a,b,()=>pulse(target,'#ffd24a'));return true}if(style==='cheese'){cheeseFx(a,b,()=>pulse(target,'#f3c240'));return true}if(style==='firemiss'){firemissFx(a,b,()=>pulse(target,'#ff7a1a'));return true}return false}
