@@ -261,3 +261,8 @@ body[data-portal-view="skills"] #portal .portal-head,body[data-portal-view="skil
  .sk-galaxy .sk-node.owned .sk-halo{background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,transparent),transparent 66%)!important}
  .sk-galaxy .sk-node.sk-new .sk-die{animation:sk-whirl 1.1s cubic-bezier(.2,.8,.2,1)!important}
 }
+/* v521 — Pouvoirs toujours sur une seule ligne : les médaillons rétrécissent (jusqu'à 30 px) quand il y en a beaucoup, au lieu d'ouvrir une seconde ligne qui masque le plateau. */
+#power-bar{flex-wrap:nowrap!important;gap:clamp(3px,1.2vw,7px)!important;align-items:flex-end}
+#power-bar button.pw-medal{flex:0 1 48px;width:auto;height:auto;min-width:30px;aspect-ratio:1}
+#power-bar button.pw-medal .cd-svg{width:78%;height:78%}
+@media(max-width:700px){#power-bar button.pw-medal{flex-basis:44px;width:auto;height:auto}#power-bar button.pw-medal .cd-svg{width:78%;height:78%}}
