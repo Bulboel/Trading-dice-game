@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v518',title:'Couleurs du héros, finitions',items:['Les reflets peints sur les étoffes (traits clairs de la robe) prennent la couleur choisie au lieu de rester blancs.','Bords plus doux entre deux couleurs : fini l’effet d’escalier.']},
  {id:'v517',title:'Couleurs du héros : correctif',items:['Plus de taches sur la tenue après une mise à jour : l’appareil ne peut plus garder une ancienne carte des zones de couleur.','Les galons et reflets gardent la couleur choisie au lieu de blanchir.']},
  {id:'v516',title:'Couleurs du héros, en mieux',items:['Les tenues se teintent d’un seul tenant : les parties claires et sombres d’une même étoffe changent ensemble, sans taches.','Les pans de robe couleur crème ne sont plus confondus avec la peau, ni les ceintures avec les cheveux.','Les pastilles de couleur tiennent sur une ligne, même sur téléphone ; la palette libre est la pastille arc-en-ciel.']},
  {id:'v515',title:'Les couleurs de votre héros',items:['Choisissez la couleur de peau, des yeux, des cheveux et trois teintes de tenue de votre avatar dans la fiche du héros : pastilles prêtes à l’emploi ou palette libre, aperçu 3D en direct et retour à la couleur d’origine en un geste.','Vos couleurs suivent votre héros partout : plateau, fiche en partie et vignette du menu.']},

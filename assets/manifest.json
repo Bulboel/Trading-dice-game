@@ -1469,22 +1469,22 @@
           "area": 0.1454
         },
         "cloth1": {
-          "rgb": "#aa8f7b",
-          "lum": 0.5814,
-          "area": 0.1511
+          "rgb": "#84695e",
+          "lum": 0.4361,
+          "area": 0.1612
         },
         "cloth2": {
-          "rgb": "#747582",
-          "lum": 0.4627,
-          "area": 0.1636
+          "rgb": "#767683",
+          "lum": 0.4693,
+          "area": 0.1687
         },
         "cloth3": {
-          "rgb": "#40383d",
-          "lum": 0.2281,
-          "area": 0.1521
+          "rgb": "#413b40",
+          "lum": 0.2372,
+          "area": 0.1368
         }
       },
-      "zonesMask": "avatars/mask-clerc-h-b1f290d8.png"
+      "zonesMask": "avatars/mask-clerc-h-771fee4f.png"
     },
     "avatar-clerc-f": {
       "glb": "models-web/avatar-clerc-f.glb",
@@ -1513,22 +1513,22 @@
           "area": 0.2547
         },
         "cloth1": {
-          "rgb": "#b6937a",
-          "lum": 0.6069,
-          "area": 0.1156
+          "rgb": "#b18f76",
+          "lum": 0.5923,
+          "area": 0.1097
         },
         "cloth2": {
-          "rgb": "#bfb4b5",
-          "lum": 0.7197,
-          "area": 0.1386
+          "rgb": "#bfb4a5",
+          "lum": 0.7192,
+          "area": 0.1308
         },
         "cloth3": {
-          "rgb": "#62626e",
-          "lum": 0.3891,
-          "area": 0.1183
+          "rgb": "#6b6974",
+          "lum": 0.4204,
+          "area": 0.132
         }
       },
-      "zonesMask": "avatars/mask-clerc-f-83ac92a4.png"
+      "zonesMask": "avatars/mask-clerc-f-983ce7e2.png"
     },
     "avatar-magicien-h": {
       "glb": "models-web/avatar-magicien-h.glb",
@@ -1557,22 +1557,22 @@
           "area": 0.0564
         },
         "cloth1": {
-          "rgb": "#2c1855",
-          "lum": 0.1457,
-          "area": 0.2469
+          "rgb": "#2d1855",
+          "lum": 0.1467,
+          "area": 0.251
         },
         "cloth2": {
-          "rgb": "#37243a",
-          "lum": 0.1736,
-          "area": 0.1153
+          "rgb": "#372539",
+          "lum": 0.1743,
+          "area": 0.1201
         },
         "cloth3": {
-          "rgb": "#d3905a",
-          "lum": 0.6194,
-          "area": 0.1338
+          "rgb": "#d18e59",
+          "lum": 0.6122,
+          "area": 0.1417
         }
       },
-      "zonesMask": "avatars/mask-magicien-h-7179e52f.png"
+      "zonesMask": "avatars/mask-magicien-h-1c1bd1f1.png"
     },
     "avatar-magicien-f": {
       "glb": "models-web/avatar-magicien-f.glb",
@@ -1602,21 +1602,21 @@
         },
         "cloth1": {
           "rgb": "#311541",
-          "lum": 0.1335,
-          "area": 0.366
+          "lum": 0.1344,
+          "area": 0.3727
         },
         "cloth2": {
-          "rgb": "#cf8e50",
-          "lum": 0.605,
-          "area": 0.0851
+          "rgb": "#cf8d50",
+          "lum": 0.6043,
+          "area": 0.0858
         },
         "cloth3": {
-          "rgb": "#361b33",
-          "lum": 0.1491,
-          "area": 0.0475
+          "rgb": "#381d34",
+          "lum": 0.1552,
+          "area": 0.0504
         }
       },
-      "zonesMask": "avatars/mask-magicien-f-a20465be.png"
+      "zonesMask": "avatars/mask-magicien-f-bed3e4b1.png"
     },
     "avatar-paladin-h": {
       "glb": "models-web/avatar-paladin-h.glb",
@@ -1645,22 +1645,22 @@
           "area": 0.1517
         },
         "cloth1": {
-          "rgb": "#a06b40",
+          "rgb": "#9f6b40",
           "lum": 0.4596,
-          "area": 0.2175
+          "area": 0.2165
         },
         "cloth2": {
-          "rgb": "#282f64",
-          "lum": 0.2007,
-          "area": 0.0965
+          "rgb": "#282f65",
+          "lum": 0.201,
+          "area": 0.0959
         },
         "cloth3": {
-          "rgb": "#4c3342",
-          "lum": 0.2292,
-          "area": 0.1391
+          "rgb": "#4f3343",
+          "lum": 0.2315,
+          "area": 0.1407
         }
       },
-      "zonesMask": "avatars/mask-paladin-h-28e9b026.png"
+      "zonesMask": "avatars/mask-paladin-h-185297d9.png"
     },
     "avatar-paladin-f": {
       "glb": "models-web/avatar-paladin-f.glb",
@@ -1689,22 +1689,22 @@
           "area": 0.2295
         },
         "cloth1": {
-          "rgb": "#c17f3c",
-          "lum": 0.5455,
-          "area": 0.1405
+          "rgb": "#c07f3c",
+          "lum": 0.5419,
+          "area": 0.1459
         },
         "cloth2": {
-          "rgb": "#7e7b7e",
-          "lum": 0.4858,
-          "area": 0.0729
+          "rgb": "#797679",
+          "lum": 0.4662,
+          "area": 0.0748
         },
         "cloth3": {
-          "rgb": "#33282a",
-          "lum": 0.1736,
-          "area": 0.0929
+          "rgb": "#362b2c",
+          "lum": 0.1809,
+          "area": 0.1012
         }
       },
-      "zonesMask": "avatars/mask-paladin-f-a15dfa1a.png"
+      "zonesMask": "avatars/mask-paladin-f-3dcd5759.png"
     }
   },
   "terrains": {
