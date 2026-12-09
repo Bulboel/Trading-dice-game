@@ -1705,6 +1705,58 @@
         }
       },
       "zonesMask": "avatars/mask-paladin-f-3dcd5759.png"
+    },
+    "eon": {
+      "glb": "models-web/eon.glb",
+      "nom": "Eon",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "walk": "characters/eon-handbag.glb",
+        "spell": "characters/eon-kick.glb",
+        "victory": "characters/eon-carpet.glb"
+      },
+      "variants": {
+        "walk": [
+          "characters/eon-handbag.glb",
+          "characters/eon-handbag.glb",
+          "characters/eon-carpet.glb",
+          "characters/eon-walk.glb",
+          "characters/eon-run.glb"
+        ],
+        "victory": [
+          "characters/eon-carpet.glb",
+          "characters/eon-carpet.glb",
+          "characters/eon-handbag.glb"
+        ]
+      }
+    },
+    "clent-kart": {
+      "glb": "models-web/clent-kart.glb",
+      "nom": "Clent Kart",
+      "boardYaw": 3.141592653589793,
+      "boardHeight": 2.05,
+      "animations": {
+        "appear": "characters/clent-kart-rope.glb",
+        "walk": "characters/clent-kart-walk.glb",
+        "spell": "characters/clent-kart-backflip.glb",
+        "victory": "characters/clent-kart-fist.glb"
+      },
+      "variants": {
+        "walk": [
+          "characters/clent-kart-walk.glb",
+          "characters/clent-kart-walk.glb",
+          "characters/clent-kart-run.glb"
+        ],
+        "spell": [
+          "characters/clent-kart-backflip.glb",
+          "characters/clent-kart-wallflip.glb"
+        ],
+        "victory": [
+          "characters/clent-kart-fist.glb",
+          "characters/clent-kart-breakdance.glb"
+        ]
+      }
     }
   },
   "terrains": {
