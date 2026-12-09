@@ -613,7 +613,7 @@ html.no-motion [data-roll-skin="crep2"] .roll-volume::before,html.no-motion [dat
 body.tutorial-mode #terrain-badge{display:none!important}
 #terrain-badge i,#terrain-badge em{font-style:normal}
 @media(max-width:700px){body:not(.portal-open) #app #top .match-tools{grid-column:1/4;justify-self:stretch;min-width:0;gap:6px!important;z-index:1}
- #terrain-badge{max-width:calc(50vw - 96px);padding:3px 9px 4px;border-radius:9px}
+ #terrain-badge{max-width:calc(50vw - 84px);padding:3px 7px 4px;border-radius:9px}
  #terrain-badge b{font-size:7.5px;letter-spacing:.11em}
  #terrain-badge span{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #terrain-badge .tb-extra{display:none}}
