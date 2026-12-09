@@ -2180,5 +2180,5 @@
  "La fumée de l’effet « Trait de feu raté » ne reste plus figée à l’écran : elle se dissipe et l’effet se termine proprement.": "The smoke from the “Missed fire bolt” effect no longer stays frozen on screen: it fades away and the effect ends cleanly.",
  "L’écran du PVP en ligne va droit au but : les textes d’introduction superflus sont retirés.": "The online PVP screen gets straight to the point: the unnecessary intro texts are gone.",
  "Plateau agrandi, écrans allégés": "Bigger board, lighter screens",
- "En partie, les infos du terrain s’affichent maintenant dans un petit cartouche en haut à droite du plateau : la ligne de texte sous le plateau disparaît et la zone de jeu s’agrandit.": "In a match, terrain info now appears in a small badge at the top right of the board: the line of text under the board is gone and the play area is bigger."
+ "En partie, les infos du terrain s’affichent maintenant dans un petit cartouche en haut, à côté du bouton des tours rapides : la ligne de texte sous le plateau disparaît et la zone de jeu s’agrandit.": "In a match, terrain info now appears in a small badge at the top, next to the fast turns button: the line of text under the board is gone and the play area is bigger."
 }
