@@ -268,16 +268,20 @@ function fireSprites(){if(FIRE_SPR)return FIRE_SPR;const mk=(n,stops)=>{const c=
   smokeV:mk(64,[[0,'rgba(95,60,130,.45)'],[.6,'rgba(80,50,120,.2)'],[1,'rgba(70,40,110,0)']])};return FIRE_SPR}
 function firemissFx(a,b,done){const {c,g}=canvasLayer(),S=fireSprites(),W=innerWidth,H=innerHeight,ox=a.left+a.width/2,oy=a.top+a.height/2,t0=performance.now();
  const iy=Math.max(H*.18,Math.min(H*.82,oy-H*.12+Math.random()*H*.1)),ix=W+4,R=Math.min(W,H)*.2+30;// point d'impact sur le bord droit
- const T_CH=260,T_FLY=560,T_GROW=900,T_HOLD=1100,T_FADE=1700,T_END=T_CH+T_FLY+T_GROW+T_HOLD+T_FADE;
+ const T_CH=220,T_FLY=430,TL=.5,T_GROW=900,T_HOLD=1100,T_FADE=1700,T_END=T_CH+T_FLY+T_GROW+T_HOLD+T_FADE;
  const N=72,noise=Array.from({length:N},(_,i)=>.78+.22*Math.sin(i*1.7+Math.random()*6)*Math.random()+.12*Math.random()),P=[];let hit=false,paid=false,last=t0;
+ const path=k=>{const q=1-Math.pow(1-k,2),cx1=ox+(ix-ox)*.45,cy1=Math.min(oy,iy)-70,u=1-q;return [u*u*ox+2*u*q*cx1+q*q*ix,u*u*oy+2*u*q*cy1+q*q*iy]};
  const blob=(r,now)=>{g.beginPath();for(let i=0;i<=N;i++){const k=i%N,an=Math.PI/2+k/N*Math.PI,w=noise[k]*(1+.03*Math.sin(now/180+k)),x=ix+Math.cos(an)*r*w,y=iy+Math.sin(an)*r*w*1.08;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
  const spr=(im,x,y,s,al)=>{g.globalAlpha=al;g.drawImage(im,x-s/2,y-s/2,s,s)};
  const frame=now=>{const e=now-t0,dt=Math.min(50,now-last)/16.7;last=now;g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';
   if(e<T_CH){const k=e/T_CH;g.globalCompositeOperation='lighter';spr(S.glow,ox,oy,40+60*k,.9);spr(S.flame,ox,oy,14+20*k,1)}
-  else if(e<T_CH+T_FLY){const k=(e-T_CH)/T_FLY,q=k*k*(3-2*k),cx1=ox+(ix-ox)*.35,cy1=Math.min(oy,iy)-140,u=1-q,x=u*u*ox+2*u*q*cx1+q*q*ix,y=u*u*oy+2*u*q*cy1+q*q*iy+Math.sin(k*18)*6*(1-k);
-   for(let i=0;i<3;i++)P.push({k:'f',x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*8,vx:(Math.random()-.5)*.8,vy:-.3-Math.random()*.6,l:1,d:.05,s:10+Math.random()*12});
-   g.globalCompositeOperation='lighter';spr(S.glow,x,y,90,.85);spr(S.flame,x,y,30,1);spr(S.flame,x,y,16,1)}
-  else{if(!hit){hit=true;for(let i=0;i<46;i++){const an=Math.PI/2+Math.random()*Math.PI,v=2+Math.random()*6;P.push({k:'e',x:ix,y:iy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1,l:1,d:.018+Math.random()*.02,s:2+Math.random()*2.5})}}
+  // v524 — un vrai trait de feu : longue traînée effilée (lueur, flamme, cœur blanc) qui file vers le bord droit
+  if(e>=T_CH&&e<T_CH+T_FLY*(1+TL)){const kh=Math.min(1,(e-T_CH)/T_FLY),kt=Math.max(0,kh-TL+Math.max(0,(e-T_CH)/T_FLY-1)),M=30,pts=[];
+   for(let i=0;i<=M;i++){const k=kh-(kh-kt)*i/M,[x,y]=path(k),f=1-i/M,j=(Math.random()-.5)*2.2*f;pts.push([x+j,y+j,f])}
+   g.globalCompositeOperation='lighter';g.lineCap='round';
+   for(const [w,col,al] of [[26,'255,70,0',.22],[13,'255,130,20',.6],[6,'255,210,90',.9],[2.4,'255,250,225',1]]){for(let i=0;i<M;i++){const [x1,y1,f]=pts[i],[x2,y2]=pts[i+1];g.globalAlpha=al*Math.min(1,f*1.4);g.strokeStyle='rgb('+col+')';g.lineWidth=Math.max(.5,w*(.25+.75*f)*(.85+.3*Math.random()));g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}}
+   if(kh<1){const [hx,hy]=pts[0];spr(S.glow,hx,hy,80,.8);spr(S.flame,hx,hy,22,1);for(let i=0;i<2;i++){const [px,py]=pts[Math.floor(Math.random()*M*.7)];P.push({k:'f',x:px,y:py,vx:(Math.random()-.5)*.6,vy:-.4-Math.random()*.7,l:.8,d:.05,s:7+Math.random()*9})}}}
+  if(e>=T_CH+T_FLY){if(!hit){hit=true;for(let i=0;i<46;i++){const an=Math.PI/2+Math.random()*Math.PI,v=2+Math.random()*6;P.push({k:'e',x:ix,y:iy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1,l:1,d:.018+Math.random()*.02,s:2+Math.random()*2.5})}}
    const eb=e-T_CH-T_FLY,grow=Math.min(1,eb/T_GROW),r=R*(1-Math.pow(1-grow,3)),fade=Math.max(0,Math.min(1,(eb-T_GROW-T_HOLD)/T_FADE)),live=1-fade,cool=Math.min(1,fade*1.4);
    if(!paid&&eb>T_GROW*.6){paid=true;done()}
    // roussi autour, trou de charbon, bord incandescent
