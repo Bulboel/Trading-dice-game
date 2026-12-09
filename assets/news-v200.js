@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v527',title:'Cartouche du terrain, en entier',items:['Le cartouche du terrain en haut de l’écran se lit maintenant en entier sur téléphone : le texte rétrécit juste ce qu’il faut pour tenir.','Il va aussi à l’essentiel : « Neutre », « Feu », « Terre · Vent »… au lieu de « Terrain neutre » ou « Feu +1 ».']},
  {id:'v526',title:'Plateau agrandi, écrans allégés',items:['En partie, les infos du terrain s’affichent maintenant dans un petit cartouche en haut, à côté du bouton des tours rapides : la ligne de texte sous le plateau disparaît et la zone de jeu s’agrandit.','L’écran du PVP en ligne va droit au but : les textes d’introduction superflus sont retirés.']},
  {id:'v525',title:'Correctif : fumée du Trait de feu',items:['La fumée de l’effet « Trait de feu raté » ne reste plus figée à l’écran : elle se dissipe et l’effet se termine proprement.']},
  {id:'v524',title:'Dés de feu et d’étoiles, en plus raffiné',items:['Les dés à lancer « Boule de feu » sont refaits : faces de braise lisses, fines fissures qui rougeoient doucement, points en braises lumineuses et vraies flammes au-dessus du dé.','Les dés Crépitants sont plus élégants : plus d’éclairs, mais un halo de nébuleuse et de poussière d’étoiles qui tourne lentement autour du dé.','L’effet « Trait de feu raté » devient un vrai rayon de feu : un faisceau enflammé jaillit du dé jusqu’au bord de l’écran. Il a aussi sa miniature dans les Options.']},
