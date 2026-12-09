@@ -598,3 +598,7 @@ html.no-motion [data-roll-skin="crep2"] .roll-volume::before,html.no-motion [dat
 .challenge-places button{padding:4px 10px;border:1px solid #839dc744;border-radius:999px;background:#0a1426aa;color:#b9c9e1;font:500 12px system-ui,sans-serif;cursor:pointer}
 .challenge-places button[aria-pressed="true"]{background:#2a3d5c;border-color:#9fb3cf;color:#fff}
 @media(max-width:600px){.challenge-tabs{flex-wrap:nowrap}.challenge-places{flex-wrap:nowrap;overflow-x:auto;padding-bottom:3px}.challenge-places button{flex:0 0 auto}}
+/* v524 — miniature « Trait de feu raté » : un rayon de feu en biais */
+.bonusfx-firemiss{position:relative;overflow:hidden}
+.bonusfx-firemiss::before{content:"";position:absolute;left:50%;top:50%;width:34px;height:4px;margin:-2px 0 0 -17px;border-radius:3px;background:linear-gradient(90deg,#ff5a0000,#ff5a00 25%,#ffc04a 62%,#fffbe8);box-shadow:0 0 4px 1px #ff7a1a,0 0 9px 2px #ff4a0088;transform:rotate(-28deg)}
+.bonusfx-firemiss::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-14px 0 0 7px;border-radius:50%;background:radial-gradient(circle,#fff6d0,#ff8a1a 50%,#ff4a0000 72%)}
