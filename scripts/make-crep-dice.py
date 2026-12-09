@@ -1,10 +1,10 @@
-"""v523 — Dés de jet Crépitants (classique « voie lactée » et émeraude) : textures générées, légères et en boucle.
+"""v523, revu en v524 (plus de raffinement, plus d'éclairs) — Dés de jet Crépitants (classique « voie lactée » et émeraude) : textures générées, légères et en boucle.
 Sorties dans assets/roll/ (X = crep ou crep2) :
   X.webp        face : nébuleuse sombre et poussière d'étoiles, plus sombre au centre pour garder les points lisibles
   X-stars.webp  étoiles et filaments de nébuleuse (fond noir, mélangés en « screen »), deux fois plus haut que large
                 et raccordé en hauteur : il glisse lentement sans couture
-  X-aura.webp   aura crépitante autour du dé (halo tournant, arcs électriques, étincelles en orbite),
-                12 images côte à côte (jouées en boucle)
+  X-aura.webp   halo de nébuleuse rond autour du dé, volutes en spirale et poussière d'étoiles (une seule image :
+                le CSS la fait tourner lentement, sans à-coups)
 Usage : python3 scripts/make-crep-dice.py"""
 import math
 from pathlib import Path
@@ -86,71 +86,32 @@ for name, (neb, star_c, core_c, glow_c, spark_c, halo_c) in SKINS.items():
     st = stars(H, W, 55, seed + 90, big=.15)[..., None]
     save(np.clip(wisp * .8 + np.array(star_c) * st * 1.1, 0, 255), f'{name}-stars.webp')
 
-    # 3) aura crépitante : 12 images de 128 × 128, le dé au centre (42 % de la largeur)
-    F, N, SS = 128, 12, 4  # SS : sur-échantillonnage pour les arcs
-    half = F * .21; c = F / 2
-    yy, xx = np.mgrid[0:F, 0:F].astype(float)
-    dx = np.maximum(abs(xx - c) - half, 0); dy = np.maximum(abs(yy - c) - half, 0)
-    out_d = np.hypot(dx, dy) / F  # distance au dé (0 dedans)
+    # 3) halo de nébuleuse : une image de 192 × 192 (calculée en 384), le dé au centre (42 % de la largeur)
+    F, K = 192, 2; G = F * K
+    yy, xx = np.mgrid[0:G, 0:G].astype(float); c = G / 2; half = G * .21
+    r = np.hypot(xx - c, yy - c) / (2 * half)              # rayon en largeurs de dé
     ang = (np.arctan2(yy - c, xx - c) / (2 * np.pi)) % 1
-    A, R = 256, 64
-    swirl = fbm(R, A, 2, 4, seed + 120, ratio=1)  # bruit périodique en angle
-    rr = np.clip(out_d / .5 * R, 0, R - 1).astype(int)
-    rng = np.random.default_rng(seed + 200)
-    orbit = [(rng.random(), .3 + rng.random() * .14, .6 + rng.random() * .8, rng.choice([1, 2])) for _ in range(9)]
-    frames = []
-    for k in range(N):
-        t = k / N
-        # halo : deux couches de bruit qui tournent en sens opposés (spirale), en boucle parfaite sur 12 images
-        a1 = ((ang + t / 3 + rr / R * .35) % 1 * A).astype(int) % A; a2 = ((ang - t / 3 - rr / R * .25) % 1 * A).astype(int) % A
-        sw = swirl[rr, a1] * .6 + swirl[rr, (a2 + A // 2) % A] * .4
-        rd = .4 * out_d + .6 * np.maximum(np.hypot(xx - c, yy - c) - half * 1.15, 0) / F  # halo plus rond que le dé
-        halo = np.clip(1 - rd / (.16 + .3 * sw), 0, 1) ** 1.3 * (out_d > 0)
-        halo *= .45 + .55 * np.clip((sw - .3) * 2.6, 0, 1)
-        halo_a = np.clip(halo * 1.05, 0, .92)
-        # arcs électriques : tracés en sur-échantillonnage puis flous (lueur) + net (cœur)
-        im = Image.new('L', (F * SS, F * SS)); dr = ImageDraw.Draw(im)
-        core = Image.new('L', (F * SS, F * SS)); dc = ImageDraw.Draw(core)
-        r = np.random.default_rng(seed * 31 + k)
-        for _ in range(int(r.integers(2, 5))):
-            side = r.integers(4); u = r.uniform(-1, 1) * half
-            px, py = [(c + u, c - half), (c + half, c + u), (c + u, c + half), (c - half, c + u)][side]
-            dirx, diry = [(0, -1), (1, 0), (0, 1), (-1, 0)][side]
-            pts = [(px, py)]; th = math.atan2(diry, dirx)
-            for _ in range(int(r.integers(5, 11))):
-                th += r.normal(0, .7); L = r.uniform(2.5, 6)
-                px += math.cos(th) * L; py += math.sin(th) * L
-                th = th * .7 + math.atan2(diry, dirx) * .3
-                pts.append((px, py))
-                if r.random() < .22:  # petite branche
-                    bx, by, bt = px, py, th + r.choice([-1, 1]) * r.uniform(.6, 1.2); bp = [(bx, by)]
-                    for _ in range(3):
-                        bt += r.normal(0, .5); bx += math.cos(bt) * 3.5; by += math.sin(bt) * 3.5; bp.append((bx, by))
-                    dr.line([(x * SS, y * SS) for x, y in bp], fill=160, width=3 * SS)
-                    dc.line([(x * SS, y * SS) for x, y in bp], fill=200, width=int(SS * .9))
-            P = [(x * SS, y * SS) for x, y in pts]
-            dr.line(P, fill=255, width=5 * SS, joint='curve'); dc.line(P, fill=255, width=int(SS * 1.3), joint='curve')
-        glow = np.asarray(im.filter(ImageFilter.GaussianBlur(3 * SS)).resize((F, F), Image.LANCZOS), float) / 255
-        arc = np.asarray(core.filter(ImageFilter.GaussianBlur(SS * .5)).resize((F, F), Image.LANCZOS), float) / 255
-        glow = np.clip(glow * 2.2, 0, 1); arc = np.clip(arc * 1.6, 0, 1)
-        # étincelles en orbite (positions en boucle sur 12 images)
-        sp = np.zeros((F, F))
-        for ph, rad, spd, dirn in orbit:
-            a = 2 * math.pi * (ph + dirn * t * round(spd + .5)) * (1 if dirn == 1 else -1)
-            sx, sy = c + math.cos(a) * rad * F, c + math.sin(a) * rad * F * .82
-            tw = .55 + .45 * math.sin(2 * math.pi * (t * 2 + ph))
-            d2 = (xx - sx) ** 2 + (yy - sy) ** 2
-            sp = np.maximum(sp, tw * (np.exp(-d2 / 1.2) + .35 * np.exp(-d2 / 10)))
-            sp = np.maximum(sp, tw * .7 * (np.exp(-np.abs(xx - sx) / .6) * np.exp(-np.abs(yy - sy) / 3.2) + np.exp(-np.abs(yy - sy) / .6) * np.exp(-np.abs(xx - sx) / 3.2)))
-        sp = np.clip(sp, 0, 1)
-        inside = out_d <= 0  # rien sur la face avant du dé : le cube la recouvre
-        glow[inside] *= .0; arc[inside] *= 0
-        layers = [(np.array(halo_c), halo_a), (np.array(glow_c), glow * .85), (np.array(spark_c), sp), (np.array(core_c), arc)]
-        rgb = np.zeros((F, F, 3)); al = np.zeros((F, F))
-        for col, a in layers:  # composition « par-dessus »
-            rgb = rgb * (1 - a[..., None]) + col * a[..., None]; al = al + a * (1 - al)
-        rgb = rgb / np.maximum(al, 1e-3)[..., None] * np.minimum(al * 0 + 1, 1)[..., None]
-        # fondu aux bords de l'image
-        fade = np.clip(np.minimum.reduce([xx, yy, F - 1 - xx, F - 1 - yy]) / (F * .12), 0, 1)
-        frames.append((rgb, np.clip(al * fade, 0, 1)))
-    save(np.concatenate([f[0] for f in frames], axis=1), f'{name}-aura.webp', np.concatenate([f[1] for f in frames], axis=1), q=80)
+    A, RR = 512, 128
+    pol = fbm(RR, A, 3, 4, seed + 120, ratio=1 / 3)         # bruit périodique en angle
+    rr = np.clip(r / 1.2 * RR, 0, RR - 1).astype(int)
+    aa = ((ang + r * .35) % 1 * A).astype(int) % A          # volutes en spirale
+    w = pol[rr, aa]
+    ring = np.exp(-((r - .8) / .24) ** 2)                   # anneau doux autour du dé
+    neb_a = np.clip(ring * (.25 + 1.1 * np.clip(w - .35, 0, 1)), 0, 1) * .8
+    wisp = 1 - abs(pol[rr, (aa * 2) % A] * 2 - 1)
+    neb_a = np.clip(neb_a + ring * wisp ** 8 * .6, 0, 1)
+    col = ramp(.58 + w * .42, neb)
+    r2 = np.random.default_rng(seed + 300); dust = np.zeros((G, G))
+    for _ in range(70):                                     # poussière d'étoiles sur l'anneau
+        a = r2.random() * 2 * math.pi; rad = (.62 + abs(r2.normal(0, .2))) * 2 * half
+        sx, sy = c + math.cos(a) * rad, c + math.sin(a) * rad; s = (.7 + r2.random() * 1.1) * K; bri = .4 + r2.random() * .6
+        dust = np.maximum(dust, bri * np.exp(-((xx - sx) ** 2 + (yy - sy) ** 2) / (s * s)))
+    for _ in range(5):                                      # quelques étoiles en croix, discrètes
+        a = r2.random() * 2 * math.pi; rad = (.72 + r2.random() * .3) * 2 * half
+        sx, sy = c + math.cos(a) * rad, c + math.sin(a) * rad
+        dust = np.maximum(dust, .9 * (np.exp(-np.abs(xx - sx) / (.5 * K)) * np.exp(-np.abs(yy - sy) / (5 * K)) + np.exp(-np.abs(yy - sy) / (.5 * K)) * np.exp(-np.abs(xx - sx) / (5 * K))))
+    dust = np.clip(dust, 0, 1)
+    rgb = col * (1 - dust[..., None]) + np.array(spark_c) * dust[..., None]
+    al = np.clip(neb_a + dust * (1 - neb_a), 0, 1) * np.clip((1.18 - r) / .2, 0, 1)
+    im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), al * 255]).astype(np.uint8), 'RGBA').resize((F, F), Image.LANCZOS)
+    im.save(OUT / f'{name}-aura.webp', quality=82, method=6); print(f'{name}-aura.webp', (OUT / f'{name}-aura.webp').stat().st_size, 'octets')

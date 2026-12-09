@@ -1,19 +1,18 @@
-"""v522 — Dé de jet « Boule de feu » : textures générées (bruit procédural), légères et en boucle parfaite.
+"""v524 — Dé de jet « Boule de feu » (refait) : textures pensées pour la taille réelle du dé en partie (≈ 42 px).
 Sorties dans assets/roll/ :
-  fireball.webp        face : charbon incandescent, braises sombres (fond fixe)
-  fireball-veins.webp  filaments de feu (fond noir, mélangés en « screen »), deux fois plus haut que large et
-                       raccordé en hauteur : il glisse vers le haut sans couture
-  fireball-aura.webp   couronne de flammes et volutes de fumée autour du dé, 8 images côte à côte (jouées en boucle)
+  fireball.webp        face : braise sombre et lisse, fines fissures seulement près des bords (le centre reste net pour les points)
+  fireball-veins.webp  les mêmes fissures, seules, sur fond noir (mélangées en « screen ») : elles « respirent » en opacité
+  fireball-aura.webp   flammes fines au-dessus du dé + halo + braises qui montent, 16 images de 128 × 128 côte à côte
+                       (calculées en ×2 puis réduites : bords lisses)
 Usage : python3 scripts/make-fireball-dice.py"""
+import math
 from pathlib import Path
 import numpy as np
 from PIL import Image
 OUT = Path(__file__).resolve().parents[1] / 'assets' / 'roll'
-rng = np.random.default_rng(522)
 
 
 def tile_noise(h, w, cells_y, cells_x, seed):
-    """Bruit lissé raccordé dans les deux sens (grille périodique, interpolation cosinus)."""
     r = np.random.default_rng(seed).random((cells_y, cells_x))
     y = np.arange(h) / h * cells_y; x = np.arange(w) / w * cells_x
     y0 = np.floor(y).astype(int); x0 = np.floor(x).astype(int); fy = (1 - np.cos((y - y0) * np.pi)) / 2; fx = (1 - np.cos((x - x0) * np.pi)) / 2
@@ -23,17 +22,14 @@ def tile_noise(h, w, cells_y, cells_x, seed):
     return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
 
 
-def fbm(h, w, base, octaves, seed, ratio=1):
+def fbm(h, w, cy, cx, octaves, seed):
     out = np.zeros((h, w)); amp = 1; tot = 0
     for o in range(octaves):
-        cy, cx = base * 2 ** o * ratio, base * 2 ** o
-        out += tile_noise(h, w, int(cy), int(cx), seed + o) * amp; tot += amp; amp *= .5
+        out += tile_noise(h, w, cy * 2 ** o, cx * 2 ** o, seed + o) * amp; tot += amp; amp *= .5
     return out / tot
 
 
-def fire_ramp(v):
-    """0 → noir, rouge sombre, orange, jaune, blanc."""
-    stops = [(0, (0, 0, 0)), (.25, (70, 6, 0)), (.5, (200, 40, 0)), (.72, (255, 130, 10)), (.88, (255, 215, 80)), (1, (255, 252, 230))]
+def ramp(v, stops):
     v = np.clip(v, 0, 1); out = np.zeros(v.shape + (3,))
     for (a, ca), (b, cb) in zip(stops, stops[1:]):
         m = (v >= a) & (v <= b); t = ((v - a) / (b - a))[m][:, None]
@@ -41,62 +37,69 @@ def fire_ramp(v):
     return out
 
 
-def save(arr, name, alpha=None, q=82):
-    a = np.clip(arr, 0, 255).astype(np.uint8)
-    im = Image.fromarray(a, 'RGB') if alpha is None else Image.fromarray(np.dstack([a, np.clip(alpha * 255, 0, 255).astype(np.uint8)]), 'RGBA')
-    im.save(OUT / name, quality=q, method=6); print(name, (OUT / name).stat().st_size, 'octets')
+FIRE = [(0, (90, 8, 0)), (.3, (190, 40, 0)), (.55, (255, 110, 10)), (.78, (255, 190, 60)), (1, (255, 246, 210))]
 
 
-# 1) face : charbon et braises, plus sombre au centre pour garder les points lisibles
-S = 160
-n = fbm(S, S, 4, 5, 1); m = fbm(S, S, 8, 3, 9)
+def save(arr, name):
+    Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGB').save(OUT / name, quality=84, method=6); print(name, (OUT / name).stat().st_size, 'octets')
+
+
+# 1) face + fissures
+S = 128
 yy, xx = np.mgrid[0:S, 0:S] / S
-edge = np.maximum(abs(xx - .5), abs(yy - .5)) * 2  # 0 au centre, 1 au bord
-heat = (n * .75 + m * .25) ** 1.6 * (.35 + .65 * edge ** 1.5)
-face = fire_ramp(heat * 1.05) * .9 + np.array([22, 6, 3])
-save(face, 'fireball.webp')
+edge = np.maximum(abs(xx - .5), abs(yy - .5)) * 2
+soft = fbm(S, S, 2, 2, 3, 1)
+base = ramp(.18 + soft * .22 + edge ** 3 * .25, [(0, (20, 4, 2)), (.3, (52, 10, 3)), (.55, (110, 26, 4)), (1, (200, 70, 10))])
+ridge = 1 - abs(fbm(S, S, 5, 5, 3, 11) * 2 - 1)
+cracks = np.clip((ridge ** 18) * 1.4, 0, 1) * np.clip((edge - .45) / .4, 0, 1) ** 1.5
+save(base * (1 - cracks[..., None] * .8) + ramp(.55 + cracks * .4, FIRE) * cracks[..., None] * .8, 'fireball.webp')
+save(ramp(.5 + cracks * .5, FIRE) * np.clip(cracks * 1.3, 0, 1)[..., None], 'fireball-veins.webp')
 
-# 2) filaments de feu (bruit « en arête » : lignes fines brillantes), raccordés en hauteur
-W, H = 128, 256
-r1 = 1 - abs(fbm(H, W, 3, 4, 21, ratio=2) * 2 - 1); r2 = 1 - abs(fbm(H, W, 5, 3, 37, ratio=2) * 2 - 1)
-veins = np.clip((r1 ** 9) * 1.25 + (r2 ** 14) * .7, 0, 1)
-save(fire_ramp(veins * .95 + veins ** 3 * .3), 'fireball-veins.webp')
-
-# 3) couronne de flammes + fumée : 8 images de 96 × 128 ; le dé occupe le carré central bas (40 % de la largeur)
-FW, FH, N = 96, 128, 8
-yy, xx = np.mgrid[0:FH, 0:FW].astype(float)
-cx, cy, half = FW / 2, FH * .64, FW * .21
-dx = np.maximum(abs(xx - cx) - half, 0); dyt = np.maximum(cy - half - yy, 0); dyb = np.maximum(yy - (cy + half), 0)
-out_d = np.hypot(dx, np.maximum(dyt, dyb)) / FW  # distance au carré du dé (0 dedans)
-above = np.clip((cy + half - yy) / FH * 1.6, 0, 1)  # les flammes montent
-period = 4 * FH
-big = fbm(period, FW, 5, 4, 51, ratio=3); fine = fbm(period, FW, 6, 3, 77, ratio=4); smoke_n = fbm(period, FW, 2, 4, 91, ratio=4)
+# 2) flammes : 16 images de 128 × 128, calculées en 256 × 256
+N, F, K = 16, 128, 2
+G = F * K
+yy, xx = np.mgrid[0:G, 0:G].astype(float)
+half = G * .21; cx = G / 2; cy = G - 14 * K - half; top = cy - half
+u = (xx - cx) / half                      # -1..1 sur la largeur du dé
+v = (top - yy) / (2 * half)               # hauteur au-dessus du dé, en largeurs de dé (0 = arête du haut)
+P = 2 * G                                 # période verticale du bruit (boucle parfaite)
+n_big = fbm(P, G, 4, 12, 3, 31)            # langues de feu
+n_sway = fbm(P, G, 2, 2, 2, 47)
+n_fine = fbm(P, G, 6, 10, 2, 59)
+rng = np.random.default_rng(524)
+embers = [(rng.uniform(-1.1, 1.1), rng.random(), rng.uniform(.8, 1.6)) for _ in range(9)]
+dxo = np.maximum(np.abs(xx - cx) - half, 0); dyo = np.maximum(np.abs(yy - cy) - half, 0)
+dist = np.hypot(dxo, dyo) / (2 * half)
+inside = (np.abs(u) <= 1) & (v < 0)       # le cube recouvre ce carré
 frames = []
-top = cy - half
 for k in range(N):
-    off = int(round(k / N * period)); rows = (np.arange(FH) + off) % period
-    b = big[rows]; f = fine[rows]; sm = smoke_n[(np.arange(FH) + off // 2) % period]
-    # langues de feu : le bruit défile vers le haut, déformé de côté (domaine tordu) pour des flammes qui lèchent
-    warp = (f - .5) * 16 * np.clip((top + 8 - yy) / FH * 2, 0, 1)
-    ddx = np.maximum(abs(xx + warp - cx) - half * .95, 0) / (FW * .22)
-    h = np.clip((top + 4 - yy) / (top + 4), 0, 1)  # 0 au sommet du dé, 1 en haut de l’image
-    col_n = b ** 1.2 * 1.25 + f * .45
-    raw = (col_n - h * 1.55 + .1 - ddx ** 1.6 * 1.3) * 2.4
-    tongue_top = np.clip(raw, 0, 1) * np.clip((cy + half - yy) / half, 0, 1)
-    heat = np.clip(raw * .55, 0, 1) * (1 - h * .55)  # plus chaud à la base, pointes rouges
-    low = np.clip((yy - (cy - half * .2)) / (half * 1.2), 0, 1)  # moins de flammes vers le bas du dé
-    side = np.clip(1 - out_d / (.06 + .08 * b), 0, 1) ** 1.4 * (out_d > 0) * (1 - np.clip(dyb / FW * 10, 0, 1)) * (1 - .75 * low)
-    tongues = np.clip(np.maximum(tongue_top, side * (.55 + .6 * f)), 0, 1)
-    heat = np.maximum(heat, side * .3)
-    tongues *= (out_d > 0) | (yy < top)  # rien sur la face avant du dé (le cube la recouvre)
-    col = fire_ramp(.3 + heat * .75)
-    a = (np.clip(tongues * 1.2, 0, 1) ** 1.1) * np.clip(yy / (FH * .12), 0, 1)
-    # fumée : volutes grises et violettes au-dessus des flammes
-    zone = np.clip((top - yy) / (top * .9), 0, 1) ** .7 * np.clip(1 - abs(xx + warp * 1.5 - cx) / (FW * .46), 0, 1)
-    edge_fade = np.clip(yy / (FH * .3), 0, 1) * np.clip(np.minimum(xx, FW - 1 - xx) / (FW * .18), 0, 1)  # fondu vers les bords de l’image
-    sa = np.clip((sm - .38) * 2.4, 0, 1) * zone * .7 * (1 - a) * edge_fade ** 1.5
-    smoke_col = np.where((xx + warp > cx)[..., None], np.array([130, 85, 170]), np.array([165, 162, 172]))
-    rgb = (col * a[..., None] + smoke_col * sa[..., None]) / np.maximum(a + sa, 1e-3)[..., None]
-    frames.append((rgb, np.clip(a + sa, 0, 1)))
-sheet = np.concatenate([f[0] for f in frames], axis=1); alpha = np.concatenate([f[1] for f in frames], axis=1)
-save(sheet, 'fireball-aura.webp', alpha, q=80)
+    t = k / N
+    off = int(round(t * P)); rows = (np.arange(G) + off) % P; rows2 = (np.arange(G) + off // 2) % P
+    b = n_big[rows]; sw = n_sway[rows2]; fi = n_fine[rows]
+    hv = np.clip(v, 0, None)
+    uu = u + (sw - .5) * 1.1 * hv + (fi - .5) * .25 * hv   # ondulation qui grandit avec la hauteur
+    Hmax = .4 + 1.5 * (b - .3).clip(0)
+    width = np.clip(1.08 - np.abs(uu) ** 2 * .9, 0, 1)
+    inten = np.clip(1 - hv / (Hmax * width + 1e-3), 0, 1) * (np.abs(uu) < 1.12)
+    inten *= np.clip((v + .04) / .08, 0, 1)
+    inten = inten ** .9
+    du = np.abs(u) - 1                                      # léchage sur les côtés (moitié haute)
+    side = np.clip(1 - du / (.1 + .14 * b), 0, 1) * (du > 0) * np.clip((v + .5) / .5, 0, 1) * (v < .02) * .8
+    inten = np.maximum(inten, side * (.5 + .5 * fi))
+    inten[inside] = 0
+    col = ramp(inten * .95 + .05, FIRE)
+    al = np.clip(inten * 1.8, 0, 1)
+    halo = np.exp(-dist / .14) * (dist > 0) * (.32 + .06 * math.sin(2 * math.pi * t * 2))
+    emb = np.zeros((G, G))
+    for ex, ph, sz in embers:
+        p = (ph + t) % 1
+        ey = top - p * 2.9 * half; exx = cx + (ex + .18 * math.sin(2 * math.pi * (p * 1.5 + ph))) * half
+        emb = np.maximum(emb, np.exp(-((xx - exx) ** 2 + (yy - ey) ** 2) / (sz * K) ** 2) * (1 - p) ** .7 * min(1, p * 8))
+    rgb = np.array([255, 90, 10.]) * np.ones((G, G, 3)); A = halo
+    rgb = rgb * (1 - al[..., None]) + col * al[..., None]; A = al + A * (1 - al)
+    rgb = rgb * (1 - emb[..., None]) + np.array([255, 214, 120.]) * emb[..., None]; A = emb + A * (1 - emb)
+    A[inside] = 0
+    A *= np.clip(yy / (G * .1), 0, 1)
+    im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), np.clip(A * 255, 0, 255)]).astype(np.uint8), 'RGBA').resize((F, F), Image.LANCZOS)
+    frames.append(np.asarray(im))
+Image.fromarray(np.concatenate(frames, axis=1), 'RGBA').save(OUT / 'fireball-aura.webp', quality=82, method=6); print('fireball-aura.webp', (OUT / 'fireball-aura.webp').stat().st_size, 'octets')

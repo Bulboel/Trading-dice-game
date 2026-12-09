@@ -19,7 +19,7 @@ const STYLES=[
  {id:'carrots',challenge:'fxcarrots',name:'Carotte de Jordan',desc:'Une carotte jaillit du dé et file au galop jusqu’à votre compteur, en trois bonds, comme Jordan dans les prés.',hintText:'Défi « Au galop ! » : gagnez quinze matchs dans le Bois tendre'},
  {id:'balaifx',challenge:'fxbalai',name:'Messire Balai',desc:'Messire Balai surgit du dé, rebondit sur place puis bondit jusqu’à votre compteur en semant ses brins dorés.',hintText:'Défi « Messire Balai rebondit » : battez trente monstres avec Messire Balai'},
  {id:'notes',challenge:'fxnotes',name:'Notes de la harpe',desc:'La harpe de Bulbalina joue : des notes dorées s’envolent du dé, ondulent, puis filent en mélodie vers votre compteur.',hintText:'Défi « La harpe enchantée » : gagnez quinze matchs dans les Vents de Hacko'},
- {id:'firemiss',challenge:'fxfiremiss',name:'Trait de feu raté',desc:'Un trait de feu part du dé… complètement à côté : il file vers le bord droit de l’écran, le brûle comme une feuille de papier, puis la brûlure s’éteint peu à peu.',hintText:'Défi « Eberien vise à côté » : vainquez vingt-cinq ennemis avec Eberien'},/* v522 */
+ {id:'firemiss',challenge:'fxfiremiss',name:'Trait de feu raté',desc:'Un rayon de feu jaillit du dé… complètement à côté : il frappe le bord droit de l’écran, le brûle comme une feuille de papier, puis la brûlure s’éteint peu à peu.',hintText:'Défi « Eberien vise à côté » : vainquez vingt-cinq ennemis avec Eberien'},/* v522 */
  {id:'cheese',challenge:'fxcheese',name:'Comté de Bolduc',desc:'Une grosse meule de comté dévale jusqu’au dé, rebondit deux fois avec fracas, puis file vers votre compteur.',hintText:'Défi « Et de se restaurer ! » : gagnez quinze matchs à la taverne du Griffon Doré'}];
 // v219 — Les effets « Éclair » et « Feuille » se débloquent avec le niveau de joueur.
 /* v426 — la Goutte d'eau se gagne avec le défi « Les gouttes du lac rose » (trois victoires au lac rose) */
@@ -267,17 +267,23 @@ function fireSprites(){if(FIRE_SPR)return FIRE_SPR;const mk=(n,stops)=>{const c=
   smoke:mk(64,[[0,'rgba(70,64,76,.55)'],[.6,'rgba(60,55,70,.25)'],[1,'rgba(50,45,60,0)']]),
   smokeV:mk(64,[[0,'rgba(95,60,130,.45)'],[.6,'rgba(80,50,120,.2)'],[1,'rgba(70,40,110,0)']])};return FIRE_SPR}
 function firemissFx(a,b,done){const {c,g}=canvasLayer(),S=fireSprites(),W=innerWidth,H=innerHeight,ox=a.left+a.width/2,oy=a.top+a.height/2,t0=performance.now();
- const iy=Math.max(H*.18,Math.min(H*.82,oy-H*.12+Math.random()*H*.1)),ix=W+4,R=Math.min(W,H)*.2+30;// point d'impact sur le bord droit
- const T_CH=260,T_FLY=560,T_GROW=900,T_HOLD=1100,T_FADE=1700,T_END=T_CH+T_FLY+T_GROW+T_HOLD+T_FADE;
+ const iy=Math.max(H*.15,Math.min(H*.8,oy-H*.18-Math.random()*H*.08)),ix=W+4,R=Math.min(W,H)*.2+30;// point d'impact sur le bord droit
+ const T_CH=240,T_FLY=150,T_BEAM=420,T_OFF=320,T_GROW=900,T_HOLD=1100,T_FADE=1700,T_END=T_CH+T_FLY+T_GROW+T_HOLD+T_FADE;
  const N=72,noise=Array.from({length:N},(_,i)=>.78+.22*Math.sin(i*1.7+Math.random()*6)*Math.random()+.12*Math.random()),P=[];let hit=false,paid=false,last=t0;
+ const path=k=>{const q=1-Math.pow(1-k,2),cx1=ox+(ix-ox)*.45,cy1=Math.min(oy,iy)-70,u=1-q;return [u*u*ox+2*u*q*cx1+q*q*ix,u*u*oy+2*u*q*cy1+q*q*iy]};
  const blob=(r,now)=>{g.beginPath();for(let i=0;i<=N;i++){const k=i%N,an=Math.PI/2+k/N*Math.PI,w=noise[k]*(1+.03*Math.sin(now/180+k)),x=ix+Math.cos(an)*r*w,y=iy+Math.sin(an)*r*w*1.08;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
  const spr=(im,x,y,s,al)=>{g.globalAlpha=al;g.drawImage(im,x-s/2,y-s/2,s,s)};
  const frame=now=>{const e=now-t0,dt=Math.min(50,now-last)/16.7;last=now;g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';
   if(e<T_CH){const k=e/T_CH;g.globalCompositeOperation='lighter';spr(S.glow,ox,oy,40+60*k,.9);spr(S.flame,ox,oy,14+20*k,1)}
-  else if(e<T_CH+T_FLY){const k=(e-T_CH)/T_FLY,q=k*k*(3-2*k),cx1=ox+(ix-ox)*.35,cy1=Math.min(oy,iy)-140,u=1-q,x=u*u*ox+2*u*q*cx1+q*q*ix,y=u*u*oy+2*u*q*cy1+q*q*iy+Math.sin(k*18)*6*(1-k);
-   for(let i=0;i<3;i++)P.push({k:'f',x:x+(Math.random()-.5)*8,y:y+(Math.random()-.5)*8,vx:(Math.random()-.5)*.8,vy:-.3-Math.random()*.6,l:1,d:.05,s:10+Math.random()*12});
-   g.globalCompositeOperation='lighter';spr(S.glow,x,y,90,.85);spr(S.flame,x,y,30,1);spr(S.flame,x,y,16,1)}
-  else{if(!hit){hit=true;for(let i=0;i<46;i++){const an=Math.PI/2+Math.random()*Math.PI,v=2+Math.random()*6;P.push({k:'e',x:ix,y:iy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1,l:1,d:.018+Math.random()*.02,s:2+Math.random()*2.5})}}
+  // v524 — rayon de feu : un faisceau droit jaillit du dé jusqu'au bord (cœur blanc, gaine orange), des flammes le lèchent sur toute sa longueur
+  if(e>=T_CH&&e<T_CH+T_FLY+T_BEAM+T_OFF){const kh=Math.min(1,(e-T_CH)/T_FLY),off=Math.max(0,(e-T_CH-T_FLY-T_BEAM)/T_OFF),kt=off*off,M=48,L=Math.hypot(ix-ox,iy-oy),nx=-(iy-oy)/L,ny=(ix-ox)/L,thin=1-off*.6;
+   const pts=[];for(let i=0;i<=M;i++){const k=kt+(kh-kt)*i/M,w=Math.sin(k*38-now/45)*1.6+Math.sin(k*91+now/31)*.9;pts.push([ox+(ix-ox)*k+nx*w,oy+(iy-oy)*k+ny*w,k])}
+   g.globalCompositeOperation='lighter';g.lineCap='round';
+   for(const [w,col,al] of [[34,'255,60,0',.18],[18,'255,110,10',.45],[9,'255,190,60',.85],[3.2,'255,252,235',1]]){for(let i=0;i<M;i++){const [x1,y1,k]=pts[i],[x2,y2]=pts[i+1],fl=.78+.22*Math.sin(k*60+now/22)+.12*Math.random();g.globalAlpha=al*(1-off*.5);g.strokeStyle='rgb('+col+')';g.lineWidth=w*fl*thin;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}}
+   if(off<1){spr(S.glow,ox,oy,70*(1-off),.9);spr(S.flame,ox,oy,26*(1-off),1);const [hx,hy]=pts[M];spr(S.glow,hx,hy,60,.7*(1-off))}
+   for(let i=0;i<5*dt*(1-off);i++){const k=kt+(kh-kt)*Math.random();P.push({k:'f',x:ox+(ix-ox)*k+(Math.random()-.5)*6,y:oy+(iy-oy)*k+(Math.random()-.5)*6,vx:(Math.random()-.5)*.5,vy:-.7-Math.random()*1.1,l:.9,d:.045+Math.random()*.03,s:8+Math.random()*12})}
+   if(Math.random()<.5*dt*(1-off)){const k=kt+(kh-kt)*Math.random(),an=Math.random()*Math.PI*2,v=1+Math.random()*2.5;P.push({k:'e',x:ox+(ix-ox)*k,y:oy+(iy-oy)*k,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1,l:1,d:.03,s:1.4+Math.random()*1.6})}}
+  if(e>=T_CH+T_FLY){if(!hit){hit=true;for(let i=0;i<46;i++){const an=Math.PI/2+Math.random()*Math.PI,v=2+Math.random()*6;P.push({k:'e',x:ix,y:iy,vx:Math.cos(an)*v,vy:Math.sin(an)*v-1,l:1,d:.018+Math.random()*.02,s:2+Math.random()*2.5})}}
    const eb=e-T_CH-T_FLY,grow=Math.min(1,eb/T_GROW),r=R*(1-Math.pow(1-grow,3)),fade=Math.max(0,Math.min(1,(eb-T_GROW-T_HOLD)/T_FADE)),live=1-fade,cool=Math.min(1,fade*1.4);
    if(!paid&&eb>T_GROW*.6){paid=true;done()}
    // roussi autour, trou de charbon, bord incandescent
