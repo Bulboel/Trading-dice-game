@@ -321,7 +321,7 @@
  "Bouton « Fiche » sur chaque dé de Mes decks, et un appui sur un dé de votre deck ouvre aussi sa fiche détaillée.": "A “Card” button on every die in My decks, and tapping a die in your deck also opens its detailed card.",
  "Haut de page plus compact sur téléphone : les 10 emplacements tiennent en deux rangées et les boutons sur une ligne.": "More compact top of page on phones: the 10 slots fit in two rows and the buttons on one line.",
  "Ouverture rapide des boubourses : les nouveaux dés légendaires, divins et crépitants ont toujours leur cérémonie, même en passant les découvertes.": "Quick pouch opening: new legendary, divine and crackling dice always get their ceremony, even when skipping discoveries.",
- "Le quartier des brumes féeriques": "The Fairy Mists District",
+ "Le quartier des brumes féeriques": "The fairy mist quarter",
  "LE QUARTIER DES BRUMES FÉERIQUES": "THE FAIRY MISTS DISTRICT",
  "La brume change de couleur : l’élément favorisé avec elle.": "The mist changes color, and the favored element with it.",
  "Le quartier des brumes féeriques · multi-élément": "The Fairy Mists District · multi-element",
@@ -2223,5 +2223,17 @@
  "Bienvenue à Hackénia": "Welcome to Hackénia",
  "Hackénia": "Hackénia",
  "🎁 Dés assurés au plus tard : un légendaire dans": "🎁 Guaranteed dice at the latest: a legendary in",
- "Hackénia — Trading Dice Game": "Hackénia — Trading Dice Game"
+ "Hackénia — Trading Dice Game": "Hackénia — Trading Dice Game",
+ "Après la première partie": "After the first match",
+ "Le menu vous indique la prochaine étape après vos premières parties : l’Histoire, qui vous fait découvrir de nouveaux terrains.": "After your first matches, the menu shows you the next step: the Story, which lets you discover new terrains.",
+ "Un message vous prévient quand l’Histoire vous ouvre un nouveau terrain.": "A message tells you when the Story opens a new terrain for you.",
+ "L’écran de fin de partie vous félicite avec le nom de votre héros si vous n’avez pas choisi de nom de joueur.": "The end-of-match screen congratulates you with your hero’s name if you have not chosen a player name.",
+ "Prochaine étape : l’Histoire ! Chaque chapitre vous fait découvrir de nouveaux terrains.": "Next step: the Story! Each chapter lets you discover new terrains.",
+ "🗺️ Nouveaux terrains débloqués :": "🗺️ New terrains unlocked:",
+ "🗺️ Nouveau terrain débloqué :": "🗺️ New terrain unlocked:",
+ "! À découvrir dans « Jouer ».": "! Find them in “Play”.",
+ "La grotte souterraine": "The underground cave",
+ "Le lac rose": "The pink lake",
+ "L’île céleste": "The sky island",
+ "La forêt d’automne": "The autumn forest"
 }
