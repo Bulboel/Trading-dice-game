@@ -53,7 +53,7 @@ const LESSONS=[
   targets:()=>anchors(D.kala),
   text:()=>`<p><b>À toi :</b> glisse <b>Kala</b> sur une case dorée, puis appuie sur <b>« Lancer les dés »</b>.</p><p>Il faut <b>4 ou plus</b>.</p>`,
   check:()=>mine().length>0&&mode==='i'&&idle(),
-  success:()=>{const k=mine()[0];return `<p>✓ Réussi ! Le dé se déplie en dalles et <b>Kala apparaît</b>.</p><p>Son attaque vaut <b>${k?atk(k.x,k.y):'?'}</b> : la valeur de sa dalle.</p>`}},
+  success:()=>{const k=mine()[0];return `<p>✓ Réussi ! Le dé se déplie en dalles et <b>Kala apparaît</b>.</p><p>Son attaque vaut <b>${k?atk(k.x,k.y):'?'}</b> : la valeur de sa dalle. C’est le chiffre <b>« PA »</b> (points d’attaque) affiché au-dessus d’elle.</p>`}},
  {title:'Quand le lancer rate',kind:'action',focus:'hand',
   setup(){reset();pl[0].h=[D.bosco];T.rolls=[[1,3]]},
   targets:()=>anchors(D.bosco),
@@ -83,10 +83,10 @@ const LESSONS=[
   text:()=>`<p>La route est complète ! <b>À toi :</b> amène Kala dans la <b>ligne du haut</b> (case dorée).</p>`,
   check:()=>pl[0].s>=1&&idle(),
   retry:()=>moved&&idle()&&pl[0].s<1,
-  success:()=>`<p>✓ <b>Un passage !</b> Faire entrer <b>2 créatures</b> dans le camp adverse, c’est gagner la partie.</p><p>La créature quitte le plateau avec tout le chemin relié sur lequel elle se trouvait.</p>`},
+  success:()=>`<p>✓ <b>Un passage !</b> Faire entrer <b>2 créatures</b> dans le camp adverse, c’est gagner la partie. Le compteur <b>⚑</b> en haut de l’écran suit tes passages.</p><p>La créature quitte le plateau avec tout le chemin relié sur lequel elle se trouvait.</p>`},
  {title:'Leçon 2 réussie !',kind:'final',lessonEnd:true,
   setup(){reset()},
-  text:()=>`<p>🏆 Tu sais <b>poser des dés</b> et <b>traverser le terrain</b> : tu peux déjà gagner une partie !</p><p>Prochaine leçon : <b>les combats</b>.</p>`}]},
+  text:()=>`<p>🏆 Tu sais <b>poser des dés</b> et <b>traverser le terrain</b> : tu peux déjà gagner une partie !</p><p>Pour gagner : <b>2 passages ⚑</b> ou <b>4 duels ⚔</b>, le premier des deux.</p><p>Prochaine leçon : <b>les combats</b>.</p>`}]},
 {id:'fight',title:'Les combats',goal:'Gagner ton premier duel et savoir quand éviter un combat.',steps:[
  {title:'Ton premier duel',kind:'action',
   setup(){reset();path(3,[10,9,8,7],0,[5,5,5,5],'vent');unit(0,3,10,D.kala);tile(4,7,1,2,'vent');tile(4,6,1,2,'vent');unit(1,4,7,D.grimgors)},
@@ -94,7 +94,7 @@ const LESSONS=[
   text:()=>`<p>Un ennemi ! Touche-le pour voir son attaque (<b>${atk(4,7)}</b>), puis Kala (<b>5</b>).</p><p><b>À toi :</b> avance Kala à côté de lui (case dorée) : <b>la plus forte attaque gagne</b>.</p>`,
   check:()=>kills[0]>=1&&idle(),
   retry:()=>moved&&idle()&&kills[0]<1,
-  success:()=>`<p>✓ <b>Duel gagné !</b> C’est la <b>deuxième façon de gagner</b> : remporter <b>4 duels</b>.</p><p>Une créature s’arrête toujours au contact d’un ennemi : impossible de passer sans combattre.</p>`},
+  success:()=>`<p>✓ <b>Duel gagné !</b> C’est la <b>deuxième façon de gagner</b> : remporter <b>4 duels</b>. Le compteur <b>⚔</b> en haut de l’écran les compte.</p><p>Une créature s’arrête toujours au contact d’un ennemi : impossible de passer sans combattre.</p>`},
  {title:'Quand on perd',kind:'demo',demoLabel:'Voir le combat',
   setup(){reset();path(3,[10,9,8,7],0,[2,2,2,2],'vent');unit(0,3,10,D.kala);tile(4,7,1,6,'vent');tile(4,6,1,6,'vent');unit(1,4,7,D.grimgors)},
   targets:()=>[[3,7],[4,7]],
@@ -122,7 +122,7 @@ const LESSONS=[
   success:()=>`<p>✓ <b>Duel gagné !</b> 3 + 1 (terrain) + 1 (elle domine le vent) = <b>5</b> contre 4.</p><p>Chaque élément domine le suivant : <b>${cycle}</b>.</p>`},
  {title:'Leçon 4 réussie !',kind:'final',lessonEnd:true,
   setup(){reset()},
-  text:()=>`<p>🏆 Tu connais les <b>affinités</b> : bonus de <b>terrain</b> (+1, l’élément de la créature) et bonus de <b>voisin</b> (+1 contre un ennemi dominé).</p><p>En partie, la <b>roue des éléments</b> à droite du plateau te rappelle qui domine qui.</p>`}]},
+  text:()=>`<p>🏆 Tu connais les <b>affinités</b> : bonus de <b>terrain</b> (+1, l’élément de la créature) et bonus de <b>voisin</b> (+1 contre un ennemi dominé).</p><p>En partie, la <b>roue des éléments</b>, près du plateau, te rappelle qui domine qui.</p>`}]},
 {id:'more',title:'Pour aller plus loin',optional:true,goal:'Se défendre et maîtriser les petits plus.',steps:[
  {title:'Attention aux ripostes',kind:'demo',demoLabel:'Voir le tour adverse',
   setup(){reset();path(4,[8,7,6],0,[2,2,2],'vent');unit(0,4,6,D.kala);path(4,[3,4,5],1,[6,6,6],'vent');unit(1,4,3,D.grimgors)},
@@ -196,7 +196,7 @@ wide?.addEventListener?.('change',()=>{place();window.dispatchEvent(new Event('r
 function draw(){const L=lesson(),s=step(),c=coach(),n=L.steps.length,canNext=s.kind==='info'||T.done,isEnd=!!s.lessonEnd,last=T.l===LESSONS.length-1;
  const status=s.kind==='action'?(T.done?'':T.retry?'<p class="tuto-retry">Pas tout à fait ! Appuie sur « Recommencer » pour réessayer.</p>':'<p class="tuto-todo">⟶ À toi de jouer.</p>'):'';
  const dots=L.steps.map((_,k)=>`<i class="${k<T.i||(k===T.i&&(canNext||isEnd))?'on':''}${k===T.i?' cur':''}"></i>`).join('');
- const footer=isEnd?`${T.i>0?'<button type="button" data-tuto="prev">← Précédent</button>':''}<button type="button" data-tuto="again">Rejouer la leçon</button><button type="button" data-tuto="menu">Menu des leçons</button>${last?'<button type="button" class="tuto-main" data-tuto="play">Terminer et jouer</button>':`<button type="button" class="tuto-main" data-tuto="nextlesson">${LESSONS[T.l+1].optional?'Pour aller plus loin':'Leçon suivante'} ▶</button>`}`
+ const footer=isEnd?`${T.i>0?'<button type="button" data-tuto="prev">← Précédent</button>':''}<button type="button" data-tuto="again" aria-label="Rejouer la leçon">↺ Rejouer</button><button type="button" data-tuto="menu" aria-label="Menu des leçons">☰ Leçons</button>${last?'<button type="button" class="tuto-main" data-tuto="play">Terminer et jouer</button>':`<button type="button" class="tuto-main" data-tuto="nextlesson">${LESSONS[T.l+1].optional?'Pour aller plus loin':'Leçon suivante'} ▶</button>`}`
   :`${T.i>0?'<button type="button" data-tuto="prev">← Précédent</button>':''}${s.kind!=='info'?'<button type="button" data-tuto="retry">Recommencer</button>':''}${s.kind==='demo'&&!T.done&&!T.demoRunning?`<button type="button" class="tuto-main" data-tuto="demo">${s.demoLabel} ▶</button>`:''}<button type="button" class="tuto-main" data-tuto="next" ${canNext?'':'disabled'}>Suivant →</button>`;
  c.innerHTML=`<header><span class="tuto-kicker">${L.optional?'Bonus':'Leçon '+(T.l+1)+'/'+LESSONS.filter(l=>!l.optional).length} · ${L.title}</span><span class="tuto-head-btns"><button type="button" class="tuto-min" data-tuto="min" aria-expanded="${!T.min}">${T.min?'Afficher ▾':'Réduire ▴'}</button><button type="button" class="tuto-quit" data-tuto="quit" aria-label="Quitter le tutoriel">Quitter ✕</button></span></header>
  <div class="tuto-dots" aria-hidden="true">${dots}</div>

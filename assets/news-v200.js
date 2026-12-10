@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v528',title:'Des premiers pas plus simples',items:['Écran « Jouer » : le bouton « Lancer le duel » reste en bas de l’écran, plus besoin de défiler.','Les terrains se débloquent maintenant en avançant dans l’Histoire : Dassom, le Bois tendre et les terrains d’événement sont ouverts dès le début.','Partie rapide : seuls vos terrains débloqués peuvent sortir, et les premières parties se jouent sur un terrain simple.','Création du héros : un texte plus court, et un premier changement d’élément offert.','Tutoriel : les conditions de victoire (2 passages ou 4 duels) et le chiffre « PA » sont mieux expliqués ; la carte de fin de leçon tient sur l’écran du téléphone.','Le bouton « Passer » de l’introduction apparaît tout de suite.']},
  {id:'v527',title:'Cartouche du terrain, en entier',items:['Le cartouche du terrain en haut de l’écran se lit maintenant en entier sur téléphone : le texte rétrécit juste ce qu’il faut pour tenir.','Il va aussi à l’essentiel : « Neutre », « Feu », « Terre · Vent »… au lieu de « Terrain neutre » ou « Feu +1 ».']},
  {id:'v526',title:'Plateau agrandi, écrans allégés',items:['En partie, les infos du terrain s’affichent maintenant dans un petit cartouche en haut, à côté du bouton des tours rapides : la ligne de texte sous le plateau disparaît et la zone de jeu s’agrandit.','L’écran du PVP en ligne va droit au but : les textes d’introduction superflus sont retirés.']},
  {id:'v525',title:'Correctif : fumée du Trait de feu',items:['La fumée de l’effet « Trait de feu raté » ne reste plus figée à l’écran : elle se dissipe et l’effet se termine proprement.']},
@@ -27,6 +28,8 @@ const NEWS=[
 ];
 const latest=NEWS[0].id;
 const read=()=>{try{return localStorage.getItem(SEEN)}catch{return null}};
+// v528 — Nouveau joueur (aucun profil) : l’historique des nouveautés est considéré comme déjà lu.
+try{if(localStorage.getItem(SEEN)===null&&localStorage.getItem('hackenia-dice-profile-v1')===null)localStorage.setItem(SEEN,latest)}catch{}
 const markRead=()=>{try{localStorage.setItem(SEEN,latest)}catch{}update()};
 let die,dlg;
 function update(){if(!die)return;const fresh=read()!==latest;die.classList.toggle('fresh',fresh);die.setAttribute('aria-label',fresh?'Annonces : nouveautés à découvrir':'Annonces');die.querySelector('.news-count').textContent=fresh?'!':'';die.querySelector('.news-count').hidden=!fresh}
