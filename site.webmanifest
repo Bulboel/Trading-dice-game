@@ -1,7 +1,7 @@
 {
   "id": "/Trading-dice-game/",
-  "name": "Dice of Hackenia — Trading Dice Game",
-  "short_name": "Hackenia",
+  "name": "Hackénia — Trading Dice Game",
+  "short_name": "Hackénia",
   "description": "Jeu de dés à collectionner de Hackénia.",
   "start_url": "/Trading-dice-game/?source=homescreen",
   "scope": "/Trading-dice-game/",

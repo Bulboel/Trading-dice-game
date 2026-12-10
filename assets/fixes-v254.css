@@ -629,3 +629,7 @@ body.portal-open #portal-content>.play-sticky{position:fixed;left:0;right:0;bott
 body.portal-open #portal-content:has(>.play-sticky){padding-bottom:96px!important}
 body:not(.portal-open) #portal-content>.play-sticky{display:none}
 #portal-content>.play-sticky>button{pointer-events:auto;min-width:min(100%,320px);min-height:46px;font-size:16px;box-shadow:0 4px 16px #000a}
+/* v529 — Boutique : les boutons 💍 et 📜 gardent un petit libellé sous l’icône (Packs, Historique). */
+html body.portal-open[data-portal-view="shop"] #portal #portal-content .shop-actions>button.shop-packs:not(.portal-primary):not([data-action="open-all"]){flex:0 0 58px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px;line-height:1!important}
+html body.portal-open[data-portal-view="shop"] #portal #portal-content .shop-actions>.shop-packs .sh-short{display:block!important;font-size:9.5px!important;font-weight:600;letter-spacing:.01em;opacity:.85}
+html body.portal-open[data-portal-view="shop"] #portal #portal-content .shop-actions>.shop-packs .sh-long{display:none!important}
