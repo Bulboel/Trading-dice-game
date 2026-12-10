@@ -130,7 +130,7 @@ function saveName(v){U.name=(v||'').trim().slice(0,24)||U.name;try{localStorage.
 function legalDecks(){const p=bridge.getProfile();return p.decks.filter(d=>bridge.legal(d.dice))}
 function draw(){if(!host)return;const f=U.view==='wait'?waitView:U.view==='trade'?tradeView:homeView;host.innerHTML=f()}
 function homeView(){const decks=legalDecks();if(!U.deck||!decks.some(d=>d.id===U.deck))U.deck=decks[0]?decks[0].id:'';
- const dOpts=decks.map(d=>'<option value="'+esc(d.id)+'"'+(U.deck===d.id?' selected':'')+'>'+esc(d.name)+' · 10 dés</option>').join(''),tOpts=TERRAINS.filter(t=>root.HackeniaEvents?.terrainOpen?.(t[0])??t[0]!=='noel').map(t=>'<option value="'+t[0]+'"'+(U.terrain===t[0]?' selected':'')+'>'+t[2]+'</option>').join('');
+ const dOpts=decks.map(d=>'<option value="'+esc(d.id)+'"'+(U.deck===d.id?' selected':'')+'>'+esc(d.name)+' · 10 dés</option>').join(''),tOpts=TERRAINS.filter(t=>(root.HackeniaEvents?.terrainOpen?.(t[0])??t[0]!=='noel')&&(root.HackeniaTerrainUnlocked?.(t[0])??true)).map(t=>'<option value="'+t[0]+'"'+(U.terrain===t[0]?' selected':'')+'>'+t[2]+'</option>').join('');
  return '<div class="portal-title"><div><h2>PVP en ligne</h2></div></div>'+/* v526 — sous-titre et mention superflus retirés */
  (U.err?'<p class="pvp-error" role="alert">'+esc(U.err)+'</p>':'')+
  '<section class="pvp-card"><label for="pvp-name">Ton pseudo</label><input id="pvp-name" maxlength="24" value="'+esc(myName())+'"></section>'+

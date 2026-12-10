@@ -617,3 +617,15 @@ body.tutorial-mode #terrain-badge{display:none!important}
  #terrain-badge b{font-size:7.5px;letter-spacing:.11em}
  #terrain-badge span{font-size:10.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #terrain-badge .tb-extra{display:none}}
+/* v528 — Carte de fin de leçon : le bouton principal sur toute la largeur, les autres en petit dessous (plus rien de coupé sur téléphone). */
+body.tutorial-mode #bw>#tuto-coach footer:has([data-tuto="again"]){flex-wrap:wrap!important}
+body.tutorial-mode #bw>#tuto-coach footer:has([data-tuto="again"]) .tuto-main{order:-1;flex:1 0 100%!important;min-height:38px!important;font-size:13px!important}
+body.tutorial-mode #bw>#tuto-coach footer:has([data-tuto="again"]) button:not(.tuto-main){flex:1 1 0!important;background:transparent;border-color:#baa66e44;box-shadow:none}
+/* v528 — « Passer » visible dès le début de l’introduction ; « Charger partie » masqué tant qu’il n’y a rien à charger. */
+#launch-intro .intro-skip{animation-delay:.1s!important;animation-duration:.4s!important}
+#start-menu .start-choice[hidden]{display:none!important}
+/* v528 — Barre « Lancer le duel » collée en bas de l’écran Jouer. */
+body.portal-open #portal-content>.play-sticky{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:center;margin:0;padding:18px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0b1712f0 28%);pointer-events:none}
+body.portal-open #portal-content:has(>.play-sticky){padding-bottom:96px!important}
+body:not(.portal-open) #portal-content>.play-sticky{display:none}
+#portal-content>.play-sticky>button{pointer-events:auto;min-width:min(100%,320px);min-height:46px;font-size:16px;box-shadow:0 4px 16px #000a}
