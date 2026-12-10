@@ -1,5 +1,5 @@
 /* One-time, responsive opening. The SVG layers are the same artwork as the menu logo. */
-(()=>{'use strict';const KEY='hackenia-intro-v1',LOGO='assets/hackenia-logo-v112.svg?v=20270102-v528';let active=null,logoPromise;
+(()=>{'use strict';const KEY='hackenia-intro-v1',LOGO='assets/hackenia-logo-v112.svg?v=20270102-v530';let active=null,logoPromise;
 function logo(){return logoPromise??=fetch(LOGO).then(r=>{if(!r.ok)throw Error('logo');return r.text()})}
 function createSmoke(canvas){
  let gl;try{gl=canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,premultipliedAlpha:false,failIfMajorPerformanceCaveat:true,powerPreference:'low-power'})}catch{}if(!gl)return null;
@@ -32,8 +32,8 @@ function createSmoke(canvas){
 function namespacePaint(svg){const ids=new Map();for(const node of svg.querySelectorAll('defs [id]')){const id=node.getAttribute('id'),next='intro-'+id;ids.set(id,next);node.setAttribute('id',next)}for(const node of svg.querySelectorAll('*'))for(const attribute of [...node.attributes]){if(attribute.value.includes('url(#'))node.setAttribute(attribute.name,attribute.value.replace(/url\(#([^)]*)\)/g,(_,id)=>'url(#'+(ids.get(id)||id)+')'))}}
 async function play({force=false}={}){
  if(active)return active.done;
- const panel=document.createElement('section');panel.id='launch-intro';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Bienvenue dans Dice of Hackenia');panel.tabIndex=-1;
- panel.innerHTML='<div class="intro-fallback-mist" aria-hidden="true"></div><canvas class="intro-smoke" aria-hidden="true"></canvas><button type="button" class="intro-skip" aria-label="Passer l’introduction">Passer</button><div class="intro-content"><div class="intro-emblem" aria-hidden="true"></div><h1 class="intro-title">Dice of Hackenia</h1><p class="intro-subtitle">Trading Dice Game</p><span class="intro-rule" aria-hidden="true"></span><button type="button" class="intro-enter">Bienvenue à Hackénia...</button></div><p class="intro-credit">Créé par Bulboel</p>';
+ const panel=document.createElement('section');panel.id='launch-intro';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Bienvenue à Hackénia');panel.tabIndex=-1;
+ panel.innerHTML='<div class="intro-fallback-mist" aria-hidden="true"></div><canvas class="intro-smoke" aria-hidden="true"></canvas><button type="button" class="intro-skip" aria-label="Passer l’introduction">Passer</button><div class="intro-content"><div class="intro-emblem" aria-hidden="true"></div><h1 class="intro-title">Hackénia</h1><p class="intro-subtitle">Trading Dice Game</p><span class="intro-rule" aria-hidden="true"></span><button type="button" class="intro-enter">Bienvenue à Hackénia...</button></div><p class="intro-credit">Créé par Bulboel</p>';
  const previous=document.activeElement,inert=[];for(const element of document.body.children){if(element.tagName==='SCRIPT')continue;inert.push([element,element.inert]);element.inert=true}
  document.body.append(panel);document.documentElement.classList.add('intro-active');document.documentElement.classList.remove('intro-pending');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||window.HackeniaSettings?.get().motion===false;panel.classList.toggle('is-reduced',reduced);panel.querySelector('.intro-enter').disabled=!reduced;
