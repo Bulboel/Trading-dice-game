@@ -1,24 +1,24 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v530';
-import { createEmberlands } from './ember-v239.js?v=20270102-v530';
-import { applyLook } from './variant-look.js?v=20270102-v530';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v530';
-import { autoBake } from './bake-static.js?v=20270102-v530';
-import { createLake } from './lake-v241.js?v=20270102-v530';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v530';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v530';
-import { createWoodland } from './woodland-v238.js?v=20270102-v530';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v530';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v530';
-import { createCity } from './city-v246.js?v=20270102-v530';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v530';
-import { createTavern } from './tavern-v369.js?v=20270102-v530';
-import { createCave } from './cave-v246.js?v=20270102-v530';
-import { createAutumn } from './autumn-v253.js?v=20270102-v530';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v530';
-import { createNoel } from './noel-v253.js?v=20270102-v530';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v530';
+import { orientBoardModel } from './model-facing.js?v=20270102-v531';
+import { createEmberlands } from './ember-v239.js?v=20270102-v531';
+import { applyLook } from './variant-look.js?v=20270102-v531';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v531';
+import { autoBake } from './bake-static.js?v=20270102-v531';
+import { createLake } from './lake-v241.js?v=20270102-v531';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v531';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v531';
+import { createWoodland } from './woodland-v238.js?v=20270102-v531';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v531';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v531';
+import { createCity } from './city-v246.js?v=20270102-v531';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v531';
+import { createTavern } from './tavern-v369.js?v=20270102-v531';
+import { createCave } from './cave-v246.js?v=20270102-v531';
+import { createAutumn } from './autumn-v253.js?v=20270102-v531';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v531';
+import { createNoel } from './noel-v253.js?v=20270102-v531';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v531';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -703,10 +703,12 @@ function touchPoint(e){return{x:e.clientX,y:e.clientY}}
 function touchPinch(){const p=[...touchPointers.values()];return Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
 function moveTouchCamera(dx,dy){const r=canvas.getBoundingClientRect();if(orbitEnabled){orbitYaw-=dx/r.width*Math.PI*2;orbitPitch=Math.max(.035,Math.min(Math.PI/2-.035,orbitPitch+dy/r.height*Math.PI))}else{panX-=dx/r.width*2*viewSpan*viewAspect/zoom;panY+=dy/r.height*2*viewSpan/zoom;panX=Math.max(-18,Math.min(18,panX));panY=Math.max(-18,Math.min(18,panY))}updateCamera()}
 let touchGesture=null,mouseGesture=null;
+/* v531 — pendant qu’on fait glisser une créature, la case visée est prévisualisée (sans valider) */
+let dragPreviewKey='';function dragPreview(e){const [x,y]=cellAt(e),k=x+','+y;if(k===dragPreviewKey)return;dragPreviewKey=k;game.dragHover?.(x,y)}
 canvas.onpointerdown=e=>{
  if(e.pointerType==='touch'){
   touchPointers.set(e.pointerId,touchPoint(e));canvas.setPointerCapture(e.pointerId);
-  if(touchPointers.size>1){if(touchGesture)touchGesture.multiple=true;pinchDistance=touchPinch();{const T=touchTwist();twistAngle=T.a;twistMid=T}panDrag=null;if(touchPointers.size===2)game.board.onpointercancel(e);e.preventDefault();return}
+  if(touchPointers.size>1){if(touchGesture)touchGesture.multiple=true;pinchDistance=touchPinch();{const T=touchTwist();twistAngle=T.a;twistMid=T}panDrag=null;if(touchPointers.size===2){game.board.onpointercancel(e);window.hkBoardGestureEnd?.()}e.preventDefault();return}
   const [x,y]=cellAt(e),unit=state.cr.find(c=>c.x===x&&c.y===y&&c.o===state.cur);
   touchGesture={id:e.pointerId,x:e.clientX,y:e.clientY,unit:unit||null,moved:false,multiple:false,dragUnit:false,placing:state.mode==='p'||state.mode==='d'};
  }
@@ -720,29 +722,29 @@ canvas.onpointermove=e=>{
  if(e.pointerType==='touch'&&touchPointers.has(e.pointerId)){
   const previous=touchPointers.get(e.pointerId);touchPointers.set(e.pointerId,touchPoint(e));
   if(touchPointers.size>=2){const distance=touchPinch();if(pinchDistance>0)changeZoom(zoom*distance/pinchDistance);pinchDistance=distance;const T=touchTwist();if(twistAngle!==null){let d=T.a-twistAngle;d=Math.atan2(Math.sin(d),Math.cos(d));if(Math.abs(d)<.5)orbitYaw+=d}if(twistMid){const r=canvas.getBoundingClientRect();panX-=(T.x-twistMid.x)/r.width*2*viewSpan*viewAspect/zoom;panY+=(T.y-twistMid.y)/r.height*2*viewSpan/zoom;panX=Math.max(-18,Math.min(18,panX));panY=Math.max(-18,Math.min(18,panY))}twistAngle=T.a;twistMid=T;updateCamera();return}
-  const g=touchGesture;if(g&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>8)g.moved=true;
+  const g=touchGesture;if(g&&!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>12){g.moved=true;if(!g.placing)window.hkBoardGestureEnd?.()}/* v531 — tolérance d’un toucher un peu glissé (12 px) */
   if(g?.multiple)return;
   if(g&&!g.placing&&!panDrag&&g.moved){
-   if(g.unit&&!state.moved&&!state.over&&(!state.ai||state.cur===0)&&!window.HackeniaCombat?.busy){if(!g.dragUnit){g.dragUnit=true;if(state.sel?.id!==g.unit.id)game.tap(g.unit.x,g.unit.y)}return}
+   if(g.unit&&!state.moved&&!state.over&&(!state.ai||state.cur===0)&&!window.HackeniaCombat?.busy){if(!g.dragUnit){g.dragUnit=true;if(state.sel?.id!==g.unit.id)game.tap(g.unit.x,g.unit.y)}dragPreview(e);return}
    moveTouchCamera(e.clientX-previous.x,e.clientY-previous.y);return
   }
  }
- if(mouseGesture?.unit&&!panDrag&&state.mode==='i'&&!state.moved&&!state.over&&(!state.ai||state.cur===0)&&!window.HackeniaCombat?.busy&&Math.hypot(e.clientX-mouseGesture.x,e.clientY-mouseGesture.y)>8){if(!mouseGesture.dragUnit){mouseGesture.dragUnit=true;if(state.sel?.id!==mouseGesture.unit.id)game.tap(mouseGesture.unit.x,mouseGesture.unit.y)}return}
+ if(mouseGesture?.unit&&!panDrag&&state.mode==='i'&&!state.moved&&!state.over&&(!state.ai||state.cur===0)&&!window.HackeniaCombat?.busy&&Math.hypot(e.clientX-mouseGesture.x,e.clientY-mouseGesture.y)>8){if(!mouseGesture.dragUnit){mouseGesture.dragUnit=true;window.hkBoardGestureEnd?.();if(state.sel?.id!==mouseGesture.unit.id)game.tap(mouseGesture.unit.x,mouseGesture.unit.y)}dragPreview(e);return}
  if(panDrag){if(e.pointerId!==panDrag.id)return;const r=canvas.getBoundingClientRect(),dx=e.clientX-panDrag.x,dy=e.clientY-panDrag.y;if(panDrag.orbit||e.pointerType==='mouse'&&(e.buttons&3)===3){/* v428 — clic droit maintenu : déplacer ; clic droit + clic gauche maintenus : faire pivoter */orbitYaw-=dx/r.width*Math.PI*2;orbitPitch=Math.max(.035,Math.min(Math.PI/2-.035,orbitPitch+dy/r.height*Math.PI))}else{panX-=dx/r.width*2*viewSpan*viewAspect/zoom;panY+=dy/r.height*2*viewSpan/zoom;panX=Math.max(-18,Math.min(18,panX));panY=Math.max(-18,Math.min(18,panY))}panDrag.x=e.clientX;panDrag.y=e.clientY;updateCamera();return}
  game.board.onpointermove(e)
 };
 canvas.onpointerup=e=>{
- const mouse=mouseGesture;mouseGesture=null;if(e.pointerType!=='touch'&&mouse?.dragUnit&&!panDrag){const [x,y]=cellAt(e);if(x!==mouse.unit.x||y!==mouse.unit.y)game.tap(x,y);return}
+ const mouse=mouseGesture;mouseGesture=null;if(e.pointerType!=='touch'&&mouse?.dragUnit&&!panDrag){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';if(x!==mouse.unit.x||y!==mouse.unit.y){game.tap(x,y);game.dropMove?.()}else game.refresh?.();return}
  if(e.pointerType==='touch'){
   touchPointers.delete(e.pointerId);pinchDistance=0;twistAngle=null;twistMid=null;const g=touchGesture;
   if(g?.multiple){if(!touchPointers.size)touchGesture=null;panDrag=null;return}
   touchGesture=null;if(panDrag){panDrag=null;return}
-  if(g?.dragUnit){const [x,y]=cellAt(e);if(x!==g.unit.x||y!==g.unit.y)game.tap(x,y);return}
-  if(g?.moved&&!g.placing)return
+  if(g?.dragUnit){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';if(x!==g.unit.x||y!==g.unit.y){game.tap(x,y);game.dropMove?.()}else game.refresh?.();return}
+  if(g?.moved&&!g.placing){window.hkBoardGestureEnd?.();return}
  }
  if(panDrag){panDrag=null;return}game.board.onpointerup(e)
 };
-canvas.onpointercancel=e=>{mouseGesture=null;if(e.pointerType==='touch'){touchPointers.delete(e.pointerId);pinchDistance=0;touchGesture=null}panDrag=null;game.board.onpointercancel(e)};
+canvas.onpointercancel=e=>{window.hkBoardGestureEnd?.();mouseGesture=null;if(e.pointerType==='touch'){touchPointers.delete(e.pointerId);pinchDistance=0;touchGesture=null}panDrag=null;game.board.onpointercancel(e)};
 let sceneryKey='';
 /* v335 — Brumes féeriques : l'élément favorisé change à chaque tour complet (moteur), la brume du décor suit */
 const MIST_NAMES={feu:'Feu',eau:'Eau',terre:'Terre',vent:'Vent',glace:'Glace',foudre:'Foudre'};
