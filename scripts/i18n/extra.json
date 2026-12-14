@@ -2257,5 +2257,7 @@
  "Une loupe pendant les déplacements": "A magnifier while moving",
  "Quand vous faites glisser une créature, une loupe s'affiche en haut à gauche : elle montre la case sous votre doigt et indique si le déplacement est possible.": "When you drag a creature, a magnifier appears in the top-left corner: it shows the cell under your finger and tells you whether the move is possible.",
  "Déplacement possible": "Move possible",
- "Hors de portée": "Out of reach"
+ "Hors de portée": "Out of reach",
+ "Les créatures prennent la parole": "The creatures find their voice",
+ "Bulbalina, Caleizis, Eberien, Messire Balai et Soryan ont maintenant leur propre voix quand ils apparaissent. Bulbalina et Messire Balai se font aussi entendre quand ils attaquent.": "Bulbalina, Caleizis, Eberien, Messire Balai and Soryan now have their own voice when they appear. Bulbalina and Messire Balai can also be heard when they attack."
 }
