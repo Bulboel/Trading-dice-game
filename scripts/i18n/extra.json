@@ -2251,5 +2251,7 @@
  "Glisser une créature, sans à-coups": "Dragging a creature, smoothly",
  "Pendant que vous faites glisser une créature, l’écran ne saute plus : le panneau du bas reste en place et le plateau reste affiché.": "While you drag a creature, the screen no longer jumps: the bottom panel stays in place and the board stays visible.",
  "La créature arrive bien sur la case visée par la flèche.": "The creature lands right on the square the arrow points to.",
- "Relâcher hors d’une case accessible ne déplace plus rien.": "Releasing outside a reachable square no longer moves anything."
+ "Relâcher hors d’une case accessible ne déplace plus rien.": "Releasing outside a reachable square no longer moves anything.",
+ "Un aperçu de la créature déplacée": "A preview of the moving creature",
+ "Quand vous faites glisser une créature, sa silhouette transparente se pose sur la case visée, sous la flèche : vous voyez exactement où elle va arriver.": "When you drag a creature, its transparent silhouette sits on the target square, under the arrow: you see exactly where it will land."
 }

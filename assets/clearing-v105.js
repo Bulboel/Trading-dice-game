@@ -1,24 +1,24 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v532';
-import { createEmberlands } from './ember-v239.js?v=20270102-v532';
-import { applyLook } from './variant-look.js?v=20270102-v532';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v532';
-import { autoBake } from './bake-static.js?v=20270102-v532';
-import { createLake } from './lake-v241.js?v=20270102-v532';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v532';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v532';
-import { createWoodland } from './woodland-v238.js?v=20270102-v532';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v532';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v532';
-import { createCity } from './city-v246.js?v=20270102-v532';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v532';
-import { createTavern } from './tavern-v369.js?v=20270102-v532';
-import { createCave } from './cave-v246.js?v=20270102-v532';
-import { createAutumn } from './autumn-v253.js?v=20270102-v532';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v532';
-import { createNoel } from './noel-v253.js?v=20270102-v532';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v532';
+import { orientBoardModel } from './model-facing.js?v=20270102-v533';
+import { createEmberlands } from './ember-v239.js?v=20270102-v533';
+import { applyLook } from './variant-look.js?v=20270102-v533';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v533';
+import { autoBake } from './bake-static.js?v=20270102-v533';
+import { createLake } from './lake-v241.js?v=20270102-v533';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v533';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v533';
+import { createWoodland } from './woodland-v238.js?v=20270102-v533';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v533';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v533';
+import { createCity } from './city-v246.js?v=20270102-v533';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v533';
+import { createTavern } from './tavern-v369.js?v=20270102-v533';
+import { createCave } from './cave-v246.js?v=20270102-v533';
+import { createAutumn } from './autumn-v253.js?v=20270102-v533';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v533';
+import { createNoel } from './noel-v253.js?v=20270102-v533';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v533';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -633,7 +633,18 @@ function layoutObstacle(type,g){const R=Math.random,box=(c,w=.94,h=.12,y=0)=>{co
 function updateLayout(){const terrain=previewMode?previewTerrain:state.terrain,cells=previewMode?(game.layouts?.[previewLayout]?.cells||[]):(game.layoutCells?.()||[]),key=terrain+':'+cells.join('|');if(key===layoutKey)return;layoutKey=key;for(const o of [...layoutGroup.children]){layoutGroup.remove(o);o.traverse(n=>{n.geometry?.dispose?.();n.material?.dispose?.()})}
  for(const [x,y] of cells){const g=new THREE.Group();g.position.set(x-3.5,.2,y-HZ);layoutGroup.add(g);layoutObstacle(terrain,g)}}
 function fadeObject(object,opacity){const bindings=object.userData.fadeBindings??=new Map(),materials=object.userData.fadeMaterials??=[];object.traverse(node=>{if(!node.material)return;let binding=bindings.get(node);if(!binding){const clone=material=>{const copy=material.clone();if(material.onBeforeCompile&&material.userData.hkLook){copy.onBeforeCompile=material.onBeforeCompile;copy.customProgramCacheKey=material.customProgramCacheKey;copy.userData.hkLook=true}/* v215 — garde l'effet de variante (statue, métal, teinte) */copy.transparent=true;copy.depthWrite=false;copy.userData.fadeOpacity=material.opacity;materials.push(copy);return copy};binding=Array.isArray(node.material)?node.material.map(clone):clone(node.material);bindings.set(node,binding)}node.material=binding});for(const material of materials)material.opacity=material.userData.fadeOpacity*opacity}
-function sync(){state=game.snapshot();updateLayout();const type=previewMode?previewTerrain:state.terrain;setActive(['terre','feu','glace','eau','vent','foudre','ville','grotte','automne','noel','brumes','colisee','taverne'].includes(type),type);if(!active)return;updateFoliage();
+/* v533 — Pendant qu’on fait glisser une créature, sa copie transparente se pose sur la case visée (hors de « pieces » : elle ne gêne pas la visée). */
+let dragGhost=null,dragGhostId=null;
+function dropDragGhost(){if(!dragGhost)return;world.remove(dragGhost);dragGhost.userData.ghostMats?.forEach(m=>m.dispose());dragGhost=null}
+function updateDragGhost(){const p=state?.movePlan,g=p?.drag?creatures.get(p.unit.id):null;
+ if(!g){dropDragGhost();dragGhostId=null;return}
+ const place=()=>{if(!dragGhost)return;const x=p.previewX??p.x,y=p.previewY??p.y,c=state.b[y]?.[x];dragGhost.position.set(x-3.5,.23+(c&&!c.f?.28:0),y-HZ)};
+ if(dragGhostId===p.unit.id){place();return}
+ dropDragGhost();dragGhostId=p.unit.id;const id=p.unit.id;
+ getModelTools().then(t=>{if(dragGhostId!==id||dragGhost||!g.parent)return;const saved=new Map();g.traverse(o=>{saved.set(o,o.userData);o.userData={}});let copy;try{copy=t.clone(g)}finally{saved.forEach((u,o)=>{o.userData=u})}
+  const mats=[];copy.traverse(o=>{o.castShadow=false;o.receiveShadow=false;if(o.isPoints||o.isLine){o.visible=false;return}if(!o.material)return;const conv=m=>{const c=m.clone();c.transparent=true;c.opacity=Math.min(c.opacity??1,1)*.45;c.depthWrite=false;mats.push(c);return c};o.material=Array.isArray(o.material)?o.material.map(conv):conv(o.material);o.renderOrder=5});
+  copy.userData.ghostMats=mats;copy.scale.copy(g.scale);copy.rotation.copy(g.rotation);dragGhost=copy;world.add(copy);const cur=state.movePlan;if(cur?.drag&&cur.unit.id===id){const x=cur.previewX??cur.x,y=cur.previewY??cur.y,c=state.b[y]?.[x];copy.position.set(x-3.5,.23+(c&&!c.f?.28:0),y-HZ)}else dropDragGhost()}).catch(()=>{})}
+function sync(){state=game.snapshot();updateDragGhost();updateLayout();const type=previewMode?previewTerrain:state.terrain;setActive(['terre','feu','glace','eau','vent','foudre','ville','grotte','automne','noel','brumes','colisee','taverne'].includes(type),type);if(!active)return;updateFoliage();
  const live=new Set();for(let y=0;y<BH;y++)for(let x=0;x<8;x++){const c=state.b[y][x],key=x+','+y;if(!c)continue;live.add(key);let t=tiles.get(key);if(!t){const pivot=new THREE.Group();pieces.add(pivot);const solid=mesh(tileGeo,c.o?orange:green,pivot),top=new THREE.Mesh(topGeo,label(c.v,c.mu?'multi':c.el,0,c.o?1:0));top.rotation.x=-Math.PI/2;pivot.add(top);t={pivot,solid,top};tiles.set(key,t)}
  const h=c.f?.035:.28;t.pivot.position.set(x-3.5,.22,y-HZ);t.pivot.rotation.set(0,0,0);t.solid.scale.y=h;t.solid.position.set(0,h/2,0);t.solid.material=c.o?orange:green;t.top.position.set(0,h+.012,0);t.top.visible=!c.f;t.top.material=label(c.v,c.mu?'multi':c.el,Math.max(0,game.power(x,y)-c.v),c.o?1:0);t.c=c;t.x=x;t.y=y;t.an=state.anim?.o[key];}
  for(const[key,t]of tiles)if(!live.has(key)){pieces.remove(t.pivot);t.pivot.userData.fadeMaterials?.forEach(m=>m.dispose());tiles.delete(key)}
