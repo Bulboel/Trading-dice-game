@@ -24,3 +24,8 @@ Déposez ici vos bruitages : s'ils existent, ils remplacent automatiquement les 
 | `plongee.mp3` | plongée dans un dé du menu principal (souffle de vent) |
 
 Musiques : remplacez `assets/audio/musique-en-duel.mp3` (duels) et `assets/Musique menu jeu.mp3` (menus), en MP3 stéréo 128 kbit/s, bouclables (début et fin raccordés).
+
+## Voix des créatures
+
+Dans `assets/sfx/creatures/`, un fichier par créature, nommé d'après son nom en minuscules, sans accent, espaces remplacés par des tirets (`messire-balai.mp3`). La voix joue quand la créature entre en jeu et quand elle apparaît à l'ouverture d'une boubourse ; les variantes portent la même voix (« Eberien légendaire » → `eberien.mp3`).
+Pour qu'une voix joue aussi à l'attaque, mettre `attaque:true` pour cette créature dans `VOICES` (assets/settings-v171.js) ; la liste `VOICES` doit contenir chaque créature qui a un fichier.
