@@ -633,3 +633,6 @@ body:not(.portal-open) #portal-content>.play-sticky{display:none}
 html body.portal-open[data-portal-view="shop"] #portal #portal-content .shop-actions>button.shop-packs:not(.portal-primary):not([data-action="open-all"]){flex:0 0 58px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px;line-height:1!important}
 html body.portal-open[data-portal-view="shop"] #portal #portal-content .shop-actions>.shop-packs .sh-short{display:block!important;font-size:9.5px!important;font-weight:600;letter-spacing:.01em;opacity:.85}
 html body.portal-open[data-portal-view="shop"] #portal #portal-content .shop-actions>.shop-packs .sh-long{display:none!important}
+/* v531 — Bulle d’explication des déplacements, au-dessus du plateau. */
+#move-hint{position:absolute;left:50%;top:24%;z-index:41;max-width:min(86%,360px);padding:9px 14px;border-radius:12px;border:1px solid #f2dc9e88;background:#0d1d17ee;color:#fff4d6;font:600 13.5px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 6px 20px #000a;pointer-events:none;opacity:0;transform:translate(-50%,-6px) scale(.95);transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+#move-hint.show{opacity:1;transform:translate(-50%,0) scale(1)}

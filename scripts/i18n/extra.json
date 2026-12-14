@@ -2235,5 +2235,17 @@
  "La grotte souterraine": "The underground cave",
  "Le lac rose": "The pink lake",
  "L’île céleste": "The sky island",
- "La forêt d’automne": "The autumn forest"
+ "La forêt d’automne": "The autumn forest",
+ "Déplacer ses créatures, en plus simple": "Moving your creatures, made simpler",
+ "Faites glisser une créature jusqu’à sa destination : une flèche montre la case visée, et en relâchant elle y va directement. Une attaque demande toujours votre accord.": "Drag a creature to its destination: an arrow shows the target square, and it goes straight there when you let go. An attack still asks for your approval.",
+ "Toucher une créature puis une case lumineuse fonctionne toujours, avec « Valider le déplacement ».": "Tapping a creature then a glowing square still works, with “Confirm move”.",
+ "Correction : la fiche d’une créature ne s’ouvre plus toute seule quand on commence à la faire glisser, ou quand on déplace la vue.": "Fix: a creature’s card no longer opens by itself when you start dragging it, or when you move the view.",
+ "Un toucher un peu glissé est mieux reconnu sur téléphone.": "A slightly sliding tap is better recognized on phones.",
+ "Une bulle explique pourquoi une créature ne peut pas bouger : elle vient d’arriver, elle est entravée, aucune dalle n’est libre, ou une créature a déjà bougé ce tour-ci.": "A bubble explains why a creature cannot move: it just arrived, it is hindered, no tile is free, or a creature has already moved this turn.",
+ "Créature choisie : touche une case lumineuse puis confirme, ou fais glisser la figurine jusqu’à sa destination. Distance illimitée sur les dalles reliées ; arrêt au contact d’un ennemi.": "Creature selected: tap a glowing square then confirm, or drag the figure to its destination. Unlimited distance on connected tiles; stops on contact with an enemy.",
+ "💤 Elle vient d’arriver : elle bougera à ton prochain tour.": "💤 It just arrived: it will move on your next turn.",
+ "⛓ Entravée : elle ne peut pas bouger pour l’instant.": "⛓ Hindered: it cannot move for now.",
+ "🚧 Aucune dalle libre reliée : elle ne peut pas avancer.": "🚧 No free connected tile: it cannot move forward.",
+ "Tu as déjà déplacé une créature ce tour-ci : une seule par tour.": "You already moved a creature this turn: only one per turn.",
+ "✋ Une seule créature peut se déplacer par tour.": "✋ Only one creature can move per turn."
 }
