@@ -2253,5 +2253,9 @@
  "La créature arrive bien sur la case visée par la flèche.": "The creature lands right on the square the arrow points to.",
  "Relâcher hors d’une case accessible ne déplace plus rien.": "Releasing outside a reachable square no longer moves anything.",
  "Un aperçu de la créature déplacée": "A preview of the moving creature",
- "Quand vous faites glisser une créature, sa silhouette transparente se pose sur la case visée, sous la flèche : vous voyez exactement où elle va arriver.": "When you drag a creature, its transparent silhouette sits on the target square, under the arrow: you see exactly where it will land."
+ "Quand vous faites glisser une créature, sa silhouette transparente se pose sur la case visée, sous la flèche : vous voyez exactement où elle va arriver.": "When you drag a creature, its transparent silhouette sits on the target square, under the arrow: you see exactly where it will land.",
+ "Une loupe pendant les déplacements": "A magnifier while moving",
+ "Quand vous faites glisser une créature, une loupe s'affiche en haut à gauche : elle montre la case sous votre doigt et indique si le déplacement est possible.": "When you drag a creature, a magnifier appears in the top-left corner: it shows the cell under your finger and tells you whether the move is possible.",
+ "Déplacement possible": "Move possible",
+ "Hors de portée": "Out of reach"
 }

@@ -1,24 +1,24 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v533';
-import { createEmberlands } from './ember-v239.js?v=20270102-v533';
-import { applyLook } from './variant-look.js?v=20270102-v533';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v533';
-import { autoBake } from './bake-static.js?v=20270102-v533';
-import { createLake } from './lake-v241.js?v=20270102-v533';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v533';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v533';
-import { createWoodland } from './woodland-v238.js?v=20270102-v533';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v533';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v533';
-import { createCity } from './city-v246.js?v=20270102-v533';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v533';
-import { createTavern } from './tavern-v369.js?v=20270102-v533';
-import { createCave } from './cave-v246.js?v=20270102-v533';
-import { createAutumn } from './autumn-v253.js?v=20270102-v533';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v533';
-import { createNoel } from './noel-v253.js?v=20270102-v533';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v533';
+import { orientBoardModel } from './model-facing.js?v=20270102-v534';
+import { createEmberlands } from './ember-v239.js?v=20270102-v534';
+import { applyLook } from './variant-look.js?v=20270102-v534';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v534';
+import { autoBake } from './bake-static.js?v=20270102-v534';
+import { createLake } from './lake-v241.js?v=20270102-v534';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v534';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v534';
+import { createWoodland } from './woodland-v238.js?v=20270102-v534';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v534';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v534';
+import { createCity } from './city-v246.js?v=20270102-v534';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v534';
+import { createTavern } from './tavern-v369.js?v=20270102-v534';
+import { createCave } from './cave-v246.js?v=20270102-v534';
+import { createAutumn } from './autumn-v253.js?v=20270102-v534';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v534';
+import { createNoel } from './noel-v253.js?v=20270102-v534';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v534';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -74,11 +74,12 @@ const placementLens=document.createElement('aside');placementLens.id='placement-
 const lensCanvas=document.createElement('canvas');lensCanvas.width=lensCanvas.height=320;const lensContext=lensCanvas.getContext('2d'),lensCaption=document.createElement('div');lensCaption.id='placement-lens-caption';placementLens.append(lensCanvas,lensCaption);document.body.append(placementLens);let lensPoint=null;
 function updateLens(point){lensPoint=point?{x:point.x,y:point.y}:null}
 function drawPlacementLens(){
- const point=lensPoint||(state.mode==='p'?state.pc:null),allowed=active&&!state.over&&(!state.ai||state.cur===0)&&(state.mode==='p'||state.mode==='d')&&point;
+ /* v534 — glisser une créature : la loupe montre la case sous le doigt et la silhouette */const creatureDrag=!!dragLens&&active&&!state.over;
+ const point=creatureDrag?dragLens:lensPoint||(state.mode==='p'?state.pc:null),allowed=creatureDrag||active&&!state.over&&(!state.ai||state.cur===0)&&(state.mode==='p'||state.mode==='d')&&point;
  placementLens.hidden=!allowed;if(!allowed)return;
  const r=canvas.getBoundingClientRect(),c=state.b[point.y]?.[point.x],level=.24+(c&&!c.f?.28:0),project=(x,y,z)=>{const p=world.localToWorld(new THREE.Vector3(x,y,z)).project(camera);return{x:(p.x+1)*r.width/2,y:(1-p.y)*r.height/2}};
  const focus=project(point.x-3.5,level+.25,point.y-HZ),points=[];
- const preview=state.preview.length?state.preview:[[point.x,point.y]];
+ const preview=!creatureDrag&&state.preview.length?state.preview:[[point.x,point.y]];if(creatureDrag)for(const dy of[.9,1.4])points.push(project(point.x-3.5,dy,point.y-HZ));
  for(const [x,y]of preview){if(x<0||x>=8||y<0||y>=BH)continue;for(const dx of[-.5,.5])for(const dz of[-.5,.5])points.push(project(x-3.5+dx,level,y-HZ+dz))}
  // v227 — Le dé flottant fait partie du cadrage : la loupe centre ensemble le dé et ses dalles.
  if(state.mode==='p'&&dieGroup.visible)for(const dx of[-.35,.35])for(const dz of[-.35,.35])for(const dy of[.6,1.3])points.push(project(point.x-3.5+dx,dy,point.y-HZ+dz));
@@ -87,7 +88,7 @@ function drawPlacementLens(){
  const left=Math.max(0,Math.min(r.width-crop,centerX-crop/2)),top=Math.max(0,Math.min(r.height-crop,centerY-crop/2)),scale=canvas.width/r.width;
  lensContext.fillStyle='#20392c';lensContext.fillRect(0,0,320,320);lensContext.drawImage(canvas,left*scale,top*scale,crop*scale,crop*scale,0,0,320,320);
  const fx=(focus.x-left)/crop*320,fy=(focus.y-top)/crop*320;lensContext.strokeStyle='#fff0ba';lensContext.lineWidth=2;lensContext.setLineDash([5,4]);lensContext.strokeRect(fx-17,fy-17,34,34);lensContext.setLineDash([]);
- lensCaption.textContent=state.valid?'Placement valide':state.previewBlocked?'Face ✦ sur une créature':'Placement impossible';placementLens.dataset.valid=String(state.valid);
+ if(creatureDrag){const mp=state.movePlan,ok=!!mp?.drag&&mp.x===point.x&&mp.y===point.y;lensCaption.textContent=ok?'Déplacement possible':'Hors de portée';placementLens.dataset.valid=String(ok)}else{lensCaption.textContent=state.valid?'Placement valide':state.previewBlocked?'Face ✦ sur une créature':'Placement impossible';placementLens.dataset.valid=String(state.valid)}
  // Move aside if the placement itself is near the upper-left corner.
  placementLens.classList.toggle('right',r.left+focus.x<190&&r.top+focus.y<220);
 }
@@ -715,7 +716,7 @@ function touchPinch(){const p=[...touchPointers.values()];return Math.hypot(p[0]
 function moveTouchCamera(dx,dy){const r=canvas.getBoundingClientRect();if(orbitEnabled){orbitYaw-=dx/r.width*Math.PI*2;orbitPitch=Math.max(.035,Math.min(Math.PI/2-.035,orbitPitch+dy/r.height*Math.PI))}else{panX-=dx/r.width*2*viewSpan*viewAspect/zoom;panY+=dy/r.height*2*viewSpan/zoom;panX=Math.max(-18,Math.min(18,panX));panY=Math.max(-18,Math.min(18,panY))}updateCamera()}
 let touchGesture=null,mouseGesture=null;
 /* v531 — pendant qu’on fait glisser une créature, la case visée est prévisualisée (sans valider) */
-let dragPreviewKey='';const inb2=(x,y)=>x>=0&&y>=0&&x<8&&y<BH;function dragPreview(e){const [x,y]=cellAt(e),k=x+','+y;if(k===dragPreviewKey)return;dragPreviewKey=k;game.dragHover?.(x,y)}
+let dragPreviewKey='',dragLens=null;const inb2=(x,y)=>x>=0&&y>=0&&x<8&&y<BH;function dragPreview(e){const [x,y]=cellAt(e),k=x+','+y;dragLens=inb2(x,y)?{x,y}:null;if(k===dragPreviewKey)return;dragPreviewKey=k;game.dragHover?.(x,y)}
 canvas.onpointerdown=e=>{
  if(e.pointerType==='touch'){
   touchPointers.set(e.pointerId,touchPoint(e));canvas.setPointerCapture(e.pointerId);
@@ -745,17 +746,17 @@ canvas.onpointermove=e=>{
  game.board.onpointermove(e)
 };
 canvas.onpointerup=e=>{
- const mouse=mouseGesture;mouseGesture=null;if(e.pointerType!=='touch'&&mouse?.dragUnit&&!panDrag){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';if(inb2(x,y)&&(x!==mouse.unit.x||y!==mouse.unit.y))game.tap(x,y);game.dropMove?.();return}
+ const mouse=mouseGesture;mouseGesture=null;if(e.pointerType!=='touch'&&mouse?.dragUnit&&!panDrag){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';dragLens=null;if(inb2(x,y)&&(x!==mouse.unit.x||y!==mouse.unit.y))game.tap(x,y);game.dropMove?.();return}
  if(e.pointerType==='touch'){
   touchPointers.delete(e.pointerId);pinchDistance=0;twistAngle=null;twistMid=null;const g=touchGesture;
   if(g?.multiple){if(!touchPointers.size)touchGesture=null;panDrag=null;return}
   touchGesture=null;if(panDrag){panDrag=null;return}
-  if(g?.dragUnit){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';if(inb2(x,y)&&(x!==g.unit.x||y!==g.unit.y))game.tap(x,y);game.dropMove?.();return}
+  if(g?.dragUnit){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';dragLens=null;if(inb2(x,y)&&(x!==g.unit.x||y!==g.unit.y))game.tap(x,y);game.dropMove?.();return}
   if(g?.moved&&!g.placing){window.hkBoardGestureEnd?.();return}
  }
  if(panDrag){panDrag=null;return}game.board.onpointerup(e)
 };
-canvas.onpointercancel=e=>{window.hkBoardGestureEnd?.();mouseGesture=null;if(e.pointerType==='touch'){touchPointers.delete(e.pointerId);pinchDistance=0;touchGesture=null}panDrag=null;game.board.onpointercancel(e)};
+canvas.onpointercancel=e=>{window.hkBoardGestureEnd?.();dragLens=null;mouseGesture=null;if(e.pointerType==='touch'){touchPointers.delete(e.pointerId);pinchDistance=0;touchGesture=null}panDrag=null;game.board.onpointercancel(e)};
 let sceneryKey='';
 /* v335 — Brumes féeriques : l'élément favorisé change à chaque tour complet (moteur), la brume du décor suit */
 const MIST_NAMES={feu:'Feu',eau:'Eau',terre:'Terre',vent:'Vent',glace:'Glace',foudre:'Foudre'};
