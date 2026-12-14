@@ -2247,5 +2247,9 @@
  "⛓ Entravée : elle ne peut pas bouger pour l’instant.": "⛓ Hindered: it cannot move for now.",
  "🚧 Aucune dalle libre reliée : elle ne peut pas avancer.": "🚧 No free connected tile: it cannot move forward.",
  "Tu as déjà déplacé une créature ce tour-ci : une seule par tour.": "You already moved a creature this turn: only one per turn.",
- "✋ Une seule créature peut se déplacer par tour.": "✋ Only one creature can move per turn."
+ "✋ Une seule créature peut se déplacer par tour.": "✋ Only one creature can move per turn.",
+ "Glisser une créature, sans à-coups": "Dragging a creature, smoothly",
+ "Pendant que vous faites glisser une créature, l’écran ne saute plus : le panneau du bas reste en place et le plateau reste affiché.": "While you drag a creature, the screen no longer jumps: the bottom panel stays in place and the board stays visible.",
+ "La créature arrive bien sur la case visée par la flèche.": "The creature lands right on the square the arrow points to.",
+ "Relâcher hors d’une case accessible ne déplace plus rien.": "Releasing outside a reachable square no longer moves anything."
 }

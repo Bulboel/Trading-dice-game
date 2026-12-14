@@ -1,24 +1,24 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v531';
-import { createEmberlands } from './ember-v239.js?v=20270102-v531';
-import { applyLook } from './variant-look.js?v=20270102-v531';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v531';
-import { autoBake } from './bake-static.js?v=20270102-v531';
-import { createLake } from './lake-v241.js?v=20270102-v531';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v531';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v531';
-import { createWoodland } from './woodland-v238.js?v=20270102-v531';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v531';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v531';
-import { createCity } from './city-v246.js?v=20270102-v531';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v531';
-import { createTavern } from './tavern-v369.js?v=20270102-v531';
-import { createCave } from './cave-v246.js?v=20270102-v531';
-import { createAutumn } from './autumn-v253.js?v=20270102-v531';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v531';
-import { createNoel } from './noel-v253.js?v=20270102-v531';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v531';
+import { orientBoardModel } from './model-facing.js?v=20270102-v532';
+import { createEmberlands } from './ember-v239.js?v=20270102-v532';
+import { applyLook } from './variant-look.js?v=20270102-v532';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v532';
+import { autoBake } from './bake-static.js?v=20270102-v532';
+import { createLake } from './lake-v241.js?v=20270102-v532';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v532';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v532';
+import { createWoodland } from './woodland-v238.js?v=20270102-v532';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v532';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v532';
+import { createCity } from './city-v246.js?v=20270102-v532';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v532';
+import { createTavern } from './tavern-v369.js?v=20270102-v532';
+import { createCave } from './cave-v246.js?v=20270102-v532';
+import { createAutumn } from './autumn-v253.js?v=20270102-v532';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v532';
+import { createNoel } from './noel-v253.js?v=20270102-v532';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v532';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -704,7 +704,7 @@ function touchPinch(){const p=[...touchPointers.values()];return Math.hypot(p[0]
 function moveTouchCamera(dx,dy){const r=canvas.getBoundingClientRect();if(orbitEnabled){orbitYaw-=dx/r.width*Math.PI*2;orbitPitch=Math.max(.035,Math.min(Math.PI/2-.035,orbitPitch+dy/r.height*Math.PI))}else{panX-=dx/r.width*2*viewSpan*viewAspect/zoom;panY+=dy/r.height*2*viewSpan/zoom;panX=Math.max(-18,Math.min(18,panX));panY=Math.max(-18,Math.min(18,panY))}updateCamera()}
 let touchGesture=null,mouseGesture=null;
 /* v531 — pendant qu’on fait glisser une créature, la case visée est prévisualisée (sans valider) */
-let dragPreviewKey='';function dragPreview(e){const [x,y]=cellAt(e),k=x+','+y;if(k===dragPreviewKey)return;dragPreviewKey=k;game.dragHover?.(x,y)}
+let dragPreviewKey='';const inb2=(x,y)=>x>=0&&y>=0&&x<8&&y<BH;function dragPreview(e){const [x,y]=cellAt(e),k=x+','+y;if(k===dragPreviewKey)return;dragPreviewKey=k;game.dragHover?.(x,y)}
 canvas.onpointerdown=e=>{
  if(e.pointerType==='touch'){
   touchPointers.set(e.pointerId,touchPoint(e));canvas.setPointerCapture(e.pointerId);
@@ -734,12 +734,12 @@ canvas.onpointermove=e=>{
  game.board.onpointermove(e)
 };
 canvas.onpointerup=e=>{
- const mouse=mouseGesture;mouseGesture=null;if(e.pointerType!=='touch'&&mouse?.dragUnit&&!panDrag){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';if(x!==mouse.unit.x||y!==mouse.unit.y){game.tap(x,y);game.dropMove?.()}else game.refresh?.();return}
+ const mouse=mouseGesture;mouseGesture=null;if(e.pointerType!=='touch'&&mouse?.dragUnit&&!panDrag){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';if(inb2(x,y)&&(x!==mouse.unit.x||y!==mouse.unit.y))game.tap(x,y);game.dropMove?.();return}
  if(e.pointerType==='touch'){
   touchPointers.delete(e.pointerId);pinchDistance=0;twistAngle=null;twistMid=null;const g=touchGesture;
   if(g?.multiple){if(!touchPointers.size)touchGesture=null;panDrag=null;return}
   touchGesture=null;if(panDrag){panDrag=null;return}
-  if(g?.dragUnit){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';if(x!==g.unit.x||y!==g.unit.y){game.tap(x,y);game.dropMove?.()}else game.refresh?.();return}
+  if(g?.dragUnit){window.hkBoardGestureEnd?.();const [x,y]=cellAt(e);dragPreviewKey='';if(inb2(x,y)&&(x!==g.unit.x||y!==g.unit.y))game.tap(x,y);game.dropMove?.();return}
   if(g?.moved&&!g.placing){window.hkBoardGestureEnd?.();return}
  }
  if(panDrag){panDrag=null;return}game.board.onpointerup(e)
