@@ -4,6 +4,11 @@
 #  - hackenia-play-store : AAB signé à envoyer sur Google Play (seulement si la clé de signature est configurée).
 # Secrets à ajouter une fois (Settings › Secrets and variables › Actions) pour la version Play Store :
 #  HACKENIA_KEYSTORE_BASE64, HACKENIA_KEYSTORE_PASSWORD, HACKENIA_KEY_ALIAS, HACKENIA_KEY_PASSWORD
+# Publication automatique sur Google Play (à chaque merge sur main) : ajouter aussi le secret
+#  PLAY_SERVICE_ACCOUNT_JSON (clé JSON d'un compte de service autorisé dans la Play Console, voir docs/publication-play-auto.md).
+# Variables facultatives (Settings › Secrets and variables › Actions › Variables) :
+#  PLAY_TRACK (piste, « alpha » = test fermé par défaut ; « production » pour la version publique)
+#  PLAY_LANGS (langues des notes de version, « fr-FR » par défaut, ex. « fr-FR,en-US »)
 name: Application Android
 on:
   push:
@@ -22,6 +27,7 @@ jobs:
     timeout-minutes: 40
     env:
       HAS_KEY: ${{ secrets.HACKENIA_KEYSTORE_BASE64 != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,3 +81,17 @@ jobs:
           name: hackenia-play-store-${{ steps.v.outputs.name }}
           path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 90
+      - name: Notes de version Google Play
+        if: env.HAS_KEY == 'true' && env.HAS_PLAY == 'true' && github.event_name == 'push'
+        run: node scripts/play-whatsnew.cjs distribution/whatsnew "${{ vars.PLAY_LANGS || 'fr-FR' }}"
+      - name: Publication sur Google Play
+        if: env.HAS_KEY == 'true' && env.HAS_PLAY == 'true' && github.event_name == 'push'
+        uses: r0adkll/upload-google-play@v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.hackenia.dicegame
+          releaseFiles: android/app/build/outputs/bundle/release/*.aab
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          status: completed
+          releaseName: ${{ steps.v.outputs.name }} (${{ steps.v.outputs.code }})
+          whatsNewDirectory: distribution/whatsnew
