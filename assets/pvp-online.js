@@ -29,7 +29,7 @@ function createCore(o){
  let timer=null,chan=null,chanT=null,timerT=null,pumping=false,q=Promise.resolve();
 
  async function rpc(name,args){const r=await sb.rpc(name,args);if(r.error)throw new Error(r.error.message||String(r.error));return r.data}
- async function ensureAuth(){const s=await sb.auth.getSession();const cur=s&&s.data&&s.data.session;if(cur){S.user=cur.user;return S.user}
+ async function ensureAuth(){if(await root.HackeniaRobot?.())throw new Error('Appareil de test automatique : jeu en ligne désactivé');const s=await sb.auth.getSession();const cur=s&&s.data&&s.data.session;if(cur){S.user=cur.user;return S.user}
   const r=await sb.auth.signInAnonymously();if(r.error)throw new Error(r.error.message);S.user=r.data.user||(r.data.session&&r.data.session.user);return S.user}
  const first=x=>Array.isArray(x)?x[0]:x;
 

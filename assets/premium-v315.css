@@ -35,3 +35,19 @@
 /* v519 — offrir un dé testeur depuis la liste des joueurs */
 .pl-die{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pl-die select{min-height:36px;border-radius:8px;padding:4px 8px;max-width:100%}
+
+/* v537 — achats Google Play : bouton payant, alternative en Bubulles, aperçu exact du pack, soutien */
+#portal .pay-btn{background:linear-gradient(180deg,#f6d77a,#d9a53a);color:#2b1a05;border-color:#b9832a;font-weight:700}
+#portal .pay-alt{background:transparent;border:1px solid rgba(255,255,255,.28);color:inherit;border-radius:10px;min-height:40px;padding:6px 12px;margin-top:6px;font-size:.9em;opacity:.9}
+#portal .pay-alt:disabled{opacity:.45}
+#portal .pack-preview,#portal .pack-support .support-btns,#portal .sage-card .pay-alt{grid-column:1/-1}
+#portal .pack-preview{margin:8px 0 0;padding:8px;border-radius:10px;background:rgba(0,0,0,.22)}
+#portal .pack-preview p{margin:0 0 6px;font-size:.85em;opacity:.85}
+#portal .pack-preview ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#portal .pack-preview li{display:flex;align-items:center;gap:6px;min-width:0}
+#portal .pack-preview .pp-art{width:40px;height:40px;flex:none;border-radius:8px;overflow:hidden;display:block}
+#portal .pack-preview .pp-art>*{width:100%;height:100%;object-fit:cover;display:block}
+#portal .pack-preview .pp-name{min-width:0;font-weight:600;font-size:13px;line-height:1.2;overflow-wrap:anywhere}
+#portal .pack-preview small{display:block;opacity:.7;font-size:11px;font-weight:400}
+#portal .pack-support .support-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#portal .pack-support .support-btns button{flex:1 1 160px}
