@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v536',title:'Plein écran soigné sur Android',items:['Sur les téléphones Android récents, l\'application s\'affiche maintenant d\'un bord à l\'autre de l\'écran sans rien cacher sous les barres du téléphone, et démarre un peu plus vite.']},
  {id:'v535',title:'Les créatures prennent la parole',items:['Bulbalina, Caleizis, Eberien, Messire Balai et Soryan ont maintenant leur propre voix quand ils apparaissent. Bulbalina et Messire Balai se font aussi entendre quand ils attaquent.']},
  {id:'v534',title:'Une loupe pendant les déplacements',items:['Quand vous faites glisser une créature, une loupe s\'affiche en haut à gauche : elle montre la case sous votre doigt et indique si le déplacement est possible.']},
  {id:'v533',title:'Un aperçu de la créature déplacée',items:['Quand vous faites glisser une créature, sa silhouette transparente se pose sur la case visée, sous la flèche : vous voyez exactement où elle va arriver.']},
