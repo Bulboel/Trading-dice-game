@@ -11,10 +11,15 @@ const owned=(p,i)=>(p.inventory?.[i]||0)>0;
 function adventurerOwned(p){return !!p?.packs?.aventurier}
 function buyAdventurer(profile,random=Math.random){if(adventurerOwned(profile)||profile.gold<ADVENTURER.price||(profile.pouchQueue?.length||0)>0)return null;
  const next=root.HackeniaPurchases.guaranteedPouch(profile,random);next.gold=next.gold-ADVENTURER.price+ADVENTURER.gold;next.packs={...(next.packs||{}),aventurier:new Date().toISOString()};return next}
-function elementDice(profile,el,random=Math.random){const D=defs();return RARITIES.map(r=>{const ids=D.map((d,i)=>[d,i]).filter(([d])=>d.el===el&&(d.rarity??d.lv)===r&&!d.reserved&&!d.shiny&&!d.pure&&!d.els&&!d.multi&&!d.card&&!d.cls&&!d.fx).map(([,i])=>i);
+/* v537 — les dés du pack sont tirés une fois, affichés avant l'achat, puis donnés tels quels (contenu connu à l'avance, sans hasard au moment de payer). */
+function elementCandidates(el){const D=defs();return RARITIES.map(r=>D.map((d,i)=>[d,i]).filter(([d])=>d.el===el&&(d.rarity??d.lv)===r&&!d.reserved&&!d.shiny&&!d.pure&&!d.els&&!d.multi&&!d.card&&!d.cls&&!d.fx).map(([,i])=>i))}
+function elementDice(profile,el,random=Math.random){return elementCandidates(el).map(ids=>{
  const fresh=ids.filter(i=>!owned(profile,i)),from=fresh.length?fresh:ids;return from[Math.min(from.length-1,Math.floor(random()*from.length))]}).filter(i=>Number.isInteger(i))}
-function buyElemental(profile,el,random=Math.random){if(!ELS.includes(el)||profile.gold<ELEMENTAL.price)return null;const next=structuredClone(profile),dice=elementDice(profile,el,random);
- for(const i of dice)next.inventory[i]=(next.inventory[i]||0)+1;next.gold=next.gold-ELEMENTAL.price+ELEMENTAL.gold;if(next.hero&&typeof next.hero==='object')next.hero.el=el;
- next.packs={...(next.packs||{}),elementaire:((next.packs||{}).elementaire|0)+1,element:el};return {profile:next,dice}}
-const api={ADVENTURER,ELEMENTAL,ELS,adventurerOwned,buyAdventurer,elementDice,buyElemental};root.HackeniaPacks=api;if(typeof module!=='undefined')module.exports=api;
+function validDice(el,dice){const C=elementCandidates(el).filter(c=>c.length);return Array.isArray(dice)&&dice.length===C.length&&dice.every((i,k)=>C[k].includes(i))}
+function grantElemental(profile,el,dice){if(!ELS.includes(el))return null;const list=validDice(el,dice)?dice:elementDice(profile,el),next=structuredClone(profile);
+ for(const i of list)next.inventory[i]=(next.inventory[i]||0)+1;next.gold+=ELEMENTAL.gold;if(next.hero&&typeof next.hero==='object')next.hero.el=el;
+ next.packs={...(next.packs||{}),elementaire:((next.packs||{}).elementaire|0)+1,element:el};return {profile:next,dice:list}}
+function buyElemental(profile,el,random=Math.random,dice=null){if(!ELS.includes(el)||profile.gold<ELEMENTAL.price)return null;const paid={...profile,gold:profile.gold-ELEMENTAL.price};
+ return grantElemental(paid,el,validDice(el,dice)?dice:elementDice(profile,el,random))}
+const api={ADVENTURER,ELEMENTAL,ELS,adventurerOwned,buyAdventurer,elementCandidates,elementDice,validDice,grantElemental,buyElemental};root.HackeniaPacks=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
