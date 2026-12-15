@@ -6,7 +6,7 @@
    et sur un îlot le vieux sanctuaire : un cercle de pierres levées autour d'un grand quartz rose.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v541';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v542';
 export function createLake(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=4417;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
