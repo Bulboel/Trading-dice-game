@@ -5,6 +5,7 @@
    et une sphère d'orage (Foudre). Neige qui tombe, feux d'artifice, traîneau qui traverse le ciel.
    Foudre, Glace et Feu y sont favorisés (règles : moteur du jeu). Coordonnées réelles des cases (root.scale.z = 1/ZS). */
 import * as THREE from 'three';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v541';
 export function createNoel(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2512;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -77,7 +78,10 @@ const smokes=[];
 chalet(BX+3.1,-HZ+.6,1.9,1.5,1.2,-.2);chalet(BX+3.4,-HZ+3.4,1.6,1.4,1,-.1);chalet(-BX-3.4,-HZ+.6,1.8,1.5,1.15,.2);chalet(-BX-3.1,HZ+.9,1.6,1.3,1,.15);chalet(-1.2,-BZ-2.4,1.8,1.4,1.1,0);chalet(2.2,-BZ-2.6,1.6,1.3,1,-.1);chalet(5.6,-BZ-2.2,1.5,1.3,1,-.3);
 updates.push((t,l,moving)=>{for(const s of smokes){const k=moving?((t*.25+s.p)%1):.3;s.sm.position.y=s.base+k*1.2;s.sm.material.opacity=.3*(1-k);s.sm.scale.setScalar(.4+k*.8)}});
 // sapins enneigés en bordure
-const pineMat=mat(0x24563c,{flatShading:true});for(let i=0;i<(software?18:34);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.6||(x>1.5&&z>HZ&&outside(x,z)<3.5)||Math.hypot(x-tree.position.x,z-tree.position.z)<4.1)&&k<40);if(k>=40)continue;const s=.5+rnd()*.5,g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);root.add(g);add(new THREE.CylinderGeometry(.08,.1,.4,6),mat(0x5a3820),g).position.y=.2;for(let j=0;j<3;j++){add(new THREE.ConeGeometry(.75-j*.2,.8,8),pineMat,g).position.y=.6+j*.45;const cap=add(new THREE.ConeGeometry(.5-j*.15,.28,8),snowCap,g,false);cap.position.y=.82+j*.45}}
+const pineMat=mat(0x24563c,{flatShading:true}),noelPines=[];for(let i=0;i<(software?18:34);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.6||(x>1.5&&z>HZ&&outside(x,z)<3.5)||Math.hypot(x-tree.position.x,z-tree.position.z)<4.1)&&k<40);if(k>=40)continue;noelPines.push([x,z,.5+rnd()*.5])}
+function drawnPine(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);root.add(g);add(new THREE.CylinderGeometry(.08,.1,.4,6),mat(0x5a3820),g).position.y=.2;for(let j=0;j<3;j++){add(new THREE.ConeGeometry(.75-j*.2,.8,8),pineMat,g).position.y=.6+j*.45;const cap=add(new THREE.ConeGeometry(.5-j*.15,.28,8),snowCap,g,false);cap.position.y=.82+j*.45}}
+/* v541 — sapins enneigés modélisés (decor-kit) ; secours : sapins dessinés */
+decorOr(()=>addDecor(root,'arbres',noelPines.map(([x,z,s],i)=>['sapin-vert',x,-.03,z,2*s,null,{tint:[0x7fa89a,0x93b9ad,0x739a8c][i%3]}]),{software,snow:.9}),()=>{for(const p of noelPines)drawnPine(...p)});
 
 // ---------- 5. Les trois autels : Feu, Glace, Foudre ----------
 const altarStone=mat(0x9aa7b8,{roughness:.6});

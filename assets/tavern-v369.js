@@ -13,6 +13,7 @@
    Murs bas en coupe : rien ne dépasse la pente de la caméra (≈40°), le plateau reste dégagé quel que soit le côté.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé. */
 import * as THREE from 'three';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v541';
 export function createTavern(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2309;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -96,7 +97,10 @@ function mug(x,y,z,full=true,parent=PARENT||root){const m=add(new THREE.Cylinder
  for(const s of[0,1]){const sh=add(new THREE.BoxGeometry(CL-.4,.06,.32),wood);sh.position.set(CX,.55+s*.4,-WZ+.28);for(let k=0;k<12;k++){const bm=glassMats[Math.floor(rnd()*glassMats.length)],bt=add(new THREE.CylinderGeometry(.05,.06,.26+rnd()*.12,8),bm,root,false);bt.position.set(CX-CL/2+.5+k*(CL-1)/11+(rnd()-.5)*.08,.72+s*.4,-WZ+.28+(rnd()-.5)*.1);const nk=add(new THREE.CylinderGeometry(.018,.025,.08,6),bm,root,false);nk.position.set(bt.position.x,bt.position.y+.17,bt.position.z)}}}
 PARENT=null;
 function barrel(x,z,y=.3,lay=false,s=.72){const g=new THREE.Group();g.position.set(x,y*s,z);g.scale.setScalar(s);if(lay)g.rotation.z=Math.PI/2;root.add(g);const b=add(new THREE.CylinderGeometry(.27,.27,.6,14),mat(0x7a4a24),g);for(const yy of[-.2,.2]){const h=add(new THREE.TorusGeometry(.275,.015,4,18),iron,g,false);h.rotation.x=Math.PI/2;h.position.y=yy}const tap=add(new THREE.CylinderGeometry(.02,.02,.08,6),brass,g,false);tap.rotation.x=Math.PI/2;tap.position.set(0,-.12,.29);return g}
-barrel(3.4,-WZ+.45);barrel(3.95,-WZ+.45);barrel(3.67,-WZ+.45,.9);barrel(6.45,-WZ+.6);barrel(6.45,-WZ+1.2);barrel(6.45,-WZ+.9,.9);barrel(-WX+.5,4.6,.3,true);
+/* v541 — tonneaux de la cave modélisés (decor-kit), avec caisses, sacs et provisions ; secours : tonneaux dessinés */
+{const B=[[3.4,-WZ+.45],[3.95,-WZ+.45],[3.67,-WZ+.45,.9],[6.45,-WZ+.6],[6.45,-WZ+1.2],[6.45,-WZ+.9,.9]],cellar=new THREE.Group();cellar.userData.noBake=true;root.add(cellar);
+ decorOr(()=>addDecor(cellar,'village',[...B.map(([x,z,y=.3],i)=>['tonneau',x,(y-.3)*.72,z,.44,i*1.3]),['caisse-a',5.85,.0,-WZ+.55,.34,.2],['caisse-c',5.85,.34,-WZ+.55,.28,-.3],['sac-a',5.95,0,-WZ+1.15,.3],['sac-b',4.4,0,-WZ+.5,.3],['panier',2.9,0,-WZ+.5,.24],['pain',2.9,.2,-WZ+.48,.09,.5],['pomme',2.97,.21,-WZ+.6,.07],['bois-feu',-WX+.55,0,3.75,.22,1.4],['coffre',-WX+.5,0,-WZ+.6,.4,.6],['livres',-WX+.95,0,-WZ+.55,.16,.2],['parchemin',-WX+.95,.16,-WZ+.55,.06,1]],{software}),()=>{for(const [x,z,y] of B)barrel(x,z,y)})}
+barrel(-WX+.5,4.6,.3,true);
 
 // ---------- 5. La grande cheminée, le blason du griffon, le chat ----------
 {const g=new THREE.Group();g.position.set(-WX+.3,0,-1.8);g.rotation.y=Math.PI/2;g.scale.setScalar(.9);root.add(g);

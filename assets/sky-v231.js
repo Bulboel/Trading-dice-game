@@ -4,6 +4,7 @@
    Entièrement procédural : terrasse aux veines électriques, falaises suspendues, mer de nuages, éclairs dans les nuages,
    pylônes de cuivre qui crépitent, îlots flottants à cristaux, étincelles. Les règles restent dans le moteur du jeu. */
 import * as THREE from 'three';
+import { addDecor } from './decor-kit-v541.js?v=20270102-v541';
 export function createSkyIsland(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=7331;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -83,6 +84,10 @@ for(const c of clouds)c.m.color.copy(c.base);
 // Voiles de brume qui passent au niveau de l'île, sur les bords (jamais au-dessus des cases).
 const wisps=[];for(let i=0;i<(software?5:10);i++){const m=new THREE.SpriteMaterial({map:cloudTex,color:0xaab4cc,transparent:true,opacity:.3,depthWrite:false}),sp=new THREE.Sprite(m),side=i%2?1:-1,x=side*(BX+1.6+rnd()*1.8),z=rnd()*14-7,s=2.4+rnd()*2;sp.position.set(x,-.2+rnd()*.9,z);sp.scale.set(s,s*.45,1);root.add(sp);wisps.push({sp,z,phase:rnd()*6,sp2:.15+rnd()*.15})}
 updates.push((t,light,moving)=>{if(!moving)return;for(const w of wisps){w.sp.position.z=((w.z+t*w.sp2+7.5)%15)-7.5;w.sp.material.opacity=.22+.12*Math.sin(t*.5+w.phase)}});
+/* v541 — nuages 3D modélisés (decor-kit) qui enveloppent les flancs de l'île, teintés d'orage ; la mer de nuages reste en dessous */
+if(!software){const ring=[],P=[0x857e9e,0x6e6888,0x9891b4,0x625d7c];let q=0;
+ for(const [x,z,w,y] of [[-6.2,-5.8,3.2,-.7],[-6.8,-2.4,2.6,-1],[-6.4,1.2,3,-.8],[-6.9,4.6,2.8,-1.1],[6.3,-6.1,3,-.8],[6.9,-2.8,2.5,-1.1],[6.5,.9,3.1,-.75],[6.8,4.3,2.7,-1],[-3.2,-7.6,3.3,-.9],[.4,-8.1,3.6,-1.2],[3.6,-7.5,3,-.85],[-2.8,7.4,2.6,-1.3],[2.9,7.6,2.8,-1.4],[-8.8,-.6,3.6,-1.6],[8.9,-.3,3.4,-1.7]])ring.push(['nuage-'+String(q%12).padStart(2,'0'),x,y,z,0,(q*1.7)%6.28,{w,tint:P[q++%4]}]);
+ addDecor(root,'nuages',ring,{shadow:false,material:m=>{m.emissive.set(0x2e2850);m.emissiveIntensity=.3}}).then(g=>{updates.push((t,l,moving)=>{if(moving)g.position.y=Math.sin(t*.35)*.07})}).catch(()=>{})}
 // ---------- 4. Éclairs dans les nuages ----------
 const flashLight=new THREE.PointLight(0xdcc0ff,0,22,1.5);flashLight.position.set(0,-1.5,0);root.add(flashLight);
 const boltMat=new THREE.LineBasicMaterial({color:0xf2e6ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),glowMat=new THREE.LineBasicMaterial({color:0xa878ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});

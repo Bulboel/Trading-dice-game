@@ -4,7 +4,8 @@
    bannières bleu et or de Dassom, et au fond les remparts et le donjon. Aucun élément n'est favorisé (règles : moteur du jeu).
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { bakeStatic } from './bake-static.js?v=20270102-v540';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v541';
+import { bakeStatic } from './bake-static.js?v=20270102-v541';
 export function createCity(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=1789;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -57,7 +58,14 @@ function stall(x,z,ry,c1,c2){block(x,z,Math.abs(Math.sin(ry))>.5?.38:.56,Math.ab
 stall(-5.42,1.1,Math.PI/2,'#c0392b','#f4e9d8');stall(-5.42,-1.3,Math.PI/2,'#2d6a9f','#f4e9d8');stall(5.42,3.2,-Math.PI/2,'#3e8d4f','#f4e9d8');
 function barrel(x,z){block(x,z+.19,.19,.38);const b=add(new THREE.CylinderGeometry(.17,.17,.42,12),barrelMat);b.position.set(x,.21,z);for(const y of[.08,.34]){const h=add(new THREE.TorusGeometry(.172,.012,4,16),hoop,root,false);h.rotation.x=Math.PI/2;h.position.set(x,y,z)}}
 function crate(x,z,s=.32){const c=add(new THREE.BoxGeometry(s,s,s),wood);c.position.set(x,s/2,z);c.rotation.y=rnd()}
-for(const [x,z] of[[-5.45,2.3],[-5.45,-2.6],[5.45,4.4],[5.45,-4.6],[-5.45,-4.8],[5.45,1.9]]){barrel(x,z);crate(x,z+.38)}/* v247 : rangés contre les maisons, la rue reste libre pour les passants */
+const marketSpots=[[-5.45,2.3],[-5.45,-2.6],[5.45,4.4],[5.45,-4.6],[-5.45,-4.8],[5.45,1.9]];
+/* v541 — tonneaux, caisses, sacs, paniers et jarres modélisés (decor-kit) ; secours : tonneaux et caisses dessinés */
+for(const [x,z] of marketSpots){block(x,z+.19,.19,.38);block(x,z-.4,.17,.17)}
+const marketDecor=new THREE.Group();marketDecor.userData.noBake=true;root.add(marketDecor);
+decorOr(()=>{const L=[],side=['sac-a','panier','jarre-rouge','sac-b','baquet','jarre'];marketSpots.forEach(([x,z],i)=>{L.push(['tonneau',x,0,z,.46],[['caisse-a','caisse-b','caisse-c'][i%3],x,0,z+.4,.34,(i*.7)%1.5],[side[i],x+(x<0?.08:-.08),0,z-.42,i%3===1?.3:.34])});
+ L.push(['brasero',-5.45,0,-5.55,.55],['bois-feu',-5.05,0,-5.5,.2],['tonneau',5.5,0,-5.55,.46],['caisse-b',5.1,0,-5.6,.34,.3]);
+ return addDecor(marketDecor,'village',L,{software,material:m=>m.color.setScalar(.92)})},()=>{for(const [x,z] of marketSpots){barrel(x,z);crate(x,z+.38)}});
+for(const [x,z] of[[-5.3,-5.55],[5.3,-5.55]])block(x,z,.35,.2);/* v247 : rangés contre les maisons, la rue reste libre pour les passants */
 
 // ---------- 5. Fontaine, lanternes, bannières, arbres en bacs ----------
 {const fx=6.0,fz=-.6;block(fx,fz,.7,.7);const g=new THREE.Group();g.position.set(fx,0,fz);root.add(g);const basin=add(new THREE.CylinderGeometry(.62,.68,.32,20),mat(0x9a9286),g);basin.position.y=.16;const water=new THREE.Mesh(new THREE.CircleGeometry(.54,20),new THREE.MeshPhysicalMaterial({color:0x5fa9c9,roughness:.05,clearcoat:1,transparent:true,opacity:.85}));water.rotation.x=-Math.PI/2;water.position.y=.3;g.add(water);
@@ -69,7 +77,9 @@ for(const [x,z] of[[-4.75,-BZ+.4],[4.75,-BZ+.4],[-4.75,BZ-.4],[4.75,BZ-.4],[-4.7
 const bannerTex=canvasTex(64,160,(g,w,h)=>{g.fillStyle='#1f4f8f';g.fillRect(0,0,w,h-22);g.beginPath();g.moveTo(0,h-22);g.lineTo(w/2,h);g.lineTo(w,h-22);g.fill();g.strokeStyle='#e8c35a';g.lineWidth=4;g.strokeRect(5,5,w-10,h-34);g.fillStyle='#e8c35a';g.beginPath();g.moveTo(32,40);g.lineTo(44,64);g.lineTo(32,96);g.lineTo(20,64);g.closePath();g.fill();g.fillRect(14,104,36,6)});
 const banners=[];for(const [x,z] of[[-2.2,-BZ-.55],[2.2,-BZ-.55],[-4.6,-2.6],[4.6,2.6]]){const pole=add(new THREE.CylinderGeometry(.025,.025,1.7,6),mat(0x5a4632));pole.position.set(x,.85,z);const b=new THREE.Mesh(new THREE.PlaneGeometry(.36,.9),new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide,roughness:.8}));b.position.set(x,1.15,z+.02);b.userData.noBake=1;root.add(b);banners.push({b,p:rnd()*6})}
 updates.push((t,l,moving)=>{for(const B of banners){B.b.rotation.y=moving?Math.sin(t*1.2+B.p)*.18:0}});
-for(const [x,z] of[[-2.6,BZ+.95],[2.6,BZ+.95],[-6.4,FZ-2.2],[6.4,-FZ+3.1]]){block(x,z,.4,.4);const box=add(new THREE.BoxGeometry(.5,.32,.5),mat(0x7a5c3e));box.position.set(x,.16,z);const tr=add(new THREE.CylinderGeometry(.04,.06,.5,6),mat(0x5a3f2a));tr.position.set(x,.55,z);const cr=add(new THREE.IcosahedronGeometry(.36,1),mat(0x5f8f3e,{flatShading:true}));cr.position.set(x,.95,z)}
+const tubSpots=[[-2.6,BZ+.95],[2.6,BZ+.95],[-6.4,FZ-2.2],[6.4,-FZ+3.1]];for(const [x,z] of tubSpots)block(x,z,.4,.4);
+/* v541 — arbres en pot modélisés ; secours : bacs dessinés */
+decorOr(()=>addDecor(marketDecor,'village',tubSpots.map(([x,z],i)=>[i%2?'buis-pot':'arbuste',x,0,z,i%2?.55:.85]),{software}),()=>{for(const [x,z] of tubSpots){const box=add(new THREE.BoxGeometry(.5,.32,.5),mat(0x7a5c3e));box.position.set(x,.16,z);const tr=add(new THREE.CylinderGeometry(.04,.06,.5,6),mat(0x5a3f2a));tr.position.set(x,.55,z);const cr=add(new THREE.IcosahedronGeometry(.36,1),mat(0x5f8f3e,{flatShading:true}));cr.position.set(x,.95,z)}});
 
 // v364 — maisons construites APRÈS le décor : une maison qui chevaucherait un étal, un arbre, la fontaine… n'est pas bâtie.
 // Rangée du fond (côté adversaire) basse pour ne pas cacher le plateau, côtés moyennes, avant basses.
