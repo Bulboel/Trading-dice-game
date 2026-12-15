@@ -17,6 +17,7 @@ C'est tout : rien à déployer, aucun secret à ajouter.
      (offrir des Bubulles ou un dé testeur, attribuer le Pack Sage, masquer, copier l'identifiant) ;
    - **Avis** : messages des joueurs ;
    - **Dés proposés** et **Contes** : comme avant ;
+   - **Erreurs** : les bugs rencontrés par les joueurs (voir plus bas) ;
    - **Outils** : masquer ce téléphone, masquer les comptes vides, carte de l'Histoire.
 3. Toute action sensible demande un second appui pour confirmer.
 
@@ -69,10 +70,21 @@ Les comptes masqués ne sont pas comptés.
 - Un joueur peut envoyer au plus 5 messages par jour.
 - Dans l'écran administrateur, chaque avis peut être marqué **lu**, **traité** ou **supprimé**.
 
+## Erreurs des joueurs
+
+1. Supabase → **SQL Editor** : exécuter une fois `online/sql/21-erreurs.sql`.
+2. À chaque erreur technique chez un joueur, le jeu envoie un court rapport : message, fichier et ligne, version, Android ou web, langue, écran.
+   Même message au même endroit = une seule ligne avec un compteur. Au plus 8 erreurs différentes par session et 30 par jour et par joueur.
+3. Onglet **Erreurs** : la plus fréquente en haut, sur 24 h, 7 ou 30 jours.
+   - **Copier** : le détail à me transmettre pour correction ;
+   - **Corrigé** : efface la ligne. Si elle revient avec une nouvelle version, le bug n'est pas réglé.
+4. Les rapports de plus de 90 jours sont effacés automatiquement. Les robots de test de Google Play n'envoient rien.
+
 ## Play Console
 
 Dans **Contenu de l'application → Sécurité des données**, déclarer une donnée collectée :
 - **Messages → Autres messages intégrés à l'application** (les avis) ;
+- **Infos et performances de l'application → Journaux de plantage** et **Diagnostics** (les rapports d'erreur), collectés, non partagés, finalité « Analyses » ;
 - **non partagée** ;
 - **facultative** ;
 - finalité : « Fonctionnalités de l’application » (et « Analyses » si tu veux).

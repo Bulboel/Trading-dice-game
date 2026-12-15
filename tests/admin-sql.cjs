@@ -89,5 +89,22 @@ const fail=(q,re)=>{try{sql(q)}catch(e){const m=String(e.stderr||e.message);asse
  assert.deepEqual(Object.fromEntries(P.map(r=>[r.user_id.slice(-1),r.hidden])),{1:'vide',2:null,3:null,4:'moi',5:null,6:'vide'});
  const S2=JSON.parse(as_(U(99),'select public.admin_stats(14)'));assert.equal(S2.players,3,'comptes masqués exclus des statistiques');assert.equal(S2.hidden,3);
  as_(U(99),`select public.admin_hide_player('${U(4)}', null)`);assert.equal(JSON.parse(as_(U(99),'select public.admin_stats(14)')).players,4,'réaffiché');
- console.log('PASS: administration — joueurs (liste, masquage, comptes vides), statistiques depuis les sauvegardes (admin seul, entonnoir, chapitres, retour J1/J7/J30, nouveaux joueurs) et avis (5 par jour, contexte filtré, privés).');
+ // v539 — relevé des erreurs (21-erreurs.sql)
+ const ef=fs.readFileSync(path.join(__dirname,'..','online/sql/21-erreurs.sql'),'utf8');fs.writeFileSync(dir+'/e.sql',ef);if(root)execFileSync('chown',['postgres',dir+'/e.sql']);
+ for(let k=0;k<2;k++)run('/usr/bin/psql',['-h',dir,'-p',port,'-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-q','-f',dir+'/e.sql']);
+ const rep=(uid,o)=>as_(uid,`select public.report_error('${JSON.stringify(o).replace(/'/g,"''")}'::jsonb)`).trim();
+ assert.equal(rep(U(3),{message:'TypeError: x is null',source:'portal.js:12',stack:'at f',version:'0.6.78',platform:'android',lang:'fr',screen:'shop',hits:3}),'t');
+ assert.equal(rep(U(4),{message:'TypeError: x is null',source:'portal.js:12',version:'0.6.77',platform:'evil',lang:'de'}),'t');
+ assert.equal(rep(U(4),{message:'   '}),'f','message vide refusé');
+ assert.equal(rep(U(5),{message:'x'.repeat(900),source:'a.js:1'}),'t');
+ for(let k=0;k<29;k++)rep(U(5),{message:'spam '+k});assert.equal(rep(U(5),{message:'de trop'}),'f','30 par jour au plus');
+ assert.throws(()=>as_(U(3),'select * from public.client_errors'),/permission denied/);
+ assert.throws(()=>as_(U(3),'select public.admin_errors(7)'),/Réservé/);
+ let E=JSON.parse(as_(U(99),'select public.admin_errors(7)'));const e1=E[0];
+ assert.equal(e1.message,'TypeError: x is null');assert.equal(e1.hits,4);assert.equal(e1.players,2);assert.deepEqual(e1.versions.sort(),['0.6.77','0.6.78']);assert.deepEqual(e1.platforms,['android']);
+ assert.ok(E.some(e=>e.message.length===300),'message tronqué à 300');
+ assert.equal(+as_(U(99),`select public.admin_clear_errors('TypeError: x is null','portal.js:12')`),2);
+ assert.equal(JSON.parse(as_(U(99),'select public.admin_errors(7)')).some(e=>e.message==='TypeError: x is null'),false);
+ assert.ok(+as_(U(99),'select public.admin_clear_errors()')>=30,'tout effacer');
+ console.log('PASS: administration — erreurs des joueurs (envoi limité, regroupées, admin seul), joueurs (liste, masquage, comptes vides), statistiques depuis les sauvegardes (admin seul, entonnoir, chapitres, retour J1/J7/J30, nouveaux joueurs) et avis (5 par jour, contexte filtré, privés).');
 }catch(e){console.error(e.stderr?.toString()||e);process.exitCode=1}finally{try{server?.kill()}catch{}setTimeout(()=>{try{fs.rmSync(dir,{recursive:true,force:true})}catch{}},300)}})();

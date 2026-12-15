@@ -87,3 +87,10 @@ body.portal-open::before,body.portal-open::after{opacity:.35!important}
 #sky-comet{position:fixed;left:0;top:0;z-index:6;width:64px;height:64px;margin:-32px 0 0 -32px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;min-height:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #sky-comet[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){#sky-comet{display:none!important}}
+
+/* v539 — étoiles dessinées en calques : chaque calque scintille d’un bloc (opacité seule, gérée par la carte graphique) */
+#night-sky .sky-layer canvas.sky-stars{position:absolute;inset:0;width:100%;height:100%;animation:sky-twinkle-g var(--tw) ease-in-out var(--td) infinite;will-change:opacity}
+#night-sky .sky-layer.far canvas.sky-stars{animation-duration:calc(var(--tw) * 1.6)}
+@keyframes sky-twinkle-g{0%,100%{opacity:1}35%{opacity:var(--lo)}55%{opacity:.9}75%{opacity:calc(var(--lo) + .25)}}
+@media (prefers-reduced-motion:reduce){#night-sky .sky-layer canvas.sky-stars{animation:none}}
+.no-motion #night-sky .sky-layer canvas.sky-stars{animation:none}

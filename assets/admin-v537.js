@@ -12,7 +12,7 @@ const nf=n=>(+n||0).toLocaleString('fr-FR'),pct=(a,b)=>b?Math.round(a*100/b)+' %
 const client=()=>root.HackeniaSubmit.adminClient();
 const host=()=>document.getElementById('portal-content');
 const A={tab:'home',stats:null,players:null,playersLegacy:false,fb:null,q:'',sort:'recent',filter:'real',limit:50,open:null,fbFilter:'new',email:''};
-const TABS=[['home','chart','Tableau de bord'],['players','users','Joueurs'],['feedback','chat','Avis'],['dice','die','Dés proposés'],['tales','scroll','Contes'],['tools','gear','Outils']];
+const TABS=[['home','chart','Tableau de bord'],['players','users','Joueurs'],['feedback','chat','Avis'],['dice','die','Dés proposés'],['tales','scroll','Contes'],['errors','bug','Erreurs'],['tools','gear','Outils']];
 const HIDE={moi:'Moi',test:'Test',robot:'Robot',vide:'Compte vide',autre:'Autre'};
 const KINDS={avis:['chat','Avis'],idee:['bulb','Idée'],bug:['bug','Bug'],autre:['mail','Autre']};
 const FUNNEL={profil:'Profil créé (jeu lancé)',heros:'Héros créé',boutique:'Premiers dés achetés',parcours:'Parcours débutant terminé',partie1:'1re partie jouée',victoire1:'1re victoire',parties5:'5 parties jouées',parties20:'20 parties jouées',parties100:'100 parties jouées',histoire1:'Histoire : 1re partie finie',histoire10:'Histoire : 10 parties finies',histoire50:'Histoire : 50 parties finies'};
@@ -44,7 +44,7 @@ function login(h){h.innerHTML=`<form class="adm-card adm-login">${I('shield','ad
   const {error}=await client().auth.signInWithPassword({email:fd.get('email'),password:fd.get('password')});loginMsg=error?'Connexion refusée : '+error.message:'';render()})}
 
 /* ——— Cadre à onglets ——— */
-function badges(){const S=A.stats||{};return {feedback:S.feedback_new||0,dice:S.submissions_pending||0}}
+function badges(){const S=A.stats||{};return {feedback:S.feedback_new||0,dice:S.submissions_pending||0,errors:A.errs?A.errs.length:0}}
 function shell(h){const b=badges();
  h.innerHTML=`<section class="adm"><header class="adm-head"><div class="adm-brand">${I('shield')}<div><h2>Administration</h2><p>${esc(A.email)}</p></div></div>
  <div class="adm-head-actions"><button type="button" class="adm-btn ghost" data-adm="refresh" title="Actualiser">${I('refresh')}<span>Actualiser</span></button><button type="button" class="adm-btn ghost" data-adm="logout" title="Se déconnecter">${I('logout')}<span>Déconnexion</span></button></div></header>
@@ -59,12 +59,12 @@ function body(){return document.getElementById('adm-body')}
 async function show(tab,force){A.tab=tab;document.querySelectorAll('.adm-nav [data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.tab===tab)));
  const el=body();if(!el)return;el.innerHTML='<p class="adm-loading">Chargement…</p>';
  try{if(tab==='home')await home(el);else if(tab==='players')await players(el);else if(tab==='feedback')await feedback(el);
-  else if(tab==='dice')await root.HackeniaSubmit.renderSubmissions(el,true);else if(tab==='tales')await root.HackeniaTales?.renderAdmin(el);else tools(el)}
+  else if(tab==='dice')await root.HackeniaSubmit.renderSubmissions(el,true);else if(tab==='tales')await root.HackeniaTales?.renderAdmin(el);else if(tab==='errors')await errors(el);else tools(el)}
  catch(e){el.innerHTML=`<div class="adm-card">${I('warning')} ${help(e,'online/sql/20-administration.sql')}</div>`}}
 async function loadStats(){A.stats=await rpc('admin_stats',{p_days:30});return A.stats}
 
 /* ——— Tableau de bord ——— */
-async function home(el){const S=A.stats||await loadStats();updateBadges();const F=S.funnel||[],base=F[0]?.n||0,max=Math.max(1,...(S.daily||[]).map(d=>d.new));
+async function home(el){const S=A.stats||await loadStats();updateBadges();if(!A.errs)loadErrors().then(updateBadges).catch(()=>{});const F=S.funnel||[],base=F[0]?.n||0,max=Math.max(1,...(S.daily||[]).map(d=>d.new));
  const todo=(icon,n,label,tab,none)=>`<button type="button" class="adm-todo${n?' hot':''}" data-go="${tab}">${I(icon)}<b>${nf(n)}</b><span>${n?label:none}</span></button>`;
  const tile=(label,v,sub)=>`<div class="adm-tile"><b>${nf(v)}</b><span>${label}</span>${sub?`<small>${sub}</small>`:''}</div>`;
  const bar=(name,n,extra='')=>`<li><span class="adm-fn">${esc(name)}</span><span class="adm-bar"><i style="width:${base&&n?Math.max(1,n*100/base):0}%"></i></span><span class="adm-num">${nf(n)} · ${pct(n,base)}${extra}</span></li>`;
@@ -152,6 +152,24 @@ async function feedback(el){if(!A.fb)A.fb=await rpc('admin_list_feedback',{p_sta
    try{await rpc('admin_set_feedback',{p_id:id,p_status:st});if(st==='delete')A.fb=A.fb.filter(r=>r.id!==id);else{const r=A.fb.find(x=>x.id===id);if(r)r.status=st}
     if(A.stats)A.stats.feedback_new=A.fb.filter(r=>r.status==='new').length;updateBadges();feedback(el)}catch(e){li.insertAdjacentHTML('beforeend',`<p class="adm-msg ko">Erreur : ${help(e,'online/sql/20-administration.sql')}</p>`)}};
   if(b.dataset.set==='delete')arm(b,'Supprimer définitivement ?',go);else b.onclick=go})}
+
+/* ——— Erreurs (v539) : bugs rencontrés par les joueurs, regroupés ——— */
+async function loadErrors(){try{A.errs=await rpc('admin_errors',{p_days:A.errDays||7})||[];A.errMissing=false}catch(e){if(!missing(e))throw e;A.errs=[];A.errMissing=true}return A.errs}
+async function errors(el){if(!A.errs)await loadErrors();updateBadges();const E=A.errs,days=A.errDays||7;
+ if(A.errMissing){el.innerHTML=`<div class="adm-card"><h3>${I('bug')} Relevé des erreurs</h3><p class="adm-muted">Pas encore activé : exécutez <code>online/sql/21-erreurs.sql</code> dans Supabase (SQL Editor), puis rechargez.</p></div>`;return}
+ const scr={partie:'en partie',home:'accueil',shop:'boutique',story:'histoire',collection:'collection',decks:'decks',play:'jouer',quick:'partie rapide',pvp:'PVP',options:'options'};
+ el.innerHTML=`<div class="adm-chips" role="group" aria-label="Période">${[1,7,30].map(d=>`<button type="button" data-days="${d}" aria-pressed="${days===d}">${d===1?'24 h':d+' jours'}</button>`).join('')}</div>
+ <p class="adm-muted adm-errhelp">Les erreurs survenues chez les joueurs, regroupées : la plus fréquente en haut. « Corrigé » efface la ligne ; si elle revient, le bug n’est pas réglé.</p>
+ <ul class="adm-fb adm-errs">${E.map((r,i)=>`<li class="adm-card adm-err" data-i="${i}"><p class="adm-fbh"><span class="adm-kind k-bug">${I('bug')}${nf(r.hits)} fois</span><span class="adm-muted">${nf(r.players)} joueur${r.players>1?'s':''} · ${esc(ago(r.last))}</span></p>
+  <p class="adm-errm"><code>${esc(r.message)}</code></p><p class="adm-muted">${[r.source&&'<code>'+esc(r.source)+'</code>',(r.versions||[]).map(v=>'v'+esc(v)).join(', '),(r.platforms||[]).map(v=>v==='android'?'appli Android':'web').join(', '),(r.screens||[]).map(v=>esc(scr[v]||v)).join(', ')].filter(Boolean).join(' · ')}</p>
+  ${r.stack?`<details><summary>Détail technique</summary><pre>${esc(r.stack)}</pre></details>`:''}
+  <div class="adm-row"><button type="button" class="adm-btn" data-copy>${I('copy')}<span>Copier</span></button><button type="button" class="adm-btn primary" data-fixed>${I('check')}<span>Corrigé</span></button></div></li>`).join('')}</ul>
+ ${E.length?`<div class="adm-row"><button type="button" class="adm-btn ghost danger" data-clearall>${I('trash')}<span>Tout effacer</span></button></div>`:`<p class="adm-empty">${I('check')} Aucune erreur sur la période. Tout roule !</p>`}`;
+ el.querySelectorAll('[data-days]').forEach(b=>b.onclick=async()=>{A.errDays=+b.dataset.days;A.errs=null;await errors(el)});
+ el.querySelectorAll('.adm-err').forEach(li=>{const r=E[+li.dataset.i];
+  li.querySelector('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText(`${r.message}\n${r.source}\nversions : ${(r.versions||[]).join(', ')}\n${r.stack||''}`);li.querySelector('[data-copy] span').textContent='Copié'}catch{}};
+  arm(li.querySelector('[data-fixed]'),'Effacer cette erreur ?',async()=>{try{await rpc('admin_clear_errors',{p_message:r.message,p_source:r.source||''});A.errs=A.errs.filter(x=>x!==r);await errors(el)}catch(e){li.insertAdjacentHTML('beforeend',`<p class="adm-msg ko">Erreur : ${help(e,'online/sql/21-erreurs.sql')}</p>`)}})});
+ const all=el.querySelector('[data-clearall]');if(all)arm(all,'Effacer toutes les erreurs ?',async()=>{try{await rpc('admin_clear_errors',{p_message:null,p_source:null});A.errs=[];await errors(el)}catch(e){all.insertAdjacentHTML('afterend',`<p class="adm-msg ko">Erreur : ${help(e,'online/sql/21-erreurs.sql')}</p>`)}})}
 
 /* ——— Outils ——— */
 function tools(el){const mine=me();

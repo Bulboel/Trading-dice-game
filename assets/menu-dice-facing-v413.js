@@ -15,8 +15,10 @@ const smooth=z=>{const t=Math.min(1,Math.max(0,(z-.04)/.3));return t*t*(3-2*t)};
    recalcul complet de la page ~60 fois par seconde. Désormais : uniquement sur l’accueil, 15 fois par seconde, et en mode fluide
    (dés immobiles) une seule fois après chaque changement de la page. */
 let calmDone=false;
-function frame(now){raf=requestAnimationFrame(frame);if(now-last<66)return;last=now;
- if(document.hidden||document.body.classList.contains('hk-busy-3d'))return;
+/* v539 — Chaque lecture force un recalcul complet des styles (~1 s de calcul par minute sur un téléphone moyen).
+   On ne la fait plus derrière l’écran titre, une fenêtre ouverte ou l’introduction, ni en mode économie, et 10 fois par seconde suffisent. */
+function frame(now){raf=requestAnimationFrame(frame);if(now-last<100)return;last=now;const B=document.body;
+ if(document.hidden||B.classList.contains('hk-busy-3d')||B.classList.contains('start-menu-open')||document.documentElement.classList.contains('intro-active')||B.classList.contains('intro-active')||document.querySelector('dialog[open],#tuto-hub'))return;
  if(document.body.classList.contains('portal-open')&&document.body.dataset.portalView&&document.body.dataset.portalView!=='home')return;
  const fluid=document.documentElement.classList.contains('hk-fluid');if(fluid&&calmDone)return;calmDone=fluid;
  for(const {c,faces} of cubes){if(!c.isConnected)continue;const m=mat(c);if(!m)continue;
