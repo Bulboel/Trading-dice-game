@@ -1,4 +1,4 @@
-// v537 — online/sql/20-stats-avis.sql dans un vrai PostgreSQL (imitation minimale de Supabase : schéma auth, rôles, auth.uid()).
+// v537 — online/sql/20-administration.sql dans un vrai PostgreSQL (imitation minimale de Supabase : schéma auth, rôles, auth.uid()).
 // Statistiques calculées depuis les sauvegardes existantes, réservées à l'administrateur ; avis envoyés par le joueur,
 // limités à 5 par jour, contexte filtré, illisibles par les autres joueurs. Ignoré si PostgreSQL n'est pas installé.
 const fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert'),{execFileSync,spawn}=require('child_process');
@@ -20,8 +20,12 @@ const fail=(q,re)=>{try{sql(q)}catch(e){const m=String(e.stderr||e.message);asse
   grant usage on schema auth to authenticated, anon; grant execute on function auth.uid() to authenticated, anon;
   create table public.hackenia_admins (user_id uuid primary key);
   create function public.is_hackenia_admin() returns boolean language sql stable security definer set search_path = '' as $$ select exists (select 1 from public.hackenia_admins where user_id = auth.uid()) $$;
-  create table public.player_saves (user_id uuid primary key references auth.users (id) on delete cascade, data jsonb not null, summary jsonb not null default '{}'::jsonb, rev bigint not null default 1, updated_at timestamptz not null default now());`);
- const file=fs.readFileSync(path.join(__dirname,'..','online/sql/20-stats-avis.sql'),'utf8');
+  create table public.player_saves (user_id uuid primary key references auth.users (id) on delete cascade, data jsonb not null, summary jsonb not null default '{}'::jsonb, rev bigint not null default 1, updated_at timestamptz not null default now());
+  create table public.premium_grants (user_id uuid primary key references auth.users (id), sage boolean not null default true, source text not null default 'admin');
+  create table public.gold_gifts (id bigserial primary key, user_id uuid not null, amount integer not null, claimed_at timestamptz);
+  create table public.dice_submissions (id bigserial primary key, status text not null default 'pending');
+  insert into public.dice_submissions (status) values ('pending'), ('pending'), ('accepted');`);
+ const file=fs.readFileSync(path.join(__dirname,'..','online/sql/20-administration.sql'),'utf8');
  fs.writeFileSync(dir+'/f.sql',file);if(root)execFileSync('chown',['postgres',dir+'/f.sql']);
  run('/usr/bin/psql',['-h',dir,'-p',port,'-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-q','-f',dir+'/f.sql']);
  run('/usr/bin/psql',['-h',dir,'-p',port,'-U','postgres','-d','postgres','-v','ON_ERROR_STOP=1','-q','-f',dir+'/f.sql']);// ré-exécutable
@@ -67,5 +71,23 @@ const fail=(q,re)=>{try{sql(q)}catch(e){const m=String(e.stderr||e.message);asse
  assert.equal(JSON.parse(as_(U(99),`select json_agg(f) from public.admin_list_feedback('done') f`)).length,1);
  assert.throws(()=>as_(U(3),`select public.admin_set_feedback(${id}, 'delete')`),/administrateur/);
  as_(U(99),`select public.admin_set_feedback(${id}, 'delete')`);assert.equal(JSON.parse(as_(U(99),`select json_agg(f) from public.admin_list_feedback() f`)).length,5);
- console.log('PASS: statistiques depuis les sauvegardes (admin seul, entonnoir, chapitres, retour J1/J7/J30, nouveaux joueurs) et avis (5 par jour, contexte filtré, privés).');
+ // Joueurs : liste enrichie, masquage, masquage des comptes vides
+ sql(`insert into auth.users (id, created_at) values ('${U(6)}', now() - interval '5 days'); insert into public.player_saves (user_id, data) values ('${U(6)}', '{"onb":"tuto"}');
+  insert into public.premium_grants (user_id, source) values ('${U(3)}', 'purchase'); insert into public.gold_gifts (user_id, amount, claimed_at) values ('${U(3)}', 100, null), ('${U(3)}', 500, null), ('${U(3)}', 50, now());`);
+ assert.throws(()=>as_(U(3),'select * from public.admin_players()'),/administrateur/);
+ assert.throws(()=>as_(U(3),`select public.admin_hide_player('${U(1)}', 'test')`),/administrateur/);
+ assert.throws(()=>as_(U(3),'select * from public.admin_hidden_players'),/permission denied/);
+ let P=JSON.parse(as_(U(99),'select json_agg(p) from public.admin_players() p'));
+ assert.equal(P.length,6);const p3=P.find(r=>r.user_id===U(3));
+ assert.deepEqual([p3.played,p3.wins,p3.parts,p3.chapter,p3.sage,p3.sage_source,p3.hidden,p3.pending_gold,p3.feedback],[5,3,2,1,true,'purchase',null,600,4]);
+ assert.ok(P[0].updated_at>=P[5].updated_at,'plus récents d’abord');
+ const S1=JSON.parse(as_(U(99),'select public.admin_stats(14)'));assert.equal(S1.players,6);assert.equal(S1.submissions_pending,2);assert.equal(S1.feedback_new,5);assert.equal(S1.hidden,0);
+ as_(U(99),`select public.admin_hide_player('${U(4)}', 'moi')`);assert.throws(()=>as_(U(99),`select public.admin_hide_player('${U(4)}', 'zz')`),/Raison inconnue/);
+ assert.equal(+as_(U(99),'select public.admin_hide_empty(1)'),2,'joueurs 1 et 6 : vides et arrivés il y a plus d’un jour (le 5 a joué, le 2 a un héros)');
+ assert.equal(+as_(U(99),'select public.admin_hide_empty(1)'),0,'déjà masqués');
+ P=JSON.parse(as_(U(99),'select json_agg(p) from public.admin_players() p'));
+ assert.deepEqual(Object.fromEntries(P.map(r=>[r.user_id.slice(-1),r.hidden])),{1:'vide',2:null,3:null,4:'moi',5:null,6:'vide'});
+ const S2=JSON.parse(as_(U(99),'select public.admin_stats(14)'));assert.equal(S2.players,3,'comptes masqués exclus des statistiques');assert.equal(S2.hidden,3);
+ as_(U(99),`select public.admin_hide_player('${U(4)}', null)`);assert.equal(JSON.parse(as_(U(99),'select public.admin_stats(14)')).players,4,'réaffiché');
+ console.log('PASS: administration — joueurs (liste, masquage, comptes vides), statistiques depuis les sauvegardes (admin seul, entonnoir, chapitres, retour J1/J7/J30, nouveaux joueurs) et avis (5 par jour, contexte filtré, privés).');
 }catch(e){console.error(e.stderr?.toString()||e);process.exitCode=1}finally{try{server?.kill()}catch{}setTimeout(()=>{try{fs.rmSync(dir,{recursive:true,force:true})}catch{}},300)}})();

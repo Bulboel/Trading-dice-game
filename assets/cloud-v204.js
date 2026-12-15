@@ -44,7 +44,11 @@ if(typeof module!=='undefined')module.exports={createCloud,summaryOf};
 if(!root.document)return;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LIB='assets/vendor/supabase/supabase.js';
-async function getClient(){if(root.__hackeniaSupabase)return root.__hackeniaSupabase;const c=root.HACKENIA_PVP_CONFIG;if(!c?.url||!c?.key)throw new Error('Configuration en ligne absente');
+/* v537 — robots de test (Google Play : rapport de pré-lancement / Firebase Test Lab ; navigateurs pilotés par un programme) :
+   aucun service en ligne, donc aucun compte anonyme créé. Ils n'encombrent plus la liste des joueurs ni les statistiques. */
+let robotP=null;const robot=()=>robotP||(robotP=(async()=>{try{if(root.navigator?.webdriver)return true;const C=root.Capacitor,P=C?.isNativePlatform?.()&&C.Plugins?.HackeniaDevice;if(P){const r=await P.info();return !!r?.testLab}}catch{}return false})());
+root.HackeniaRobot=robot;
+async function getClient(){if(root.__hackeniaSupabase)return root.__hackeniaSupabase;if(await robot())throw new Error('Appareil de test automatique : service en ligne désactivé');const c=root.HACKENIA_PVP_CONFIG;if(!c?.url||!c?.key)throw new Error('Configuration en ligne absente');
  if(!root.supabase)await new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIB;s.onload=res;s.onerror=()=>rej(new Error('Service en ligne inaccessible'));document.head.append(s)});
  return root.__hackeniaSupabase=root.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}})}
 root.HackeniaOnline={getClient,async session(){const sb=await getClient();let {data}=await sb.auth.getSession();if(!data?.session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;data={session:r.data.session}}return{sb,uid:data.session.user.id}},config:()=>root.HACKENIA_PVP_CONFIG};// v228 — partagé avec « Proposer un dé »

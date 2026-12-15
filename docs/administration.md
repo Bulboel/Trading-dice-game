@@ -1,23 +1,42 @@
-# Statistiques et avis des joueurs
+# Espace administrateur : statistiques, joueurs, avis
 
 ## Mise en route (une seule fois)
 
 1. Supabase → **SQL Editor** → New query.
-2. Coller `online/sql/20-stats-avis.sql`, puis cliquer sur **Run**.
+2. Coller `online/sql/20-administration.sql`, puis cliquer sur **Run**.
+   (Il remplace l'ancien `20-stats-avis.sql` ; on peut le relancer sans risque.)
 
 C'est tout : rien à déployer, aucun secret à ajouter.
 
 ## Où les voir
 
 1. Ouvrir le jeu avec `#admin` à la fin de l'adresse et se connecter avec le compte administrateur.
-2. Deux boutons sont disponibles :
-   - **📊 Statistiques** : le tableau de bord ;
-   - **💬 Avis** : les messages des joueurs.
+2. Six onglets :
+   - **Tableau de bord** : ce qui attend une action (avis à lire, dés à valider), chiffres clés, rétention, parcours des joueurs, Histoire ;
+   - **Joueurs** : recherche, tri, filtres (vrais joueurs, actifs, nouveaux, Pack Sage, comptes vides, masqués) et fiche détaillée de chaque joueur
+     (offrir des Bubulles ou un dé testeur, attribuer le Pack Sage, masquer, copier l'identifiant) ;
+   - **Avis** : messages des joueurs ;
+   - **Dés proposés** et **Contes** : comme avant ;
+   - **Outils** : masquer ce téléphone, masquer les comptes vides, carte de l'Histoire.
+3. Toute action sensible demande un second appui pour confirmer.
+
+## Sécurité
+
+- Seul un compte inscrit dans la table `hackenia_admins` peut lire ou modifier ces données : chaque fonction vérifie `is_hackenia_admin()` côté serveur.
+- N'importe qui peut afficher la page de connexion, mais sans l'email et le mot de passe du compte administrateur, le serveur refuse tout.
+
+## Comptes de test et robots
+
+- Les robots de test de Google Play (Firebase Test Lab) et les navigateurs automatisés n'ouvrent plus de session en ligne
+  depuis la version 0.6.76 : ils n'apparaissent plus dans la liste.
+- **Outils → Masquer les comptes vides** : masque les comptes arrivés il y a plus d'un jour sans héros, sans partie, sans histoire ni avis.
+- **Outils → C'est moi : masquer ce téléphone** : masque vos propres parties de test.
+- Un compte masqué est exclu des statistiques et reste visible dans le filtre « Masqués » ; on peut l'afficher à nouveau à tout moment.
 
 ## Statistiques
 
 Elles sont calculées à partir des **sauvegardes en ligne déjà existantes**. Le jeu n'envoie aucune donnée en plus.
-Seuls des totaux sont affichés, jamais le détail d'un joueur.
+Les comptes masqués ne sont pas comptés.
 
 | Indicateur | Ce que ça veut dire |
 |---|---|
@@ -39,9 +58,8 @@ Seuls des totaux sont affichés, jamais le détail d'un joueur.
 ## Avis
 
 - Le joueur les envoie depuis le **dé doré « Ton avis »**, en bas du menu principal.
-- Une invitation discrète apparaît aussi :
-  - une fois après 5 parties ;
-  - une dernière fois après 25 parties s'il a répondu « Plus tard ».
+- Aucune fenêtre ne s'ouvre d'elle-même : le joueur choisit de donner son avis ou non.
+- Le formulaire s'ouvre directement dans le jeu (pas de renvoi vers le Play Store).
 - Chaque avis contient :
   - son type (avis, idée, bug, autre) ;
   - une note sur 5 (pour les avis) ;

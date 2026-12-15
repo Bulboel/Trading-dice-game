@@ -754,7 +754,6 @@
  "Aucun point disponible": "No point available",
  "Ce choix est définitif.": "This choice is permanent.",
  "Apprendre": "Learn",
- "Plus tard": "Later",
  "Disponible au niveau 3": "Available at level 3",
  "Disponible au niveau 5": "Available at level 5",
  "Oui, bloquer": "Yes, block",
@@ -2311,8 +2310,7 @@
  "💛 Merci ! Ton message est bien arrivé.": "💛 Thank you! Your message was received.",
  "Votre message est trop court.": "Your message is too short.",
  "Service en ligne indisponible.": "Online service unavailable.",
- "Tu t’amuses bien ?": "Having fun?",
- "Tu as déjà joué {0} parties ! Dis-moi en deux mots ce que tu aimes, ou ce qui te manque : ça m’aide énormément à faire grandir Hackénia.": "You’ve already played {0} matches! Tell me in a few words what you like, or what’s missing: it helps me a lot to grow Hackénia.",
- "Donner mon avis": "Give feedback",
- "Trop d'avis envoyés aujourd'hui, merci ! Réessayez demain.": "Too many messages sent today, thank you! Try again tomorrow."
+ "Trop d'avis envoyés aujourd'hui, merci ! Réessayez demain.": "Too many messages sent today, thank you! Try again tomorrow.",
+ "Aucune fenêtre ne s’ouvre pour te le demander : tu donnes ton avis seulement si tu en as envie, directement dans le jeu.": "No window ever pops up to ask: you share your feedback only if you want to, right inside the game.",
+ "Les petites icônes de l’interface (carte, bague, parchemin, boutons…) ont été redessinées pour s’accorder avec le reste du jeu.": "The small interface icons (map, ring, scroll, buttons…) have been redrawn to match the rest of the game."
 }

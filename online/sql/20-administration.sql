@@ -1,12 +1,24 @@
--- Hackénia v537 — Statistiques de progression (administrateur) et avis des joueurs.
+-- Hackénia v537 — Espace administrateur : statistiques, joueurs (comptes masqués) et avis des joueurs.
 -- À exécuter une fois dans Supabase : SQL Editor › New query › coller ce fichier › Run.
--- Prérequis : 02-cloud-save.sql (player_saves) et 03-dice-submissions.sql (is_hackenia_admin).
+-- Prérequis : 02-cloud-save.sql (player_saves), 03-dice-submissions.sql (is_hackenia_admin, dice_submissions),
+-- 07-premium.sql (premium_grants) et 15-bubulles.sql (gold_gifts).
 --
 -- 1. Statistiques : AUCUNE donnée supplémentaire n'est collectée. admin_stats() calcule des totaux
 --    à partir des sauvegardes en ligne déjà existantes (player_saves) et de la date de création du compte anonyme.
 --    Seuls des nombres sortent de la fonction (aucun identifiant de joueur), et seul l'administrateur peut l'appeler.
+--    Les comptes masqués par l'administrateur (ses propres appareils, comptes de test, robots) sont exclus.
 -- 2. Avis : le joueur envoie un message court depuis le jeu (send_feedback). Il ne peut ni relire ni lister
 --    les avis des autres ; l'administrateur les lit et les classe (admin_list_feedback, admin_set_feedback).
+-- 3. Joueurs : liste enrichie (admin_players), comptes masqués (admin_hide_player, admin_hide_empty).
+
+-- Comptes masqués par l'administrateur : absents de la liste des joueurs (sauf filtre « Masqués ») et des statistiques.
+create table if not exists public.admin_hidden_players (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  reason     text not null default 'test' check (reason in ('moi', 'test', 'robot', 'vide', 'autre')),
+  created_at timestamptz not null default now()
+);
+alter table public.admin_hidden_players enable row level security;
+-- Aucune règle d'accès : uniquement à travers les fonctions admin_ ci-dessous.
 
 -- Entier lu dans un JSON sans jamais échouer (valeur absente, texte, décimal…).
 create or replace function public.stats_int(v jsonb) returns integer
@@ -31,10 +43,14 @@ begin
       (select coalesce(max(substring(e.key from '^c(\d+)p')::integer), 0) from jsonb_each(case when jsonb_typeof(s.data #> '{story,done}') = 'object' then s.data #> '{story,done}' else '{}'::jsonb end) e
         where e.value = 'true'::jsonb and e.key ~ '^c\d+p') as chapter
     from public.player_saves s join auth.users u on u.id = s.user_id
+    where not exists (select 1 from public.admin_hidden_players h where h.user_id = s.user_id)
   )
   select jsonb_build_object(
     'generated_at', now(),
     'players', (select count(*) from p),
+    'hidden', (select count(*) from public.admin_hidden_players),
+    'feedback_new', (select count(*) from public.player_feedback f where f.status = 'new'),
+    'submissions_pending', (select count(*) from public.dice_submissions d where d.status = 'pending'),
     'new', jsonb_build_object(
       'day', (select count(*) from p where first_at >= now() - interval '1 day'),
       'week', (select count(*) from p where first_at >= now() - interval '7 days'),
@@ -135,12 +151,76 @@ begin
   update public.player_feedback set status = p_status where id = p_id;
 end $$;
 
+-- Liste des joueurs pour l'administrateur : progression lue dans la sauvegarde, date d'arrivée, Pack Sage, masquage, avis envoyés.
+create or replace function public.admin_players() returns table (
+  user_id uuid, created_at timestamptz, updated_at timestamptz, summary jsonb, played integer, wins integer, parts integer, chapter integer,
+  sage boolean, sage_source text, hidden text, pending_gold integer, feedback integer)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_hackenia_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  return query
+  select s.user_id, u.created_at, s.updated_at, s.summary,
+    public.stats_int(s.data #> '{matchStats,wins}') + public.stats_int(s.data #> '{matchStats,losses}') + public.stats_int(s.data #> '{matchStats,draws}'),
+    public.stats_int(s.data #> '{matchStats,wins}'),
+    (select count(*)::integer from jsonb_each(case when jsonb_typeof(s.data #> '{story,done}') = 'object' then s.data #> '{story,done}' else '{}'::jsonb end) e where e.value = 'true'::jsonb),
+    (select coalesce(max(substring(e.key from '^c(\d+)p')::integer), 0) from jsonb_each(case when jsonb_typeof(s.data #> '{story,done}') = 'object' then s.data #> '{story,done}' else '{}'::jsonb end) e
+      where e.value = 'true'::jsonb and e.key ~ '^c\d+p'),
+    coalesce(g.sage, false), g.source, h.reason,
+    coalesce((select sum(x.amount)::integer from public.gold_gifts x where x.user_id = s.user_id and x.claimed_at is null), 0),
+    (select count(*)::integer from public.player_feedback f where f.user_id = s.user_id)
+  from public.player_saves s
+  join auth.users u on u.id = s.user_id
+  left join public.premium_grants g on g.user_id = s.user_id
+  left join public.admin_hidden_players h on h.user_id = s.user_id
+  order by s.updated_at desc
+  limit 3000;
+end $$;
+
+-- Masquer (p_reason : moi, test, robot, vide, autre) ou réafficher (p_reason null) un compte.
+create or replace function public.admin_hide_player(p_user uuid, p_reason text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_hackenia_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  if p_reason is null then delete from public.admin_hidden_players where user_id = p_user; return; end if;
+  if p_reason not in ('moi', 'test', 'robot', 'vide', 'autre') then raise exception 'Raison inconnue'; end if;
+  insert into public.admin_hidden_players (user_id, reason) values (p_user, p_reason)
+  on conflict (user_id) do update set reason = excluded.reason, created_at = now();
+end $$;
+
+-- Masque d'un coup les comptes vides (ni héros, ni partie jouée, ni histoire, ni avis) arrivés il y a plus de p_days jours :
+-- surtout des robots de test ou des téléchargements jamais vraiment lancés. Renvoie le nombre de comptes masqués.
+create or replace function public.admin_hide_empty(p_days integer default 1) returns integer
+language plpgsql security definer set search_path = '' as $$
+declare n integer;
+begin
+  if not public.is_hackenia_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  with c as (
+    insert into public.admin_hidden_players (user_id, reason)
+    select s.user_id, 'vide' from public.player_saves s join auth.users u on u.id = s.user_id
+    where u.created_at < now() - make_interval(days => greatest(coalesce(p_days, 1), 0))
+      and coalesce(s.data #>> '{hero,name}', '') = ''
+      and public.stats_int(s.data #> '{matchStats,wins}') + public.stats_int(s.data #> '{matchStats,losses}') + public.stats_int(s.data #> '{matchStats,draws}') = 0
+      and not exists (select 1 from jsonb_each(case when jsonb_typeof(s.data #> '{story,done}') = 'object' then s.data #> '{story,done}' else '{}'::jsonb end) e where e.value = 'true'::jsonb)
+      and not exists (select 1 from public.player_feedback f where f.user_id = s.user_id)
+      and not exists (select 1 from public.premium_grants g where g.user_id = s.user_id)
+    on conflict (user_id) do nothing
+    returning 1
+  ) select count(*) into n from c;
+  return n;
+end $$;
+
 revoke all on function public.stats_int(jsonb) from public, anon;
 revoke all on function public.admin_stats(integer) from public, anon;
 revoke all on function public.send_feedback(text, integer, text, jsonb) from public, anon;
 revoke all on function public.admin_list_feedback(text) from public, anon;
 revoke all on function public.admin_set_feedback(bigint, text) from public, anon;
+revoke all on function public.admin_players() from public, anon;
+revoke all on function public.admin_hide_player(uuid, text) from public, anon;
+revoke all on function public.admin_hide_empty(integer) from public, anon;
 grant execute on function public.admin_stats(integer) to authenticated;
 grant execute on function public.send_feedback(text, integer, text, jsonb) to authenticated;
 grant execute on function public.admin_list_feedback(text) to authenticated;
 grant execute on function public.admin_set_feedback(bigint, text) to authenticated;
+grant execute on function public.admin_players() to authenticated;
+grant execute on function public.admin_hide_player(uuid, text) to authenticated;
+grant execute on function public.admin_hide_empty(integer) to authenticated;
