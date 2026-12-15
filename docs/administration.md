@@ -75,6 +75,6 @@ Dans **Contenu de l'application → Sécurité des données**, déclarer une don
 - **Messages → Autres messages intégrés à l'application** (les avis) ;
 - **non partagée** ;
 - **facultative** ;
-- finalité : « Fonctionnalités de l'application » et « Assistance ».
+- finalité : « Fonctionnalités de l’application » (et « Analyses » si tu veux).
 
 La politique de confidentialité (`confidentialite.html`) est déjà à jour.
