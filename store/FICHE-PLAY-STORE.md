@@ -7,6 +7,8 @@ Ce dossier contient tout ce qu'il faut pour remplir la fiche du jeu dans la Play
 | `icone-512.png` | Fiche principale › Icône de l'application (512 × 512) |
 | `presentation-1024x500.png` | Fiche principale › Image de présentation |
 | `captures/01…08.jpg` | Fiche principale › Captures d'écran pour téléphone (1080 × 1920), **dans cet ordre** |
+| `captures-en/01…08.jpg` | Fiche en anglais (en-US) › Captures d'écran pour téléphone, **dans cet ordre** |
+| `presentation-en-1024x500.png` | Fiche en anglais (en-US) › Image de présentation |
 | `textes/*.txt` | Les mêmes textes qu'en section 1 et 2, sans mise en forme, prêts à copier-coller |
 | `../confidentialite.html` | Contenu de l'appli › Règles de confidentialité |
 
