@@ -164,7 +164,7 @@ const pending=new Set();let queued=false;
 /* Après la traduction anglaise (qui travaille sur le texte complet, émojis compris) : petit délai avant de découper le texte. */
 const flush=()=>{queued=false;const list=[...pending];pending.clear();for(const n of list)if(n.isConnected)scan(n)};
 const queue=n=>{pending.add(n);if(!queued){queued=true;setTimeout(()=>requestAnimationFrame(flush),root.HackeniaI18n?.lang==='en'?60:0)}};
-function start(){scan(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')queue(m.target);else m.addedNodes.forEach(queue)}})
+function start(){scan(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.target.namespaceURI==='http://www.w3.org/2000/svg')continue;/* dés animés en SVG : rien à traduire */if(m.type==='characterData')queue(m.target);else m.addedNodes.forEach(queue)}})
  .observe(document.body,{childList:true,subtree:true,characterData:true})}
 if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })(typeof window!=='undefined'?window:globalThis);

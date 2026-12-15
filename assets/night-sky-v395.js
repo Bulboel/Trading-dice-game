@@ -6,11 +6,18 @@ const sky=document.createElement('div');sky.id='night-sky';sky.setAttribute('ari
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const tints=['#ffffff','#ffffff','#ffffff','#dfe9ff','#cfe0ff','#fff1d6','#ffe3c2','#e9dcff'];
 const layers=[[110,.5,1.1,'far',[2,5]],[60,.9,1.7,'mid',[1.8,4.5]],[26,1.4,2.4,'near',[1.6,3.8]]];
-sky.innerHTML='<div class="sky-band"></div>'+layers.map(([n,min,max,cls,[t0,t1]])=>'<div class="sky-layer '+cls+'">'+Array.from({length:n},()=>{const s=rnd(min,max).toFixed(2);return '<i style="left:'+rnd(0,100).toFixed(2)+'%;top:'+rnd(0,100).toFixed(2)+'%;width:'+s+'px;height:'+s+'px;color:'+pick(tints)+';--tw:'+rnd(t0,t1).toFixed(2)+'s;--td:-'+rnd(0,6).toFixed(2)+'s;--lo:'+rnd(.05,.35).toFixed(2)+'"></i>'}).join('')+'</div>').join('')+
+/* v539 — Les 196 étoiles étaient 196 éléments animés un par un (lourd pour un téléphone). Elles sont maintenant dessinées
+   dans quelques calques (4 par profondeur) qui scintillent chacun à son rythme : même ciel, 12 animations au lieu de 196. */
+const GROUPS=4,starSets=layers.map(([n,min,max])=>Array.from({length:n},()=>({x:rnd(0,1),y:rnd(0,1),r:rnd(min,max)/2,c:pick(tints),g:Math.floor(Math.random()*GROUPS)})));
+sky.innerHTML='<div class="sky-band"></div>'+layers.map(([n,min,max,cls,[t0,t1]])=>'<div class="sky-layer '+cls+'">'+Array.from({length:GROUPS},()=>'<canvas class="sky-stars" style="--tw:'+rnd(t0,t1).toFixed(2)+'s;--td:-'+rnd(0,6).toFixed(2)+'s;--lo:'+rnd(.12,.35).toFixed(2)+'"></canvas>').join('')+'</div>').join('')+
  '<div class="sky-glints">'+Array.from({length:9},()=>'<b style="left:'+rnd(4,96).toFixed(2)+'%;top:'+rnd(3,92).toFixed(2)+'%;--gs:'+rnd(.7,1.3).toFixed(2)+';--gd:'+rnd(5,11).toFixed(2)+'s;--gl:-'+rnd(0,11).toFixed(2)+'s;color:'+pick(['#ffffff','#dfe9ff','#fff1d6','#e9dcff'])+'"></b>').join('')+'</div>'+
  '<div class="sky-moon"><span class="moon-halo"></span><span class="moon-disc"><i class="mare a"></i><i class="mare b"></i><i class="mare c"></i><i class="crater c1"></i><i class="crater c2"></i><i class="crater c3"></i><i class="crater c4"></i><i class="crater c5"></i><span class="moon-face"><u class="eye l"></u><u class="eye r"></u><u class="cheek l"></u><u class="cheek r"></u><u class="mouth"></u></span></span></div>'+
  '<span class="shooting-star"><em></em></span><span class="shooting-star"><em></em></span>';
 document.body.prepend(sky);
+function paintStars(){const dpr=Math.min(2,devicePixelRatio||1);[...sky.querySelectorAll('.sky-layer')].forEach((L,li)=>{const W=L.clientWidth,H=L.clientHeight;if(!W||!H)return;const blur=[3,4,6][li];
+ [...L.querySelectorAll('canvas')].forEach((cv,g)=>{cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);const x=cv.getContext('2d');x.scale(dpr,dpr);
+  for(const st of starSets[li])if(st.g===g){x.shadowColor=st.c;x.shadowBlur=blur;x.fillStyle=st.c;x.beginPath();x.arc(st.x*W,st.y*H,st.r,0,7);x.fill()}})})}
+let paintT=0,paintedW=0;const repaint=()=>{if(Math.abs(innerWidth-paintedW)<2&&paintedW)return;paintedW=innerWidth;paintStars()};repaint();addEventListener('resize',()=>{clearTimeout(paintT);paintT=setTimeout(repaint,250)});
 const stars=[...sky.querySelectorAll('.shooting-star')];let k=0;
 function shoot(){const calm=document.documentElement.classList.contains('no-motion')||matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(!calm&&document.body.classList.contains('portal-open')&&!document.hidden){const s=stars[k++%stars.length],ltr=Math.random()<.5,W=innerWidth,H=innerHeight;
@@ -37,7 +44,7 @@ const poke=amount=>{try{window.dispatchEvent(new CustomEvent('hackenia:moon-poke
 const moon=sky.querySelector('.sky-moon'),disc=sky.querySelector('.moon-disc');
 function fx(html,cls,ms){const el=document.createElement('div');el.className='sky-fx '+cls;el.innerHTML=html;sky.append(el);setTimeout(()=>el.remove(),ms);return el}
 function scene(){const r=moon.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,k=Math.floor(Math.random()*2);
- if(k===0){/* v412 — vraie silhouette de Messire Balai (tête en soleil de crins, manche sculpté), en ombre chinoise */const el=fx('<span class="fx-balai-body"><img src="assets/sky/balai-silhouette.webp?v=20270102-v537" alt=""></span><i class="fx-balai-dust"></i>','fx-balai',3200);el.style.left=(cx-r.width*1.25)+'px';el.style.top=(cy-r.height*.32)+'px';el.style.setProperty('--w',r.width*.42+'px');el.style.setProperty('--dx',r.width*2.5+'px');SFX.whoosh()}
+ if(k===0){/* v412 — vraie silhouette de Messire Balai (tête en soleil de crins, manche sculpté), en ombre chinoise */const el=fx('<span class="fx-balai-body"><img src="assets/sky/balai-silhouette.webp?v=20270102-v539" alt=""></span><i class="fx-balai-dust"></i>','fx-balai',3200);el.style.left=(cx-r.width*1.25)+'px';el.style.top=(cy-r.height*.32)+'px';el.style.setProperty('--w',r.width*.42+'px');el.style.setProperty('--dx',r.width*2.5+'px');SFX.whoosh()}
  else{for(let i=0;i<6;i++){const el=fx('<em></em>','fx-star',2400);el.style.left=(cx+(Math.random()-.5)*r.width*.6)+'px';el.style.top=(cy+(Math.random()-.5)*r.height*.6)+'px';el.style.setProperty('--ang',(20+Math.random()*60)+'deg');el.style.setProperty('--d',(i*.16).toFixed(2)+'s');el.style.setProperty('--dist',(180+Math.random()*220)+'px')}SFX.shimmer()}}
 let busy=0;function pokeMoon(){if(busy)return;busy=1;disc.classList.remove('poked');void disc.offsetWidth;disc.classList.add('poked');SFX.ding();poke(1);setTimeout(()=>{if(!calm())scene()},650);setTimeout(()=>{busy=0},1500)}
 const hit=document.createElement('button');hit.type='button';hit.id='moon-hit';hit.setAttribute('aria-label','La lune');hit.title='La lune';hit.addEventListener('click',pokeMoon);document.body.append(hit);

@@ -114,3 +114,13 @@
 .dv-hero.dv-group model-viewer.dv-part{width:62%;height:78%;bottom:-20%}
 .dv-hero.dv-n2 .dv-p0{left:-14%}.dv-hero.dv-n2 .dv-p1{left:52%}
 .dv-hero.dv-n3 .dv-p0{left:-22%;bottom:-12%}.dv-hero.dv-n3 .dv-p1{left:60%;bottom:-12%}.dv-hero.dv-n3 .dv-p2{left:19%;bottom:-28%}
+
+/* v539 — rayons en canvas (texture 512 px agrandie par la carte graphique), ondes dans un canvas plein écran,
+   secousse limitée au cercle runique : plus de très grands calques redessinés pendant l'éclair. */
+.dv-dialog canvas.dv-rays,.dv-dialog.dv-legend canvas.dv-rays,.dv-dialog.dv-crep canvas.dv-rays,.dv-dialog.dv-emerald canvas.dv-rays{width:76vmax;height:76vmax;background:none;-webkit-mask:none;mask:none;filter:none}
+.dv-dialog canvas.dv-waves{inset:0;width:100%;height:100%;--wy:.56}
+.dv-has-hero canvas.dv-waves{--wy:.44}
+.dv-dialog.dv-shake{animation:none}
+.dv-dialog.dv-shake .dv-halo{animation:dv-shake-t .5s ease-in-out 2}
+@keyframes dv-shake-t{0%,100%{translate:0 0}20%{translate:-5px 3px}40%{translate:5px -4px}60%{translate:-4px -3px}80%{translate:4px 4px}}
+.dv-reduced canvas.dv-waves{display:none}
