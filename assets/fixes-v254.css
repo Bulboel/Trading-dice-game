@@ -636,3 +636,72 @@ html body.portal-open[data-portal-view="shop"] #portal #portal-content .shop-act
 /* v531 — Bulle d’explication des déplacements, au-dessus du plateau. */
 #move-hint{position:absolute;left:50%;top:24%;z-index:41;max-width:min(86%,360px);padding:9px 14px;border-radius:12px;border:1px solid #f2dc9e88;background:#0d1d17ee;color:#fff4d6;font:600 13.5px/1.35 system-ui,sans-serif;text-align:center;box-shadow:0 6px 20px #000a;pointer-events:none;opacity:0;transform:translate(-50%,-6px) scale(.95);transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1)}
 #move-hint.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+/* v537 — troisième dé du coin : « Ton avis » (D4 doré) */
+html body.portal-open[data-portal-view="home"] #home-corner #home-feedback{position:relative!important;display:inline-flex!important;flex-direction:column;align-items:center;gap:3px;min-width:72px;padding:4px 2px 6px!important;border:0!important;border-radius:14px!important;background:none!important;box-shadow:none!important;cursor:pointer;font:600 11.5px/1.15 system-ui,sans-serif!important;letter-spacing:.2px;text-align:center;transition:transform .2s;color:inherit}
+#home-corner .cd-v3 .cd-svg{filter:drop-shadow(0 0 7px #ffd76a99) drop-shadow(0 4px 6px #000a)}
+#home-corner .cd-v3 .cd-label{color:#fff6d6;background:linear-gradient(160deg,#4a3206e6,#140c01e6);border:1px solid #ffd76a88;box-shadow:0 0 10px #ffd76a33}
+@media(max-width:380px){html body.portal-open[data-portal-view="home"] #home-corner #home-feedback{min-width:64px;font-size:10.5px!important}}
+/* v537 — fenêtre « Ton avis » et invitation */
+#feedback-dialog,#feedback-invite{width:min(520px,calc(100vw - 24px));max-height:min(90vh,760px);padding:0;border:1px solid #ffd76a66;border-radius:20px;color:#f3ecd9;background:radial-gradient(120% 70% at 20% 0%,#4a3206 0%,#1a1204 45%,#080502 100%);box-shadow:0 0 40px #ffd76a2a,0 24px 60px #000c;overflow:auto}
+#feedback-dialog::backdrop,#feedback-invite::backdrop{background:#000a}
+#feedback-dialog header{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
+#feedback-dialog header h2{flex:1;margin:0;font:700 1.25rem/1.2 Georgia,serif;color:#ffe9a0}
+#feedback-dialog header button{background:none;border:0;color:inherit;font-size:20px;min-width:40px;min-height:40px;cursor:pointer}
+#feedback-dialog .fb-ico{font-size:24px}
+#feedback-dialog .fb-body{padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px}
+#feedback-dialog .fb-intro,#feedback-dialog .fb-note{margin:0;font-size:14px;line-height:1.45}
+#feedback-dialog .fb-note{font-size:12px;opacity:.75}
+#feedback-dialog .fb-note a{color:#ffd76a}
+#feedback-dialog .fb-kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#feedback-dialog .fb-kinds button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:6px 2px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff0d;color:inherit;font:600 12.5px/1.1 system-ui,sans-serif;cursor:pointer}
+#feedback-dialog .fb-kinds button span{font-size:20px}
+#feedback-dialog .fb-kinds button[aria-checked="true"]{border-color:#ffd76a;background:#ffd76a26;box-shadow:0 0 0 1px #ffd76a66 inset}
+#feedback-dialog .fb-mood{display:flex;align-items:center;gap:2px;font-size:14px}
+#feedback-dialog .fb-mood[hidden]{display:none}
+#feedback-dialog .fb-mood span{margin-right:6px}
+#feedback-dialog .fb-mood button{background:none;border:0;min-width:40px;min-height:40px;font-size:26px;line-height:1;color:#ffffff40;cursor:pointer;padding:0}
+#feedback-dialog .fb-mood button[aria-checked="true"]{color:#ffd76a;text-shadow:0 0 8px #ffd76a88}
+#feedback-dialog .fb-text{display:flex;flex-direction:column;gap:4px}
+#feedback-dialog .fb-label{font-weight:600;font-size:14px}
+#feedback-dialog textarea{width:100%;box-sizing:border-box;min-height:110px;resize:vertical;border-radius:12px;border:1px solid #ffffff33;background:#0008;color:inherit;padding:10px;font:15px/1.4 system-ui,sans-serif}
+#feedback-dialog textarea:focus{outline:2px solid #ffd76a;outline-offset:1px}
+#feedback-dialog .fb-count{align-self:flex-end;font-size:11px;opacity:.6}
+#feedback-dialog .fb-msg{margin:0;min-height:1em;font-size:13px}
+#feedback-dialog .fb-msg.ko{color:#ffb3b3}
+#feedback-dialog .fb-thanks{margin:18px 0 6px;text-align:center;font-size:17px;font-weight:600}
+#feedback-dialog .fb-actions,#feedback-invite .fb-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#feedback-dialog .fb-actions button,#feedback-invite .fb-actions button{min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff12;color:inherit;font-weight:600;cursor:pointer}
+#feedback-dialog .fb-actions .portal-primary,#feedback-invite .fb-actions .portal-primary{background:linear-gradient(180deg,#f6d77a,#d9a53a);color:#2b1a05;border-color:#b9832a}
+#feedback-dialog .fb-actions .portal-primary:disabled{opacity:.6}
+#feedback-invite{padding:18px 18px 16px}
+#feedback-invite h2{margin:0 0 8px;font:700 1.2rem/1.2 Georgia,serif;color:#ffe9a0}
+#feedback-invite p{margin:0 0 14px;font-size:14.5px;line-height:1.45}
+/* v537 — espace administrateur : statistiques et avis */
+#portal .st-wrap{display:flex;flex-direction:column;gap:12px}
+#portal .st-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#portal .st-tile{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:#ffffff0f;border:1px solid #ffffff1f}
+#portal .st-tile b{font-size:26px;line-height:1.1}
+#portal .st-tile small,#portal .st-ret small{opacity:.65;font-size:12px}
+#portal .st-block h3{margin:0 0 4px}
+#portal .st-ret{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+#portal .st-ret div{display:flex;flex-direction:column;align-items:center;padding:8px;border-radius:12px;background:#0003}
+#portal .st-ret b{font-size:22px}
+#portal .st-funnel{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+#portal .st-funnel li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+#portal .st-bar{height:12px;border-radius:6px;background:#ffffff14;overflow:hidden}
+#portal .st-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#d9a53a,#f6d77a)}
+#portal .st-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+#portal .st-num em{font-style:normal;color:#ffb3b3;font-size:12px}
+#portal .st-daily{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:8px;padding:4px;border-radius:10px;background:#0003}
+#portal .st-daily span{flex:1;height:100%;display:flex;align-items:flex-end}
+#portal .st-daily i{display:block;width:100%;min-height:2px;border-radius:3px 3px 0 0;background:#f6d77a}
+#portal .st-axis{display:flex;justify-content:space-between;margin:4px 0 0}
+@media(max-width:520px){#portal .st-funnel li{grid-template-columns:1fr auto}#portal .st-funnel .st-bar{grid-column:1/-1;grid-row:2}}
+#portal .fb-item.fb-new{border-color:#ffd76a88}
+#portal .fb-item.fb-done{opacity:.7}
+#portal .fb-meta{margin:0 0 6px}
+#portal .fb-stars{color:#ffd76a;letter-spacing:1px}
+#portal .fb-text-admin{margin:0 0 6px;white-space:normal;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+/* v537 — trois dés dans le coin : sur un écran étroit, « Apprendre à jouer » passe sur deux lignes pour ne pas toucher les Bubulles */
+@media(max-width:440px){body.portal-open[data-portal-view="home"]:not(.start-menu-open) #home-corner{gap:3px}html body.portal-open[data-portal-view="home"] #home-corner #home-learn,html body.portal-open[data-portal-view="home"] #home-corner #home-about,html body.portal-open[data-portal-view="home"] #home-corner #home-feedback{min-width:58px!important;font-size:10px!important}#home-corner .cd-label{padding:2px 5px}#home-corner #home-learn .cd-label{white-space:normal;max-width:62px;line-height:1.1;text-align:center}#home-corner .cd-svg{width:46px;height:46px}}
