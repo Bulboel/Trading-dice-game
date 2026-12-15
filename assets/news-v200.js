@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v538',title:'Commence comme tu veux',items:['Après la création de ton héros, tu choisis comment commencer : jouer tout de suite, ouvrir tes premiers dés ou apprendre les règles. Le tutoriel n’est plus imposé, il reste disponible à tout moment.']},
  {id:'v537',title:'Ton avis compte',items:['Un nouveau dé doré « Ton avis » attend en bas du menu principal : une idée, un bug, un coup de cœur ? Écris-moi en quelques mots, je lis tous les messages.','Aucune fenêtre ne s’ouvre pour te le demander : tu donnes ton avis seulement si tu en as envie, directement dans le jeu.','Les petites icônes de l’interface (carte, bague, parchemin, boutons…) ont été redessinées pour s’accorder avec le reste du jeu.']},
  {id:'v536',title:'Plein écran soigné sur Android',items:['Sur les téléphones Android récents, l\'application s\'affiche maintenant d\'un bord à l\'autre de l\'écran sans rien cacher sous les barres du téléphone, et démarre un peu plus vite.']},
  {id:'v535',title:'Les créatures prennent la parole',items:['Bulbalina, Caleizis, Eberien, Messire Balai et Soryan ont maintenant leur propre voix quand ils apparaissent. Bulbalina et Messire Balai se font aussi entendre quand ils attaquent.']},

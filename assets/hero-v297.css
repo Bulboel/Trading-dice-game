@@ -100,3 +100,11 @@ body.portal-open[data-portal-view="home"] #portal .portal-head .portal-level.has
 #hero-dialog .hc-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 #hero-dialog .hc-reset{margin-left:4px;border:2px solid #baa66e44;background:#17291f;color:#efe7cf;font-size:13px;line-height:1;opacity:.4}
 #hero-dialog .hero-col.custom .hc-reset{opacity:1}
+/* v538 — choix de départ après la création du héros */
+#onb-dialog .onb-choices{display:grid;gap:10px}
+#onb-dialog .onb-choices button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left;border-radius:14px;border:1px solid #e7cd8a66;background:#ffffff0d;color:#efe7cf;font:inherit;cursor:pointer}
+#onb-dialog .onb-choices button.portal-primary{background:linear-gradient(180deg,#f3cf6b,#c99a32);color:#241a06;border-color:#ffe39a}
+#onb-dialog .onb-choices svg{flex:0 0 26px;width:26px;height:26px}
+#onb-dialog .onb-choices span{display:flex;flex-direction:column;gap:2px}
+#onb-dialog .onb-choices b{font-size:16px}
+#onb-dialog .onb-choices small{font-size:12.5px;opacity:.85}
