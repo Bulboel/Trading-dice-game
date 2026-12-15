@@ -7,7 +7,7 @@ for(const k of['dalles de glace','Sapins chargés de neige','porte de Forfalla',
 const ctx=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):k==='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k==='getImageData'?()=>({data:[]}):()=>{},set:()=>true});
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
 const three=pathToFileURL(path.join(root,'assets/vendor/three/build/three.module.min.js')).href,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hk-frost-')),file=path.join(tmp,'frost.mjs');
-fs.writeFileSync(file,src.replace("from 'three'","from '"+three+"'"));
+fs.writeFileSync(file,src.replace("from 'three'","from '"+three+"'").replace(/import \{[^}]*\} from '\.\/decor-kit-v541\.js[^']*';/,"const addDecor=()=>Promise.reject(new Error('test')),decorOr=(b,f)=>f();")/* v541 — décors modélisés : secours dessiné hors navigateur */);
 (async()=>{const THREE=await import(three),{createFrostRoad}=await import(pathToFileURL(file).href);const rows=12,TOP=.2;
  for(const software of[false,true]){const world=new THREE.Group(),f=createFrostRoad(world,software,rows);world.updateMatrixWorld(true);
   const slabs=f.root.children.find(o=>o.isInstancedMesh&&o.count===8*rows);assert.ok(slabs,'One ice slab per cell');const m=new THREE.Matrix4(),p=new THREE.Vector3(),seen=new Set();

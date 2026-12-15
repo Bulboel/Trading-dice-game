@@ -4,6 +4,7 @@
    torches qui vacillent, bassin souterrain, gouttes qui tombent et chauves-souris. Aucun élément n'est favorisé.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
+import { addDecor } from './decor-kit-v541.js?v=20270102-v541';
 export function createCave(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=6607;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -59,6 +60,15 @@ updates.push((t,l,moving)=>{for(const G of glows){const k=moving?Math.sin(t*1.4+
 const capGeo=new THREE.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2),shroomCap=new THREE.MeshStandardMaterial({color:0x6ff2e0,emissive:0x1fbfa8,emissiveIntensity:1.1,roughness:.5}),shroomStem=mat(0xd9e8e0);
 for(let i=0;i<(software?10:26);i++){let x,z;do{x=(rnd()*2-1)*(FX-.7);z=(rnd()*2-1)*(FZ-.7)}while(outside(x,z)<.75);const y=floorH(x,z),s=.05+rnd()*.06,h=s*(1.6+rnd());const st=add(new THREE.CylinderGeometry(s*.3,s*.4,h,6),shroomStem,root,false);st.position.set(x,y+h/2,z);const cp=add(capGeo,shroomCap,root,false);cp.scale.set(s,s*.6,s);cp.position.set(x,y+h,z)}
 updates.push((t,l,moving)=>{shroomCap.emissiveIntensity=1+(moving?Math.sin(t*.9)*.25:0)});
+/* v541 — trésors de la mine modélisés (decor-kit) : grappes de cristaux qui brillent de leur propre couleur, champignons,
+   ossements d'aventuriers malchanceux, coffre et pièces d'or. Ajoutés au décor dessiné (aucun secours nécessaire). */
+{const at=(n,x,z,h,ry)=>outside(x,z)>.55?[n,x,floorH(x,z)-.02,z,h,ry]:null,ok=a=>a.filter(Boolean);
+ const C=ok([at('cristal-bleu',-5.3,-FZ+2.6,.5),at('cristal-violet',5.1,-FZ+2.8,.45),at('cristal-vert',-5.2,2.2,.4),at('cristal-bleu',5.2,-.8,.38),at('cristal-violet',-5.1,HZ+.4,.42),at('cristal-vert',5.15,HZ+1.2,.36),at('cristal-rouge',-6.2,-1.2,.4),at('cristal-violet',.7,-FZ+1.3,.42),at('cristal-bleu',-3.3,-BZ-.9,.34),at('cristal-vert',3.5,-BZ-.95,.36),at('cristal-rouge',6.3,1.8,.38)]);
+ if(!software&&C.length)addDecor(root,'village',C,{size:2,shadow:false,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.55}}).catch(()=>{});
+ const R=ok([at('champignons-violets',-5,-2.4,.32),at('champignon-violet',5.2,2.6,.26),at('champignons-violets',4.9,-4.4,.28),at('crane',-4.95,-4.1,.22,.8),at('os-a',-4.8,-3.6,.12,1.9),at('galets-violets',5.3,-3,.18),at('obsidienne',-5.4,4.2,.22),at('champignon-violet',-1.6,BZ+.9,.24),at('champignons-violets',1.9,BZ+1,.26)]);
+ if(R.length)addDecor(root,'reliques',R,{size:2,software,material:m=>m.color.setScalar(.8)}).catch(()=>{});
+ const T=ok([at('coffre',6.2,-FZ+3.9,.42,-1.2),at('pieces-or',5.75,-FZ+3.6,.2),at('crane-pierres',-6.1,.2,.26,.6),at('os-pierres',6.2,4.9,.22),at('lanterne-a',-4.9,-5.4,.42),at('bois-feu',4.95,5.2,.22)]);
+ if(T.length){addDecor(root,'village',T.filter(t=>t[0]!=='crane-pierres'&&t[0]!=='os-pierres'),{size:2,software,material:m=>m.color.setScalar(.85)}).catch(()=>{});addDecor(root,'sous-bois',T.filter(t=>t[0]==='crane-pierres'||t[0]==='os-pierres'),{size:2,software,material:m=>m.color.setScalar(.75)}).catch(()=>{})}}
 
 // ---------- 5. La mine : étais de bois, rails, wagonnet ----------
 const timber=mat(0x6b4a2e);

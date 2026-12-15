@@ -3,6 +3,7 @@
    pierres levées aux runes du vent, moulins aux ailes de toile, guirlandes de fanions, traînées de vent,
    feuilles en spirale, collines et pics lointains. Les règles restent dans le moteur du jeu. */
 import * as THREE from 'three';
+import { addDecor } from './decor-kit-v541.js?v=20270102-v541';
 export function createWindHighlands(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2718;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -123,6 +124,8 @@ const cloudMat=mat(0xffffff,{roughness:1,flatShading:true,transparent:true,opaci
 for(let i=0;i<(software?3:6);i++){const g=new THREE.Group();for(let k=0;k<5;k++){const m=new THREE.Mesh(woolGeo,cloudMat);m.scale.set(.7+rnd()*.6,.35+rnd()*.25,.5+rnd()*.4);m.position.set((k-2)*.55+rnd()*.2,rnd()*.2,(rnd()-.5)*.5);g.add(m)}root.add(g);
  const sh=new THREE.Mesh(new THREE.PlaneGeometry(4,2.6),new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;root.add(sh);clouds.push({g,sh,z:-BZ-4.5-rnd()*5,y:3.6+rnd()*1.2,off:rnd()*40,sp:.35+rnd()*.25})/* toujours au fond : ne passe jamais devant le damier */}
 updates.push((t,l,moving)=>{for(const c of clouds){const u=((moving?t*c.sp:0)+c.off)%40,x=20-u;c.g.position.set(x,c.y,c.z);const gx=x-1.2,gz=c.z;c.sh.position.set(gx,offBoard(gx,gz,0)?yAt(gx,gz)+.06:.13,gz);c.sh.visible=Math.abs(gx)<16}});
+/* v541 — vrais nuages modélisés (decor-kit) à la place des nuages en blocs ; ils gardent leur trajet et leur ombre */
+if(!software)clouds.forEach((c,i)=>addDecor(c.g,'nuages',[['nuage-'+String((i*5+2)%12).padStart(2,'0'),0,-.25,0,0,(i%2?.3:-.2),{w:3.1}]],{merge:false,shadow:false,material:m=>{m.color.setScalar(1.05);m.emissive.set(0xffffff);m.emissiveIntensity=.12}}).then(d=>{for(const o of [...c.g.children])if(o!==d)o.visible=false}).catch(()=>{}));
 // Murets de pierre sèche qui suivent les collines.
 const wallStone=mat(0x9a9c8f,{flatShading:true,roughness:1}),stoneGeo=new THREE.DodecahedronGeometry(1,0);
 for(const [x0,z0,x1,z1] of[[-9,-1.5,-6.4,-4.2],[6.2,2,9.4,-.6],[-5,BZ+1.4,-1,BZ+3.2],[1.5,-BZ-1.6,6,-BZ-1.1]]){const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.2);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;if(!offBoard(x,z,1))continue;for(let k=0;k<2;k++){const m=add(stoneGeo,wallStone,root,!software);m.scale.set(.12+rnd()*.05,.08+rnd()*.03,.1+rnd()*.04);m.position.set(x+(rnd()-.5)*.06,yAt(x,z)+.06+k*.13,z+(rnd()-.5)*.06);m.rotation.set(rnd()*3,rnd()*3,rnd()*3)}}}

@@ -7,6 +7,7 @@
    (règle : moteur du jeu, terrain multi-élément) : setMist(élément). Pachié, Bulbalina et Max des Brumes s'y promènent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS). */
 import * as THREE from 'three';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v541';
 export function createFairyMists(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=7331;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -77,7 +78,9 @@ function darkTree(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.rotat
  for(let i=0;i<4;i++){const f=glow(pick(RAINBOW),.25,.8);f.position.set((rnd()-.5)*1.4,1.6+rnd()*1.1,(rnd()-.5)*1.4);g.add(f)}}
 const taken=[[-6.6,-HZ-1.6],[6.4,-HZ-1.2],[-7.4,HZ-1.4],[7,HZ-2.4],[6.6,.6]];
 const free=(x,z,d)=>!taken.some(p=>Math.hypot(p[0]-x,p[1]-z)<d);
-for(let i=0;i<(software?8:14);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.6||!free(x,z,2)||(x>2&&z>HZ-1&&outside(x,z)<3.4))&&k<40);if(k>=40)continue;taken.push([x,z]);darkTree(x,z,.7+rnd()*.35)}
+const fairyTrees=[];for(let i=0;i<(software?8:14);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.6||!free(x,z,2)||(x>2&&z>HZ-1&&outside(x,z)<3.4))&&k<40);if(k>=40)continue;taken.push([x,z]);fairyTrees.push([x,z,.7+rnd()*.35])}
+/* v541 — saules bleus et arbres violets modélisés (decor-kit), qui luisent doucement dans la nuit ; secours : arbres dessinés */
+decorOr(()=>addDecor(root,'arbres',fairyTrees.map(([x,z,s],i)=>[i%3===1?'arbre-violet':'saule-bleu',x,-.03,z,2.05*s]),{size:1.7,software,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.22}}),()=>{for(const t of fairyTrees)darkTree(...t)});
 for(let i=0;i<(software?14:30);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.92;z=(rnd()*2-1)*FZ*.92;k++}while((outside(x,z)<.7||!free(x,z,.9))&&k<40);if(k>=40)continue;taken.push([x,z]);if(rnd()<.6)glowShroom(x,z,.7+rnd()*1.1,pick(RAINBOW));else crystals(x,z,pick(RAINBOW))}
 
 // ---------- 6. Ciel : grande lune et étoiles ----------

@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v541',title:'Des décors tout neufs et le Paradis perdu',items:['Nouveau terrain : le Paradis perdu, une île flottante au-dessus d’une mer de nuages multicolores, avec ses arbres arc-en-ciel, sa cascade et ses ruines fleuries. Les dés de Terre et d’Eau y gagnent +1.','Tous les terrains reçoivent de nouveaux décors en 3D : vrais sapins enneigés, arbres d’automne, nuages, cristaux qui brillent dans la grotte, étals et tonneaux à Dassom, cave de la taverne et bien plus.']},
  {id:'v540',title:'Le jeu parle mieux anglais',items:['Version anglaise : les noms de dés, la carte de l’Histoire, les cartes de la collection et les synergies sont maintenant entièrement traduits.']},
  {id:'v539',title:'Plus fluide, plus stable',items:['Les apparitions légendaires, divines et crépitantes sont bien plus fluides : plus de bandes ni de rectangles pendant l’éclair, même sur les téléphones récents à très haute définition.','Le menu principal consomme beaucoup moins de batterie : le ciel étoilé et les dés animés sont plus légers à afficher.','Quand un bug survient, le jeu me prévient discrètement pour que je puisse le corriger plus vite (aucune donnée personnelle).']},
  {id:'v538',title:'Commence comme tu veux',items:['Après la création de ton héros, tu choisis comment commencer : jouer tout de suite, ouvrir tes premiers dés ou apprendre les règles. Le tutoriel n’est plus imposé, il reste disponible à tout moment.']},

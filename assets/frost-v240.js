@@ -5,6 +5,7 @@
    de feu et un élémentaire de glace se disputent sans fin (boules de feu contre éclats de glace).
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v541';
 export function createFrostRoad(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=5381;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -54,15 +55,22 @@ const tierGeo=new THREE.ConeGeometry(1,1,8,1),capGeo=new THREE.ConeGeometry(1,1,
 function pine(x,z,s){const g=new THREE.Group();g.position.set(x,groundH(x,z),z);g.rotation.y=rnd()*6;root.add(g);const tr=add(new THREE.CylinderGeometry(.05*s,.08*s,.4*s,6),trunkMat,g);tr.position.y=.2*s;
  for(let k=0;k<4;k++){const r=(.62-k*.13)*s,h=(.62-k*.08)*s,y=(.3+k*.33)*s;const c=add(tierGeo,k%2?pineDark:pineMat,g);c.scale.set(r,h,r);c.position.y=y+h/2;const sn=add(capGeo,snowCap,g);sn.scale.set(r*.82,h*.42,r*.82);sn.position.y=y+h*.82}
  return g}
-const pineSpots=[];const duelZone=(x,z,pad=0)=>x<-4.5+pad&&Math.abs(z)<3.9+pad;const tryPine=(x,z,s)=>{if(outside(x,z)<.55||duelZone(x,z,.3))return;if(pineSpots.some(([a,b,r])=>Math.hypot(a-x,b-z)<(r+s)*.55))return;pineSpots.push([x,z,s]);pine(x,z,s)};
+const pineSpots=[];const duelZone=(x,z,pad=0)=>x<-4.5+pad&&Math.abs(z)<3.9+pad;const tryPine=(x,z,s)=>{if(outside(x,z)<.55||duelZone(x,z,.3))return;if(pineSpots.some(([a,b,r])=>Math.hypot(a-x,b-z)<(r+s)*.55))return;pineSpots.push([x,z,s])};/* v541 : posés plus bas (modèles ou, en secours, sapins dessinés) */
 for(const [x,z,s] of[[-6.4,-FZ+2.6,1.3],[6.3,-FZ+2.4,1.25],[-6.5,-4.6,1.05],[-6.5,3.9,1.15],[6.6,-.6,1.0],[6.5,3.3,.95],[-5.2,FZ-1.2,.8],[5.6,FZ-1.1,.75],[-6.7,4.6,.8],[6.7,1.5,.8]])tryPine(x,z,s);
 for(let i=0;i<(software?6:16);i++){const side=rnd()>.5?1:-1;tryPine(side*(5.2+rnd()*1.8),(rnd()*2-1)*(FZ-1.2),.55+rnd()*.5)}
+/* v541 — sapins enneigés et arbres givrés modélisés (decor-kit) ; les sapins dessinés restent la solution de secours */
+const frostPines=new THREE.Group();frostPines.userData.noBake=true;root.add(frostPines);
+decorOr(()=>{const L=pineSpots.map(([x,z,s],i)=>s>1.1&&i%3===0?['arbre-givre',x,groundH(x,z)-.04,z,1.05*s]:['sapin-vert',x,groundH(x,z)-.04,z,1.55*s,null,{tint:[0x9fc9c0,0xb4d8d6,0x8fbab4][i%3]}]);
+ return addDecor(frostPines,'arbres',L,{size:2,software,snow:.85,material:m=>m.color.setScalar(.95)})},()=>{for(const [x,z,s] of pineSpots)pine(x,z,s)});
 const rockMat=mat(0x6f7f8c,{flatShading:true});const rockGeo=new THREE.IcosahedronGeometry(1,1);{const p=rockGeo.attributes.position;for(let i=0;i<p.count;i++){const n=noise(p.getX(i)*3,p.getZ(i)*3+p.getY(i));p.setXYZ(i,p.getX(i)*(1+n*.2),p.getY(i)*(1+n*.15),p.getZ(i)*(1+n*.2))}rockGeo.computeVertexNormals()}
 for(let i=0;i<(software?10:22);i++){const side=rnd()>.5?1:-1,alongX=rnd()>.4,x=alongX?side*(4.9+rnd()*2.1):(rnd()*2-1)*6.4,z=alongX?(rnd()*2-1)*(FZ-.7):(rnd()>.5?1:-1)*(BZ+.7+rnd()*1.2);if(outside(x,z)<.45||duelZone(x,z,.2))continue;const s=.1+Math.pow(rnd(),1.5)*.28,m=add(rockGeo,rockMat);m.position.set(x,groundH(x,z)+s*.2,z);m.scale.set(s,s*.7,s*(.7+rnd()*.4));m.rotation.y=rnd()*6;const cap=add(rockGeo,snowCap);cap.position.set(x,groundH(x,z)+s*.55,z);cap.scale.set(s*.85,s*.3,s*.8*(.7+rnd()*.4))}
 const crystalMat=new THREE.MeshPhysicalMaterial({color:0xaee6ff,emissive:0x2a7fb0,emissiveIntensity:.45,roughness:.08,transparent:true,opacity:.88,clearcoat:1,flatShading:true});
 const shardGeo=new THREE.OctahedronGeometry(1,0);
 function crystals(x,z,s){const g=new THREE.Group();g.position.set(x,groundH(x,z),z);root.add(g);for(let k=0;k<4+Math.floor(rnd()*3);k++){const m=add(shardGeo,crystalMat,g);const h=s*(.4+rnd()*.7);m.scale.set(s*.12,h,s*.12);m.position.set((rnd()-.5)*s*.4,h*.6,(rnd()-.5)*s*.4);m.rotation.set((rnd()-.5)*.6,rnd()*6,(rnd()-.5)*.6)}const gl=glow(0x9fe3ff,s*1.2,.35);gl.position.y=s*.35;g.add(gl)}
-for(const [x,z,s] of[[5.4,-3.2,.8],[-5.3,-5.2,.7],[5.3,5.0,.6],[-5.0,5.3,.7],[2.7,-BZ-.8,.55],[-3.2,BZ+.9,.5],[3.4,BZ+1,.45]])if(outside(x,z)>.4)crystals(x,z,s);
+const crystalSpots=[[5.4,-3.2,.8],[-5.3,-5.2,.7],[5.3,5.0,.6],[-5.0,5.3,.7],[2.7,-BZ-.8,.55],[-3.2,BZ+.9,.5],[3.4,BZ+1,.45],[6.2,-5.6,.6],[-6.3,-1.4,.55],[6.3,4.4,.5]].filter(([x,z])=>outside(x,z)>.4);
+/* v541 — vrais cristaux de givre (decor-kit), avec leur halo ; secours : cristaux dessinés */
+decorOr(()=>{const K=['cristal-a','cristal-b','cristal-c','cristal-d','cristal-f','cristal-g','cristal-e','cristal-pointe'];for(const [x,z,s] of crystalSpots){const gl=glow(0x9fe3ff,s*1.3,.3);gl.position.set(x,groundH(x,z)+s*.4,z);root.add(gl)}
+ return addDecor(root,'cristaux',crystalSpots.flatMap(([x,z,s],i)=>[[K[i%K.length],x,groundH(x,z)-.02,z,s*1.7],[K[(i+3)%K.length],x+.3*s,groundH(x,z)-.02,z+.22*s,s*.85]]),{size:2,software,material:m=>{m.emissive.set(0x2a7fb0);m.emissiveIntensity=.35}})},()=>{for(const [x,z,s] of crystalSpots.slice(0,7))crystals(x,z,s)});
 
 // ---------- 4. Les pics et la porte de Forfalla, au bout de la route ----------
 const peakGeo=(h,r,k)=>{const g=new THREE.ConeGeometry(r,h,7,6);g.translate(0,h/2,0);const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=noise(x*2.3+k,z*2.3+y*.8);if(y<h*.98){p.setX(i,x*(1+n*.22));p.setZ(i,z*(1+n*.22))}const snow=smooth(h*.42,h*.58,y+n*h*.12),col=new THREE.Color(0x5d6f7e).lerp(new THREE.Color(0x8193a1),smooth(-.3,.4,n)*.5).lerp(new THREE.Color(0xf4f9fd),snow);c.push(col.r,col.g,col.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g};

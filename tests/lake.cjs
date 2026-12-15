@@ -11,7 +11,7 @@ for(const f of['index.html','assets/portal-v159.js','assets/pvp-online.js','asse
 const ctx=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):k==='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k==='getImageData'?()=>({data:[]}):()=>{},set:()=>true});
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
 const three=pathToFileURL(path.join(root,'assets/vendor/three/build/three.module.min.js')).href,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hk-lake-')),file=path.join(tmp,'lake.mjs');
-fs.writeFileSync(file,src.replace("from 'three'","from '"+three+"'"));
+fs.writeFileSync(file,src.replace("from 'three'","from '"+three+"'").replace(/import \{[^}]*\} from '\.\/decor-kit-v541\.js[^']*';/,"const addDecor=()=>Promise.reject(new Error('test')),decorOr=(b,f)=>f();")/* v541 — décors modélisés : secours dessiné hors navigateur */);
 (async()=>{const THREE=await import(three),{createLake}=await import(pathToFileURL(file).href);const rows=12,TOP=.2;
  for(const software of[false,true]){const world=new THREE.Group(),L=createLake(world,software,rows);world.updateMatrixWorld(true);
   const slabs=L.root.children.find(o=>o.isInstancedMesh&&o.count===8*rows);assert.ok(slabs,'One stone slab per cell');const m=new THREE.Matrix4(),p=new THREE.Vector3(),seen=new Set();

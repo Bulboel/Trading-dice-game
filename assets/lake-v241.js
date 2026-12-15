@@ -6,6 +6,7 @@
    et sur un îlot le vieux sanctuaire : un cercle de pierres levées autour d'un grand quartz rose.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v541';
 export function createLake(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=4417;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -76,9 +77,11 @@ const pineMat=mat(0x2f5b3d),pineDark=mat(0x24492f),bark=mat(0x5a4032),birchBark=
 const tier=new THREE.ConeGeometry(1,1,8),crown=new THREE.IcosahedronGeometry(1,1);
 function pine(x,z,s){const g=new THREE.Group();g.position.set(x,bedH(x,z),z);g.rotation.y=rnd()*6;root.add(g);const tr=add(new THREE.CylinderGeometry(.05*s,.08*s,.4*s,6),bark,g);tr.position.y=.2*s;for(let k=0;k<4;k++){const r=(.6-k*.13)*s,h=(.62-k*.08)*s,c=add(tier,k%2?pineDark:pineMat,g);c.scale.set(r,h,r);c.position.y=(.3+k*.33)*s+h/2}}
 function birch(x,z,s){const g=new THREE.Group();g.position.set(x,bedH(x,z),z);root.add(g);const tr=add(new THREE.CylinderGeometry(.035*s,.055*s,1.3*s,7),birchBark,g);tr.position.y=.65*s;tr.rotation.z=(rnd()-.5)*.12;for(let k=0;k<5;k++){const c=add(crown,birchLeaf[k%3],g);const a=k*1.3;c.position.set(Math.cos(a)*.22*s,(1.15+(k%3)*.2)*s,Math.sin(a)*.2*s);c.scale.set(.32*s,.38*s,.3*s)}}
-const treeSpots=[];const tryTree=(x,z,s,kind)=>{if(outside(x,z)<.7||bedH(x,z)<WL+.06)return;if(treeSpots.some(([a,b])=>Math.hypot(a-x,b-z)<.75))return;treeSpots.push([x,z]);(kind?birch:pine)(x,z,s)};
+const treeSpots=[];const tryTree=(x,z,s,kind)=>{if(outside(x,z)<.7||bedH(x,z)<WL+.06)return;if(treeSpots.some(([a,b])=>Math.hypot(a-x,b-z)<.75))return;treeSpots.push([x,z,s,kind])};/* v541 : posés plus bas */
 for(const i of islands.slice(1))for(let k=0;k<2;k++){const a=rnd()*6.28,r=rnd()*i.r*.45;tryTree(i.x+Math.cos(a)*r,i.z+Math.sin(a)*r,.75+rnd()*.35,k%2)}
 for(let k=0;k<(software?14:34);k++){const side=Math.floor(rnd()*4),u=rnd()*2-1,inset=.25+rnd()*.35;let x,z;if(side===0){x=u*(FX-.4);z=-FZ+inset}else if(side===1){x=u*(FX-.4);z=FZ-inset}else{z=u*(FZ-.4);x=(side===2?1:-1)*(FX-inset)}const front=z>BZ||x>BX;tryTree(x,z,front?.55+rnd()*.25:.8+rnd()*.5,rnd()>.55?1:0)}
+/* v541 — sapins et feuillus modélisés (decor-kit) ; secours : arbres dessinés */
+decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>[kind?'arbre-vert':'sapin-vert',x,bedH(x,z)-.03,z,(kind?1.45:1.75)*s,null,{tint:kind?[0xffffff,0xe8ffd8,0xfff0e0][i%3]:[0xd8f0d0,0xc0dcc0,0xe0f4d0][i%3]}]),{size:2,software,material:m=>m.color.setScalar(.75)}),()=>{for(const [x,z,s,kind] of treeSpots)(kind?birch:pine)(x,z,s)});
 
 // ---------- 5. Rochers de granit et quartz roses ----------
 const granite=mat(0xffffff,{map:canvasTex(64,64,(g,w,h)=>{g.fillStyle='#9a9590';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=rnd();g.fillStyle=v>.75?'#e7b3c2':v>.45?'#5b5654':'#cfc9c2';g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}}),flatShading:true});
