@@ -5,7 +5,7 @@
    Les modèles viennent de decor-kit-v541.js ; en rendu logiciel, des arbres et des nuages dessinés les remplacent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Terre et Eau y sont favorisés (moteur du jeu). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v541';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v542';
 export function createParadise(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=4177;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -16,14 +16,14 @@ const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;
 const updates=[],cellX=x=>x-3.5,cellZ=y=>y-(rows-1)/2,outside=(x,z)=>Math.max(Math.abs(x)-BX,Math.abs(z)-BZ),dummy=new THREE.Object3D();
 const dotTex=canvasTex(32,32,g=>{const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.45,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32)});
 const glow=(color,size,op=.7)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.setScalar(size);return s};
-const PASTEL=[0xff9cc8,0xbfa2ff,0xffc08a,0x9dd6ff,0xa6ecc4,0xffe27a,0xe8a0ff];
+const PASTEL=[0xff80b8,0xa98aff,0xffad70,0x84c8ff,0x8ee6b4,0xffd65c,0xdd86ff];
 // Bord de l'île : super-ellipse un peu irrégulière (rayon r(θ)).
 const edgeR=a=>{const c=Math.cos(a),s=Math.sin(a),k=Math.pow(Math.pow(Math.abs(c)/RX,4)+Math.pow(Math.abs(s)/RZ,4),-.25);return k*(1+Math.sin(a*5+1.3)*.035+Math.sin(a*11)*.02)};
 const inIsland=(x,z,m=0)=>Math.hypot(x,z)<edgeR(Math.atan2(z,x))-m;
 const groundH=(x,z)=>outside(x,z)<.4?0:Math.sin(x*.9)*Math.cos(z*.7)*.06*Math.min(1,outside(x,z)-.4);
 
 // ---------- 1. Le dessus de l'île : prairie pastel semée de fleurs ----------
-const grassTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#8fcf8a';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=rnd();g.fillStyle=v<.5?'rgba(120,190,110,.55)':v<.85?'rgba(170,225,140,.5)':'rgba(95,160,100,.5)';g.fillRect(rnd()*w,rnd()*h,2,4+rnd()*5)}
+const grassTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#84cf7e';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=rnd();g.fillStyle=v<.5?'rgba(120,190,110,.55)':v<.85?'rgba(170,225,140,.5)':'rgba(95,160,100,.5)';g.fillRect(rnd()*w,rnd()*h,2,4+rnd()*5)}
  const FL=['#ffffff','#ffd1e8','#fff3a0','#cfe0ff','#f6c9ff'];for(let i=0;i<260;i++){g.fillStyle=FL[Math.floor(rnd()*FL.length)];g.beginPath();g.arc(rnd()*w,rnd()*h,1.5+rnd()*2,0,7);g.fill()}});
 grassTex.repeat.set(4,4*RZ/RX);
 const N=96,shape=new THREE.Shape();for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,r=edgeR(a);i?shape.lineTo(Math.cos(a)*r,Math.sin(a)*r):shape.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
@@ -44,7 +44,7 @@ const top=add(topGeo,mat(0xffffff,{map:grassTex,side:THREE.DoubleSide}),root,fal
 const slabTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);for(let i=0;i<26;i++){g.strokeStyle=`rgba(${200+rnd()*40},${190+rnd()*40},${215+rnd()*40},.35)`;g.lineWidth=1+rnd()*2;g.beginPath();g.moveTo(rnd()*w,rnd()*h);g.bezierCurveTo(rnd()*w,rnd()*h,rnd()*w,rnd()*h,rnd()*w,rnd()*h);g.stroke()}g.strokeStyle='rgba(190,160,90,.55)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4)});
 const plinth=add(new THREE.BoxGeometry(BX*2,.5,BZ*2),mat(0xece6f2,{roughness:.5}));plinth.position.y=TOP-.31;
 const slabs=new THREE.InstancedMesh(new THREE.BoxGeometry(.95,.1,.95).translate(0,-.05,0),mat(0xffffff,{map:slabTex,roughness:.35,metalness:.05}),8*rows);let si=0;
-for(let y=0;y<rows;y++)for(let x=0;x<8;x++){dummy.position.set(cellX(x),TOP,cellZ(y));dummy.rotation.set(0,0,0);dummy.updateMatrix();slabs.setMatrixAt(si,dummy.matrix);const c=new THREE.Color((x+y)%2?0xf6f0fa:0xcdebdd);c.offsetHSL((rnd()-.5)*.02,0,(rnd()-.5)*.02);slabs.setColorAt(si++,c)}
+for(let y=0;y<rows;y++)for(let x=0;x<8;x++){dummy.position.set(cellX(x),TOP,cellZ(y));dummy.rotation.set(0,0,0);dummy.updateMatrix();slabs.setMatrixAt(si,dummy.matrix);const c=new THREE.Color((x+y)%2?0xfadceb:0xbfead6);c.offsetHSL((rnd()-.5)*.02,0,(rnd()-.5)*.02);slabs.setColorAt(si++,c)}
 slabs.castShadow=false;slabs.receiveShadow=true;root.add(slabs);
 const gold=mat(0xe2b85a,{metalness:.75,roughness:.3});
 for(const s of[-1,1]){const a=add(new THREE.BoxGeometry(BX*2+.18,.1,.09),gold);a.position.set(0,TOP-.02,s*(BZ+.02));const b=add(new THREE.BoxGeometry(.09,.1,BZ*2+.18),gold);b.position.set(s*(BX+.02),TOP-.02,0)}
@@ -59,15 +59,22 @@ fallTex.repeat.set(1,2);const fall=new THREE.Mesh(new THREE.PlaneGeometry(.42,5.
 const mist=glow(0xffffff,1.6,.45);mist.position.set(WX*1.02,-4.9,WZ*1.02);root.add(mist);
 updates.push((t,l,moving)=>{if(moving){fallTex.offset.y=-t*.9;mist.material.opacity=.38+Math.sin(t*2)*.07}});
 
+// ---------- 4 bis. Ciel en dégradé : bleu profond en haut, violet puis rose sous l'île ----------
+{const R=46,geo=new THREE.SphereGeometry(R,32,20),P=geo.attributes.position,col=[],c=new THREE.Color(),
+  stops=[[-1,0xf58fc0],[-.62,0xb592ee],[-.32,0x7ea6f4],[0,0x6b9ff0],[1,0x3e72d6]];
+ for(let i=0;i<P.count;i++){const t=P.getY(i)/R;let k=0;while(k<stops.length-2&&t>stops[k+1][0])k++;const [a,ca]=stops[k],[b,cb]=stops[k+1];c.set(ca).lerp(new THREE.Color(cb),Math.min(1,Math.max(0,(t-a)/(b-a))));col.push(c.r,c.g,c.b)}
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+ const dome=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false}));dome.renderOrder=-10;dome.userData.noBake=true;root.add(dome)}
+
 // ---------- 5. Arc-en-ciel au loin ----------
 {const C=[0xff6b6b,0xffa24c,0xffe066,0x7be08a,0x6cc6ff,0x8e86ff,0xd07dff],rb=new THREE.Group();rb.position.set(-2.5,-3.4,-RZ-7);rb.rotation.y=.28;root.add(rb);
- C.forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(10.6-i*.34,.17,6,64,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.3,depthWrite:false,fog:false}));rb.add(m)});
- updates.push((t,l,moving)=>{const o=.26+(moving?Math.sin(t*.4)*.05:0);for(const m of rb.children)m.material.opacity=o})}
+ C.forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(10.6-i*.34,.17,6,64,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.55,depthWrite:false,fog:false,toneMapped:false}));rb.add(m)});
+ updates.push((t,l,moving)=>{const o=.5+(moving?Math.sin(t*.4)*.06:0);for(const m of rb.children)m.material.opacity=o})}
 
 // ---------- 6. Arbres, ruines et fleurs (modèles) ----------
 const deco=new THREE.Group();deco.userData.noBake=true;root.add(deco);
 const front=(x,z)=>x>1.5&&z>BZ-1.2;// rien de haut juste devant la caméra
-const treeSpots=[];for(let i=0;i<(software?8:13);i++){let x,z,k=0;do{const a=rnd()*Math.PI*2,r=edgeR(a)*(.7+rnd()*.24);x=Math.cos(a)*r;z=Math.sin(a)*r;k++}while((outside(x,z)<1.25||front(x,z)||Math.hypot(x-WX*.86,z-WZ*.86)<1.2||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.6))&&k<60);if(k<60)treeSpots.push([x,z,.8+rnd()*.35])}
+const treeSpots=[];for(let i=0;i<(software?6:8);i++){let x,z,k=0;do{const a=rnd()*Math.PI*2,r=edgeR(a)*(.7+rnd()*.24);x=Math.cos(a)*r;z=Math.sin(a)*r;k++}while((outside(x,z)<1.25||front(x,z)||Math.hypot(x-WX*.86,z-WZ*.86)<1.2||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<2.6))&&k<60);if(k<60)treeSpots.push([x,z,.8+rnd()*.35])}
 const TREE_KINDS=['arbre-arc-en-ciel','saule-bleu','arbre-violet','arbre-vert','arbre-arc-en-ciel','arbre-orange','saule-bleu','arbre-givre','arbre-arc-en-ciel','arbre-violet'];
 const crownCols=[0xff8ab8,0xffd36b,0x8fe0a0,0x87c9ff,0xc49bff,0xffa86b];
 function drawnTree(x,z,s,i,parent=root){const g=new THREE.Group();g.position.set(x,parent===root?groundH(x,z):0,z);g.scale.setScalar(s);parent.add(g);const t=add(new THREE.CylinderGeometry(.08,.14,1.1,7),mat(0x7a5a46),g);t.position.y=.55;for(let j=0;j<5;j++){const c=add(new THREE.IcosahedronGeometry(.42,1),mat(crownCols[(i+j)%crownCols.length],{flatShading:true}),g);const a=j*1.26;c.position.set(Math.cos(a)*(j?.32:0),1.25+(j?0:.3),Math.sin(a)*(j?.3:0))}}
@@ -76,10 +83,10 @@ if(!software){
  const at=(n,x,z,h,ry)=>inIsland(x,z,.35)&&outside(x,z)>.45?[n,x,groundH(x,z)-.02,z,h,ry]:null,ok=a=>a.filter(Boolean);
  // ruines du sanctuaire : colonnes, arche, balustrade, statue, fontaine
  addDecor(deco,'village',ok([at('pilier-a',-BX-.75,-BZ+.6,.95),at('pilier-b',-BX-.75,-BZ+2.2,.75),at('pilier-a',BX+.75,-BZ+.9,.9),at('pilier-b',BX+.8,-1.1,.6),at('arche',0,-BZ-1.1,1.25,0),at('balustrade',-1.9,-BZ-.95,.42,0),at('balustrade',1.9,-BZ-.95,.42,0),
-  at('statue',-BX-1.25,1.2,.6,Math.PI/2),at('fontaine',BX+1.3,2.6,.75),at('vasque',-BX-.9,3.6,.45),at('marches',0,-BZ-.55,.25,0),at('bloc',BX+1.1,-3.1,.16,.5),at('rochers-gris',-BX-1.6,-2.3,.4)]),{size:2,material:m=>m.color.setRGB(1.02,1,1.08)}).catch(()=>{});
+  at('statue',-BX-1.25,1.2,.6,Math.PI/2),at('fontaine',BX+1.3,2.6,.75),at('vasque',-BX-.9,3.6,.45),at('marches',0,-BZ-.55,.25,0),at('bloc',BX+1.1,-3.1,.16,.5),at('rochers-gris',-BX-1.6,-2.3,.4)]),{size:1.5,material:m=>m.color.setRGB(1.02,1,1.08)}).catch(()=>{});
  // fleurs, mousses, champignons et pierres précieuses
  const F=['fleur-turquoise','fleur-violette','fleur-rouge','fleur-rose','fleur-mauve','iris','fleurs-blanches-a','violette','fleurs-blanches-b','champignons-roses','mousse-a','pierres-turquoise','eclats-verts','pousse','galets-violets'],flowers=[];
- for(let i=0;i<46;i++){let x,z,k=0;do{x=(rnd()*2-1)*RX*.92;z=(rnd()*2-1)*RZ*.92;k++}while((!inIsland(x,z,.4)||outside(x,z)<.45||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<.55))&&k<40);if(k<40)flowers.push([F[i%F.length],x,groundH(x,z)-.01,z,.2+rnd()*.12])}
+ for(let i=0;i<72;i++){let x,z,k=0;do{x=(rnd()*2-1)*RX*.92;z=(rnd()*2-1)*RZ*.92;k++}while((!inIsland(x,z,.4)||outside(x,z)<.45||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<.55))&&k<40);if(k<40)flowers.push([F[i%F.length],x,groundH(x,z)-.01,z,.24+rnd()*.14])}
  addDecor(deco,'reliques',flowers,{size:2,material:m=>m.color.setScalar(1.05)}).catch(()=>{});
  addDecor(deco,'sous-bois',ok([at('herbe-pierres',WX*.75,WZ*.75+.6,.28),at('fougere',WX*.78,WZ*.78-.7,.3),at('feuilles-vertes',-2.6,BZ+.9,.16)]),{size:2,}).catch(()=>{});
 }
@@ -100,7 +107,7 @@ const cloudItems=[];{let q=0;
  for(let i=0;i<(software?14:30);i++){const a=rnd()*Math.PI*2,r=3+rnd()*13,x=Math.cos(a)*r*1.1,z=Math.sin(a)*r,y=-4.4-rnd()*2.4;cloudItems.push(['nuage-'+String(q%12).padStart(2,'0'),x,y,z,0,rnd()*6.28,{w:3.2+rnd()*3,tint:PASTEL[q++%PASTEL.length]}])}
  for(const [x,z,w,y] of [[-RX-.9,-5.6,2.8,-.9],[RX+.9,-6.4,3,-1.1],[-RX-1.3,.4,2.4,-1.5],[RX+1.2,.8,2.6,-1.4],[-4,-RZ-1.3,3.2,-1.2],[3.8,-RZ-1.6,3.4,-1.6],[-RX+.2,RZ-.6,2.4,-1.8],[RX-.4,RZ+.6,2.6,-2]])cloudItems.push(['nuage-'+String(q%12).padStart(2,'0'),x,y,z,0,rnd()*6.28,{w,tint:PASTEL[q++%PASTEL.length]}])}
 const cloudLayer=new THREE.Group();root.add(cloudLayer);
-decorOr(()=>addDecor(cloudLayer,'nuages',cloudItems,{software,shadow:false,receive:false,material:m=>{m.emissive.set(0xffffff);m.emissiveIntensity=.16}}),()=>{const cm=PASTEL.map(c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.35}));for(const [, x,y,z,, ,o] of cloudItems){const g=new THREE.Group();g.position.set(x,y,z);cloudLayer.add(g);for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(o.w*.18,8,6),cm[k%cm.length]);m.position.set((k-1.5)*o.w*.2,Math.sin(k)*o.w*.04,0);g.add(m)}}});
+decorOr(()=>addDecor(cloudLayer,'nuages',cloudItems,{software,shadow:false,receive:false,material:m=>{m.emissive.set(0xffffff);m.emissiveIntensity=.16;m.fog=false}}),()=>{const cm=PASTEL.map(c=>new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.35}));for(const [, x,y,z,, ,o] of cloudItems){const g=new THREE.Group();g.position.set(x,y,z);cloudLayer.add(g);for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(o.w*.18,8,6),cm[k%cm.length]);m.position.set((k-1.5)*o.w*.2,Math.sin(k)*o.w*.04,0);g.add(m)}}});
 updates.push((t,l,moving)=>{if(moving){cloudLayer.position.x=Math.sin(t*.05)*.6;cloudLayer.position.y=Math.sin(t*.21)*.12}});
 
 // ---------- 9. Lueurs qui montent et pétales qui volent ----------
