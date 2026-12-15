@@ -1,0 +1,1 @@
+Stratégie au tour par tour : collectionne des dés magiques, invoque tes héros !
