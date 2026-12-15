@@ -48,7 +48,7 @@ const treeSpots=[];
 for(let i=0;i<(software?26:46);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.3||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.15)||(x>2&&z>HZ-1&&outside(x,z)<3.2))&&k<40);// rien de haut juste devant la caméra
  if(k>=40)continue;treeSpots.push([x,z]);const front=x>0&&z>0;treeSpots[treeSpots.length-1].push((front?.55:.75)+rnd()*.35,rnd()<.25)}
 /* v541 — érables modélisés (decor-kit), trois teintes d'automne ; secours : érables et bouleaux dessinés */
-decorOr(()=>addDecor(root,'arbres',treeSpots.filter(([x,z])=>Math.abs(x)<FX*.8&&Math.abs(z)<FZ*.8).map(([x,z,s,b],i)=>['arbre-orange',x,-.04,z,(b?1.7:1.55)*s,null,{tint:b?0xfff0a0:[0xffffff,0xff8a70,0xffd070,0xe86a50][i%4]}]),{software,material:m=>m.color.setScalar(.85)}),()=>{for(const [x,z,s,b] of treeSpots)tree(x,z,s,b)});
+decorOr(()=>addDecor(root,'arbres',treeSpots.filter(([x,z])=>Math.abs(x)<FX*.8&&Math.abs(z)<FZ*.8).map(([x,z,s,b],i)=>['arbre-orange',x,-.04,z,(b?1.7:1.55)*s,null,{tint:b?0xfff0a0:[0xffffff,0xff8a70,0xffd070,0xe86a50][i%4]}]),{size:1.55,software,material:m=>m.color.setScalar(.85)}),()=>{for(const [x,z,s,b] of treeSpots)tree(x,z,s,b)});
 
 // ---------- 4. Petit ruisseau couvert de feuilles (côté gauche) ----------
 const streamPts=[];for(let i=0;i<=24;i++){const z=-FZ+i/24*FZ*2;streamPts.push(new THREE.Vector3(-BX-1.5+Math.sin(z*.6)*.45,.035,z))}

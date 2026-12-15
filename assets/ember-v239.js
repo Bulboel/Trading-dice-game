@@ -225,9 +225,9 @@ updates.push((t,light,moving)=>{for(const h of fumarole)h.material.opacity=.4+(m
  for(let i=0;i<3;i++)tryAt('obsidienne',.26+rnd()*.1,'reliques');tryAt('crane',.2,'reliques');tryAt('os-a',.1,'reliques');tryAt('crane-pierres',.26,'sous-bois');tryAt('os-pierres',.22,'sous-bois');
  for(let i=0;i<4;i++)tryAt('cristal-rouge',.32+rnd()*.14,'village');for(let i=0;i<3;i++)tryAt('arbre-mort',1.3+rnd()*.5,'coniferes');
  const by=k=>pick.filter(p=>p[6].pack===k);
- if(!software){addDecor(root,'village',by('village'),{material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.7}}).catch(()=>{});
-  addDecor(root,'reliques',by('reliques'),{material:m=>m.color.setScalar(.7)}).catch(()=>{});addDecor(root,'sous-bois',by('sous-bois'),{material:m=>m.color.setScalar(.6)}).catch(()=>{});
-  addDecor(root,'coniferes',by('coniferes'),{material:m=>m.color.setRGB(.32,.26,.24)}).catch(()=>{})}}
+ if(!software){addDecor(root,'village',by('village'),{size:2,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.7}}).catch(()=>{});
+  addDecor(root,'reliques',by('reliques'),{size:2,material:m=>m.color.setScalar(.7)}).catch(()=>{});addDecor(root,'sous-bois',by('sous-bois'),{size:2,material:m=>m.color.setScalar(.6)}).catch(()=>{});
+  addDecor(root,'coniferes',by('coniferes'),{size:2,material:m=>m.color.setRGB(.32,.26,.24)}).catch(()=>{})}}
 // Une seule lumière chaude, près du grand volcan (aucune en mode léger).
 if(!software){const heat=new THREE.PointLight(0xff6a25,3.2,9,1.6);heat.position.set(-FX+1.5,2.2,VZ+.6);root.add(heat);updates.push((t,l,moving)=>{heat.intensity=3.2+(moving?Math.sin(t*1.7)*.5:0)})}
 return{root,update(t,light,moving){for(const u of updates)u(t,light,moving)}};

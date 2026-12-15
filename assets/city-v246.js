@@ -64,7 +64,7 @@ for(const [x,z] of marketSpots){block(x,z+.19,.19,.38);block(x,z-.4,.17,.17)}
 const marketDecor=new THREE.Group();marketDecor.userData.noBake=true;root.add(marketDecor);
 decorOr(()=>{const L=[],side=['sac-a','panier','jarre-rouge','sac-b','baquet','jarre'];marketSpots.forEach(([x,z],i)=>{L.push(['tonneau',x,0,z,.46],[['caisse-a','caisse-b','caisse-c'][i%3],x,0,z+.4,.34,(i*.7)%1.5],[side[i],x+(x<0?.08:-.08),0,z-.42,i%3===1?.3:.34])});
  L.push(['brasero',-5.45,0,-5.55,.55],['bois-feu',-5.05,0,-5.5,.2],['tonneau',5.5,0,-5.55,.46],['caisse-b',5.1,0,-5.6,.34,.3]);
- return addDecor(marketDecor,'village',L,{software,material:m=>m.color.setScalar(.92)})},()=>{for(const [x,z] of marketSpots){barrel(x,z);crate(x,z+.38)}});
+ return addDecor(marketDecor,'village',L,{size:2,software,material:m=>m.color.setScalar(.92)})},()=>{for(const [x,z] of marketSpots){barrel(x,z);crate(x,z+.38)}});
 for(const [x,z] of[[-5.3,-5.55],[5.3,-5.55]])block(x,z,.35,.2);/* v247 : rangés contre les maisons, la rue reste libre pour les passants */
 
 // ---------- 5. Fontaine, lanternes, bannières, arbres en bacs ----------
@@ -79,7 +79,7 @@ const banners=[];for(const [x,z] of[[-2.2,-BZ-.55],[2.2,-BZ-.55],[-4.6,-2.6],[4.
 updates.push((t,l,moving)=>{for(const B of banners){B.b.rotation.y=moving?Math.sin(t*1.2+B.p)*.18:0}});
 const tubSpots=[[-2.6,BZ+.95],[2.6,BZ+.95],[-6.4,FZ-2.2],[6.4,-FZ+3.1]];for(const [x,z] of tubSpots)block(x,z,.4,.4);
 /* v541 — arbres en pot modélisés ; secours : bacs dessinés */
-decorOr(()=>addDecor(marketDecor,'village',tubSpots.map(([x,z],i)=>[i%2?'buis-pot':'arbuste',x,0,z,i%2?.55:.85]),{software}),()=>{for(const [x,z] of tubSpots){const box=add(new THREE.BoxGeometry(.5,.32,.5),mat(0x7a5c3e));box.position.set(x,.16,z);const tr=add(new THREE.CylinderGeometry(.04,.06,.5,6),mat(0x5a3f2a));tr.position.set(x,.55,z);const cr=add(new THREE.IcosahedronGeometry(.36,1),mat(0x5f8f3e,{flatShading:true}));cr.position.set(x,.95,z)}});
+decorOr(()=>addDecor(marketDecor,'village',tubSpots.map(([x,z],i)=>[i%2?'buis-pot':'arbuste',x,0,z,i%2?.55:.85]),{size:2,software}),()=>{for(const [x,z] of tubSpots){const box=add(new THREE.BoxGeometry(.5,.32,.5),mat(0x7a5c3e));box.position.set(x,.16,z);const tr=add(new THREE.CylinderGeometry(.04,.06,.5,6),mat(0x5a3f2a));tr.position.set(x,.55,z);const cr=add(new THREE.IcosahedronGeometry(.36,1),mat(0x5f8f3e,{flatShading:true}));cr.position.set(x,.95,z)}});
 
 // v364 — maisons construites APRÈS le décor : une maison qui chevaucherait un étal, un arbre, la fontaine… n'est pas bâtie.
 // Rangée du fond (côté adversaire) basse pour ne pas cacher le plateau, côtés moyennes, avant basses.

@@ -71,17 +71,17 @@ const treeSpots=[];for(let i=0;i<(software?8:13);i++){let x,z,k=0;do{const a=rnd
 const TREE_KINDS=['arbre-arc-en-ciel','saule-bleu','arbre-violet','arbre-vert','arbre-arc-en-ciel','arbre-orange','saule-bleu','arbre-givre','arbre-arc-en-ciel','arbre-violet'];
 const crownCols=[0xff8ab8,0xffd36b,0x8fe0a0,0x87c9ff,0xc49bff,0xffa86b];
 function drawnTree(x,z,s,i,parent=root){const g=new THREE.Group();g.position.set(x,parent===root?groundH(x,z):0,z);g.scale.setScalar(s);parent.add(g);const t=add(new THREE.CylinderGeometry(.08,.14,1.1,7),mat(0x7a5a46),g);t.position.y=.55;for(let j=0;j<5;j++){const c=add(new THREE.IcosahedronGeometry(.42,1),mat(crownCols[(i+j)%crownCols.length],{flatShading:true}),g);const a=j*1.26;c.position.set(Math.cos(a)*(j?.32:0),1.25+(j?0:.3),Math.sin(a)*(j?.3:0))}}
-decorOr(()=>addDecor(deco,'arbres',treeSpots.map(([x,z,s],i)=>[TREE_KINDS[i%TREE_KINDS.length],x,groundH(x,z)-.03,z,1.3*s]),{software,material:m=>m.color.setScalar(.74)}),()=>treeSpots.forEach(([x,z,s],i)=>drawnTree(x,z,s,i)));
+decorOr(()=>addDecor(deco,'arbres',treeSpots.map(([x,z,s],i)=>[TREE_KINDS[i%TREE_KINDS.length],x,groundH(x,z)-.03,z,1.3*s]),{size:1.65,software,material:m=>m.color.setScalar(.74)}),()=>treeSpots.forEach(([x,z,s],i)=>drawnTree(x,z,s,i)));
 if(!software){
  const at=(n,x,z,h,ry)=>inIsland(x,z,.35)&&outside(x,z)>.45?[n,x,groundH(x,z)-.02,z,h,ry]:null,ok=a=>a.filter(Boolean);
  // ruines du sanctuaire : colonnes, arche, balustrade, statue, fontaine
  addDecor(deco,'village',ok([at('pilier-a',-BX-.75,-BZ+.6,.95),at('pilier-b',-BX-.75,-BZ+2.2,.75),at('pilier-a',BX+.75,-BZ+.9,.9),at('pilier-b',BX+.8,-1.1,.6),at('arche',0,-BZ-1.1,1.25,0),at('balustrade',-1.9,-BZ-.95,.42,0),at('balustrade',1.9,-BZ-.95,.42,0),
-  at('statue',-BX-1.25,1.2,.6,Math.PI/2),at('fontaine',BX+1.3,2.6,.75),at('vasque',-BX-.9,3.6,.45),at('marches',0,-BZ-.55,.25,0),at('bloc',BX+1.1,-3.1,.16,.5),at('rochers-gris',-BX-1.6,-2.3,.4)]),{material:m=>m.color.setRGB(1.02,1,1.08)}).catch(()=>{});
+  at('statue',-BX-1.25,1.2,.6,Math.PI/2),at('fontaine',BX+1.3,2.6,.75),at('vasque',-BX-.9,3.6,.45),at('marches',0,-BZ-.55,.25,0),at('bloc',BX+1.1,-3.1,.16,.5),at('rochers-gris',-BX-1.6,-2.3,.4)]),{size:2,material:m=>m.color.setRGB(1.02,1,1.08)}).catch(()=>{});
  // fleurs, mousses, champignons et pierres précieuses
  const F=['fleur-turquoise','fleur-violette','fleur-rouge','fleur-rose','fleur-mauve','iris','fleurs-blanches-a','violette','fleurs-blanches-b','champignons-roses','mousse-a','pierres-turquoise','eclats-verts','pousse','galets-violets'],flowers=[];
  for(let i=0;i<46;i++){let x,z,k=0;do{x=(rnd()*2-1)*RX*.92;z=(rnd()*2-1)*RZ*.92;k++}while((!inIsland(x,z,.4)||outside(x,z)<.45||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<.55))&&k<40);if(k<40)flowers.push([F[i%F.length],x,groundH(x,z)-.01,z,.2+rnd()*.12])}
- addDecor(deco,'reliques',flowers,{material:m=>m.color.setScalar(1.05)}).catch(()=>{});
- addDecor(deco,'sous-bois',ok([at('herbe-pierres',WX*.75,WZ*.75+.6,.28),at('fougere',WX*.78,WZ*.78-.7,.3),at('feuilles-vertes',-2.6,BZ+.9,.16)]),{}).catch(()=>{});
+ addDecor(deco,'reliques',flowers,{size:2,material:m=>m.color.setScalar(1.05)}).catch(()=>{});
+ addDecor(deco,'sous-bois',ok([at('herbe-pierres',WX*.75,WZ*.75+.6,.28),at('fougere',WX*.78,WZ*.78-.7,.3),at('feuilles-vertes',-2.6,BZ+.9,.16)]),{size:2,}).catch(()=>{});
 }
 
 // ---------- 7. Îlots flottants qui dansent autour de l'île ----------
@@ -91,7 +91,7 @@ for(const [x,z,s,y,kind] of[[-RX-2.2,-2.4,1,-.4,'arbre-arc-en-ciel'],[RX+2.4,-4.
  const rock=add(new THREE.ConeGeometry(.9*s,1.8*s,8,2),mat(0xb3a3b8,{flatShading:true}),g,false);rock.rotation.x=Math.PI;rock.position.y=-.9*s;
  const cap=add(new THREE.CylinderGeometry(.92*s,.9*s,.14,10),mat(0x8fcf8a,{flatShading:true}),g,false);cap.position.y=0;
  islets.push({g,y,p:rnd()*6});
- decorOr(()=>addDecor(g,'arbres',[[kind,0,.05,0,1.2*s]],{software,material:m=>m.color.setScalar(.74)}),()=>drawnTree(0,0,s*.8,islets.length,g));
+ decorOr(()=>addDecor(g,'arbres',[[kind,0,.05,0,1.2*s]],{size:1.65,software,material:m=>m.color.setScalar(.74)}),()=>drawnTree(0,0,s*.8,islets.length,g));
 }
 updates.push((t,l,moving)=>{for(const I of islets){I.g.position.y=I.y+(moving?Math.sin(t*.6+I.p)*.18:0);I.g.rotation.y=moving?Math.sin(t*.15+I.p)*.2:0}});
 

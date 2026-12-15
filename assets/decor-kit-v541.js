@@ -20,14 +20,31 @@ function getLoader() {
   return loader ??= import('./vendor/three/examples/jsm/loaders/GLTFLoader.js').then(m => new m.GLTFLoader());
 }
 
+/* Les fichiers sont compressés (positions quantifiées) : la vraie taille et la vraie position de chaque objet sont portées par son nœud.
+   On remet donc la géométrie en coordonnées réelles (base au sol, en flottants) avant de s'en servir. */
+function realGeometry(o) {
+  const src = o.geometry, geo = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'uv']) {
+    const a = src.attributes[name];
+    if (!a) continue;
+    const n = a.count, size = a.itemSize, arr = new Float32Array(n * size), get = [a.getX, a.getY, a.getZ, a.getW];
+    for (let i = 0; i < n; i++) for (let c = 0; c < size; c++) arr[i * size + c] = get[c].call(a, i);
+    geo.setAttribute(name, new THREE.BufferAttribute(arr, size));
+  }
+  geo.setIndex(src.index);
+  geo.applyMatrix4(o.matrixWorld);
+  geo.computeBoundingBox();
+  return geo;
+}
+
 export function loadPack(name) {
   if (!packs.has(name)) packs.set(name, getLoader().then(l => l.loadAsync(URL_BASE + 'decor-' + name + '.glb?v=' + VERSION)).then(g => {
     const parts = new Map();
     let material = null;
+    g.scene.updateMatrixWorld(true);
     g.scene.traverse(o => {
       if (!o.isMesh) return;
-      o.geometry.computeBoundingBox();
-      parts.set(o.name, o.geometry);
+      parts.set(o.name, realGeometry(o));
       material ??= o.material;
     });
     if (material) { material.side = THREE.DoubleSide; material.roughness = .9; material.metalness = 0; if (material.map) material.map.anisotropy = 4; }
@@ -40,9 +57,9 @@ const tmpM = new THREE.Matrix4(), tmpN = new THREE.Matrix3(), tmpV = new THREE.V
 let seed = 7919;
 const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 
-function matrixFor(geo, item, k = 1) {
+function matrixFor(geo, item, k = 1, size = 1) {
   const [, x, y, z, h, ry, o = {}] = item, bb = geo.boundingBox;
-  const s = o.w ? o.w / Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 1e-6) : h / Math.max(bb.max.y, 1e-6);
+  const s = o.w ? o.w / Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z, 1e-6) : h * size / Math.max(bb.max.y, 1e-6);
   tmpE.set(o.tilt?.[0] || 0, ry ?? rnd() * Math.PI * 2, o.tilt?.[1] || 0, 'YXZ');
   tmpQ.setFromEuler(tmpE);
   tmpS.setScalar(s);
@@ -51,7 +68,7 @@ function matrixFor(geo, item, k = 1) {
   return tmpM;
 }
 
-function merged(list, parts, colors, k) {
+function merged(list, parts, colors, k, size) {
   let nv = 0, ni = 0;
   for (const it of list) { const g = parts.get(it[0]); nv += g.attributes.position.count; ni += g.index.count; }
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), col = colors ? new Float32Array(nv * 3) : null;
@@ -59,7 +76,7 @@ function merged(list, parts, colors, k) {
   let v = 0, i = 0;
   const c = new THREE.Color();
   for (const it of list) {
-    const g = parts.get(it[0]), m = matrixFor(g, it, k), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index;
+    const g = parts.get(it[0]), m = matrixFor(g, it, k, size), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index;
     tmpN.getNormalMatrix(m);
     if (col) c.set(it[6]?.tint ?? 0xffffff);
     for (let k = 0; k < P.count; k++) {
@@ -90,7 +107,8 @@ function snowy(m, amount) {
   m.customProgramCacheKey = () => 'hk-snow-' + amount.toFixed(2);
 }
 
-/* options : snow (neige posée, 0–1), shadow (projette une ombre, vrai par défaut), receive (reçoit les ombres), merge, material(m) pour régler une copie
+/* items : [nom, x, y, z, hauteur, rotation, {w: largeur, tint, tilt}] ; la base de l'objet est posée en y.
+   options : size (multiplie toutes les hauteurs du lot), snow (neige posée, 0–1), shadow (projette une ombre, vrai par défaut), receive (reçoit les ombres), merge, material(m) pour régler une copie
    de la matière (couleur, lueur…), software (rendu Canvas : refus immédiat), name. */
 export function addDecor(parent, pack, items, opts = {}) {
   if (opts.software) return Promise.reject(new Error('rendu logiciel'));
@@ -116,14 +134,14 @@ export function addDecor(parent, pack, items, opts = {}) {
         let m = mat;
         if (it[6]?.tint != null) { m = material.clone(); opts.material?.(m); m.color.multiply(new THREE.Color(it[6].tint)); }
         const mesh = new THREE.Mesh(g, m), holder = new THREE.Group();
-        matrixFor(g, it).decompose(mesh.position, mesh.quaternion, mesh.scale);
+        matrixFor(g, it, 1, opts.size ?? 1).decompose(mesh.position, mesh.quaternion, mesh.scale);
         holder.position.copy(mesh.position); mesh.position.set(0, 0, 0); holder.scale.z = k;  // holder : annule l'étirement du parent
         mesh.castShadow = opts.shadow !== false; mesh.receiveShadow = opts.receive !== false;
         holder.add(mesh); group.add(holder);
         return mesh;
       });
     } else if (list.length) {
-      const mesh = new THREE.Mesh(merged(list, parts, tinted, k), mat);
+      const mesh = new THREE.Mesh(merged(list, parts, tinted, k, opts.size ?? 1), mat);
       mesh.castShadow = opts.shadow !== false; mesh.receiveShadow = opts.receive !== false;
       group.add(mesh);
     }

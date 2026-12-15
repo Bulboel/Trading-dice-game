@@ -81,7 +81,7 @@ const treeSpots=[];const tryTree=(x,z,s,kind)=>{if(outside(x,z)<.7||bedH(x,z)<WL
 for(const i of islands.slice(1))for(let k=0;k<2;k++){const a=rnd()*6.28,r=rnd()*i.r*.45;tryTree(i.x+Math.cos(a)*r,i.z+Math.sin(a)*r,.75+rnd()*.35,k%2)}
 for(let k=0;k<(software?14:34);k++){const side=Math.floor(rnd()*4),u=rnd()*2-1,inset=.25+rnd()*.35;let x,z;if(side===0){x=u*(FX-.4);z=-FZ+inset}else if(side===1){x=u*(FX-.4);z=FZ-inset}else{z=u*(FZ-.4);x=(side===2?1:-1)*(FX-inset)}const front=z>BZ||x>BX;tryTree(x,z,front?.55+rnd()*.25:.8+rnd()*.5,rnd()>.55?1:0)}
 /* v541 — sapins et feuillus modélisés (decor-kit) ; secours : arbres dessinés */
-decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>[kind?'arbre-vert':'sapin-vert',x,bedH(x,z)-.03,z,(kind?1.45:1.75)*s,null,{tint:kind?[0xffffff,0xe8ffd8,0xfff0e0][i%3]:[0xd8f0d0,0xc0dcc0,0xe0f4d0][i%3]}]),{software,material:m=>m.color.setScalar(.75)}),()=>{for(const [x,z,s,kind] of treeSpots)(kind?birch:pine)(x,z,s)});
+decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>[kind?'arbre-vert':'sapin-vert',x,bedH(x,z)-.03,z,(kind?1.45:1.75)*s,null,{tint:kind?[0xffffff,0xe8ffd8,0xfff0e0][i%3]:[0xd8f0d0,0xc0dcc0,0xe0f4d0][i%3]}]),{size:2,software,material:m=>m.color.setScalar(.75)}),()=>{for(const [x,z,s,kind] of treeSpots)(kind?birch:pine)(x,z,s)});
 
 // ---------- 5. Rochers de granit et quartz roses ----------
 const granite=mat(0xffffff,{map:canvasTex(64,64,(g,w,h)=>{g.fillStyle='#9a9590';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=rnd();g.fillStyle=v>.75?'#e7b3c2':v>.45?'#5b5654':'#cfc9c2';g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}}),flatShading:true});

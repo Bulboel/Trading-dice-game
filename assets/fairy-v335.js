@@ -80,7 +80,7 @@ const taken=[[-6.6,-HZ-1.6],[6.4,-HZ-1.2],[-7.4,HZ-1.4],[7,HZ-2.4],[6.6,.6]];
 const free=(x,z,d)=>!taken.some(p=>Math.hypot(p[0]-x,p[1]-z)<d);
 const fairyTrees=[];for(let i=0;i<(software?8:14);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.6||!free(x,z,2)||(x>2&&z>HZ-1&&outside(x,z)<3.4))&&k<40);if(k>=40)continue;taken.push([x,z]);fairyTrees.push([x,z,.7+rnd()*.35])}
 /* v541 — saules bleus et arbres violets modélisés (decor-kit), qui luisent doucement dans la nuit ; secours : arbres dessinés */
-decorOr(()=>addDecor(root,'arbres',fairyTrees.map(([x,z,s],i)=>[i%3===1?'arbre-violet':'saule-bleu',x,-.03,z,2.05*s]),{software,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.22}}),()=>{for(const t of fairyTrees)darkTree(...t)});
+decorOr(()=>addDecor(root,'arbres',fairyTrees.map(([x,z,s],i)=>[i%3===1?'arbre-violet':'saule-bleu',x,-.03,z,2.05*s]),{size:1.7,software,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.22}}),()=>{for(const t of fairyTrees)darkTree(...t)});
 for(let i=0;i<(software?14:30);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.92;z=(rnd()*2-1)*FZ*.92;k++}while((outside(x,z)<.7||!free(x,z,.9))&&k<40);if(k>=40)continue;taken.push([x,z]);if(rnd()<.6)glowShroom(x,z,.7+rnd()*1.1,pick(RAINBOW));else crystals(x,z,pick(RAINBOW))}
 
 // ---------- 6. Ciel : grande lune et étoiles ----------
