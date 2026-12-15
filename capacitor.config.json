@@ -7,19 +7,6 @@
     "allowMixedContent": false,
     "minWebViewVersion": 100
   },
-  "plugins": {
-    "SplashScreen": {
-      "launchShowDuration": 1200,
-      "launchAutoHide": true,
-      "backgroundColor": "#10211d",
-      "showSpinner": false
-    },
-    "StatusBar": {
-      "style": "DARK",
-      "backgroundColor": "#10211d",
-      "overlaysWebView": true
-    }
-  },
   "server": {
     "errorPath": "webview-ancien.html"
   }
