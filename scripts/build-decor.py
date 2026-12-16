@@ -63,11 +63,26 @@ PACKS = {
  'colonne*verdur': ('decor-colonne-lierre', 4000, 1024, names('0:colonne-lierre'), set()),
  'mur*de*glace': ('decor-mur-glace', 2500, 1024, names('0:mur-glace'), set()),
  'sol*mar': ('decor-sol-marais', 3000, 1024, names('0:sol-marais'), set()),
+ # v543 — 3e envoi
+ 'Autre*possibilit': ('decor-sol-lave-dalles', 3000, 1024, names('0:sol-lave-dalles'), set()),
+ 'Base*sol*volcanique': ('decor-sol-volcanique', 3000, 1024, names('0:sol-volcanique'), set()),
+ 'pillier*verdur': ('decor-pilier-lierre', 4000, 1024, names('0:pilier-lierre'), set()),
+ 'coul.glb': ('decor-coulee-lave', 5000, 1024, names('0:coulee-lave'), set()),
+ 'petite*tour': ('decor-tour', 6000, 1024, names('0:tour'), set()),
+ 'piedestal*desert': ('decor-obelisque', 3000, 1024, names('0:obelisque'), set()),
+ 'pierre*volcanique': ('decor-pierres-volcaniques', 2500, 1024, names('0:roche-volcanique 1:pierres-volcaniques'), set()),
+ 'rempart': ('decor-rempart', 4000, 1024, names('0:rempart'), set()),
+ 'ruine*verdur': ('decor-ruine-moussue', 3000, 1024, names('0:ruine-moussue'), set()),
+ 'sol*fusion': ('decor-sol-fusion', 3000, 1024, names('0:sol-fusion'), set()),
+ 'buche*empil': ('decor-tas-buches', 6000, 1024, names('0:tas-buches'), set()),
+ 'buche*bois': ('decor-buches', 1500, 1024, names('0:buche-a 2:buche-b'), set()),
+ 'sac*tissu': ('decor-tas-sacs', 5000, 1024, names('0:tas-sacs'), set()),
+ 'sac*neutre': ('decor-sacs', 1500, 1024, names('0:sac-a 1:sac-b 2:sac-c 3:sac-d'), set()),
  'Nature_Relics_Pack': ('decor-reliques', 800, 2048, names('0:pierre-grise 1:galets 2:mousse-boule 3:galet-blanc 4:champignon-brun 5:amanite-a 6:champignon-violet 7:champignons-roses 8:branche-a 9:branches 10:gland 11:pomme-pin 12:souche-mousse 13:buche 14:herbe-haute 15:crosse-fougere 16:mousse-a 17:fleurs-blanches-a 18:iris 19:mousse-b 20:os-a 21:fleurs-blanches-b 22:violette 24:pierres-turquoise 25:obsidienne 26:eclats-verts 27:pierre-lisse 28:pierres-violettes 30:crane 31:racine-spirale 32:galets-violets 33:rocher-plat 34:champignons-bruns 35:champignon-rouge 36:champignons-violets 37:amanite-b 38:champignon-oreille 39:champignon-plat 49:trilobite 51:ammonite 53:mousse-c 54:mousse-d 56:fleur-turquoise 57:fleur-violette 58:pousse 59:fleur-mauve 60:fleur-rouge 61:fleur-rose 62:branche-b'), set()),
 }
 
 # Objets assemblés de pièces séparées (pont, fontaine fleurie) : gardés entiers, sans découpe.
-WHOLE = {'Fontaine.glb', 'Rustic_Wooden_Bridge'}
+WHOLE = {'Fontaine.glb', 'Rustic_Wooden_Bridge', 'buche*empil', 'sac*tissu'}
 # Modèles aux coutures de texture très nombreuses (tableau d'avis, feu de camp, volcan noir, mur de glace) : ils restent détaillés
 # (20 000 à 26 000 triangles), toute simplification plus forte brouille leur texture. Un seul exemplaire par terrain.
 
