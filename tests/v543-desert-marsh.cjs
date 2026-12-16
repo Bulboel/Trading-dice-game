@@ -11,6 +11,7 @@ const ctx=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinear
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
 const three=pathToFileURL(path.join(root,'assets/vendor/three/build/three.module.min.js')).href,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hk-v543-'));
 (async()=>{const THREE=await import(three);const rows=12,TOP=.2;
+ fs.writeFileSync(path.join(tmp,'terrain-box-v545.js'),read('assets/terrain-box-v545.js').replace("from 'three'","from '"+three+"'"));
  for(const [file,fn] of[['desert-v543.js','createDesert'],['marsh-v543.js','createMarsh']]){
   const out=path.join(tmp,file.replace('.js','.mjs'));fs.writeFileSync(out,read('assets/'+file).replace("from 'three'","from '"+three+"'").replace(/import \{[^}]*\} from '\.\/decor-kit-v541\.js[^']*';/,"const addDecor=()=>Promise.reject(new Error('test')),loadPack=addDecor,decorOr=(b,f)=>f();"));
   const mod=await import(pathToFileURL(out).href);
