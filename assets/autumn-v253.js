@@ -63,10 +63,10 @@ function tree(x,z,s,birch=false){const g=new THREE.Group();g.position.set(x,0,z)
  if(birch)for(let i=0;i<5;i++){const m=add(new THREE.BoxGeometry(.17,.03,.03),mat(0x2b2620),g,false);m.position.set(0,.4+i*.42,.07);m.rotation.y=rnd()*3}
  const n=birch?3:4+Math.floor(rnd()*2);for(let i=0;i<n;i++){const c=add(crownGeo,crownMats[Math.floor(rnd()*crownMats.length)],g);const a=i/n*6.3+rnd();c.position.set(Math.cos(a)*.45*(i?1:0),h+.25+rnd()*.5+(i?0:.35),Math.sin(a)*.45*(i?1:0));c.scale.set(.75+rnd()*.3,.62+rnd()*.25,.75+rnd()*.3).multiplyScalar(birch?.62:.9)}
  return g}
-/* v545 — dix arbres placés à la main (au lieu d'une quarantaine semés au hasard), de tailles très différentes :
+/* v545 — dix arbres placés à la main ; derrière le damier (côté adversaire) seulement des petits, les grands vont dans les coins et sur les côtés (au lieu d'une quarantaine semés au hasard), de tailles très différentes :
    érables rouges, orange et dorés, deux sapins sombres pour le contraste, rien de haut devant le damier */
-const TREES=[['arbre-orange',-2.6,-7.2,3.6,0xffffff],['arbre-orange',1.3,-7.5,2.5,0xff8a70],['sapin-vert',3.3,-7,3.1,0x6f8a5a],['arbre-orange',5.7,-6.6,3.1,0xffd070],
- ['arbre-orange',-4.5,-6.9,2.2,0xfff0a0],['arbre-orange',6.3,-3.4,2.6,0xfff0a0],['sapin-vert',6.6,-1.5,1.7,0x6f8a5a],['arbre-orange',6.4,.6,2,0xe86a50],['arbre-orange',-6.8,-4.4,2.8,0xff8a70],['arbre-orange',-6.9,1.4,1.6,0xffd070]];
+const TREES=[['arbre-orange',-2.4,-7.7,1.9,0xffffff],['arbre-orange',1.2,-7.7,1.6,0xff8a70],['sapin-vert',3.4,-7.7,1.9,0x6f8a5a],['arbre-orange',6,-6.8,3.6,0xffd070],
+ ['arbre-orange',-4.7,-7.3,3.1,0xfff0a0],['arbre-orange',6.3,-3.4,2.6,0xfff0a0],['sapin-vert',6.6,-1.5,1.7,0x6f8a5a],['arbre-orange',6.4,.6,2,0xe86a50],['arbre-orange',-6.8,-4.4,2.8,0xff8a70],['arbre-orange',-6.9,1.4,1.6,0xffd070]];
 const treeSpots=TREES.map(([,x,z,h])=>[x,z,h/2.4,false]);
 decorOr(()=>addDecor(root,'arbres',TREES.map(([n,x,z,h,tint],i)=>[n,x,groundH(x,z)-.05,z,h,i*1.7,{tint}]),{software,material:m=>m.color.setScalar(.85)}),()=>{for(const [x,z,s,b] of treeSpots)tree(x,z,s,b)});
 

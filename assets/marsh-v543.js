@@ -86,7 +86,8 @@ const on=(n,x,z,h,ry,o)=>[n,x,groundH(x,z)-.04,z,h,ry??rnd()*6,o],wetAt=(n,x,z,h
 const CAB=POOLS[0];
 decorOr(()=>addDecor(deco,'cabane-pilotis',[['cabane-pilotis',CAB.x+.1,WY-.3,CAB.z,2.5,.75]],{software,material:m=>m.color.setRGB(.82,.85,.76)}),()=>{const h=add(new THREE.BoxGeometry(1.4,.9,1.2),mat(0x6a5440));h.position.set(CAB.x,1.05,CAB.z);const r=add(new THREE.ConeGeometry(1.1,.6,4),mat(0x4a3c2e));r.rotation.y=Math.PI/4;r.position.set(CAB.x,1.8,CAB.z)});
 // Grands arbres : saules pleureurs moussus et vieux arbres de marais, au fond et sur les côtés arrière (jamais devant)
-const WILLOWS=[on('saule-bleu',-1.7,-7.3,4.3,1.1),on('saule-bleu',-6.3,-1.3,3,.3),on('saule-bleu',4.6,-7.1,2.5,4)];
+/* v545 — côté adversaire (derrière le damier) : rien de haut, les grands arbres vont dans les coins */
+const WILLOWS=[on('saule-bleu',5.6,-7.2,4.2,1.1),on('saule-bleu',-6.3,-1.3,3,.3),on('saule-bleu',-1.1,-7.6,2,4)];
 const OLD=[on('arbre-marais',6.3,-4.6,3.7,2.4),on('arbre-marais',-6.2,1.9,2.3,.6),on('arbre-marais',6.2,-.2,1.9,3.3)];
 const drawnTree=(x,y,z,h)=>{const t=add(new THREE.CylinderGeometry(.12,.26,h*.75,7),mat(0x4a3a2a));t.position.set(x,y+h*.37,z);for(let j=0;j<3;j++){const c=add(new THREE.IcosahedronGeometry(h*.24,1),mat(0x55703a,{flatShading:true}));c.position.set(x+(j-1)*h*.16,y+h*.8+j%2*.15,z)}};
 decorOr(()=>Promise.all([addDecor(deco,'arbres',WILLOWS,{software,material:m=>{m.color.setRGB(1,1,1);if(m.emissive)m.emissive.setRGB(0,0,0);m.emissiveMap=null;m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=vec3(diffuseColor.b*.34+diffuseColor.g*.08,diffuseColor.g*.58+diffuseColor.b*.06,diffuseColor.r*.45)*.72;');};m.customProgramCacheKey=()=>'marsh-willow';}}),addDecor(deco,'arbre-marais',OLD,{software,material:m=>m.color.setRGB(.92,.95,.85)})]),()=>[...WILLOWS,...OLD].forEach(it=>drawnTree(it[1],it[2],it[3],it[4])));
