@@ -81,7 +81,7 @@ updates.push((t,l,moving)=>{for(const s of smokes){const k=moving?((t*.25+s.p)%1
 const pineMat=mat(0x24563c,{flatShading:true}),noelPines=[];for(let i=0;i<(software?18:34);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.6||(x>1.5&&z>HZ&&outside(x,z)<3.5)||Math.hypot(x-tree.position.x,z-tree.position.z)<4.1)&&k<40);if(k>=40)continue;noelPines.push([x,z,.5+rnd()*.5])}
 function drawnPine(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);root.add(g);add(new THREE.CylinderGeometry(.08,.1,.4,6),mat(0x5a3820),g).position.y=.2;for(let j=0;j<3;j++){add(new THREE.ConeGeometry(.75-j*.2,.8,8),pineMat,g).position.y=.6+j*.45;const cap=add(new THREE.ConeGeometry(.5-j*.15,.28,8),snowCap,g,false);cap.position.y=.82+j*.45}}
 /* v541 — sapins enneigés modélisés (decor-kit) ; secours : sapins dessinés */
-decorOr(()=>addDecor(root,'arbres',noelPines.map(([x,z,s],i)=>['sapin-vert',x,-.03,z,2*s,null,{tint:[0x7fa89a,0x93b9ad,0x739a8c][i%3]}]),{size:2,software,snow:.9}),()=>{for(const p of noelPines)drawnPine(...p)});
+decorOr(()=>{/* v543 — un sapin sur trois est un vrai sapin enneigé modélisé */if(!software)addDecor(root,'sapin-enneige',noelPines.filter((p,i)=>i%3===1).map(([x,z,s])=>['sapin-enneige',x,-.03,z,2.1*s]),{size:2}).catch(()=>{});return addDecor(root,'arbres',noelPines.map(([x,z,s],i)=>['sapin-vert',x,-.03,z,2*s,null,{tint:[0x7fa89a,0x93b9ad,0x739a8c][i%3]}]).filter((p,i)=>software||i%3!==1),{size:2,software,snow:.9})},()=>{for(const p of noelPines)drawnPine(...p)});
 
 // ---------- 5. Les trois autels : Feu, Glace, Foudre ----------
 const altarStone=mat(0x9aa7b8,{roughness:.6});

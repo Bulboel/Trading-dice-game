@@ -21,7 +21,7 @@ import { createNoel } from './noel-v253.js?v=20270102-v542';
 import { createParadise } from './paradise-v541.js?v=20270102-v542';
 import { createDesert } from './desert-v543.js?v=20270102-v542';
 import { createMarsh } from './marsh-v543.js?v=20270102-v542';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v542';
+import { addDecor, decorOr, tickFlow } from './decor-kit-v541.js?v=20270102-v542';
 import { createElementWheel } from './element-wheel-v252.js?v=20270102-v542';
 
 window.__clearingStarted=true;
@@ -835,7 +835,7 @@ window.HackeniaElementWheel={get:()=>elementWheel,anchor:()=>wheelAnchor.clone()
 // v343 — une erreur dans une image ne doit plus laisser le plateau vide sans explication : elle est affichée sous le plateau.
 let frameErr=0;function frame(now){requestAnimationFrame(frame);try{frameStep(now)}catch(err){if(!frameErr++){console.error(err);window.__hk3dError?.(err)}}}
 function frameStep(now){if(paused||(!game.isPlaying()&&!previewMode)||!active||now-lastFrame<(renderer.isSoftware?100:light?32:16))return;adaptQuality(now-lastFrame,renderer.isSoftware?100:light?32:16);const dt=Math.min((now-lastFrame)/1000,.06);lastFrame=now;if(pureFx.length)updatePureFx(now);if(weatherFx.length)updateWeather(now);animateLotus();animateGifts();animateFxBoard(dt);animateForecast();if(auras.size)updateAuras(now);updateCrackles(now);if(moving)for(const g of creatures.values()){const h=g.userData.hop,m=g.userData.model;if(!h||!m)continue;const u=((now/1000+h.phase)%3.2)/.55;if(u<1){const lift=Math.sin(Math.PI*u);m.position.y=h.base+.24*lift;m.scale.set(1-.05*lift,1+.08*lift,1-.05*lift)}else if(u<1.25){const s=Math.sin(Math.PI*(u-1)/.25);m.position.y=h.base;m.scale.set(1+.07*s,1-.1*s,1+.07*s)}else{m.position.y=h.base;m.scale.set(1,1,1)}}updateZoneGlow(now);const t=moving?now/1000:0;
- if(frostRoad?.root.visible)frostRoad.update(t,light,moving);if(cityScene?.root.visible)cityScene.update(t,light,moving);if(coliScene?.root.visible)coliScene.update(t,light,moving);if(tavernScene?.root.visible)tavernScene.update(t,light,moving);if(caveScene?.root.visible)caveScene.update(t,light,moving);if(autumnScene?.root.visible)autumnScene.update(t,light,moving);if(fairyScene?.root.visible)fairyScene.update(t,light,moving);if(paraScene?.root.visible)paraScene.update(t,light,moving);if(desertScene?.root.visible)desertScene.update(t,light,moving);if(marshScene?.root.visible)marshScene.update(t,light,moving);if(noelScene?.root.visible)noelScene.update(t,light,moving);
+ if(frostRoad?.root.visible)frostRoad.update(t,light,moving);if(cityScene?.root.visible)cityScene.update(t,light,moving);if(coliScene?.root.visible)coliScene.update(t,light,moving);if(tavernScene?.root.visible)tavernScene.update(t,light,moving);if(caveScene?.root.visible)caveScene.update(t,light,moving);if(autumnScene?.root.visible)autumnScene.update(t,light,moving);if(fairyScene?.root.visible)fairyScene.update(t,light,moving);if(moving)tickFlow(t);/* v543 — eau et lave des modèles en mouvement, sur tous les terrains */if(paraScene?.root.visible)paraScene.update(t,light,moving);if(desertScene?.root.visible)desertScene.update(t,light,moving);if(marshScene?.root.visible)marshScene.update(t,light,moving);if(noelScene?.root.visible)noelScene.update(t,light,moving);
  if(forest.visible){wind.value=t;waterNormals.offset.set(-t*.032,t*.013);
  for(let i=0;i<wp.count;i++){const x=waterOrig[i*3],z=waterOrig[i*3+2];wp.setY(i,waterHeight(x,z,t))}wp.needsUpdate=true;if(!renderer.isSoftware)wg.computeVertexNormals();
  for(const g of glints){

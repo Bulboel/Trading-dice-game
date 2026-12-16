@@ -68,6 +68,8 @@ updates.push((t,l,moving)=>{shroomCap.emissiveIntensity=1+(moving?Math.sin(t*.9)
  const R=ok([at('champignons-violets',-5,-2.4,.32),at('champignon-violet',5.2,2.6,.26),at('champignons-violets',4.9,-4.4,.28),at('crane',-4.95,-4.1,.22,.8),at('os-a',-4.8,-3.6,.12,1.9),at('galets-violets',5.3,-3,.18),at('obsidienne',-5.4,4.2,.22),at('champignon-violet',-1.6,BZ+.9,.24),at('champignons-violets',1.9,BZ+1,.26)]);
  if(R.length)addDecor(root,'reliques',R,{size:2,software,material:m=>m.color.setScalar(.8)}).catch(()=>{});
  const T=ok([at('coffre',6.2,-FZ+3.9,.42,-1.2),at('pieces-or',5.75,-FZ+3.6,.2),at('crane-pierres',-6.1,.2,.26,.6),at('os-pierres',6.2,4.9,.22),at('lanterne-a',-4.9,-5.4,.42),at('bois-feu',4.95,5.2,.22)]);
+ /* v543 — outils de mineur : pioche appuyée contre un étai, sacs de minerai */
+ if(!software){addDecor(root,'pioche',ok([at('pioche',-5.25,-2.55,.55,.4)]).map(it=>(it[6]={tilt:[0,.5]},it))).catch(()=>{});addDecor(root,'sacs',ok([at('sac-b',-5.3,3.95,.3,1),at('sac-d',-5.05,4.25,.26,2)]),{material:m=>m.color.setScalar(.75)}).catch(()=>{})}
  if(T.length){addDecor(root,'village',T.filter(t=>t[0]!=='crane-pierres'&&t[0]!=='os-pierres'),{size:1.5,software,material:m=>m.color.setScalar(.85)}).catch(()=>{});addDecor(root,'sous-bois',T.filter(t=>t[0]==='crane-pierres'||t[0]==='os-pierres'),{size:2,software,material:m=>m.color.setScalar(.75)}).catch(()=>{})}}
 
 // ---------- 5. La mine : étais de bois, rails, wagonnet ----------
@@ -75,6 +77,8 @@ const timber=mat(0x6b4a2e);
 for(const [x,z,ry] of[[-5.7,-3.2,Math.PI/2],[-5.7,3.4,Math.PI/2],[0,-FZ+1.05,0]]){const g=new THREE.Group();g.position.set(x,floorH(x,z),z);g.rotation.y=ry;root.add(g);for(const s of[-.55,.55]){const p=add(new THREE.BoxGeometry(.14,1.5,.14),timber,g);p.position.set(s,.75,0)}const top=add(new THREE.BoxGeometry(1.4,.16,.18),timber,g);top.position.y=1.52;const lamp=glow(0xffb45a,.6,.8);lamp.position.set(0,1.3,.1);g.add(lamp);const lb=add(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xffd27a}),g,false);lb.position.set(0,1.32,.1)}
 const rail=mat(0x5d5d63,{metalness:.7,roughness:.4});{const rz=-FZ+1.95;for(const off of[-.13,.13]){const r=add(new THREE.BoxGeometry(FX*2-1.4,.03,.04),rail,root,false);r.position.set(0,floorH(0,rz)+.06,rz+off)}for(let x=-FX+.8;x<=FX-.8;x+=.35){const sl=add(new THREE.BoxGeometry(.08,.04,.4),timber,root,false);sl.position.set(x,floorH(x,rz)+.03,rz)}
  const cart=new THREE.Group();root.add(cart);const body=add(new THREE.BoxGeometry(.6,.32,.38),mat(0x4f4a45,{metalness:.5,roughness:.5}),cart);body.position.y=.28;const ore=add(new THREE.SphereGeometry(.2,8,6),mat(0x6b5a48,{flatShading:true}),cart);ore.scale.set(1.2,.45,.75);ore.position.y=.45;for(let i=0;i<3;i++){const g2=add(new THREE.OctahedronGeometry(.05,0),new THREE.MeshBasicMaterial({color:0x9fe0ff}),cart,false);g2.position.set(-.15+i*.15,.52,0)}for(const sx of[-.2,.2])for(const sz of[-.13,.13]){const w=add(new THREE.CylinderGeometry(.08,.08,.04,10),rail,cart);w.rotation.x=Math.PI/2;w.position.set(sx,.08,sz)}
+ /* v543 — le wagonnet modélisé remplace le wagonnet dessiné (gardé en secours) */
+ if(!software){const drawn=[...cart.children];addDecor(cart,'wagonnet',[['wagonnet',0,.02,0,.5,0]],{merge:false}).then(g=>{if(g)drawn.forEach(o=>o.visible=false)}).catch(()=>{})}
  updates.push((t,l,moving)=>{const k=moving?Math.sin(t*.18):-.6,x=k*(FX-2.2);cart.position.set(x,floorH(x,rz)+.04,rz)})}
 
 // ---------- 6. Torches qui vacillent ----------

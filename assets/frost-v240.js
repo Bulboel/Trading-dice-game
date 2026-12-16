@@ -61,14 +61,20 @@ for(let i=0;i<(software?6:16);i++){const side=rnd()>.5?1:-1;tryPine(side*(5.2+rn
 /* v541 — sapins enneigés et arbres givrés modélisés (decor-kit) ; les sapins dessinés restent la solution de secours */
 const frostPines=new THREE.Group();frostPines.userData.noBake=true;root.add(frostPines);
 decorOr(()=>{const L=pineSpots.map(([x,z,s],i)=>s>1.1&&i%3===0?['arbre-givre',x,groundH(x,z)-.04,z,1.05*s]:['sapin-vert',x,groundH(x,z)-.04,z,1.55*s,null,{tint:[0x9fc9c0,0xb4d8d6,0x8fbab4][i%3]}]);
- return addDecor(frostPines,'arbres',L,{size:2,software,snow:.85,material:m=>m.color.setScalar(.95)})},()=>{for(const [x,z,s] of pineSpots)pine(x,z,s)});
+ /* v543 — un sapin sur trois est un vrai sapin enneigé modélisé */
+ const S=L.filter((it,i)=>it[0]==='sapin-vert'&&i%3===1).map(it=>['sapin-enneige',it[1],it[2],it[3],it[4]*1.05,it[5]]);
+ if(S.length)addDecor(frostPines,'sapin-enneige',S,{size:2,software,material:m=>m.color.setScalar(.95)}).catch(()=>{});
+ return addDecor(frostPines,'arbres',L.filter((it,i)=>!(it[0]==='sapin-vert'&&i%3===1)),{size:2,software,snow:.85,material:m=>m.color.setScalar(.95)})},()=>{for(const [x,z,s] of pineSpots)pine(x,z,s)});
 const rockMat=mat(0x6f7f8c,{flatShading:true});const rockGeo=new THREE.IcosahedronGeometry(1,1);{const p=rockGeo.attributes.position;for(let i=0;i<p.count;i++){const n=noise(p.getX(i)*3,p.getZ(i)*3+p.getY(i));p.setXYZ(i,p.getX(i)*(1+n*.2),p.getY(i)*(1+n*.15),p.getZ(i)*(1+n*.2))}rockGeo.computeVertexNormals()}
 for(let i=0;i<(software?10:22);i++){const side=rnd()>.5?1:-1,alongX=rnd()>.4,x=alongX?side*(4.9+rnd()*2.1):(rnd()*2-1)*6.4,z=alongX?(rnd()*2-1)*(FZ-.7):(rnd()>.5?1:-1)*(BZ+.7+rnd()*1.2);if(outside(x,z)<.45||duelZone(x,z,.2))continue;const s=.1+Math.pow(rnd(),1.5)*.28,m=add(rockGeo,rockMat);m.position.set(x,groundH(x,z)+s*.2,z);m.scale.set(s,s*.7,s*(.7+rnd()*.4));m.rotation.y=rnd()*6;const cap=add(rockGeo,snowCap);cap.position.set(x,groundH(x,z)+s*.55,z);cap.scale.set(s*.85,s*.3,s*.8*(.7+rnd()*.4))}
 const crystalMat=new THREE.MeshPhysicalMaterial({color:0xaee6ff,emissive:0x2a7fb0,emissiveIntensity:.45,roughness:.08,transparent:true,opacity:.88,clearcoat:1,flatShading:true});
 const shardGeo=new THREE.OctahedronGeometry(1,0);
 function crystals(x,z,s){const g=new THREE.Group();g.position.set(x,groundH(x,z),z);root.add(g);for(let k=0;k<4+Math.floor(rnd()*3);k++){const m=add(shardGeo,crystalMat,g);const h=s*(.4+rnd()*.7);m.scale.set(s*.12,h,s*.12);m.position.set((rnd()-.5)*s*.4,h*.6,(rnd()-.5)*s*.4);m.rotation.set((rnd()-.5)*.6,rnd()*6,(rnd()-.5)*.6)}const gl=glow(0x9fe3ff,s*1.2,.35);gl.position.y=s*.35;g.add(gl)}
-const crystalSpots=[[5.4,-3.2,.8],[-5.3,-5.2,.7],[5.3,5.0,.6],[-5.0,5.3,.7],[2.7,-BZ-.8,.55],[-3.2,BZ+.9,.5],[3.4,BZ+1,.45],[6.2,-5.6,.6],[-6.3,-1.4,.55],[6.3,4.4,.5]].filter(([x,z])=>outside(x,z)>.4);
+const crystalSpots=[[5.4,-3.2,.8],[-5.3,-5.2,.7],[5.3,5.0,.6],[-5.0,5.3,.7],[2.7,-BZ-.8,.55],[-3.2,BZ+.9,.5],[3.4,BZ+1,.45],[-6.3,-1.4,.55],[6.3,4.4,.5]].filter(([x,z])=>outside(x,z)>.4);
 /* v541 — vrais cristaux de givre (decor-kit), avec leur halo ; secours : cristaux dessinés */
+/* v543 — un cristal géant dans le coin du fond, des rochers enneigés */
+if(!software){const gx=6.1,gz=-5.7;if(outside(gx,gz)>.4){addDecor(root,'cristal-geant',[['cristal-geant',gx,groundH(gx,gz)-.05,gz,1.5,.6]],{material:m=>{m.emissive.set(0x2a7fb0);m.emissiveIntensity=.3}}).catch(()=>{});const gg=glow(0x9fe3ff,1.6,.35);gg.position.set(gx,groundH(gx,gz)+.8,gz);root.add(gg)}
+ addDecor(root,'roche-neige',[[-6.2,4.2,.5,.4],[6.4,1.3,.42,2]].filter(([x,z])=>outside(x,z)>.5&&!duelZone(x,z,.3)).map(([x,z,h,r])=>['roche-neige',x,groundH(x,z)-.04,z,h,r])).catch(()=>{})}
 decorOr(()=>{const K=['cristal-a','cristal-b','cristal-c','cristal-d','cristal-f','cristal-g','cristal-e','cristal-pointe'];for(const [x,z,s] of crystalSpots){const gl=glow(0x9fe3ff,s*1.3,.3);gl.position.set(x,groundH(x,z)+s*.4,z);root.add(gl)}
  return addDecor(root,'cristaux',crystalSpots.flatMap(([x,z,s],i)=>[[K[i%K.length],x,groundH(x,z)-.02,z,s*1.7],[K[(i+3)%K.length],x+.3*s,groundH(x,z)-.02,z+.22*s,s*.85]]),{size:2,software,material:m=>{m.emissive.set(0x2a7fb0);m.emissiveIntensity=.35}})},()=>{for(const [x,z,s] of crystalSpots.slice(0,7))crystals(x,z,s)});
 

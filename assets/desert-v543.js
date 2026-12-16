@@ -5,7 +5,7 @@
    Les modèles viennent de decor-kit-v541.js ; en rendu logiciel, des formes dessinées les remplacent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { addDecor, decorOr, tickFlow } from './decor-kit-v541.js?v=20270102-v542';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v542';
 export function createDesert(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=9127;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -149,7 +149,6 @@ const NM=software?30:110,sgeo=new THREE.BufferGeometry(),sp=new Float32Array(NM*
 sgeo.setAttribute('position',new THREE.BufferAttribute(sp,3));
 const grains=new THREE.Points(sgeo,new THREE.PointsMaterial({map:dotTex,color:0xf6deb0,size:.07,transparent:true,opacity:.75,depthWrite:false}));grains.userData.noBake=true;root.add(grains);
 let lastT=0;updates.push((t,l,moving)=>{const dt=Math.min(.1,Math.max(0,t-lastT));lastT=t;for(let i=0;i<NM;i++){const d=sd[i];if(moving){d.x+=d.v*dt;if(d.x>13)d.x=-13}sp[i*3]=d.x;sp[i*3+1]=d.y+groundH(d.x,d.z)+Math.sin((moving?t:0)*2+d.p)*.06;sp[i*3+2]=d.z+Math.sin(d.x*.4+d.p)*.3}sgeo.attributes.position.needsUpdate=true});
-updates.push((t,l,moving)=>{if(moving)tickFlow(t)});
 
 return{root,update(t,light,moving){for(const u of updates)u(t,light,moving)}};
 }

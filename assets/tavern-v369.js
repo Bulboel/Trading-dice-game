@@ -101,6 +101,8 @@ function barrel(x,z,y=.3,lay=false,s=.72){const g=new THREE.Group();g.position.s
 {const B=[[3.4,-WZ+.45],[3.95,-WZ+.45],[3.67,-WZ+.45,.9],[6.45,-WZ+.6],[6.45,-WZ+1.2],[6.45,-WZ+.9,.9]],cellar=new THREE.Group();cellar.userData.noBake=true;root.add(cellar);
  decorOr(()=>addDecor(cellar,'village',[...B.map(([x,z,y=.3],i)=>['tonneau',x,(y-.3)*.72,z,.44,i*1.3]),['caisse-a',5.85,.0,-WZ+.55,.34,.2],['caisse-c',5.85,.34,-WZ+.55,.28,-.3],['sac-a',5.95,0,-WZ+1.15,.3],['sac-b',4.4,0,-WZ+.5,.3],['panier',2.9,0,-WZ+.5,.24],['pain',2.9,.2,-WZ+.48,.09,.5],['pomme',2.97,.21,-WZ+.6,.07],['bois-feu',-WX+.55,0,3.75,.22,1.4],['coffre',-WX+.5,0,-WZ+.6,.4,.6],['livres',-WX+.95,0,-WZ+.55,.16,.2],['parchemin',-WX+.95,.16,-WZ+.55,.06,1]],{software}),()=>{for(const [x,z,y] of B)barrel(x,z,y)})}
 barrel(-WX+.5,4.6,.3,true);
+/* v543 — tonneaux en perce sur leur chevalet, entre les tonneaux et les caisses de la cave */
+if(!software)addDecor(root,'taverne',[['tonneaux-chevalet',5.1,0,-WZ+.42,.5,0]]).catch(()=>{});
 
 // ---------- 5. La grande cheminée, le blason du griffon, le chat ----------
 {const g=new THREE.Group();g.position.set(-WX+.3,0,-1.8);g.rotation.y=Math.PI/2;g.scale.setScalar(.9);root.add(g);
@@ -185,7 +187,9 @@ function feast(g){const p=add(new THREE.CylinderGeometry(.16,.14,.02,16),plate,g
 const diceTables=[];
 function table(x,z,opts={}){const g=new THREE.Group();g.position.set(x,0,z);root.add(g);const top=add(new THREE.CylinderGeometry(.5,.5,.06,24),woodTop,g);top.position.y=.74;const rim=add(new THREE.TorusGeometry(.5,.02,5,28),wood,g,false);rim.rotation.x=Math.PI/2;rim.position.y=.74;
  const leg=add(new THREE.CylinderGeometry(.06,.08,.7,10),wood,g);leg.position.y=.37;const foot=add(new THREE.CylinderGeometry(.26,.3,.05,14),wood,g);foot.position.y=.03;
- const seats=opts.seats??3;for(let k=0;k<seats;k++){const a=k/seats*Math.PI*2+(opts.rot||0),sx=Math.cos(a)*.78,sz=Math.sin(a)*.78;const st=add(new THREE.CylinderGeometry(.17,.15,.05,12),wood,g);st.position.set(sx,.46,sz);for(let l=0;l<3;l++){const la=l/3*Math.PI*2,lg=add(new THREE.CylinderGeometry(.02,.025,.45,5),dark,g,false);lg.position.set(sx+Math.cos(la)*.1,.22,sz+Math.sin(la)*.1)}}
+ /* v543 — tabourets modélisés ; en secours (rendu logiciel ou fichier illisible), les tabourets dessinés d'avant */
+ const seats=opts.seats??3,stools=[];for(let k=0;k<seats;k++){const a=k/seats*Math.PI*2+(opts.rot||0);stools.push(['tabouret-'+'abcd'[(k+Math.round(x*3))&3],Math.cos(a)*.78,0,Math.sin(a)*.78,.48,a])}
+ decorOr(()=>addDecor(g,'taverne',stools,{software}),()=>{for(const [,sx,,sz] of stools){const st=add(new THREE.CylinderGeometry(.17,.15,.05,12),wood,g);st.position.set(sx,.46,sz);for(let l=0;l<3;l++){const la=l/3*Math.PI*2,lg=add(new THREE.CylinderGeometry(.02,.025,.45,5),dark,g,false);lg.position.set(sx+Math.cos(la)*.1,.22,sz+Math.sin(la)*.1)}}});
  if(opts.dice){const mb=new THREE.Mesh(new THREE.BoxGeometry(.4,.02,.5),new THREE.MeshStandardMaterial({map:miniBoard,roughness:.6}));mb.position.y=.785;mb.rotation.y=opts.rot||0;g.add(mb);const dice=[];
   for(let k=0;k<3;k++){const d=add(new THREE.BoxGeometry(.06,.06,.06),dieMat(ELEM[(k+(opts.seed||0))%ELEM.length]),g,false);const hx=-.32+k*.06,hz=k%2?.22:-.22;d.position.set(hx,.805,hz);d.rotation.set(rnd(),rnd()*6,rnd());dice.push({d,hx,hz,t0:-9})}
   const cup=add(new THREE.CylinderGeometry(.06,.05,.12,12,1,true),mat(0x5a2a14,{side:THREE.DoubleSide}),g,false);cup.position.set(.32,.83,.05);diceTables.push({g,dice,x,z})}
