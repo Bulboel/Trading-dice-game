@@ -10,7 +10,7 @@ gardées hors du dépôt (trop lourdes : 35 à 145 Mo chacune). Le script :
      Pas de carte de relief : sur téléphone elle est coupée de toute façon, et la couleur Meshy contient déjà le modelé.
   6. compresse la géométrie (EXT_meshopt_compression, comme les autres modèles).
 
-Usage : pip install numpy scipy pillow meshoptimizer
+Usage : pip install numpy scipy pillow meshoptimizer xatlas
         python3 scripts/build-decor.py <dossier des collections Meshy> [gltf-transform]
         (seules les collections présentes dans le dossier sont reconstruites)
 """
@@ -47,11 +47,11 @@ PACKS = {
  'arbre*enneig': ('decor-sapin-enneige', 4000, 1024, names('0:sapin-enneige'), set()),
  'Golden_Pyramid_Portal': ('decor-pyramide', 3000, 2048, names('0:pyramide'), set()),
  'Azure_Rift_Gateway': ('decor-portail-azur', 3500, 1024, names('0:portail-azur'), set()),
- 'Medieval_Notice_Board': ('decor-tableau-avis', 3000, 1024, names('0:tableau-avis'), set()),
+ 'Medieval_Notice_Board': ('decor-tableau-avis', 4000, 1024, names('0:tableau-avis'), set()),
  'Ruined_Ice_Archway': ('decor-arche-glace', 5000, 1024, names('0:arche-glace'), set()),
  # v543 — 2e envoi. Clés avec « * » : les noms d'origine contiennent des accents ou des espaces. « .glb » à la fin : nom exact.
  'Cristaux*magestueux': ('decor-cristal-geant', 4000, 1024, names('0:cristal-geant'), set()),
- 'Feu*de*camp': ('decor-feu-camp', 2500, 1024, names('0:feu-camp 1:pierre-brune-a 2:pierre-brune-b'), set()),
+ 'Feu*de*camp': ('decor-feu-camp', 4000, 1024, names('0:feu-camp'), set()),
  'Fontaine*magestueuse': ('decor-fontaine-majestueuse', 6000, 1024, names('0:fontaine-majestueuse'), set()),
  'Fontaine*sans*eau': ('decor-fontaine-seche', 4000, 1024, names('0:fontaine-seche'), set()),
  'Fontaine.glb': ('decor-fontaine-fleurie', 6000, 1024, names('0:fontaine-fleurie'), set()),
@@ -68,7 +68,7 @@ PACKS = {
  'Base*sol*volcanique': ('decor-sol-volcanique', 3000, 1024, names('0:sol-volcanique'), set()),
  'pillier*verdur': ('decor-pilier-lierre', 4000, 1024, names('0:pilier-lierre'), set()),
  'coul.glb': ('decor-coulee-lave', 5000, 1024, names('0:coulee-lave'), set()),
- 'petite*tour': ('decor-tour', 6000, 1024, names('0:tour'), set()),
+ 'petite*tour': ('decor-tour', 5000, 1024, names('0:tour'), set()),
  'piedestal*desert': ('decor-obelisque', 3000, 1024, names('0:obelisque'), set()),
  'pierre*volcanique': ('decor-pierres-volcaniques', 2500, 1024, names('0:roche-volcanique 1:pierres-volcaniques'), set()),
  'rempart': ('decor-rempart', 4000, 1024, names('0:rempart'), set()),
@@ -78,14 +78,15 @@ PACKS = {
  'buche*bois': ('decor-buches', 1500, 1024, names('0:buche-a 2:buche-b'), set()),
  'sac*tissu': ('decor-tas-sacs', 5000, 1024, names('0:tas-sacs'), set()),
  'sac*neutre': ('decor-sacs', 1500, 1024, names('0:sac-a 1:sac-b 2:sac-c 3:sac-d'), set()),
+ # v543 — 4e envoi
+ 'Champignons*roses': ('decor-champignon-geant', 6000, 1024, names('0:champignon-geant-rose'), set()),
+ 'Sol*volcanique*rougeoyant': ('decor-sol-rougeoyant', 2500, 1024, names('0:sol-rougeoyant'), set()),
+ 'champignons*classique': ('decor-champignons', 1500, 2048, names('0:cepes 1:amanites-duo 2:pleurotes 3:amanite-ronde 4:lepiotes 5:bolets-touffe 6:amanite-haute 7:champignon-brun 8:amanites-trio 9:amanites-couchees 10:champignons-rouges-duo 11:girolles 12:amanites-grappe 13:champignons-melange'), set()),
  'Nature_Relics_Pack': ('decor-reliques', 800, 2048, names('0:pierre-grise 1:galets 2:mousse-boule 3:galet-blanc 4:champignon-brun 5:amanite-a 6:champignon-violet 7:champignons-roses 8:branche-a 9:branches 10:gland 11:pomme-pin 12:souche-mousse 13:buche 14:herbe-haute 15:crosse-fougere 16:mousse-a 17:fleurs-blanches-a 18:iris 19:mousse-b 20:os-a 21:fleurs-blanches-b 22:violette 24:pierres-turquoise 25:obsidienne 26:eclats-verts 27:pierre-lisse 28:pierres-violettes 30:crane 31:racine-spirale 32:galets-violets 33:rocher-plat 34:champignons-bruns 35:champignon-rouge 36:champignons-violets 37:amanite-b 38:champignon-oreille 39:champignon-plat 49:trilobite 51:ammonite 53:mousse-c 54:mousse-d 56:fleur-turquoise 57:fleur-violette 58:pousse 59:fleur-mauve 60:fleur-rouge 61:fleur-rose 62:branche-b'), set()),
 }
 
 # Objets assemblés de pièces séparées (pont, fontaine fleurie) : gardés entiers, sans découpe.
 WHOLE = {'Fontaine.glb', 'Rustic_Wooden_Bridge', 'buche*empil', 'sac*tissu'}
-# Modèles aux coutures de texture très nombreuses (tableau d'avis, feu de camp, volcan noir, mur de glace) : ils restent détaillés
-# (20 000 à 26 000 triangles), toute simplification plus forte brouille leur texture. Un seul exemplaire par terrain.
-
 def load(path):
     b = path.read_bytes()
     l = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + l])
@@ -146,6 +147,69 @@ def simplify(P, N, UV, F, target, sloppy=False):
     if sloppy and k > target * 3 * 1.3: k = mo.simplify_sloppy(dst, idx, pos, target_index_count=target * 3, target_error=.2)  # feuillages en mille morceaux
     return dst[:k].reshape(-1, 3).astype(np.int64)
 
+# Modèles à un seul objet dont la texture a tant de coutures qu'aucune simplification ne la respecte : on simplifie la forme seule,
+# on la redéplie (xatlas) et on reprojette les couleurs du modèle d'origine sur la nouvelle texture (« recuisson »). → objets légers et nets.
+REBAKE = {'Champignons*roses', 'Medieval_Notice_Board', 'Feu*de*camp', 'Volcan-b', 'mur*de*glace', 'petite*tour', 'Autre*possibilit',
+          'Sol*volcanique*rougeoyant', 'coul.glb', 'rempart'}
+_ml.meshopt_simplify.argtypes = [_P, _P, ctypes.c_size_t, _P, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_float, ctypes.c_uint, _P]
+_ml.meshopt_simplify.restype = ctypes.c_size_t
+
+def rebake(P, N, UV, F, images, target, size):
+    """Renvoie (p, n, uv, f, [images recuites en PNG]). images : octets des textures d'origine (couleur, lumière)."""
+    import xatlas
+    from scipy.spatial import cKDTree
+    from scipy import ndimage
+    q = np.round(P / 1e-5).astype(np.int64)
+    _, first, wid = np.unique(q, axis=0, return_index=True, return_inverse=True); wid = wid.ravel()
+    wp = np.ascontiguousarray(P[first], np.float32); wf = np.ascontiguousarray(wid[F].ravel(), np.uint32); dst = np.zeros(wf.size, np.uint32)
+    k = _ml.meshopt_simplify(dst.ctypes.data, wf.ctypes.data, wf.size, wp.ctypes.data, len(wp), 12, target * 3, .02, 0, None)
+    lf = dst[:k].reshape(-1, 3)
+    used, lf = np.unique(lf.ravel(), return_inverse=True); lf = lf.reshape(-1, 3); lp = wp[used]
+    vm, li, luv = xatlas.parametrize(lp, lf.astype(np.uint32))
+    lp2 = lp[vm]; li = li.astype(np.int64)
+    # normales lisses calculées sur la forme soudée, recopiées de part et d'autre des coutures
+    fn = np.cross(lp[lf[:, 1]] - lp[lf[:, 0]], lp[lf[:, 2]] - lp[lf[:, 0]]); vn = np.zeros_like(lp)
+    for c in range(3): np.add.at(vn, lf[:, c], fn)
+    vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12); ln = vn[vm]
+    # échantillons du modèle d'origine : sommets et centres des faces, avec leur couleur
+    tex = [np.asarray(Image.open(io.BytesIO(b)).convert('RGB'), np.float32) for b in images]
+    ofn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); ofn /= np.maximum(np.linalg.norm(ofn, axis=1, keepdims=True), 1e-12)
+    onv = np.zeros_like(P)
+    for c in range(3): np.add.at(onv, F[:, c], ofn)
+    onv /= np.maximum(np.linalg.norm(onv, axis=1, keepdims=True), 1e-12)
+    sp = np.vstack([P, P[F].mean(1)]); suv = np.vstack([UV, UV[F].mean(1)]); sn = np.vstack([onv, ofn])
+    def look(t, uv):
+        h, w = t.shape[:2]; x = np.clip((uv[:, 0] % 1) * (w - 1), 0, w - 1).astype(int); y = np.clip((uv[:, 1] % 1) * (h - 1), 0, h - 1).astype(int)
+        return t[y, x]
+    scol = [look(t, suv) for t in tex]
+    tree = cKDTree(sp)
+    # tramage de chaque triangle dans la nouvelle texture
+    S = size; out = [np.zeros((S, S, 3), np.float32) for _ in tex]; filled = np.zeros((S, S), bool)
+    pts, nrm, pix = [], [], []
+    for a, b, c in li:
+        ta, tb, tc = luv[a] * S, luv[b] * S, luv[c] * S
+        x0, y0 = np.floor(np.minimum(np.minimum(ta, tb), tc)).astype(int); x1, y1 = np.ceil(np.maximum(np.maximum(ta, tb), tc)).astype(int)
+        xs, ys = np.meshgrid(np.arange(max(x0, 0), min(x1 + 1, S)), np.arange(max(y0, 0), min(y1 + 1, S)))
+        cx, cy = xs.ravel() + .5, ys.ravel() + .5
+        d = (tb[1] - tc[1]) * (ta[0] - tc[0]) + (tc[0] - tb[0]) * (ta[1] - tc[1])
+        if abs(d) < 1e-12: continue
+        l1 = ((tb[1] - tc[1]) * (cx - tc[0]) + (tc[0] - tb[0]) * (cy - tc[1])) / d; l2 = ((tc[1] - ta[1]) * (cx - tc[0]) + (ta[0] - tc[0]) * (cy - tc[1])) / d; l3 = 1 - l1 - l2
+        m = (l1 >= -.02) & (l2 >= -.02) & (l3 >= -.02)
+        if not m.any(): continue
+        L = np.stack([l1[m], l2[m], l3[m]], 1)
+        pts.append(L @ lp2[[a, b, c]]); nrm.append(L @ ln[[a, b, c]]); pix.append(np.stack([ys.ravel()[m], xs.ravel()[m]], 1))
+    pts = np.vstack(pts); nrm = np.vstack(nrm); pix = np.vstack(pix)
+    dist, idx = tree.query(pts, k=8)
+    ok = (sn[idx] * nrm[:, None, :]).sum(2) > 0  # même face de la surface (pas l'autre côté d'une paroi fine)
+    best = np.where(ok.any(1), idx[np.arange(len(idx)), ok.argmax(1)], idx[:, 0])
+    for o, sc in zip(out, scol): o[pix[:, 0], pix[:, 1]] = sc[best]
+    filled[pix[:, 0], pix[:, 1]] = True
+    _, (iy, ix) = ndimage.distance_transform_edt(~filled, return_indices=True)  # marges : on prolonge les bords
+    res = []
+    for o in out:
+        o = o[iy, ix]; b = io.BytesIO(); Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(b, 'PNG'); res.append(b.getvalue())
+    return lp2, ln, luv.astype(np.float32), li, res
+
 def pad4(b, fill=b'\0'): return b + fill * ((4 - len(b) % 4) % 4)
 
 def webp(data, size, q):
@@ -194,6 +258,10 @@ def build(src_dir, tool):
             if i not in keep: continue
             sub = F[fi]; vid, inv = np.unique(sub.ravel(), return_inverse=True); sf = inv.reshape(-1, 3)
             p, n, uv = P[vid], N[vid], UV[vid]
+            if key in REBAKE:
+                p, n, uv, sf, imgs = rebake(p, n, uv, sf, [base] + ([emis] if emis is not None else []), tris, tex)
+                base = imgs[0]; emis = imgs[1] if emis is not None else None
+                res.append((keep[i], p - np.array([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2]), n, uv, sf)); continue
             sf = simplify(p, n, uv, sf, tris, key == 'Conifer_Collection' and keep[i] != 'arbre-mort')
             v2, i2 = np.unique(sf.ravel(), return_inverse=True); sf = i2.reshape(-1, 3); p, n, uv = p[v2], n[v2], uv[v2]
             p = p - np.array([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2])
