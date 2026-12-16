@@ -98,6 +98,12 @@ PACKS = {
  'Sol*desertique': ('decor-sol-desert', 2500, 1024, names('0:sol-desert'), set()),
  'modele*diverses': ('decor-divers', 900, 2048, names('0:arbre-sec-a 1:arbre-sec-b 2:arbre-sec-c 3:ruine-bois 4:planches-rocher 5:rochers-blancs-a 6:palissade-a 7:rocher-buissons 8:buisson-a 9:pieux 10:palissade-angle 12:palissade-caisse 13:buisson-b 16:bache 17:tente-a 18:buissons-duo 19:tente-b 20:tente-c 21:buisson-rocher 23:arbre-sec-d 24:rochers-blancs-b 25:buissons-c 26:pont-pierre 30:rochers-blancs-c 32:arbre-sec-e 33:arbre-sec-f 34:menhir 35:buissons-d 37:pieux-croises 38:barriere-cassee 39:pieux-penches 40:buissons-e 44:mur-ruine-a 45:mur-ruine-b 47:rochers-blancs-d 50:mur-ruine-c 51:mur-ruine-d 52:caisse-d 54:dalles-blanches'), set()),
  'taverne*collection': ('decor-taverne', 2000, 2048, names('0:comptoir 1:cheminee 2:etagere-bouteilles 3:tonneaux-chevalet 4:fourneau 5:tabouret-a 6:table-ronde 7:tabouret-b 8:escalier 9:tabouret-c 10:tabouret-d 11:table-repas'), set()),
+ 'Lanterne*cosmique': ('decor-lanterne-cosmique', 5000, 1024, names('0:lanterne-cosmique'), set()),
+ 'Diorama_Foliage': ('decor-feuillage-marais', 600, 2048, names('0:feuillage-a 1:feuillage-b 5:feuillage-c 16:feuillage-d 21:feuillage-e 2:herbe-marais-a 4:herbe-marais-b 9:herbe-marais-c 10:herbe-marais-d 14:herbe-marais-e 17:herbe-marais-f 3:mousse-marais-a 6:mousse-marais-b 13:mousse-marais-c 18:mousse-marais-d 15:lentilles-eau 26:pousse-marais'), set()),
+ 'Lily_Pad': ('decor-nenuphars', 1500, 1024, names('0:nenuphar-coupe 1:nenuphars 2:nenuphar'), set()),
+ 'arbre-marais': ('decor-arbre-marais', 6000, 2048, names('0:arbre-marais'), set()),
+ 'lampadaire.glb': ('decor-lampadaires', 3000, 1024, names('0:lampadaire-triple 1:lampadaire'), set()),
+ 'wagonnet': ('decor-wagonnet', 4000, 1024, names('0:wagonnet'), set()),
  'Nature_Relics_Pack': ('decor-reliques', 800, 2048, names('0:pierre-grise 1:galets 2:mousse-boule 3:galet-blanc 4:champignon-brun 5:amanite-a 6:champignon-violet 7:champignons-roses 8:branche-a 9:branches 10:gland 11:pomme-pin 12:souche-mousse 13:buche 14:herbe-haute 15:crosse-fougere 16:mousse-a 17:fleurs-blanches-a 18:iris 19:mousse-b 20:os-a 21:fleurs-blanches-b 22:violette 24:pierres-turquoise 25:obsidienne 26:eclats-verts 27:pierre-lisse 28:pierres-violettes 30:crane 31:racine-spirale 32:galets-violets 33:rocher-plat 34:champignons-bruns 35:champignon-rouge 36:champignons-violets 37:amanite-b 38:champignon-oreille 39:champignon-plat 49:trilobite 51:ammonite 53:mousse-c 54:mousse-d 56:fleur-turquoise 57:fleur-violette 58:pousse 59:fleur-mauve 60:fleur-rouge 61:fleur-rose 62:branche-b'), set()),
 }
 
@@ -167,7 +173,8 @@ def simplify(P, N, UV, F, target, sloppy=False):
 # on la redéplie (xatlas) et on reprojette les couleurs du modèle d'origine sur la nouvelle texture (« recuisson »). → objets légers et nets.
 REBAKE = {'Champignons*roses', 'Medieval_Notice_Board', 'Feu*de*camp', 'Volcan-b', 'mur*de*glace', 'petite*tour', 'Autre*possibilit',
           'Sol*volcanique*rougeoyant', 'coul.glb', 'rempart', 'Champignon*corail', 'Fleur*magique*orange', 'Fleur-magique.glb',
-          'pioche', 'torche*mural', 'Puits.glb', 'Sol*desertique'}
+          'pioche', 'torche*mural', 'Puits.glb', 'Sol*desertique',
+          'Lanterne*cosmique', 'arbre-marais', 'wagonnet'}
 _ml.meshopt_simplify.argtypes = [_P, _P, ctypes.c_size_t, _P, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_float, ctypes.c_uint, _P]
 _ml.meshopt_simplify.restype = ctypes.c_size_t
 
@@ -279,7 +286,7 @@ def build(src_dir, tool):
                 p, n, uv, sf, imgs = rebake(p, n, uv, sf, [base] + ([emis] if emis is not None else []), tris, tex)
                 base = imgs[0]; emis = imgs[1] if emis is not None else None
                 res.append((keep[i], p - np.array([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2]), n, uv, sf)); continue
-            sf = simplify(p, n, uv, sf, tris, key == 'Conifer_Collection' and keep[i] != 'arbre-mort')
+            sf = simplify(p, n, uv, sf, tris, (key == 'Conifer_Collection' and keep[i] != 'arbre-mort'))
             v2, i2 = np.unique(sf.ravel(), return_inverse=True); sf = i2.reshape(-1, 3); p, n, uv = p[v2], n[v2], uv[v2]
             p = p - np.array([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2])
             res.append((keep[i], p, n, uv, sf))
