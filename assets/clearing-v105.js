@@ -264,15 +264,16 @@ function tree(x,z,s=1,parent=world){
 const woodDecor=new THREE.Group();woodDecor.name='wood-decor';woodDecor.userData.noBake=true;world.add(woodDecor);/* rangé ensuite dans « forest » avec le reste du Bois tendre */
 const woodTrees=[[-5.5,-4.9,1.1],[-5.9,-2.8,.8],[5.7,-5.3,1.1],[5.8,-3.7,.8],[-5.6,4.3,.85],[5.8,3.9,.9],[-2.6,-6.1,.7],[2.9,-6.4,.85]];
 decorOr(()=>{const at=(n,x,z,h,ry,o)=>[n,x,height(x,z)-.03,z,h,ry,o];/* l'avant (z > 4,5) reste bas : rien ne doit cacher les cases */
- const T=[at('arbre-vert',-5.5,-4.9,1.65),at('sapin-vert',-5.9,-2.9,1.55),at('arbre-vert',5.6,-5.2,1.7),at('sapin-vert',5.85,-3.5,1.45),at('arbre-vert',-2.7,-6,1.35),at('sapin-vert',2.9,-6.2,1.6),at('sapin-vert',-4.2,-6.2,1.5),at('arbre-vert',.3,-6.2,1.2),at('sapin-vert',5.9,-1.4,1.25),at('arbre-vert',-5.7,4.2,1.05),at('sapin-vert',5.85,3.9,1.15)];
- const C=[at('sapin-a',-6.1,-.8,1.2),at('sapin-c',6.1,-6.1,1.3),at('sapin-e',-6.1,-6,1.25),at('sapin-fin',1.5,-6.25,1.15),at('sapin-b',6.05,2.5,1),at('sapin-f',-6.05,2.7,.95)];
+ /* v544 — Bois tendre éclairci : huit arbres au fond et sur les côtés arrière, rentrés pour ne pas déborder du cadre */
+ const T=[at('arbre-vert',-5.2,-4.8,1.65),at('sapin-vert',5.25,-3.4,1.5),at('arbre-vert',-2.5,-5.6,1.4),at('sapin-vert',2.8,-5.7,1.55),at('arbre-vert',5.2,-5.4,1.55)];
+ const C=[at('sapin-a',-5.5,-1.4,1.15),at('sapin-fin',.6,-5.75,1.1),at('sapin-b',5.5,1.2,.95)];
  const F=[at('souche-couchee',-4.9,-5.6,.36,.4),at('racine',4.75,-6,.26,2.2),at('champignons-rouges',-4.75,-3.9,.3),at('fougere',-4.75,-2.1,.36),at('fougere',4.8,-2.3,.34),at('rochers-a',5,-4.4,.34),at('herbe-pierres',-5,2.4,.3),at('champignons-blancs',5,2,.26),at('tas-feuilles',4.9,5.5,.18),at('bois-fagot',-4.9,5.6,.24,1.2),at('feuilles-vertes',1.2,-5.7,.18),at('fougere',-1.9,5.9,.28),at('champignon-orange',3.4,5.75,.26),at('liane',-3.6,-5.7,.15,.3),at('rochers-b',5.5,5,.24)];
  const R=[at('souche-mousse',-5.4,-1.5,.34),at('champignons-violets',5.2,-.9,.24),at('amanite-a',-4.7,-.9,.22),at('fleurs-blanches-a',4.75,-5.3,.24),at('iris',-4.75,4.6,.28),at('mousse-a',5.4,-6,.18),at('fleur-turquoise',4.7,4.4,.24),at('fleurs-blanches-b',-2.8,-5.65,.22),at('gland',3.9,-5.65,.14),at('champignons-bruns',-5.3,6,.24),at('fleur-rouge',2.2,5.85,.24),at('mousse-d',-5.8,-3.7,.18)];
  const home=()=>woodDecor,sw=!!renderer.isSoftware;
  const dim=k=>({material:m=>m.color.setScalar(k)});for(const [k,L,o] of [['coniferes',C,dim(1.1)],['sous-bois',F,dim(.85)],['reliques',R,dim(.85)]])addDecor(home(),k,L,{size:2,software:sw,...o}).catch(()=>{});return addDecor(home(),'arbres',T,{size:2,software:sw,...dim(.66)});
 },()=>{for(const a of woodTrees)tree(...a,woodDecor)});
 for(let i=0;i<24;i++){const side=rand()>.5?1:-1;rock(side*(4.7+rand()*1.8),rand()*12-6,.13+Math.pow(rand(),1.7)*.48)}
-for(const [x,z]of[[-4.8,-4.1],[4.9,-4.7]]){const y=height(x,z),plinth=mesh(box,stone);plinth.scale.set(.65,.2,.65);plinth.position.set(x,y+.1,z);const col=mesh(new THREE.CylinderGeometry(.18,.24,.8,6),stone);col.position.set(x,y+.55,z);col.rotation.z=.12;const cap=mesh(box,darkStone);cap.scale.set(.5,.15,.5);cap.position.set(x,y+1,z)}
+/* v544 — plus de piliers sombres dans le Bois tendre */
 // Instanced grass: one draw call; vertex wind bends only the blade tips.
 const grassGeo=new THREE.BufferGeometry();
 grassGeo.setAttribute('position',new THREE.Float32BufferAttribute([-.012,0,0,.012,0,0,.006,.16,0,.024,.16,0,.053,.32,0,.053,.32,0],3));grassGeo.setIndex([0,1,2,1,3,2,2,3,4]);grassGeo.computeVertexNormals();
