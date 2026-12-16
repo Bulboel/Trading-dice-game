@@ -13,7 +13,7 @@
    Murs bas en coupe : rien ne dépasse la pente de la caméra (≈40°), le plateau reste dégagé quel que soit le côté.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v543';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
 export function createTavern(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2309;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};

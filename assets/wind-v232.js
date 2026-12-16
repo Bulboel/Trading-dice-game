@@ -3,7 +3,7 @@
    pierres levées aux runes du vent, moulins aux ailes de toile, guirlandes de fanions, traînées de vent,
    feuilles en spirale, collines et pics lointains. Les règles restent dans le moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v543';
+import { addDecor } from './decor-kit-v541.js?v=20270102-v544';
 export function createWindHighlands(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2718;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
