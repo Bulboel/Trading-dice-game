@@ -5,7 +5,7 @@
    Les évents (cases bloquées) sont de vraies cheminées de magma : creuses, rougeoyantes, avec flammes et fumée.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v542';
+import { addDecor } from './decor-kit-v541.js?v=20270102-v543';
 export function createEmberlands(world,vents=[],software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=9173;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -223,10 +223,11 @@ updates.push((t,light,moving)=>{for(const h of fumarole)h.material.opacity=.4+(m
    troncs morts calcinés. Ajoutés au décor dessiné ; posés seulement sur la rive, loin des coulées. */
 {const pick=[],tryAt=(n,h,pack,ry)=>{let x,z,k=0;do{x=(rnd()*2-1)*(FX-.6);z=(rnd()*2-1)*(FZ-.6);k++}while((outside(x,z)<1.3||groundH(x,z)<-.05||nearFlow(x,z,.4)||pick.some(p=>Math.hypot(p[1]-x,p[3]-z)<.7))&&k<60);if(k<60)pick.push([n,x,groundH(x,z)-.02,z,h,ry,{pack}])};
  for(let i=0;i<3;i++)tryAt('obsidienne',.26+rnd()*.1,'reliques');tryAt('crane',.2,'reliques');tryAt('os-a',.1,'reliques');tryAt('crane-pierres',.26,'sous-bois');tryAt('os-pierres',.22,'sous-bois');
- for(let i=0;i<4;i++)tryAt('cristal-rouge',.32+rnd()*.14,'village');for(let i=0;i<3;i++)tryAt('arbre-mort',1.3+rnd()*.5,'coniferes');
+ for(let i=0;i<4;i++)tryAt('cristal-rouge',.32+rnd()*.14,'village');for(let i=0;i<3;i++)tryAt('arbre-mort',1.3+rnd()*.5,'coniferes');for(let i=0;i<4;i++)tryAt(i%2?'pierres-volcaniques':'roche-volcanique',.3+rnd()*.25,'pierres-volcaniques');/* v543 — roches de lave dont les veines ondulent */
  const by=k=>pick.filter(p=>p[6].pack===k);
  if(!software){addDecor(root,'village',by('village'),{size:2,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.7}}).catch(()=>{});
   addDecor(root,'reliques',by('reliques'),{size:2,material:m=>m.color.setScalar(.7)}).catch(()=>{});addDecor(root,'sous-bois',by('sous-bois'),{size:2,material:m=>m.color.setScalar(.6)}).catch(()=>{});
+  addDecor(root,'pierres-volcaniques',by('pierres-volcaniques'),{flow:'lave'}).catch(()=>{});
   addDecor(root,'coniferes',by('coniferes'),{size:2,material:m=>m.color.setRGB(.32,.26,.24)}).catch(()=>{})}}
 // Une seule lumière chaude, près du grand volcan (aucune en mode léger).
 if(!software){const heat=new THREE.PointLight(0xff6a25,3.2,9,1.6);heat.position.set(-FX+1.5,2.2,VZ+.6);root.add(heat);updates.push((t,l,moving)=>{heat.intensity=3.2+(moving?Math.sin(t*1.7)*.5:0)})}

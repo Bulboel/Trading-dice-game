@@ -4,8 +4,8 @@
    bannières bleu et or de Dassom, et au fond les remparts et le donjon. Aucun élément n'est favorisé (règles : moteur du jeu).
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v542';
-import { bakeStatic } from './bake-static.js?v=20270102-v542';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v543';
+import { bakeStatic } from './bake-static.js?v=20270102-v543';
 export function createCity(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=1789;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -68,10 +68,12 @@ decorOr(()=>{const L=[],side=['sac-a','panier','jarre-rouge','sac-b','baquet','j
 for(const [x,z] of[[-5.3,-5.55],[5.3,-5.55]])block(x,z,.35,.2);/* v247 : rangés contre les maisons, la rue reste libre pour les passants */
 
 // ---------- 5. Fontaine, lanternes, bannières, arbres en bacs ----------
-{const fx=6.0,fz=-.6;block(fx,fz,.7,.7);const g=new THREE.Group();g.position.set(fx,0,fz);root.add(g);const basin=add(new THREE.CylinderGeometry(.62,.68,.32,20),mat(0x9a9286),g);basin.position.y=.16;const water=new THREE.Mesh(new THREE.CircleGeometry(.54,20),new THREE.MeshPhysicalMaterial({color:0x5fa9c9,roughness:.05,clearcoat:1,transparent:true,opacity:.85}));water.rotation.x=-Math.PI/2;water.position.y=.3;g.add(water);
+{const fx=6.0,fz=-.6;block(fx,fz,.7,.7);
+ /* v543 — la fontaine majestueuse modélisée, son eau bouge ; secours : la fontaine dessinée et ses jets */
+ decorOr(()=>addDecor(marketDecor,'fontaine-majestueuse',[['fontaine-majestueuse',fx,0,fz,0,Math.PI/2,{w:1.4}]],{software,flow:'eau'}),()=>{const g=new THREE.Group();g.position.set(fx,0,fz);root.add(g);const basin=add(new THREE.CylinderGeometry(.62,.68,.32,20),mat(0x9a9286),g);basin.position.y=.16;const water=new THREE.Mesh(new THREE.CircleGeometry(.54,20),new THREE.MeshPhysicalMaterial({color:0x5fa9c9,roughness:.05,clearcoat:1,transparent:true,opacity:.85}));water.rotation.x=-Math.PI/2;water.position.y=.3;g.add(water);
  const col=add(new THREE.CylinderGeometry(.08,.12,.7,10),mat(0x9a9286),g);col.position.y=.6;const bowl=add(new THREE.CylinderGeometry(.28,.12,.14,16),mat(0x9a9286),g);bowl.position.y=.98;
  const jets=[];for(let i=0;i<(software?4:10);i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0xcfefff,transparent:true,opacity:.8}));d.userData.noBake=1;g.add(d);jets.push({d,a:i/10*Math.PI*2,p:i/10})}
- updates.push((t,l,moving)=>{for(const j of jets){const k=moving?(t*.9+j.p)%1:j.p;j.d.position.set(Math.cos(j.a)*(.08+k*.38),1.05+Math.sin(k*Math.PI)*.22-k*.7,Math.sin(j.a)*(.08+k*.38));j.d.visible=k<.98}})}
+ updates.push((t,l,moving)=>{for(const j of jets){const k=moving?(t*.9+j.p)%1:j.p;j.d.position.set(Math.cos(j.a)*(.08+k*.38),1.05+Math.sin(k*Math.PI)*.22-k*.7,Math.sin(j.a)*(.08+k*.38));j.d.visible=k<.98}})})}
 const lampMat=new THREE.MeshBasicMaterial({color:0xffd58a});
 for(const [x,z] of[[-4.75,-BZ+.4],[4.75,-BZ+.4],[-4.75,BZ-.4],[4.75,BZ-.4],[-4.75,0],[4.75,0]]){const post=add(new THREE.CylinderGeometry(.03,.045,1.05,6),mat(0x2e2e33,{metalness:.5,roughness:.5}));post.position.set(x,.52,z);const lamp=add(new THREE.BoxGeometry(.14,.18,.14),lampMat,root,false);lamp.position.set(x,1.1,z);const cap=add(new THREE.ConeGeometry(.13,.1,4),mat(0x2e2e33),root,false);cap.position.set(x,1.24,z);cap.rotation.y=Math.PI/4;const gl=glow(0xffb866,.7,.65);gl.position.set(x,1.1,z);root.add(gl);updates.push((t,l,moving)=>{gl.material.opacity=.58+(moving?Math.sin(t*3.3+x*z)*.08:0)})}
 const bannerTex=canvasTex(64,160,(g,w,h)=>{g.fillStyle='#1f4f8f';g.fillRect(0,0,w,h-22);g.beginPath();g.moveTo(0,h-22);g.lineTo(w/2,h);g.lineTo(w,h-22);g.fill();g.strokeStyle='#e8c35a';g.lineWidth=4;g.strokeRect(5,5,w-10,h-34);g.fillStyle='#e8c35a';g.beginPath();g.moveTo(32,40);g.lineTo(44,64);g.lineTo(32,96);g.lineTo(20,64);g.closePath();g.fill();g.fillRect(14,104,36,6)});
