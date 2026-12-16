@@ -93,6 +93,8 @@ function mergeGeos(list){let nv=0,ni=0;for(const g of list){nv+=g.attributes.pos
 const deco=new THREE.Group();deco.userData.noBake=true;root.add(deco);
 const on=(n,x,z,h,ry,o)=>[n,x,groundH(x,z)-.03,z,h,ry,o];
 // Gros objets sur une pente : posés sur le point le plus bas de leur emprise (rien ne flotte), le reste s'enfonce dans le sable.
+// v544 — Rochers : posés à plat sur la pente (inclinés comme le sable sous eux), à peine enfoncés : rien ne flotte, rien ne disparaît.
+const rock=(n,x,z,h,ry=rnd()*6.28)=>{const e=.25,gx=(groundH(x+e,z)-groundH(x-e,z))/(2*e),gz=(groundH(x,z+e)-groundH(x,z-e))/(2*e),N=new THREE.Vector3(-gx,1,-gz).normalize(),c=Math.cos(-ry),s2=Math.sin(-ry),lx=N.x*c+N.z*s2,lz=-N.x*s2+N.z*c,b=-Math.asin(Math.max(-.5,Math.min(.5,lx))),a=Math.asin(Math.max(-.5,Math.min(.5,lz/Math.cos(b))));return[n,x,groundH(x,z)-.015-h*.04,z,h,ry,{tilt:[a,b]}]};
 const low=(n,x,z,h,ry,o,r=1)=>{let y=Infinity;for(let a=0;a<8;a++)y=Math.min(y,groundH(x+Math.cos(a*.785)*r,z+Math.sin(a*.785)*r));return[n,x,Math.min(y,groundH(x,z))-.04,z,h,ry,o]};
 const SAND=0xf2cf94,PALE=0xf4e2c0;
 // Pyramide (et une petite sœur plus lointaine, d'un grès plus pâle), avec secours dessiné.
@@ -109,7 +111,8 @@ if(!software){
  const opt=a=>a.filter(it=>outside(it[1],it[3])>.45);
  // Oasis : puits couvert, roseaux, feuillages, nénuphars et deux arbres
  addDecor(deco,'puits',[on('puits-couvert',OA.x+.4,OA.z-OA.rz-1,1.25,.5)]).catch(()=>{});
- addDecor(deco,'arbres',opt([on('arbre-vert',OA.x-1.2,OA.z+.4,2.2,1),on('arbre-vert',OA.x+1.25,OA.z+OA.rz+.2,1.7,2.5)]),{size:1.2,material:m=>m.color.setRGB(.62,.74,.5)}).catch(()=>{});
+ // v544 — de vrais palmiers autour de l'oasis
+ addDecor(deco,'palmier',opt([on('palmier',OA.x-1.25,OA.z+.3,3,1),on('palmier',OA.x-.9,OA.z-1.5,2.5,2.4),on('palmier',OA.x+1.2,OA.z+OA.rz+.15,2.3,4),on('palmier',OA.x-1.6,OA.z+2,2,.3)])).catch(()=>{});
  addDecor(deco,'nenuphars',[[ 'nenuphars',OA.x-.3,-.06,OA.z+.5,0,.4,{w:1.1}],['nenuphar',OA.x+.5,-.06,OA.z-.7,0,1.2,{w:.42}],['nenuphars',OA.x+.2,-.06,OA.z+1.3,0,2.2,{w:.8}]],{shadow:false}).catch(()=>{});
  const ring=(n,list)=>{const out=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd()*.4,r=1.04+rnd()*.12,x=OA.x+Math.cos(a)*OA.rx*r,z=OA.z+Math.sin(a)*OA.rz*r;if(outside(x,z)>.5)out.push(on(list[i%list.length],x,z,.32+rnd()*.25))}return out};
  addDecor(deco,'feuillage-marais',ring(13,['herbe-marais-a','feuillage-a','herbe-marais-c','pousse-marais','herbe-marais-e','feuillage-d','herbe-marais-b']),{material:m=>m.color.setRGB(.8,.95,.72)}).catch(()=>{});
@@ -121,11 +124,11 @@ if(!software){
  addDecor(deco,'village',[on('tonneau',CAMP.x+.6,CAMP.z+1.5,.42,0),on('jarre-rouge',CAMP.x-.7,CAMP.z-.9,.3,0),on('jarre',CAMP.x-.55,CAMP.z-.6,.26,0)]).catch(()=>{});
  addDecor(deco,'feu-camp',[on('feu-camp',CAMP.x-.1,CAMP.z,.42,0)]).catch(()=>{});
  // Ruines ensablées : colonnes, murs et stèles du grès local
- addDecor(deco,'sanctuaire',opt([on('colonne-a',-BX-1.3,-BZ+.3,1.9,0),on('colonne-brisee',-BX-1.1,BZ-1.4,.9,.6),on('colonne-b',BX+1.2,-BZ-.6,1.4,0),on('colonne-brisee',BX+.95,BZ-3.2,.75,2.3),on('rochers-sable',BX+2.6,BZ-.8,.55,1),on('rochers-sable',-BX-3.6,BZ+.3,.5,2.4)]),{material:m=>m.color.setHex(SAND)}).catch(()=>{});
+ addDecor(deco,'sanctuaire',opt([on('colonne-a',-BX-1.3,-BZ+.3,1.9,0),on('colonne-brisee',-BX-1.1,BZ-1.4,.9,.6),on('colonne-b',BX+1.2,-BZ-.6,1.4,0),on('colonne-brisee',BX+.95,BZ-3.2,.75,2.3),rock('rochers-sable',BX+2.6,BZ-.8,.55,1),rock('rochers-sable',-BX-3.6,BZ+.3,.5,2.4)]),{material:m=>m.color.setHex(SAND)}).catch(()=>{});
  addDecor(deco,'divers',opt([on('mur-ruine-c',-BX-1.4,-BZ-1.3,1.1,.4),on('mur-ruine-a',BX+2.3,-BZ-1.6,.85,-.5),on('menhir',-BX-4.4,-BZ-.8,1.1,.8),on('dalles-blanches',BX+1.1,BZ-1.6,.22,.4),on('mur-ruine-b',-BX-1.2,BZ+.6,.6,2.6)]),{material:m=>m.color.setHex(SAND)}).catch(()=>{});
  // Rochers ensablés et arbres morts, plus loin dans les dunes
- const rocks=[[ 'roche-sable-b',-2.1,0,BZ+2.6,.8,.4],['dalle-sable',2.6,0,BZ+3.4,.35,1.2],['roche-sable-c',-4.9,0,BZ+1.4,.6,2]].map(([n,x,,z,h,r])=>on(n,x,z,h,r)),ROCK=['roche-sable-a','roche-sable-b','roche-sable-c','dalle-sable'];
- for(let i=0;i<14;i++){let x,z,k=0;do{const a=rnd()*Math.PI*2,r=6.2+rnd()*5;x=Math.cos(a)*r*1.05;z=Math.sin(a)*r-1;k++}while((outside(x,z)<1.2||inOasis(x,z,1)||Math.hypot(x-CAMP.x,z-CAMP.z)<2.4||Math.hypot(x-PYR.x,z-PYR.z)<3.6||Math.abs(x-PYR.x)<1.6&&z<-BZ&&z>PYR.z)&&k<50);if(k<50)rocks.push(on(ROCK[i%4],x,z,i%4===3?.3:.45+rnd()*.65))}
+ const rocks=[[ 'roche-sable-b',-2.1,0,BZ+2.6,.8,.4],['dalle-sable',2.6,0,BZ+3.4,.35,1.2],['roche-sable-c',-4.9,0,BZ+1.4,.6,2]].map(([n,x,,z,h,r])=>rock(n,x,z,h,r)),ROCK=['roche-sable-a','roche-sable-b','roche-sable-c','dalle-sable'];
+ for(let i=0;i<14;i++){let x,z,k=0;do{const a=rnd()*Math.PI*2,r=6.2+rnd()*5;x=Math.cos(a)*r*1.05;z=Math.sin(a)*r-1;k++}while((outside(x,z)<1.2||inOasis(x,z,1)||Math.hypot(x-CAMP.x,z-CAMP.z)<2.4||Math.hypot(x-PYR.x,z-PYR.z)<3.6||Math.abs(x-PYR.x)<1.6&&z<-BZ&&z>PYR.z)&&k<50);if(k<50)rocks.push(rock(ROCK[i%4],x,z,i%4===3?.3:.45+rnd()*.65))}
  addDecor(deco,'roches-sable',rocks,{material:m=>m.color.setRGB(1.02,.94,.82)}).catch(()=>{});
  // Au premier plan : une colonne couchée à moitié ensablée et des ossements blanchis
  addDecor(deco,'sanctuaire',[on('colonne-brisee',-.6,BZ+1.9,.55,1.4,{tilt:[0,1.45]})],{material:m=>m.color.setHex(SAND)}).catch(()=>{});
@@ -133,7 +136,7 @@ if(!software){
  addDecor(deco,'sanctuaire',[low('colonne-a',3.3,BZ+3.3,2.1,0,undefined,.3),low('colonne-b',5.1,BZ+2.5,1.7,0,undefined,.3),low('muret-angle-c',4.4,BZ+4.6,.55,2.6,undefined,.5)],{material:m=>m.color.setHex(SAND)}).catch(()=>{});
  addDecor(deco,'divers',[on('mur-ruine-d',-3.6,BZ+4.4,.9,.9),on('menhir',-1.9,BZ+5.4,.8,2.1)],{material:m=>m.color.setHex(SAND)}).catch(()=>{});
  // Plus bas dans les dunes : un éperon rocheux, un arbre mort et un squelette de bête
- addDecor(deco,'roches-sable',[low('roche-sable-b',.6,BZ+6.4,1.2,.8,undefined,.6),low('roche-sable-a',1.7,BZ+6.9,.7,2,undefined,.5),low('roche-sable-c',-.3,BZ+7.2,.55,3,undefined,.4)],{material:m=>m.color.setRGB(1.02,.94,.82)}).catch(()=>{});
+ addDecor(deco,'roches-sable',[rock('roche-sable-b',.6,BZ+6.4,1.2,.8),rock('roche-sable-a',1.7,BZ+6.9,.7,2),rock('roche-sable-c',-.3,BZ+7.2,.55,3)],{material:m=>m.color.setRGB(1.02,.94,.82)}).catch(()=>{});
  addDecor(deco,'divers',[low('arbre-sec-c',2.3,BZ+5.8,1.5,.3,undefined,.2)],{material:m=>m.color.setRGB(1.05,.98,.9)}).catch(()=>{});
  addDecor(deco,'reliques',[on('os-a',-.9,BZ+6,.07,.2),on('crane',-1.2,BZ+5.7,.15,1.1)],{size:2}).catch(()=>{});
  addDecor(deco,'reliques',[on('crane',.9,BZ+2.3,.16,-.6),on('os-a',1.3,BZ+2.1,.06,.9),on('branches',-3.2,BZ+2.9,.12,.4)],{size:2}).catch(()=>{});
