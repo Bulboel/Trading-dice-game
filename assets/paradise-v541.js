@@ -104,11 +104,23 @@ if(!software){
  const BEDS=[[-BX-1.2,BZ-.9,['fleur-rose','fleur-mauve','fleurs-blanches-a','fleur-rose','violette']],[-1.9,BZ+1.05,['fleur-turquoise','iris','fleur-violette','fleur-turquoise']],[1.7,BZ+1.1,['fleur-rouge','fleurs-blanches-b','fleur-rouge','fleur-mauve','pousse']],
   [BX+1.3,BZ-1.5,['fleur-violette','iris','fleur-rose','fleurs-blanches-a']],[-BX-1.3,-BZ+2.8,['fleur-turquoise','fleur-rose','fleurs-blanches-b']],[BX+1.5,-BZ+2.4,['fleur-mauve','fleur-rouge','violette']],[-.4,-BZ-1.2,['fleur-rose','fleurs-blanches-a','fleur-turquoise','iris']],[3.6,-BZ-1.1,['fleur-violette','fleur-rose','fleurs-blanches-b']],[-3.4,-BZ-1.2,['fleur-mauve','iris','fleur-rose']]];
  const flowers=[];for(const [cx,cz,list] of BEDS)list.forEach((n,k)=>{const a=k*2.4+cx,r=k?.28+(k%2)*.16:0,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(inIsland(x,z,.3)&&outside(x,z)>.4)flowers.push([n,x,g0(x,z)+.02,z,.28+(k%3)*.05])});
+ /* v545 — fleurs semées un peu partout dans la prairie (en plus des massifs), jamais sur le damier ni au pied du temple ou des arbres */
+ const FLS=['fleur-rose','fleur-mauve','fleurs-blanches-a','fleur-turquoise','iris','fleur-violette','fleur-rouge','fleurs-blanches-b','violette'],busy=[[-6.1,-2.4,1.3],[-6.2,.9,.8],[BX+1.9,1.1,.9],...TREES.map(t=>[t[1],t[3],1])];
+ for(let i=0,k=0;i<70&&k<900;k++){const x=(rnd()*2-1)*RX,z=(rnd()*2-1)*RZ;if(!inIsland(x,z,.35)||outside(x,z)<.45||busy.some(([bx,bz,r])=>Math.hypot(x-bx,z-bz)<r))continue;flowers.push([FLS[i%FLS.length],x,g0(x,z)+.02,z,.22+rnd()*.1,rnd()*6]);i++}
  addDecor(deco,'reliques',flowers,{size:1.6,material:m=>m.color.setScalar(1.05)}).catch(()=>{});
  // Quelques buissons bas et des champignons au pied des arbres
  addDecor(deco,'sous-bois',[['fougere',-BX-.8,g0(-BX-.8,BZ+.4),BZ+.4,.24],['herbe-pierres',BX+.9,g0(BX+.9,BZ+.3),BZ+.3,.3],['fougere',.1,g0(.1,BZ+1.45),BZ+1.45,.22],['fougere',-BX-1.2,g0(-BX-1.2,-BZ+3.2),-BZ+3.2,.24]].filter(it=>inIsland(it[1],it[3],.3)),{size:2}).catch(()=>{});
  addDecor(deco,'champignons',TREES.slice(0,3).map(([,x,z],i)=>{const a=i*1.7+.6,xx=x+Math.cos(a)*.75,zz=z+Math.sin(a)*.75;return[['amanites-trio','girolles','amanite-ronde','lepiotes'][i],xx,g0(xx,zz),zz,.22]}).filter(it=>inIsland(it[1],it[3],.3)&&outside(it[1],it[3])>.4)).catch(()=>{});
 }
+
+// ---------- 6 bis. Brins d'herbe : touffes fines qui ondulent dans la brise ----------
+{const parts=[];for(let k=0;k<7;k++){const a=k/7*Math.PI*2+rnd()*.5,lean=.12+rnd()*.22,h=.16+rnd()*.14,g=new THREE.ConeGeometry(.014,h,3,1,true);g.translate(0,h/2,0);g.rotateZ(-lean);g.rotateY(a);g.translate(Math.cos(a)*.03,0,-Math.sin(a)*.03);parts.push(g)}
+ let nv=0;for(const g of parts)nv+=g.attributes.position.count;const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),idx=[];let v=0;for(const g of parts){pos.set(g.attributes.position.array,v*3);nor.set(g.attributes.normal.array,v*3);const I=g.index;for(let q=0;q<I.count;q++)idx.push(I.getX(q)+v);v+=g.attributes.position.count}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setIndex(idx);
+ const M=software?120:820,inst=new THREE.InstancedMesh(geo,mat(0xffffff,{roughness:.9,side:THREE.DoubleSide}),M),tufts=[],G=[0x7fcf74,0x9ade82,0x6dbb6a,0xb4e690,0x8fd88a];
+ for(let i=0;i<M;i++){let x,z,k=0;do{x=(rnd()*2-1)*RX;z=(rnd()*2-1)*RZ;k++}while((!inIsland(x,z,.25)||outside(x,z)<.3)&&k<40);tufts.push({x,z,y:groundH(x,z),s:.7+rnd()*.8,p:rnd()*6,r:rnd()*6});inst.setColorAt(i,new THREE.Color(G[i%G.length]).offsetHSL(0,0,(rnd()-.5)*.08))}
+ const setT=t=>{tufts.forEach((T,i)=>{dummy.position.set(T.x,T.y,T.z);dummy.rotation.set(Math.sin(t*1.5+T.p)*.08,T.r,Math.sin(t*1.2+T.p)*.1);dummy.scale.setScalar(T.s);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)});inst.instanceMatrix.needsUpdate=true};
+ setT(0);inst.castShadow=false;inst.receiveShadow=true;inst.userData.noBake=true;root.add(inst);updates.push((t,l,moving)=>{if(moving)setT(t)})}
 
 // ---------- 7. Îlots flottants qui dansent autour de l'île ----------
 const islets=[];
