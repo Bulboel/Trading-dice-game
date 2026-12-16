@@ -20,15 +20,24 @@ const PASTEL=[0xff80b8,0xa98aff,0xffad70,0x84c8ff,0x8ee6b4,0xffd65c,0xdd86ff];
 // Bord de l'île : super-ellipse un peu irrégulière (rayon r(θ)).
 const edgeR=a=>{const c=Math.cos(a),s=Math.sin(a),k=Math.pow(Math.pow(Math.abs(c)/RX,4)+Math.pow(Math.abs(s)/RZ,4),-.25);return k*(1+Math.sin(a*5+1.3)*.035+Math.sin(a*11)*.02)};
 const inIsland=(x,z,m=0)=>Math.hypot(x,z)<edgeR(Math.atan2(z,x))-m;
-const groundH=(x,z)=>outside(x,z)<.4?0:Math.sin(x*.9)*Math.cos(z*.7)*.06*Math.min(1,outside(x,z)-.4);
+/* v545 — prairie en petites buttes douces (plus de sol tout plat), qui redescend au ras du bord de l'île */
+const noise=(x,z)=>Math.sin(x*1.3+Math.sin(z*.9))*Math.cos(z*1.1-x*.4)*.5+Math.sin(x*3.1+z*2.7)*.18;
+const fbm=(x,z)=>noise(x*.55,z*.55)*.6+noise(x*1.4+5,z*1.4-3)*.3+noise(x*3.3-2,z*3.1+7)*.12;
+const groundH=(x,z)=>{const d=outside(x,z);if(d<.4)return 0;const e=Math.min(1,Math.max(0,(edgeR(Math.atan2(z,x))-Math.hypot(x,z))/.9));return (.1+fbm(x,z)*.22+Math.sin(x*.9)*Math.cos(z*.7)*.05)*Math.min(1,(d-.4)/1.1)*e};
 
 // ---------- 1. Le dessus de l'île : prairie pastel semée de fleurs ----------
-const grassTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#84cf7e';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=rnd();g.fillStyle=v<.5?'rgba(120,190,110,.55)':v<.85?'rgba(170,225,140,.5)':'rgba(95,160,100,.5)';g.fillRect(rnd()*w,rnd()*h,2,4+rnd()*5)}
+const grassTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#eef3e6';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const v=rnd();g.fillStyle=v<.5?'rgba(200,215,190,.55)':v<.85?'rgba(255,255,245,.5)':'rgba(170,190,165,.5)';g.fillRect(rnd()*w,rnd()*h,2,4+rnd()*5)}
  const FL=['#ffffff','#ffd1e8','#fff3a0','#cfe0ff','#f6c9ff'];for(let i=0;i<260;i++){g.fillStyle=FL[Math.floor(rnd()*FL.length)];g.beginPath();g.arc(rnd()*w,rnd()*h,1.5+rnd()*2,0,7);g.fill()}});
 grassTex.repeat.set(4,4*RZ/RX);
 const N=96,shape=new THREE.Shape();for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,r=edgeR(a);i?shape.lineTo(Math.cos(a)*r,Math.sin(a)*r):shape.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
-const topGeo=new THREE.ShapeGeometry(shape,24);topGeo.rotateX(Math.PI/2);{const p=topGeo.attributes.position,uv=topGeo.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,groundH(x,z));uv.setXY(i,x/RX*.5+.5,z/RZ*.5+.5)}topGeo.computeVertexNormals()}
-const top=add(topGeo,mat(0xffffff,{map:grassTex,side:THREE.DoubleSide}),root,false);top.position.y=.005;
+/* grille fine ramenée sur le contour de l'île (les points hors de l'île sont posés sur le bord) : le relief et les couleurs peuvent varier partout */
+const topGeo=new THREE.PlaneGeometry(RX*2.1,RZ*2.1,software?60:140,software?70:170);topGeo.rotateX(-Math.PI/2);{const p=topGeo.attributes.position,uv=topGeo.attributes.uv,col=[],c=new THREE.Color(),
+  mint=new THREE.Color(0x9fdc8e),deep=new THREE.Color(0x6fbf72),pink=new THREE.Color(0xf4b8d6),lilac=new THREE.Color(0xc8b6f4),butter=new THREE.Color(0xf2e29a);
+ for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i);const a=Math.atan2(z,x),R=edgeR(a),d=Math.hypot(x,z);if(d>R){x=Math.cos(a)*R;z=Math.sin(a)*R}p.setXYZ(i,x,groundH(x,z),z);uv.setXY(i,x/RX*.5+.5,z/RZ*.5+.5);
+  const f=fbm(x*.8+11,z*.8-4),g=fbm(x*1.6-6,z*1.6+9),h=fbm(x*1.1+20,z*1.1);c.copy(mint).lerp(deep,Math.min(1,Math.max(0,f)*1.8));
+  if(outside(x,z)>.5){c.lerp(pink,Math.min(.75,Math.max(0,g-.12)*2.6));c.lerp(lilac,Math.min(.7,Math.max(0,-g-.16)*2.6));c.lerp(butter,Math.min(.6,Math.max(0,h-.18)*2.4))}col.push(c.r,c.g,c.b)}
+ topGeo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));topGeo.computeVertexNormals()}
+const top=add(topGeo,mat(0xffffff,{map:grassTex,vertexColors:true,side:THREE.DoubleSide}),root,false);top.position.y=.005;
 
 // ---------- 2. Le dessous : roche suspendue, racines et filets d'eau ----------
 {const rings=9,seg=N,pos=[],col=[],idx=[],c=new THREE.Color();
@@ -38,7 +47,7 @@ const top=add(topGeo,mat(0xffffff,{map:grassTex,side:THREE.DoubleSide}),root,fal
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
  add(g,mat(0xffffff,{vertexColors:true,flatShading:true,side:THREE.DoubleSide,roughness:1}),root,false);
  // racines qui pendent sous le bord
- const rootMat=mat(0x6a5444);for(let i=0;i<(software?10:24);i++){const a=rnd()*Math.PI*2,r=edgeR(a)*(.9+rnd()*.06),h=.6+rnd()*1.4,m=add(new THREE.CylinderGeometry(.015,.045,h,5),rootMat,root,false);m.position.set(Math.cos(a)*r,-h/2-.1,Math.sin(a)*r);m.rotation.set((rnd()-.5)*.4,0,(rnd()-.5)*.4)}}
+ const rootMat=mat(0x6a5444);for(let i=0;i<0;i++){const a=rnd()*Math.PI*2,r=edgeR(a)*(.9+rnd()*.06),h=.6+rnd()*1.4,m=add(new THREE.CylinderGeometry(.015,.045,h,5),rootMat,root,false);m.position.set(Math.cos(a)*r,-h/2-.1,Math.sin(a)*r);m.rotation.set((rnd()-.5)*.4,0,(rnd()-.5)*.4)}}
 
 // ---------- 3. Le damier : nacre et jade, cerclé d'or ----------
 const slabTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h);for(let i=0;i<26;i++){g.strokeStyle=`rgba(${200+rnd()*40},${190+rnd()*40},${215+rnd()*40},.35)`;g.lineWidth=1+rnd()*2;g.beginPath();g.moveTo(rnd()*w,rnd()*h);g.bezierCurveTo(rnd()*w,rnd()*h,rnd()*w,rnd()*h,rnd()*w,rnd()*h);g.stroke()}g.strokeStyle='rgba(190,160,90,.55)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4)});
@@ -79,30 +88,31 @@ const g0=(x,z)=>groundH(x,z)-.03;
 const crownCols=[0xff8ab8,0xffd36b,0x8fe0a0,0x87c9ff,0xc49bff,0xffa86b];
 function drawnTree(x,z,s,i,parent=root){const g=new THREE.Group();g.position.set(x,parent===root?groundH(x,z):0,z);g.scale.setScalar(s);parent.add(g);const t=add(new THREE.CylinderGeometry(.08,.14,1.1,7),mat(0x7a5a46),g);t.position.y=.55;for(let j=0;j<5;j++){const c=add(new THREE.IcosahedronGeometry(.42,1),mat(crownCols[(i+j)%crownCols.length],{flatShading:true}),g);const a=j*1.26;c.position.set(Math.cos(a)*(j?.32:0),1.25+(j?0:.3),Math.sin(a)*(j?.3:0))}}
 // Grands arbres, plus hauts que les créatures (≈ 3,5 cases), tous sur la moitié arrière de l'île
-const TREES=[['arbre-arc-en-ciel',-BX-1.7,-BZ+.2,3.7,.4],['saule-bleu',BX+1.35,-BZ+.75,3.4,2.2],['arbre-violet',-BX-1.9,-.3,3.2,1.2],['arbre-orange',BX+2.5,-1.3,3,4],['arbre-arc-en-ciel',3.5,-BZ-.95,3.1,5.1],['arbre-givre',-3,-BZ-1.15,3,3]].filter(([,x,z])=>inIsland(x,z,.45)&&!(Math.hypot(x-WX*.86,z-WZ*.86)<1.3));
+/* v545 — côté adversaire (derrière le damier) dégagé : les grands arbres vont dans les coins arrière, le temple sur le côté gauche */
+const TREES=[['arbre-arc-en-ciel',-5.5,-5.7,3.6,.4],['saule-bleu',5.5,-5.5,3.2,2.2],['arbre-orange',6.2,-2.5,2.4,4]].filter(([,x,z])=>inIsland(x,z,.45)&&!(Math.hypot(x-WX*.86,z-WZ*.86)<1.3));
 const treeSpots=TREES.map(t=>[t[1],t[3],t[3]/3]);
 decorOr(()=>addDecor(deco,'arbres',TREES.map(([n,x,z,h,r])=>[n,x,g0(x,z),z,h,r]),{software,material:m=>m.color.setScalar(.8)}),()=>TREES.forEach(([,x,z,h],i)=>drawnTree(x,z,h/2.2,i)));
 if(!software){
  // Le sanctuaire : le temple au centre du fond, deux colonnes au lierre, deux lampadaires de cristal aux coins du damier
- addDecor(deco,'sanctuaire',[['sanctuaire',0,g0(0,-BZ-1.55),-BZ-1.55,2.9,0],['colonne-lierre-b',-1.65,g0(-1.65,-BZ-.75),-BZ-.75,2.1,0],['colonne-lierre-b',1.65,g0(1.65,-BZ-.75),-BZ-.75,2.1,Math.PI],
-  ['lampadaire-a',-BX-.6,g0(-BX-.6,-BZ-.6),-BZ-.6,1.6,0],['lampadaire-b',BX+.6,g0(BX+.6,-BZ-.6),-BZ-.6,1.6,0],
-  ['puits-sacre',-BX-2.2,g0(-BX-2.2,1.5),1.5,1.8,Math.PI/2],['rochers-mousse',-BX-1.3,g0(-BX-1.3,3.4),3.4,.35,1],['rochers-mousse-b',BX+1.4,g0(BX+1.4,4.4),4.4,.3,2.2]],
+ addDecor(deco,'sanctuaire',[['sanctuaire',-6.1,g0(-6.1,-2.4),-2.4,2.1,Math.PI/2],
+  ['lampadaire-a',-BX-.5,g0(-BX-.5,-BZ-.5),-BZ-.5,1.2,0],['lampadaire-b',BX+.5,g0(BX+.5,-BZ-.5),-BZ-.5,1.2,0],
+  ['puits-sacre',-6.2,g0(-6.2,.9),.9,1.4,Math.PI/2],['rochers-mousse',-1.6,g0(-1.6,-BZ-1.1),-BZ-1.1,.3,2],['rochers-mousse-b',2.2,g0(2.2,-BZ-1.3),-BZ-1.3,.25,.6],['rochers-mousse',-BX-1.3,g0(-BX-1.3,3.4),3.4,.35,1],['rochers-mousse-b',BX+1.4,g0(BX+1.4,4.4),4.4,.3,2.2]],
   {material:m=>m.color.setRGB(1.05,1.02,1.1)}).catch(()=>{});
  // La fontaine fleurie sur le côté droit, à mi-hauteur : basse, elle ne cache rien ; son eau bouge
- addDecor(deco,'fontaine-fleurie',[['fontaine-fleurie',BX+1.9,g0(BX+1.9,1.2),1.2,1.05,-Math.PI/2]],{flow:'eau'}).catch(()=>{});
+ addDecor(deco,'fontaine-fleurie',[['fontaine-fleurie',BX+1.9,g0(BX+1.9,1.1),1.1,1,-Math.PI/2]],{flow:'eau'}).catch(()=>{});
  // Parterres : petits massifs de 4 à 6 fleurs serrées, côté joueurs et le long des côtés
  const BEDS=[[-BX-1.2,BZ-.9,['fleur-rose','fleur-mauve','fleurs-blanches-a','fleur-rose','violette']],[-1.9,BZ+1.05,['fleur-turquoise','iris','fleur-violette','fleur-turquoise']],[1.7,BZ+1.1,['fleur-rouge','fleurs-blanches-b','fleur-rouge','fleur-mauve','pousse']],
-  [BX+1.3,BZ-1.5,['fleur-violette','iris','fleur-rose','fleurs-blanches-a']],[-BX-1.3,-BZ+2.8,['fleur-turquoise','fleur-rose','fleurs-blanches-b']],[BX+1.5,-BZ+2.4,['fleur-mauve','fleur-rouge','violette']]];
+  [BX+1.3,BZ-1.5,['fleur-violette','iris','fleur-rose','fleurs-blanches-a']],[-BX-1.3,-BZ+2.8,['fleur-turquoise','fleur-rose','fleurs-blanches-b']],[BX+1.5,-BZ+2.4,['fleur-mauve','fleur-rouge','violette']],[-.4,-BZ-1.2,['fleur-rose','fleurs-blanches-a','fleur-turquoise','iris']],[3.6,-BZ-1.1,['fleur-violette','fleur-rose','fleurs-blanches-b']],[-3.4,-BZ-1.2,['fleur-mauve','iris','fleur-rose']]];
  const flowers=[];for(const [cx,cz,list] of BEDS)list.forEach((n,k)=>{const a=k*2.4+cx,r=k?.28+(k%2)*.16:0,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(inIsland(x,z,.3)&&outside(x,z)>.4)flowers.push([n,x,g0(x,z)+.02,z,.28+(k%3)*.05])});
  addDecor(deco,'reliques',flowers,{size:1.6,material:m=>m.color.setScalar(1.05)}).catch(()=>{});
  // Quelques buissons bas et des champignons au pied des arbres
  addDecor(deco,'sous-bois',[['fougere',-BX-.8,g0(-BX-.8,BZ+.4),BZ+.4,.24],['herbe-pierres',BX+.9,g0(BX+.9,BZ+.3),BZ+.3,.3],['fougere',.1,g0(.1,BZ+1.45),BZ+1.45,.22],['fougere',-BX-1.2,g0(-BX-1.2,-BZ+3.2),-BZ+3.2,.24]].filter(it=>inIsland(it[1],it[3],.3)),{size:2}).catch(()=>{});
- addDecor(deco,'champignons',TREES.slice(0,4).map(([,x,z],i)=>{const a=i*1.7+.6,xx=x+Math.cos(a)*.75,zz=z+Math.sin(a)*.75;return[['amanites-trio','girolles','amanite-ronde','lepiotes'][i],xx,g0(xx,zz),zz,.22]}).filter(it=>inIsland(it[1],it[3],.3)&&outside(it[1],it[3])>.4)).catch(()=>{});
+ addDecor(deco,'champignons',TREES.slice(0,3).map(([,x,z],i)=>{const a=i*1.7+.6,xx=x+Math.cos(a)*.75,zz=z+Math.sin(a)*.75;return[['amanites-trio','girolles','amanite-ronde','lepiotes'][i],xx,g0(xx,zz),zz,.22]}).filter(it=>inIsland(it[1],it[3],.3)&&outside(it[1],it[3])>.4)).catch(()=>{});
 }
 
 // ---------- 7. Îlots flottants qui dansent autour de l'île ----------
 const islets=[];
-for(const [x,z,s,y,kind] of[[-RX-2.2,-2.4,1,-.4,'arbre-arc-en-ciel'],[RX+2.4,-4.2,.85,.3,'saule-bleu'],[RX+1.8,3.6,.7,-.9,'arbre-violet'],[-RX-1.6,4.8,.65,-1.1,'arbre-orange'],[-2.8,-RZ-2.4,.75,.6,'arbre-arc-en-ciel']]){
+for(const [x,z,s,y,kind] of[[-RX-2.2,-2.4,.8,-.6,'arbre-violet'],[RX+2.4,-4.2,.7,-.2,'arbre-arc-en-ciel'],[RX+1.8,3.6,.55,-1.2,'arbre-givre']]){
  const g=new THREE.Group();g.position.set(x,y,z);root.add(g);
  const rock=add(new THREE.ConeGeometry(.9*s,1.8*s,8,2),mat(0xb3a3b8,{flatShading:true}),g,false);rock.rotation.x=Math.PI;rock.position.y=-.9*s;
  const cap=add(new THREE.CylinderGeometry(.92*s,.9*s,.14,10),mat(0x8fcf8a,{flatShading:true}),g,false);cap.position.y=0;
