@@ -19,9 +19,9 @@ const dotTex=canvasTex(32,32,g=>{const r=g.createRadialGradient(16,16,0,16,16,16
 const glow=(color,size,op=.7)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.setScalar(size);return s};
 
 /* v545 — terrain fermé (tranche de sable et de grès sur socle) : tout tient dans le bloc ; côté adversaire (derrière le damier) rien de haut,
-   la pyramide est dans le coin arrière gauche, sa petite sœur dans le coin arrière droit. */
+   la pyramide est dans le coin arrière gauche, droite face aux bords (son emprise tient dans le bloc), sa petite sœur dans le coin arrière droit. */
 // Lieux : oasis à gauche, campement à droite, pyramide dans le coin du fond.
-const OA={x:-6,z:-.9,rx:.95,rz:1.55},CAMP={x:5.75,z:-.6},PYR={x:-5.9,z:-7.05};
+const OA={x:-6,z:-.9,rx:.95,rz:1.55},CAMP={x:5.75,z:-.6},PYR={x:-5.75,z:-6.65};
 const inOasis=(x,z,m=0)=>Math.hypot((x-OA.x)/(OA.rx+m),(z-OA.z)/(OA.rz+m))<1;
 // ---------- 1. Les dunes ----------
 // Plat autour du damier, de l'oasis (creusée), du campement et du pied de la pyramide ; ailleurs les dunes montent avec la distance.
@@ -99,10 +99,10 @@ const low=(n,x,z,h,ry,o,r=1)=>{let y=Infinity;for(let a=0;a<8;a++)y=Math.min(y,g
 const SAND=0xf2cf94,PALE=0xf4e2c0;
 // Pyramide (et une petite sœur plus lointaine, d'un grès plus pâle), avec secours dessiné.
 const drawnPyr=(x,z,h,c)=>{const p=add(new THREE.ConeGeometry(h*.82,h,4),mat(c,{flatShading:true}),root,!software);p.rotation.y=Math.PI/4;p.position.set(x,groundH(x,z)+h/2-.05,z)};
-decorOr(()=>addD(deco,'pyramide',[on('pyramide',PYR.x,PYR.z,2.5,.785),on('pyramide',P2.x,P2.z,1.6,-.6,{tint:PALE})],{software}),()=>{drawnPyr(PYR.x,PYR.z,2.5,0xe2a450);drawnPyr(P2.x,P2.z,1.6,0xe8cf9c)});
+decorOr(()=>addD(deco,'pyramide',[on('pyramide',PYR.x,PYR.z,2.2,0),on('pyramide',P2.x,P2.z,1.6,0,{tint:PALE})],{software}),()=>{drawnPyr(PYR.x,PYR.z,2.2,0xe2a450);drawnPyr(P2.x,P2.z,1.6,0xe8cf9c)});
 // Deux petits obélisques devant la pyramide (bas : ils ne cachent rien du côté adverse)
-decorOr(()=>addD(deco,'obelisque',[on('obelisque',-4.75,-6.25,1.1,0),on('obelisque',-6.75,-4.95,1.1,0)],{software}),
- ()=>{for(const [x,z,h] of[[-4.75,-6.25,1.1],[-6.75,-4.95,1.1]]){const o=add(new THREE.CylinderGeometry(.06,.13,h,4),mat(0xd99a4e,{flatShading:true}));o.position.set(x,groundH(x,z)+h/2,z);o.rotation.y=Math.PI/4}});
+decorOr(()=>addD(deco,'obelisque',[on('obelisque',-4.85,-4.95,1,0),on('obelisque',-6.65,-4.95,1,0)],{software}),
+ ()=>{for(const [x,z,h] of[[-4.85,-4.95,1],[-6.65,-4.95,1]]){const o=add(new THREE.CylinderGeometry(.06,.13,h,4),mat(0xd99a4e,{flatShading:true}));o.position.set(x,groundH(x,z)+h/2,z);o.rotation.y=Math.PI/4}});
 // Tentes du campement (secours : cônes de toile).
 decorOr(()=>addD(deco,'divers',[on('tente-a',CAMP.x+.4,CAMP.z-1.5,1.15,-.5),on('tente-b',CAMP.x+.7,CAMP.z+.8,.95,-1.9),on('bache',CAMP.x-.5,CAMP.z+1.9,.75,-.2)],{software}),
  ()=>{for(const [x,z] of[[CAMP.x+.5,CAMP.z-1.4],[CAMP.x+1.3,CAMP.z+.6]]){const t=add(new THREE.ConeGeometry(.7,1.1,4),mat(0xead6b0,{flatShading:true}));t.position.set(x,.55,z)}});
