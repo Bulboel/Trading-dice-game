@@ -4,7 +4,7 @@
    torches qui vacillent, bassin souterrain, gouttes qui tombent et chauves-souris. Aucun élément n'est favorisé.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v543';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v543';
 export function createCave(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=6607;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -47,16 +47,23 @@ for(let i=0;i<(software?10:24);i++){let x,z;do{x=(rnd()*2-1)*(FX-.9);z=(rnd()*2-
 const crystalCols=[[0x7fd4ff,0x1f6fd0,0xd8f3ff],[0xc39bff,0x6a35d8,0xeedfff],[0x8ff0dc,0x1f9a86,0xdcfff6]];const glows=[];
 const prismGeo=new THREE.CylinderGeometry(.82,1,1,6);prismGeo.translate(0,.5,0);const tipGeo=new THREE.ConeGeometry(.82,.55,6);tipGeo.translate(0,1.275,0);
 const floorGlowTex=canvasTex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(.5,'rgba(255,255,255,.3)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)});
-function crystals(x,z,s,k){const [c,e,hi]=crystalCols[k%3],body=new THREE.MeshPhysicalMaterial({color:c,emissive:e,emissiveIntensity:.75,roughness:.14,clearcoat:1,clearcoatRoughness:.1,flatShading:true}),tip=new THREE.MeshPhysicalMaterial({color:hi,emissive:c,emissiveIntensity:.55,roughness:.1,clearcoat:1,flatShading:true});
+/* v544 — les cristaux modélisés sont bleus : on permute les canaux de couleur pour obtenir du violet (g,r,b) ou du turquoise (r,b,g), lueur comprise */
+const SWZ=['','.grb','.rbg'];function hue(m,k){m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.45;if(!SWZ[k])return;const w=SWZ[k];
+ m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=diffuseColor.rgb'+w+';').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance=totalEmissiveRadiance'+w+';')};m.customProgramCacheKey=()=>'hk-hue'+k}
+const CB=['cb-00','cb-08','cb-12','cb-18','cb-03','cb-02','cb-20','cb-01','cb-09'];
+function crystals(x,z,s,k){const [c,e,hi]=crystalCols[k%3],mats=[];
  const g=new THREE.Group();g.position.set(x,floorH(x,z),z);g.rotation.y=rnd()*6;root.add(g);
+ /* v544 — gerbes de cristaux modélisées (teintées bleu, violet ou turquoise, elles luisent de leur propre couleur) ; en secours, les prismes dessinés d'avant */
+ decorOr(()=>addDecor(g,'cristaux-bleus',[[CB[k%CB.length],0,-.03,0,s*(k%CB.length===0?1.25:1.05),rnd()*6]],{software,shadow:false,material:m=>{hue(m,k%3);mats.push(m)}}),()=>{
+ const body=new THREE.MeshPhysicalMaterial({color:c,emissive:e,emissiveIntensity:.75,roughness:.14,clearcoat:1,clearcoatRoughness:.1,flatShading:true}),tip=new THREE.MeshPhysicalMaterial({color:hi,emissive:c,emissiveIntensity:.55,roughness:.1,clearcoat:1,flatShading:true});mats.push(body);
  const mound=add(new THREE.DodecahedronGeometry(1,1),mat(0x4a413a,{flatShading:true}),g);mound.scale.set(s*.55,s*.16,s*.5);mound.position.y=s*.04;
  const n=6+Math.floor(rnd()*3);for(let i=0;i<n;i++){const centre=i===0,a=i/(n-1)*Math.PI*2+rnd()*.5,tilt=centre?(rnd()-.5)*.12:.28+rnd()*.42,h=s*(centre?1.25:.45+rnd()*.55),r=s*(centre?.11:.05+rnd()*.045),p=new THREE.Group();
-  p.position.set(centre?0:Math.cos(a)*s*.2,s*.06,centre?0:Math.sin(a)*s*.2);p.rotation.set(Math.sin(a)*tilt,rnd()*1,-Math.cos(a)*tilt);g.add(p);const b=add(prismGeo,body,p,false);b.scale.set(r,h,r);const t=add(tipGeo,tip,p,false);t.scale.set(r,h,r);t.position.y=h-h*1 ;t.scale.y=r*2.2;t.position.y=h-1*r*2.2}
+  p.position.set(centre?0:Math.cos(a)*s*.2,s*.06,centre?0:Math.sin(a)*s*.2);p.rotation.set(Math.sin(a)*tilt,rnd()*1,-Math.cos(a)*tilt);g.add(p);const b=add(prismGeo,body,p,false);b.scale.set(r,h,r);const t=add(tipGeo,tip,p,false);t.scale.set(r,h,r);t.position.y=h-h*1 ;t.scale.y=r*2.2;t.position.y=h-1*r*2.2}});
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:floorGlowTex,color:c,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));fl.rotation.x=-Math.PI/2;fl.position.y=.04;fl.scale.setScalar(s*3.2);g.add(fl);
  const gl=glow(c,s*1.1,.35);gl.position.y=s*.75;g.add(gl);const sparks=[];for(let i=0;i<3;i++){const sp=glow(hi,s*.16,0);sp.position.set((rnd()-.5)*s*.6,s*(.3+rnd()*.9),(rnd()-.5)*s*.6);g.add(sp);sparks.push({sp,p:rnd()*6,v:1.5+rnd()*2})}
- glows.push({gl,fl,body,sparks,p:rnd()*6})}
+ glows.push({gl,fl,mats,sparks,p:rnd()*6})}
 let ck=0;for(const [x,z,s] of[[-5.9,-FZ+2.1,1],[5.6,-FZ+2.3,.8],[-5.7,1.6,.65],[5.7,-1.4,.6],[-5.6,HZ-.1,.65],[5.6,HZ+.7,.55],[-2.6,-BZ-1,.55],[2.9,-BZ-1.05,.6],[0,-FZ+1.2,.8]])if(outside(x,z)>.6)crystals(x,z,s,ck++);
-updates.push((t,l,moving)=>{for(const G of glows){const k=moving?Math.sin(t*1.4+G.p):0;G.gl.material.opacity=.3+k*.1;G.fl.material.opacity=.42+k*.12;G.body.emissiveIntensity=.7+k*.2;for(const S of G.sparks)S.sp.material.opacity=moving?Math.pow(Math.max(0,Math.sin(t*S.v+S.p)),8)*.95:0}});
+updates.push((t,l,moving)=>{for(const G of glows){const k=moving?Math.sin(t*1.4+G.p):0;G.gl.material.opacity=.3+k*.1;G.fl.material.opacity=.42+k*.12;for(const M of G.mats)M.emissiveIntensity=(M.isMeshPhysicalMaterial?.7:.45)+k*.2;for(const S of G.sparks)S.sp.material.opacity=moving?Math.pow(Math.max(0,Math.sin(t*S.v+S.p)),8)*.95:0}});
 const capGeo=new THREE.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2),shroomCap=new THREE.MeshStandardMaterial({color:0x6ff2e0,emissive:0x1fbfa8,emissiveIntensity:1.1,roughness:.5}),shroomStem=mat(0xd9e8e0);
 for(let i=0;i<(software?10:26);i++){let x,z;do{x=(rnd()*2-1)*(FX-.7);z=(rnd()*2-1)*(FZ-.7)}while(outside(x,z)<.75);const y=floorH(x,z),s=.05+rnd()*.06,h=s*(1.6+rnd());const st=add(new THREE.CylinderGeometry(s*.3,s*.4,h,6),shroomStem,root,false);st.position.set(x,y+h/2,z);const cp=add(capGeo,shroomCap,root,false);cp.scale.set(s,s*.6,s);cp.position.set(x,y+h,z)}
 updates.push((t,l,moving)=>{shroomCap.emissiveIntensity=1+(moving?Math.sin(t*.9)*.25:0)});
@@ -64,7 +71,9 @@ updates.push((t,l,moving)=>{shroomCap.emissiveIntensity=1+(moving?Math.sin(t*.9)
    ossements d'aventuriers malchanceux, coffre et pièces d'or. Ajoutés au décor dessiné (aucun secours nécessaire). */
 {const at=(n,x,z,h,ry)=>outside(x,z)>.55?[n,x,floorH(x,z)-.02,z,h,ry]:null,ok=a=>a.filter(Boolean);
  const C=ok([at('cristal-bleu',-5.3,-FZ+2.6,.5),at('cristal-violet',5.1,-FZ+2.8,.45),at('cristal-vert',-5.2,2.2,.4),at('cristal-bleu',5.2,-.8,.38),at('cristal-violet',-5.1,HZ+.4,.42),at('cristal-vert',5.15,HZ+1.2,.36),at('cristal-rouge',-6.2,-1.2,.4),at('cristal-violet',.7,-FZ+1.3,.42),at('cristal-bleu',-3.3,-BZ-.9,.34),at('cristal-vert',3.5,-BZ-.95,.36),at('cristal-rouge',6.3,1.8,.38)]);
- if(!software&&C.length)addDecor(root,'village',C,{size:2,shadow:false,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.55}}).catch(()=>{});
+ /* v544 — les petites grappes aussi viennent du lot de cristaux bleus, teintées violet ou turquoise (fini les cristaux rouges et verts criards) */
+ if(!software&&C.length){const SM=['cb-04','cb-10','cb-17','cb-19','cb-13','cb-07','cb-11','cb-14','cb-05','cb-16','cb-15'],tone={'cristal-bleu':0,'cristal-violet':1,'cristal-vert':2,'cristal-rouge':1};
+  for(const [key,hk] of Object.entries(tone)){const L=C.map((it,i)=>[SM[i%SM.length],it[1],it[2],it[3],it[4]*1.5,it[5],it[0]]).filter(it=>it[6]===key).map(it=>it.slice(0,6));if(L.length)addDecor(root,'cristaux-bleus',L,{shadow:false,material:m=>{hue(m,hk);m.emissiveIntensity=.35}}).catch(()=>{})}}
  const R=ok([at('champignons-violets',-5,-2.4,.32),at('champignon-violet',5.2,2.6,.26),at('champignons-violets',4.9,-4.4,.28),at('crane',-4.95,-4.1,.22,.8),at('os-a',-4.8,-3.6,.12,1.9),at('galets-violets',5.3,-3,.18),at('obsidienne',-5.4,4.2,.22),at('champignon-violet',-1.6,BZ+.9,.24),at('champignons-violets',1.9,BZ+1,.26)]);
  if(R.length)addDecor(root,'reliques',R,{size:2,software,material:m=>m.color.setScalar(.8)}).catch(()=>{});
  const T=ok([at('coffre',6.2,-FZ+3.9,.42,-1.2),at('pieces-or',5.75,-FZ+3.6,.2),at('crane-pierres',-6.1,.2,.26,.6),at('os-pierres',6.2,4.9,.22),at('lanterne-a',-4.9,-5.4,.42),at('bois-feu',4.95,5.2,.22)]);
