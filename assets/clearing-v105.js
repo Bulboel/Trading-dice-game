@@ -1,7 +1,7 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
 import { orientBoardModel } from './model-facing.js?v=20270102-v544';
-import { createEmberlands } from './ember-v239.js?v=20270102-v544';
+import { createEmberlands } from './ember-v545.js?v=20270102-v544';
 import { applyLook } from './variant-look.js?v=20270102-v544';
 import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v544';
 import { autoBake } from './bake-static.js?v=20270102-v544';
