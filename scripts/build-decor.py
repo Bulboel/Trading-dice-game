@@ -41,7 +41,7 @@ PACKS = {
  # v543 — deuxième envoi : eau stylisée, marais, cristaux, diamants, arbres enneigés et grands monuments (un fichier par monument : une texture chacun)
  'Origami_Water_Assets': ('decor-eau', 1600, 2048, names('1:mare-galets 4:remous-a 5:cascade-a 6:remous-b 9:cascade-b 10:ruisseau-ilot 11:jet-eau 16:cascade-rochers 19:ruisseau-a 23:mare-rochers 24:ruisseau-b 27:ruisseau-c 31:mare-nenuphars 32:ruisseau-d 36:jet-eau-b 37:rocher-eau 38:dalle-eau 39:mare-plate 43:vasque-eau 48:cascade-c 49:berge-sable 50:source'), set()),
  'small_round_village': ('decor-marais', 900, 1024, names('0:roseaux-dalle 1:roseaux-pierre 2:roseaux-a 3:pierre-a 4:pierre-b 5:pierres-double 7:roseaux-b 8:pierre-c 9:pierre-d 13:pierre-e 17:pierres-gue 20:pierres-pas 21:mare-ronde'), set()),
- 'Cristaux': ('decor-cristaux-bleus', 900, 1024, names(' '.join(f'{i}:cb-{i:02d}' for i in range(21))), set()),
+ 'Cristaux.glb': ('decor-cristaux-bleus', 900, 1024, names(' '.join(f'{i}:cb-{i:02d}' for i in range(21))), set()),
  'Floating_Diamonds': ('decor-diamants', 300, 512, names('0:diamant-violet-a 1:diamant-violet-b 2:diamant-cyan-a 3:diamant-gris-a 4:diamant-cyan-b 5:diamant-gris-b 6:diamant-violet-c 7:diamant-gris-c 8:diamant-violet-d 9:diamant-gris-d 10:diamant-gris-e'), set()),
  'Snowbound_Trees': ('decor-arbres-neige', 3000, 1024, names('0:sapin-neige-b 1:pin-neige 2:bouleau-nu'), set()),
  'arbre*enneig': ('decor-sapin-enneige', 4000, 1024, names('0:sapin-enneige'), set()),
@@ -49,8 +49,27 @@ PACKS = {
  'Azure_Rift_Gateway': ('decor-portail-azur', 3500, 1024, names('0:portail-azur'), set()),
  'Medieval_Notice_Board': ('decor-tableau-avis', 3000, 1024, names('0:tableau-avis'), set()),
  'Ruined_Ice_Archway': ('decor-arche-glace', 5000, 1024, names('0:arche-glace'), set()),
+ # v543 — 2e envoi. Clés avec « * » : les noms d'origine contiennent des accents ou des espaces. « .glb » à la fin : nom exact.
+ 'Cristaux*magestueux': ('decor-cristal-geant', 4000, 1024, names('0:cristal-geant'), set()),
+ 'Feu*de*camp': ('decor-feu-camp', 2500, 1024, names('0:feu-camp 1:pierre-brune-a 2:pierre-brune-b'), set()),
+ 'Fontaine*magestueuse': ('decor-fontaine-majestueuse', 6000, 1024, names('0:fontaine-majestueuse'), set()),
+ 'Fontaine*sans*eau': ('decor-fontaine-seche', 4000, 1024, names('0:fontaine-seche'), set()),
+ 'Fontaine.glb': ('decor-fontaine-fleurie', 6000, 1024, names('0:fontaine-fleurie'), set()),
+ 'Golden_Bundles_Of_Straw': ('decor-paille', 2500, 1024, names('0:bottes-paille 1:gerbes-paille'), set()),
+ 'Rustic_Wooden_Bridge': ('decor-pont', 5000, 1024, names('0:pont'), set()),
+ 'Roche*enneig': ('decor-roche-neige', 3000, 1024, names('0:roche-neige'), set()),
+ 'Volcan.glb': ('decor-volcan', 3500, 1024, names('0:fumee 1:volcan-lave'), set()),
+ 'Volcan-b': ('decor-volcan-noir', 3500, 1024, names('0:volcan-noir'), set()),
+ 'colonne*verdur': ('decor-colonne-lierre', 4000, 1024, names('0:colonne-lierre'), set()),
+ 'mur*de*glace': ('decor-mur-glace', 2500, 1024, names('0:mur-glace'), set()),
+ 'sol*mar': ('decor-sol-marais', 3000, 1024, names('0:sol-marais'), set()),
  'Nature_Relics_Pack': ('decor-reliques', 800, 2048, names('0:pierre-grise 1:galets 2:mousse-boule 3:galet-blanc 4:champignon-brun 5:amanite-a 6:champignon-violet 7:champignons-roses 8:branche-a 9:branches 10:gland 11:pomme-pin 12:souche-mousse 13:buche 14:herbe-haute 15:crosse-fougere 16:mousse-a 17:fleurs-blanches-a 18:iris 19:mousse-b 20:os-a 21:fleurs-blanches-b 22:violette 24:pierres-turquoise 25:obsidienne 26:eclats-verts 27:pierre-lisse 28:pierres-violettes 30:crane 31:racine-spirale 32:galets-violets 33:rocher-plat 34:champignons-bruns 35:champignon-rouge 36:champignons-violets 37:amanite-b 38:champignon-oreille 39:champignon-plat 49:trilobite 51:ammonite 53:mousse-c 54:mousse-d 56:fleur-turquoise 57:fleur-violette 58:pousse 59:fleur-mauve 60:fleur-rouge 61:fleur-rose 62:branche-b'), set()),
 }
+
+# Objets assemblés de pièces séparées (pont, fontaine fleurie) : gardés entiers, sans découpe.
+WHOLE = {'Fontaine.glb', 'Rustic_Wooden_Bridge'}
+# Modèles aux coutures de texture très nombreuses (tableau d'avis, feu de camp, volcan noir, mur de glace) : ils restent détaillés
+# (20 000 à 26 000 triangles), toute simplification plus forte brouille leur texture. Un seul exemplaire par terrain.
 
 def load(path):
     b = path.read_bytes()
@@ -149,17 +168,18 @@ def write(path, objs, base, emis):
 
 def build(src_dir, tool):
     for key, (out, tris, tex, keep, lay) in PACKS.items():
-        found = sorted(pathlib.Path(src_dir).glob(f'*{key}*.glb'))
+        found = sorted(pathlib.Path(src_dir).glob(key if key.endswith('.glb') else f'*{key}*.glb'))
         if not found: continue  # collection absente de ce dossier : les envois sont livrés en plusieurs fois
         src = found[0]
         d, base, emis = load(src)
         P, N, UV, F = d['POSITION'], d['NORMAL'], d['TEXCOORD_0'], d['F']
         res = []
-        for i, (fi, mn, mx) in enumerate(objects(P, F)):
+        parts = [(np.arange(len(F)), P[F.ravel()].min(0), P[F.ravel()].max(0))] if key in WHOLE else objects(P, F)
+        for i, (fi, mn, mx) in enumerate(parts):
             if i not in keep: continue
             sub = F[fi]; vid, inv = np.unique(sub.ravel(), return_inverse=True); sf = inv.reshape(-1, 3)
             p, n, uv = P[vid], N[vid], UV[vid]
-            sf = simplify(p, n, uv, sf, tris, (key == 'Conifer_Collection' and keep[i] != 'arbre-mort'))
+            sf = simplify(p, n, uv, sf, tris, key == 'Conifer_Collection' and keep[i] != 'arbre-mort')
             v2, i2 = np.unique(sf.ravel(), return_inverse=True); sf = i2.reshape(-1, 3); p, n, uv = p[v2], n[v2], uv[v2]
             p = p - np.array([(mn[0] + mx[0]) / 2, mn[1], (mn[2] + mx[2]) / 2])
             res.append((keep[i], p, n, uv, sf))
