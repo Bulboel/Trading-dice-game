@@ -86,10 +86,11 @@ const glassMats=[0x2f7a4a,0x7a2430,0x2a4f8a,0xb07a20,0x5a2a7a].map(c=>new THREE.
 const CZ=-(BZ+1.12),CL=6.2,CX=-.4,SB=.72,bz=z=>-WZ+SB*(z+WZ);/* v372 — le comptoir et ses étagères à l'échelle des personnages (×0,72, ancrés au mur du fond) */
 const barG=new THREE.Group();barG.position.set(0,0,-WZ*(1-SB));barG.scale.setScalar(SB);root.add(barG);PARENT=barG;
 function mug(x,y,z,full=true,parent=PARENT||root){const m=add(new THREE.CylinderGeometry(.05,.045,.11,10),mugMat,parent,false);m.position.set(x,y+.055,z);const h=add(new THREE.TorusGeometry(.03,.009,5,10,Math.PI),mugMat,parent,false);h.position.set(x+.055,y+.06,z);h.rotation.z=-Math.PI/2;for(const yy of[.025,.085]){const r=add(new THREE.TorusGeometry(.05,.004,4,12),iron,parent,false);r.rotation.x=Math.PI/2;r.position.set(x,y+yy,z)}if(full){const f=add(new THREE.CylinderGeometry(.056,.05,.03,10),foam,parent,false);f.position.set(x,y+.12,z)}}
-{const dais=add(new THREE.BoxGeometry(CL+.2,.28,.55),mat(0x4a2c16,{roughness:.7}));dais.position.set(CX,.14,CZ-.6);
+{
  /* v544 — le comptoir, ses étagères à bouteilles et le fourneau modélisés ; en secours, le comptoir dessiné d'avant */
- const CW=CL/2,bar=[0,1].map(k=>['comptoir',CX-CL/2+CW*(k+.5),0,CZ,CW*1.19/2,0,{w:CW*1.02}]),shelves=[-1,0,1].map(k=>['etagere-bouteilles',CX+k*1.9,0,-WZ+.2,1.55,0]);
- decorOr(()=>addDecor(barG,'taverne',[...bar,...shelves,['fourneau',CX+CL/2+.85,0,-WZ+.45,1.15,0]],{software}),()=>{PARENT=barG;
+ /* le modèle est pivoté de 33° dans son fichier : on le redresse pour qu'il longe le mur */
+ const bar=[['comptoir',CX,0,CZ,1.89,-.576]],shelves=[-1,0,1].map(k=>['etagere-bouteilles',CX+k*1.9,0,-WZ+.2,1.55,0]);
+ decorOr(()=>addDecor(barG,'taverne',[...bar,...shelves,['fourneau',CX+CL/2+.85,0,-WZ+.45,1.15,0]],{software}),()=>{PARENT=barG;const dais=add(new THREE.BoxGeometry(CL+.2,.28,.55),mat(0x4a2c16,{roughness:.7}));dais.position.set(CX,.14,CZ-.6);
 
  const c=add(new THREE.BoxGeometry(CL,.92,.6),wood);c.position.set(CX,.46,CZ);const top=add(new THREE.BoxGeometry(CL+.2,.08,.78),woodTop);top.position.set(CX,.95,CZ);
  for(let k=0;k<8;k++){const p=add(new THREE.BoxGeometry(.08,.8,.04),dark,root,false);p.position.set(CX-CL/2+.4+k*(CL-.8)/7,.46,CZ+.31)}
@@ -214,7 +215,7 @@ function table(x,z,opts={}){const g=new THREE.Group();g.position.set(x,0,z);root
  g.scale.setScalar(.82);return g}
 table(-SX,2.3,{dice:true,seats:3,seed:0,rot:.3,mugs:2});table(SX,1.2,{dice:true,seats:3,seed:2,rot:-.2,mugs:2});table(-SX,.15,{seats:3,mugs:3,feast:true});table(SX,-1.9,{seats:2,feast:true,mugs:2});table(SX,3.9,{seats:3,mugs:3,feast:true});table(-SX,4.6,{seats:2,mugs:2});table(SX,-4.6,{seats:3,mugs:3,feast:true});table(-2.5,BZ+1.4,{seats:2,mugs:2,feast:true});table(2.6,BZ+1.4,{seats:3,mugs:3});
 /* v544 — tabourets modélisés devant le comptoir */
-decorOr(()=>addDecor(root,'taverne',[0,1,2,3].map(k=>['tabouret-'+'abcd'[k],-1.9+k*1.1,0,bz(CZ+1.3)+.1,.42,k*.7]),{software}),()=>{for(let k=0;k<4;k++){const st=add(new THREE.CylinderGeometry(.13,.11,.04,12),wood);st.position.set(-1.9+k*.65,.44,bz(CZ+.3)+.3);const lg=add(new THREE.CylinderGeometry(.025,.04,.42,6),dark);lg.position.set(-1.9+k*.65,.21,bz(CZ+.3)+.3)}});
+decorOr(()=>addDecor(root,'taverne',[0,1,2,3].map(k=>['tabouret-'+'abcd'[k],-1.4+k*.75,0,bz(CZ+1.3)+.1,.42,k*.7]),{software}),()=>{for(let k=0;k<4;k++){const st=add(new THREE.CylinderGeometry(.13,.11,.04,12),wood);st.position.set(-1.9+k*.65,.44,bz(CZ+.3)+.3);const lg=add(new THREE.CylinderGeometry(.025,.04,.42,6),dark);lg.position.set(-1.9+k*.65,.21,bz(CZ+.3)+.3)}});
 // les dés roulent pour de vrai, de temps en temps
 let nextRoll=3;updates.push((t,l,mv)=>{if(mv&&t>nextRoll&&diceTables.length){nextRoll=t+4+rnd()*5;const T=diceTables[Math.floor(rnd()*diceTables.length)];for(const D of T.dice)D.t0=t+rnd()*.15;T.cheerAt=t+1.1}
  for(const T of diceTables){for(const D of T.dice){const k=(t-D.t0)/1.1;if(k<0||k>1)continue;const arc=Math.sin(k*Math.PI)*.12*(1-k*.5);D.d.position.set(D.hx+k*.18,.805+arc,D.hz*(1-k*.4));D.d.rotation.x+=.35*(1-k);D.d.rotation.z+=.28*(1-k)}
