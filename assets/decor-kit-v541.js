@@ -107,8 +107,26 @@ function snowy(m, amount) {
   m.customProgramCacheKey = () => 'hk-snow-' + amount.toFixed(2);
 }
 
+/* v543 — Eau et lave qui bougent sur les modèles figés : les texels bleus (eau) se couvrent de reflets mouvants,
+   les texels orange vif (lave) ondulent et rougeoient. Une seule horloge partagée, avancée par le terrain (tickFlow). */
+export const flowClock = { value: 0 };
+export function tickFlow(t) { flowClock.value = t; }
+function flowing(m, kind) {
+  const lava = kind === 'lave';
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uFlowT = flowClock;
+    sh.vertexShader = 'varying vec3 vFlowPos;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvFlowPos = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    sh.fragmentShader = 'uniform float uFlowT;\nvarying vec3 vFlowPos;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', '#include <map_fragment>\n' + (lava
+        ? 'float flowMask = smoothstep(.18,.42, diffuseColor.r - diffuseColor.b) * smoothstep(.45,.7, diffuseColor.r);\nvec2 fp = vFlowPos.xz * 2.2 + vec2(0., vFlowPos.y * 1.6);\nfloat flowW = sin(fp.x * 3. + uFlowT * .9 + sin(fp.y * 2.4 - uFlowT * .7) * 1.6) * sin(fp.y * 3.4 - uFlowT * 1.1 + sin(fp.x * 1.9) * 1.3);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (1. + flowW * .35) + vec3(.25,.08,0.) * smoothstep(.3,1.,flowW), flowMask);'
+        : 'float flowMask = smoothstep(.03,.16, diffuseColor.b - max(diffuseColor.r, diffuseColor.g * .8));\nvec2 fp = vFlowPos.xz * 3.2 + vec2(0., vFlowPos.y * 2.5);\nfloat flowA = sin(fp.x * 2.3 + uFlowT * 1.6 + sin(fp.y * 1.7 - uFlowT * 1.2) * 1.5), flowB = sin(fp.y * 2.9 - uFlowT * 1.9 + sin(fp.x * 1.4 + uFlowT * .8) * 1.3);\ndiffuseColor.rgb += flowMask * (smoothstep(.45,1., flowA * flowB) * vec3(.42,.5,.55) + flowA * .035);'))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + (lava ? '\ntotalEmissiveRadiance += flowMask * diffuseColor.rgb * (.55 + .35 * flowW);' : ''));
+  };
+  m.customProgramCacheKey = () => 'hk-flow-' + kind;
+}
+
 /* items : [nom, x, y, z, hauteur, rotation, {w: largeur, tint, tilt}] ; la base de l'objet est posée en y.
-   options : size (multiplie toutes les hauteurs du lot), snow (neige posée, 0–1), shadow (projette une ombre, vrai par défaut), receive (reçoit les ombres), merge, material(m) pour régler une copie
+   options : size (multiplie toutes les hauteurs du lot), snow (neige posée, 0–1), flow ('eau' ou 'lave' : surface qui bouge), shadow (projette une ombre, vrai par défaut), receive (reçoit les ombres), merge, material(m) pour régler une copie
    de la matière (couleur, lueur…), software (rendu Canvas : refus immédiat), name. */
 export function addDecor(parent, pack, items, opts = {}) {
   if (opts.software) return Promise.reject(new Error('rendu logiciel'));
@@ -122,17 +140,18 @@ export function addDecor(parent, pack, items, opts = {}) {
     if (list.length !== items.length) console.warn('decor : objets absents', pack, items.filter(it => !parts.has(it[0])).map(it => it[0]));
     const tinted = list.some(it => it[6]?.tint != null);
     let mat = material;
-    if (tinted || opts.material || opts.snow) {
+    if (tinted || opts.material || opts.snow || opts.flow) {
       mat = material.clone();
       if (tinted && opts.merge !== false) mat.vertexColors = true;
       opts.material?.(mat);
       if (opts.snow) snowy(mat, opts.snow);
+      else if (opts.flow) flowing(mat, opts.flow);
     }
     if (opts.merge === false) {
       group.userData.items = list.map(it => {
         const g = parts.get(it[0]);
         let m = mat;
-        if (it[6]?.tint != null) { m = material.clone(); opts.material?.(m); m.color.multiply(new THREE.Color(it[6].tint)); }
+        if (it[6]?.tint != null) { m = material.clone(); opts.material?.(m); m.color.multiply(new THREE.Color(it[6].tint)); if (opts.flow) flowing(m, opts.flow); }
         const mesh = new THREE.Mesh(g, m), holder = new THREE.Group();
         matrixFor(g, it, 1, opts.size ?? 1).decompose(mesh.position, mesh.quaternion, mesh.scale);
         holder.position.copy(mesh.position); mesh.position.set(0, 0, 0); holder.scale.z = k;  // holder : annule l'étirement du parent
