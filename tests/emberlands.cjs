@@ -7,7 +7,7 @@ for(const k of['Lave des douves','Rive cendrée','dalles nettes','Évents','Volc
 const ctx=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):k==='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k==='getImageData'?()=>({data:[]}):()=>{},set:()=>true});
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
 const three=pathToFileURL(path.join(root,'assets/vendor/three/build/three.module.min.js')).href,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hk-ember-')),file=path.join(tmp,'ember.mjs');
-fs.writeFileSync(file,src.replace("from 'three'","from '"+three+"'").replace(/import \{[^}]*\} from '\.\/decor-kit-v541\.js[^']*';/,"const addDecor=()=>Promise.reject(new Error('test')),decorOr=(b,f)=>f();")/* v541 — décors modélisés : secours dessiné hors navigateur */);
+fs.writeFileSync(file,src.replace("from 'three'","from '"+three+"'").replace(/import \{[^}]*\} from '\.\/decor-kit-v541\.js[^']*';/,"const addDecor=()=>Promise.reject(new Error('test')),loadPack=addDecor,decorOr=(b,f)=>f();")/* v541 — décors modélisés : secours dessiné hors navigateur */);
 (async()=>{const THREE=await import(three),{createEmberlands}=await import(pathToFileURL(file).href);
  const rows=12,H=rows,vents=[[1,2],[6,H-3],[5,2],[2,H-3],[2,4],[5,H-5]],cx=x=>x-3.5,cz=y=>y-(rows-1)/2,TOP=.2;
  for(const software of[false,true]){const world=new THREE.Group(),e=createEmberlands(world,vents,software,rows);world.updateMatrixWorld(true);
