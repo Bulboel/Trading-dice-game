@@ -82,6 +82,16 @@ PACKS = {
  'Champignons*roses': ('decor-champignon-geant', 6000, 1024, names('0:champignon-geant-rose'), set()),
  'Sol*volcanique*rougeoyant': ('decor-sol-rougeoyant', 2500, 1024, names('0:sol-rougeoyant'), set()),
  'champignons*classique': ('decor-champignons', 1500, 2048, names('0:cepes 1:amanites-duo 2:pleurotes 3:amanite-ronde 4:lepiotes 5:bolets-touffe 6:amanite-haute 7:champignon-brun 8:amanites-trio 9:amanites-couchees 10:champignons-rouges-duo 11:girolles 12:amanites-grappe 13:champignons-melange'), set()),
+ # v543 — 5e envoi
+ 'Champignon*corail': ('decor-champignon-corail', 4000, 1024, names('0:champignon-corail'), set()),
+ 'Champignon*lumineux': ('decor-champignon-lumineux', 3000, 1024, names('0:champignon-lumineux'), set()),
+ 'Fleur*magique*orange': ('decor-fleur-orange', 3000, 1024, names('0:fleur-magique-orange'), set()),
+ 'Fleur-magique.glb': ('decor-fleur-magique', 4000, 1024, names('0:fleur-magique'), set()),
+ 'modular*sanctuary': ('decor-sanctuaire', 1500, 2048, names('0:sanctuaire 1:puits-sacre 2:fontaine-sacree 3:colonne-lierre-b 4:colonne-a 5:colonne-b 6:colonne-brisee 7:tente-sanctuaire 8:lampadaire-a 9:lampadaire-b 10:lampadaire-c 11:lampadaire-d 12:corail-violet 13:pilier-banniere 14:muret-angle-lave 15:bloc-lave 16:rochers-mousse 17:muret-angle 18:muret 19:rochers-mousse-b 20:muret-angle-b 21:muret-b 22:rochers-c 23:muret-angle-c 24:muret-mousse 25:rochers-violets 26:muret-c 27:muret-lave 28:rochers-sable'), set()),
+ 'Medieval*Market*Square': ('decor-marche', 1800, 2048, names('0:etal-a 1:etal-b 2:etal-c 3:etal-d 4:etal-e 5:etal-f 6:etal-g 7:etal-h 8:etal-i 12:panier-grain 13:sechoir 20:etabli 21:ratelier 23:caisses-pile'), set()),
+ 'pioche': ('decor-pioche', 2000, 1024, names('0:pioche'), set()),
+ 'rail.glb': ('decor-rails', 1200, 1024, names('0:rail-droit 1:butoir 2:rail-courbe 3:rail-droit-b'), set()),
+ 'torche*mural': ('decor-torche-murale', 2500, 1024, names('0:torche-murale'), set()),
  'Nature_Relics_Pack': ('decor-reliques', 800, 2048, names('0:pierre-grise 1:galets 2:mousse-boule 3:galet-blanc 4:champignon-brun 5:amanite-a 6:champignon-violet 7:champignons-roses 8:branche-a 9:branches 10:gland 11:pomme-pin 12:souche-mousse 13:buche 14:herbe-haute 15:crosse-fougere 16:mousse-a 17:fleurs-blanches-a 18:iris 19:mousse-b 20:os-a 21:fleurs-blanches-b 22:violette 24:pierres-turquoise 25:obsidienne 26:eclats-verts 27:pierre-lisse 28:pierres-violettes 30:crane 31:racine-spirale 32:galets-violets 33:rocher-plat 34:champignons-bruns 35:champignon-rouge 36:champignons-violets 37:amanite-b 38:champignon-oreille 39:champignon-plat 49:trilobite 51:ammonite 53:mousse-c 54:mousse-d 56:fleur-turquoise 57:fleur-violette 58:pousse 59:fleur-mauve 60:fleur-rouge 61:fleur-rose 62:branche-b'), set()),
 }
 
@@ -150,7 +160,8 @@ def simplify(P, N, UV, F, target, sloppy=False):
 # Modèles à un seul objet dont la texture a tant de coutures qu'aucune simplification ne la respecte : on simplifie la forme seule,
 # on la redéplie (xatlas) et on reprojette les couleurs du modèle d'origine sur la nouvelle texture (« recuisson »). → objets légers et nets.
 REBAKE = {'Champignons*roses', 'Medieval_Notice_Board', 'Feu*de*camp', 'Volcan-b', 'mur*de*glace', 'petite*tour', 'Autre*possibilit',
-          'Sol*volcanique*rougeoyant', 'coul.glb', 'rempart'}
+          'Sol*volcanique*rougeoyant', 'coul.glb', 'rempart', 'Champignon*corail', 'Fleur*magique*orange', 'Fleur-magique.glb',
+          'pioche', 'torche*mural'}
 _ml.meshopt_simplify.argtypes = [_P, _P, ctypes.c_size_t, _P, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_float, ctypes.c_uint, _P]
 _ml.meshopt_simplify.restype = ctypes.c_size_t
 
