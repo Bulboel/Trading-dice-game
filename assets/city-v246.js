@@ -55,10 +55,14 @@ const wood=mat(0x7a5434),barrelMat=mat(0x8a5a32),hoop=mat(0x3c3c3c,{metalness:.6
 function stall(x,z,ry,c1,c2){block(x,z,Math.abs(Math.sin(ry))>.5?.38:.56,Math.abs(Math.sin(ry))>.5?.56:.38);const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;root.add(g);const t=add(new THREE.BoxGeometry(1,.08,.5),wood,g);t.position.y=.45;for(const sx of[-.45,.45])for(const sz of[-.2,.2]){const leg=add(new THREE.BoxGeometry(.05,.85,.05),wood,g);leg.position.set(sx,.42,sz)}
  const aw=add(new THREE.BoxGeometry(1.1,.03,.7),new THREE.MeshStandardMaterial({map:stripe(c1,c2),roughness:.9}),g);aw.position.set(0,.88,.05);aw.rotation.x=.25;
  const fruitCols=[0xd8402b,0xf2b632,0x7fb04a,0x8d4fb0];for(let i=0;i<7;i++){const f=add(new THREE.SphereGeometry(.05,8,6),mat(fruitCols[i%4]),g,false);f.position.set(-.38+i*.12,.53,(rnd()-.5)*.25)}bakeStatic(g)}
-stall(-5.42,1.1,Math.PI/2,'#c0392b','#f4e9d8');stall(-5.42,-1.3,Math.PI/2,'#2d6a9f','#f4e9d8');stall(5.42,3.2,-Math.PI/2,'#3e8d4f','#f4e9d8');
+/* v545 — les étals du marché modélisés (auvents rayés, fruits, poteries, tissus) le long des rues, tournés vers la place ; en secours, les étals dessinés d'avant */
+const STALLS=[['etal-f',-5.55,2,Math.PI/2],['etal-h',-5.55,.55,Math.PI/2],['etal-g',-5.55,-.9,Math.PI/2],['etal-i',5.55,3.25,-Math.PI/2]];
+for(const [,x,z] of STALLS)block(x,z,.42,.62);
+const stallDecor=new THREE.Group();stallDecor.userData.noBake=true;root.add(stallDecor);
+decorOr(()=>addDecor(stallDecor,'marche',[...STALLS.map(([n,x,z,ry])=>[n,x,0,z,1.15,ry]),['etabli',-2.9,0,BZ+1.05,.3,0],['caisses-pile',3.4,0,BZ+1.1,.4,Math.PI/2],['panier-grain',-3.6,0,BZ+1.0,.2],['panier-grain',-3.35,0,BZ+1.25,.17],['sechoir',-5.6,0,-2.35,.55,Math.PI/2],['ratelier',5.65,0,4.55,.6,0]],{software}),()=>{stall(-5.42,1.1,Math.PI/2,'#c0392b','#f4e9d8');stall(-5.42,-1.3,Math.PI/2,'#2d6a9f','#f4e9d8');stall(5.42,3.2,-Math.PI/2,'#3e8d4f','#f4e9d8')});
 function barrel(x,z){block(x,z+.19,.19,.38);const b=add(new THREE.CylinderGeometry(.17,.17,.42,12),barrelMat);b.position.set(x,.21,z);for(const y of[.08,.34]){const h=add(new THREE.TorusGeometry(.172,.012,4,16),hoop,root,false);h.rotation.x=Math.PI/2;h.position.set(x,y,z)}}
 function crate(x,z,s=.32){const c=add(new THREE.BoxGeometry(s,s,s),wood);c.position.set(x,s/2,z);c.rotation.y=rnd()}
-const marketSpots=[[-5.45,2.3],[-5.45,-2.6],[5.45,4.4],[5.45,-4.6],[-5.45,-4.8],[5.45,1.9]];
+const marketSpots=[[-5.45,2.95],[-5.45,-3.2],[5.45,4.4],[5.45,-4.6],[-5.45,-4.8],[5.45,1.9]];
 /* v541 — tonneaux, caisses, sacs, paniers et jarres modélisés (decor-kit) ; secours : tonneaux et caisses dessinés */
 for(const [x,z] of marketSpots){block(x,z+.19,.19,.38);block(x,z-.4,.17,.17)}
 const marketDecor=new THREE.Group();marketDecor.userData.noBake=true;root.add(marketDecor);
@@ -86,7 +90,7 @@ decorOr(()=>addDecor(marketDecor,'village',tubSpots.map(([x,z],i)=>[i%2?'buis-po
 // v364 — maisons construites APRÈS le décor : une maison qui chevaucherait un étal, un arbre, la fontaine… n'est pas bâtie.
 // Rangée du fond (côté adversaire) basse pour ne pas cacher le plateau, côtés moyennes, avant basses.
 for(let x=-6.4;x<=6.4;x+=1.6){const w=1.3+rnd()*.25;house(x,-FZ+1.2,w,1.1,.95+rnd()*.4,0)}
-for(const s of[-1,1])for(let z=-FZ+3.2;z<=FZ-1.6;z+=1.55){if(s<0&&Math.abs(z-.4)<1.9)continue;if(s>0&&(Math.abs(z+.6)<1.3||Math.abs(z-3.2)<1.1))continue;house(s*(FX-.75),z,1.25,1.1,1.1+rnd()*.7,s<0?Math.PI/2:-Math.PI/2,s>0)}
+for(const s of[-1,1])for(let z=-FZ+3.2;z<=FZ-1.6;z+=1.55){if(s<0&&Math.abs(z-.4)<2.3)continue;if(s>0&&(Math.abs(z+.6)<1.3||Math.abs(z-3.2)<1.1))continue;house(s*(FX-.75),z,1.25,1.1,1.1+rnd()*.7,s<0?Math.PI/2:-Math.PI/2,s>0)}
 for(let x=-5.6;x<=5.6;x+=2.2)if(Math.abs(x)>1.4)house(x,FZ-.75,1.4,.8,1,Math.PI,true);
 bakeStatic(houses);/* v446 — toutes les maisons (≈ 525 blocs) fusionnées en une quinzaine d’objets, un par matière */
 // Fumée des cheminées
