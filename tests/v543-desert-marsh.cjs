@@ -12,7 +12,7 @@ globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
 const three=pathToFileURL(path.join(root,'assets/vendor/three/build/three.module.min.js')).href,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hk-v543-'));
 (async()=>{const THREE=await import(three);const rows=12,TOP=.2;
  for(const [file,fn] of[['desert-v543.js','createDesert'],['marsh-v543.js','createMarsh']]){
-  const out=path.join(tmp,file.replace('.js','.mjs'));fs.writeFileSync(out,read('assets/'+file).replace("from 'three'","from '"+three+"'").replace(/import \{[^}]*\} from '\.\/decor-kit-v541\.js[^']*';/,"const addDecor=()=>Promise.reject(new Error('test')),decorOr=(b,f)=>f();"));
+  const out=path.join(tmp,file.replace('.js','.mjs'));fs.writeFileSync(out,read('assets/'+file).replace("from 'three'","from '"+three+"'").replace(/import \{[^}]*\} from '\.\/decor-kit-v541\.js[^']*';/,"const addDecor=()=>Promise.reject(new Error('test')),loadPack=addDecor,decorOr=(b,f)=>f();"));
   const mod=await import(pathToFileURL(out).href);
   for(const software of[false,true]){const world=new THREE.Group(),T=mod[fn](world,software,rows);world.updateMatrixWorld(true);
    const slabs=T.root.children.find(o=>o.isInstancedMesh&&o.count===8*rows);assert.ok(slabs,fn+': one slab per cell');const m=new THREE.Matrix4(),p=new THREE.Vector3(),seen=new Set();

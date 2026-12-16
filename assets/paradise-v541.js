@@ -5,7 +5,7 @@
    Les modèles viennent de decor-kit-v541.js ; en rendu logiciel, des arbres et des nuages dessinés les remplacent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Terre et Eau y sont favorisés (moteur du jeu). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v543';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
 export function createParadise(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=4177;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -71,24 +71,33 @@ updates.push((t,l,moving)=>{if(moving){fallTex.offset.y=-t*.9;mist.material.opac
  C.forEach((c,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(10.6-i*.34,.17,6,64,Math.PI),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.55,depthWrite:false,fog:false,toneMapped:false}));rb.add(m)});
  updates.push((t,l,moving)=>{const o=.5+(moving?Math.sin(t*.4)*.06:0);for(const m of rb.children)m.material.opacity=o})}
 
-// ---------- 6. Arbres, ruines et fleurs (modèles) ----------
+// ---------- 6. Composition : le sanctuaire au fond, les grands arbres aux coins arrière, des parterres bas côté joueurs ----------
+/* v544 — décor épuré et composé : chaque objet a une place choisie (plus de semis au hasard).
+   Rien de haut devant le damier ni sur la moitié avant des côtés (ce serait devant les pièces) : seulement fleurs, buissons, pierres. */
 const deco=new THREE.Group();deco.userData.noBake=true;root.add(deco);
-const front=(x,z)=>x>1.5&&z>BZ-1.2;// rien de haut juste devant la caméra
-const treeSpots=[];for(let i=0;i<(software?6:8);i++){let x,z,k=0;do{const a=rnd()*Math.PI*2,r=edgeR(a)*(.7+rnd()*.24);x=Math.cos(a)*r;z=Math.sin(a)*r;k++}while((outside(x,z)<1.25||front(x,z)||Math.hypot(x-WX*.86,z-WZ*.86)<1.2||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<2.6))&&k<60);if(k<60)treeSpots.push([x,z,.8+rnd()*.35])}
-const TREE_KINDS=['arbre-arc-en-ciel','saule-bleu','arbre-violet','arbre-vert','arbre-arc-en-ciel','arbre-orange','saule-bleu','arbre-givre','arbre-arc-en-ciel','arbre-violet'];
+const g0=(x,z)=>groundH(x,z)-.03;
 const crownCols=[0xff8ab8,0xffd36b,0x8fe0a0,0x87c9ff,0xc49bff,0xffa86b];
 function drawnTree(x,z,s,i,parent=root){const g=new THREE.Group();g.position.set(x,parent===root?groundH(x,z):0,z);g.scale.setScalar(s);parent.add(g);const t=add(new THREE.CylinderGeometry(.08,.14,1.1,7),mat(0x7a5a46),g);t.position.y=.55;for(let j=0;j<5;j++){const c=add(new THREE.IcosahedronGeometry(.42,1),mat(crownCols[(i+j)%crownCols.length],{flatShading:true}),g);const a=j*1.26;c.position.set(Math.cos(a)*(j?.32:0),1.25+(j?0:.3),Math.sin(a)*(j?.3:0))}}
-decorOr(()=>addDecor(deco,'arbres',treeSpots.map(([x,z,s],i)=>[TREE_KINDS[i%TREE_KINDS.length],x,groundH(x,z)-.03,z,1.3*s]),{size:1.65,software,material:m=>m.color.setScalar(.74)}),()=>treeSpots.forEach(([x,z,s],i)=>drawnTree(x,z,s,i)));
+// Grands arbres, plus hauts que les créatures (≈ 3,5 cases), tous sur la moitié arrière de l'île
+const TREES=[['arbre-arc-en-ciel',-BX-1.7,-BZ+.2,3.7,.4],['saule-bleu',BX+1.35,-BZ+.75,3.4,2.2],['arbre-violet',-BX-1.9,-.3,3.2,1.2],['arbre-orange',BX+2.5,-1.3,3,4],['arbre-arc-en-ciel',3.5,-BZ-.95,3.1,5.1],['arbre-givre',-3,-BZ-1.15,3,3]].filter(([,x,z])=>inIsland(x,z,.45)&&!(Math.hypot(x-WX*.86,z-WZ*.86)<1.3));
+const treeSpots=TREES.map(t=>[t[1],t[3],t[3]/3]);
+decorOr(()=>addDecor(deco,'arbres',TREES.map(([n,x,z,h,r])=>[n,x,g0(x,z),z,h,r]),{software,material:m=>m.color.setScalar(.8)}),()=>TREES.forEach(([,x,z,h],i)=>drawnTree(x,z,h/2.2,i)));
 if(!software){
- const at=(n,x,z,h,ry)=>inIsland(x,z,.35)&&outside(x,z)>.45?[n,x,groundH(x,z)-.02,z,h,ry]:null,ok=a=>a.filter(Boolean);
- // ruines du sanctuaire : colonnes, arche, balustrade, statue, fontaine
- addDecor(deco,'village',ok([at('pilier-a',-BX-.75,-BZ+.6,.95),at('pilier-b',-BX-.75,-BZ+2.2,.75),at('pilier-a',BX+.75,-BZ+.9,.9),at('pilier-b',BX+.8,-1.1,.6),at('arche',0,-BZ-1.1,1.25,0),at('balustrade',-1.9,-BZ-.95,.42,0),at('balustrade',1.9,-BZ-.95,.42,0),
-  at('statue',-BX-1.25,1.2,.6,Math.PI/2),at('fontaine',BX+1.3,2.6,.75),at('vasque',-BX-.9,3.6,.45),at('marches',0,-BZ-.55,.25,0),at('bloc',BX+1.1,-3.1,.16,.5),at('rochers-gris',-BX-1.6,-2.3,.4)]),{size:1.5,material:m=>m.color.setRGB(1.02,1,1.08)}).catch(()=>{});
- // fleurs, mousses, champignons et pierres précieuses
- const F=['fleur-turquoise','fleur-violette','fleur-rouge','fleur-rose','fleur-mauve','iris','fleurs-blanches-a','violette','fleurs-blanches-b','champignons-roses','mousse-a','pierres-turquoise','eclats-verts','pousse','galets-violets'],flowers=[];
- for(let i=0;i<72;i++){let x,z,k=0;do{x=(rnd()*2-1)*RX*.92;z=(rnd()*2-1)*RZ*.92;k++}while((!inIsland(x,z,.4)||outside(x,z)<.45||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<.55))&&k<40);if(k<40)flowers.push([F[i%F.length],x,groundH(x,z)-.01,z,.24+rnd()*.14])}
- addDecor(deco,'reliques',flowers,{size:2,material:m=>m.color.setScalar(1.05)}).catch(()=>{});
- addDecor(deco,'sous-bois',ok([at('herbe-pierres',WX*.75,WZ*.75+.6,.28),at('fougere',WX*.78,WZ*.78-.7,.3),at('feuilles-vertes',-2.6,BZ+.9,.16)]),{size:2,}).catch(()=>{});
+ // Le sanctuaire : le temple au centre du fond, deux colonnes au lierre, deux lampadaires de cristal aux coins du damier
+ addDecor(deco,'sanctuaire',[['sanctuaire',0,g0(0,-BZ-1.55),-BZ-1.55,2.9,0],['colonne-lierre-b',-1.65,g0(-1.65,-BZ-.75),-BZ-.75,2.1,0],['colonne-lierre-b',1.65,g0(1.65,-BZ-.75),-BZ-.75,2.1,Math.PI],
+  ['lampadaire-a',-BX-.6,g0(-BX-.6,-BZ-.6),-BZ-.6,1.6,0],['lampadaire-b',BX+.6,g0(BX+.6,-BZ-.6),-BZ-.6,1.6,0],
+  ['puits-sacre',-BX-2.2,g0(-BX-2.2,1.5),1.5,1.8,Math.PI/2],['rochers-mousse',-BX-1.3,g0(-BX-1.3,3.4),3.4,.35,1],['rochers-mousse-b',BX+1.4,g0(BX+1.4,4.4),4.4,.3,2.2]],
+  {material:m=>m.color.setRGB(1.05,1.02,1.1)}).catch(()=>{});
+ // La fontaine fleurie sur le côté droit, à mi-hauteur : basse, elle ne cache rien ; son eau bouge
+ addDecor(deco,'fontaine-fleurie',[['fontaine-fleurie',BX+1.9,g0(BX+1.9,1.2),1.2,1.05,-Math.PI/2]],{flow:'eau'}).catch(()=>{});
+ // Parterres : petits massifs de 4 à 6 fleurs serrées, côté joueurs et le long des côtés
+ const BEDS=[[-BX-1.2,BZ-.9,['fleur-rose','fleur-mauve','fleurs-blanches-a','fleur-rose','violette']],[-1.9,BZ+1.05,['fleur-turquoise','iris','fleur-violette','fleur-turquoise']],[1.7,BZ+1.1,['fleur-rouge','fleurs-blanches-b','fleur-rouge','fleur-mauve','pousse']],
+  [BX+1.3,BZ-1.5,['fleur-violette','iris','fleur-rose','fleurs-blanches-a']],[-BX-1.3,-BZ+2.8,['fleur-turquoise','fleur-rose','fleurs-blanches-b']],[BX+1.5,-BZ+2.4,['fleur-mauve','fleur-rouge','violette']]];
+ const flowers=[];for(const [cx,cz,list] of BEDS)list.forEach((n,k)=>{const a=k*2.4+cx,r=k?.28+(k%2)*.16:0,x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(inIsland(x,z,.3)&&outside(x,z)>.4)flowers.push([n,x,g0(x,z)+.02,z,.28+(k%3)*.05])});
+ addDecor(deco,'reliques',flowers,{size:1.6,material:m=>m.color.setScalar(1.05)}).catch(()=>{});
+ // Quelques buissons bas et des champignons au pied des arbres
+ addDecor(deco,'sous-bois',[['fougere',-BX-.8,g0(-BX-.8,BZ+.4),BZ+.4,.24],['herbe-pierres',BX+.9,g0(BX+.9,BZ+.3),BZ+.3,.3],['fougere',.1,g0(.1,BZ+1.45),BZ+1.45,.22],['fougere',-BX-1.2,g0(-BX-1.2,-BZ+3.2),-BZ+3.2,.24]].filter(it=>inIsland(it[1],it[3],.3)),{size:2}).catch(()=>{});
+ addDecor(deco,'champignons',TREES.slice(0,4).map(([,x,z],i)=>{const a=i*1.7+.6,xx=x+Math.cos(a)*.75,zz=z+Math.sin(a)*.75;return[['amanites-trio','girolles','amanite-ronde','lepiotes'][i],xx,g0(xx,zz),zz,.22]}).filter(it=>inIsland(it[1],it[3],.3)&&outside(it[1],it[3])>.4)).catch(()=>{});
 }
 
 // ---------- 7. Îlots flottants qui dansent autour de l'île ----------

@@ -5,7 +5,7 @@
    Les évents (cases bloquées) sont de vraies cheminées de magma : creuses, rougeoyantes, avec flammes et fumée.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v543';
+import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v544';
 export function createEmberlands(world,vents=[],software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=9173;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -34,7 +34,12 @@ const outside=(x,z)=>Math.max(Math.abs(x)-BX,Math.abs(z)-BZ);
 function groundH(x,z){const d=outside(x,z);if(d<.82)return -.62;const r=smooth(.82,1.3,d);return mix(-.62,.02,r)+r*(Math.max(0,d-1.3)*.1+noise(x*.8,z*.8)*.09)}
 const ashTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#958a84';g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=rnd();g.fillStyle=v>.6?`rgba(150,138,128,${.08+rnd()*.14})`:`rgba(18,14,14,${.1+rnd()*.2})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2.2,1+rnd()*2.2)}g.strokeStyle='rgba(15,10,10,.55)';for(let i=0;i<40;i++){g.lineWidth=.6+rnd();g.beginPath();let x=rnd()*w,y=rnd()*h;g.moveTo(x,y);for(let k=0;k<5;k++){x+=(rnd()-.5)*30;y+=(rnd()-.5)*30;g.lineTo(x,y)}g.stroke()}});ashTex.repeat.set(5,5*(rows+5)/15);
 const groundGeo=new THREE.PlaneGeometry(FX*2,FZ*2,software?36:96,software?40:110);groundGeo.rotateX(-Math.PI/2);{const p=groundGeo.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=groundH(x,z),d=outside(x,z);p.setY(i,y);const hot=1-smooth(.85,1.7,d),col=new THREE.Color(0xa49890).lerp(new THREE.Color(0x6a5f62),smooth(-.2,.3,noise(x*.6,z*.6))*.6).lerp(new THREE.Color(0xb0482a),hot*.55);c.push(col.r,col.g,col.b)}groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));groundGeo.computeVertexNormals()}
-add(groundGeo,mat(0xffffff,{vertexColors:true,map:ashTex,bumpMap:ashTex,bumpScale:.04,roughness:.97}),root,false).renderOrder=-2;
+const groundMat=mat(0xffffff,{vertexColors:true,map:ashTex,bumpMap:ashTex,bumpScale:.04,roughness:.97});add(groundGeo,groundMat,root,false).renderOrder=-2;
+/* v544 — la rive prend la texture du sol volcanique modélisé (basalte sombre fendu de lave), répétée en miroir ; la cendre dessinée reste en secours */
+if(!software)loadPack('sol-lave-dalles').then(({material})=>{const im=material?.map?.image;if(!im?.width)return;const W=im.width*.42,cv=document.createElement('canvas');cv.width=cv.height=256;cv.getContext('2d').drawImage(im,0,0,W,W,0,0,256,256);
+ const m=new THREE.CanvasTexture(cv);m.colorSpace=THREE.SRGBColorSpace;m.wrapS=m.wrapT=THREE.MirroredRepeatWrapping;m.repeat.set(9,9*(rows+5)/15);m.rotation=.5;m.anisotropy=4;
+ const p=groundGeo.attributes.position,c=groundGeo.attributes.color;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=outside(x,z),hot=1-smooth(.85,1.7,d),col=new THREE.Color(1.25,1.2,1.18).lerp(new THREE.Color(.95,.88,.86),smooth(-.2,.3,noise(x*.6,z*.6))).lerp(new THREE.Color(1.5,.85,.6),hot*.6);c.setXYZ(i,col.r,col.g,col.b)}c.needsUpdate=true;
+ groundMat.map=m;groundMat.bumpMap=m;groundMat.needsUpdate=true}).catch(()=>{});
 
 // ---------- 3. L'arène : socle de basalte strié, dalles nettes, joints de lave = quadrillage ----------
 const strataTex=canvasTex(512,64,(g,w,h)=>{g.fillStyle='#2c2527';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=3+rnd()*5){g.fillStyle=`rgba(${70+rnd()*30},${58+rnd()*20},${55+rnd()*20},${.35+rnd()*.3})`;g.fillRect(0,y,w,1+rnd()*2.5)}for(let i=0;i<500;i++){g.fillStyle=`rgba(0,0,0,${rnd()*.35})`;g.fillRect(rnd()*w,rnd()*h,2+rnd()*8,1)}});
@@ -81,13 +86,17 @@ updates.push((t,light,moving)=>{for(const m of ventMats){if(m.isLava)continue;if
 const streakPaths=[];const streakTex=canvasTex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(const u0 of[.08,.37,.62,.86]){let u=u0*w;const width=5+rnd()*5,path=[];streakPaths.push(path);for(let y=0;y<h;y++){u+=(rnd()-.5)*2.2+Math.sin(y*.12+u0*9)*.6;path.push(u/w);const k=y/h,fade=/* v364 : la traînée descend jusqu'au sol (avant : elle s'éteignait à mi-pente) */(y<h*.03?0:Math.min(1,(k-.03)*12))*(y>h*.86?Math.max(0,1-(k-.86)*7):1),wd=width*(.6+k*.7);const gr=g.createLinearGradient(u-wd,0,u+wd,0);gr.addColorStop(0,'rgba(255,60,10,0)');gr.addColorStop(.35,`rgba(255,110,25,${.85*fade})`);gr.addColorStop(.5,`rgba(255,170,60,${fade})`);gr.addColorStop(.65,`rgba(255,110,25,${.85*fade})`);gr.addColorStop(1,'rgba(255,60,10,0)');g.fillStyle=gr;g.fillRect(u-wd,y,wd*2,1.2)}}});streakTex.wrapT=THREE.ClampToEdgeWrapping;streakTex.flipY=false;
 const volcanoFeet=[];function volcano(x,z,r,h){const prof=[];for(let i=0;i<=14;i++){const k=i/14,rad=mix(r,r*.24,Math.pow(k,.85)),y=mix(-.6,h,k);prof.push(new THREE.Vector2(rad*(1+(i%3?.03:-.03)),y))}prof.push(new THREE.Vector2(r*.16,h-.18));
  const geo=new THREE.LatheGeometry(prof,software?14:30);const p=geo.attributes.position,c=[];for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),n=noise(X*2.2+x,Z*2.2+Y);p.setX(i,X*(1+n*.07));p.setZ(i,Z*(1+n*.07));const col=new THREE.Color(0x857a7c).lerp(new THREE.Color(0xa89a92),smooth(-.4,.6,n)*.6).lerp(new THREE.Color(0x4a3e40),smooth(h*.55,h,Y)*.5);c.push(col.r,col.g,col.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.computeVertexNormals();
+ /* v544 — volcans modélisés (cratère et coulées qui ondulent) ; en secours, le cône dessiné d'avant */
+ const flowRot=rnd()*6,big=r>1.15;
+ decorOr(()=>addDecor(root,big?'volcan':'volcan-noir',[[big?'volcan-lave':'volcan-noir',x,-.08,z,h+.1,big?.4:-.6,{w:r*2.33}]],{software,flow:'lave'}),()=>{
  const cone=add(geo,mat(0xffffff,{vertexColors:true,map:ashTex,bumpMap:ashTex,bumpScale:.06}));cone.position.set(x,0,z);
- const crater=new THREE.Mesh(new THREE.CircleGeometry(r*.22,20),new THREE.MeshBasicMaterial({map:magmaTex}));crater.rotation.x=-Math.PI/2;crater.position.set(x,h-.12,z);root.add(crater);ventMats.push(crater);
+ const crater=new THREE.Mesh(new THREE.CircleGeometry(r*.22,20),new THREE.MeshBasicMaterial({map:magmaTex}));crater.rotation.x=-Math.PI/2;crater.position.set(x,h-.12,z);root.add(crater);
  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));halo.position.set(x,h+.1,z);halo.scale.setScalar(r*1.3);root.add(halo);ventMats.push(halo);
  // Coulées : peintes sur un second habillage du cône (UV de révolution), elles épousent exactement la pente.
- const flow=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:streakTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));flow.position.copy(cone.position);flow.scale.setScalar(1.006);flow.rotation.y=Math.atan2(-x,-z)*0+rnd()*6;root.add(flow);{const kg=clamp((groundH(x,z)+.6)/(h+.6)),rad=mix(r,r*.24,Math.pow(kg,.85))*.98,iy=Math.min(127,Math.round(kg*128));for(const path of streakPaths){const phi=path[iy]*Math.PI*2+flow.rotation.y;volcanoFeet.push({x:x+Math.sin(phi)*rad,z:z+Math.cos(phi)*rad,dx:Math.sin(phi),dz:Math.cos(phi)})}}ventMats.push({isLava:true,m:flow.material});
- flame(x,h-.2,z,.55+r*.2);smoke(x,h+.2,z,2.4+r,6)}
-const VZ=-FZ+1.25;volcano(-FX+1.4,VZ,1.3,2.3);volcano(FX-1.3,VZ+.1,1,1.6);
+ const flow=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:streakTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));flow.position.copy(cone.position);flow.scale.setScalar(1.006);flow.rotation.y=flowRot;root.add(flow);ventMats.push({isLava:true,m:flow.material})});
+ {const kg=clamp((groundH(x,z)+.6)/(h+.6)),rad=mix(r,r*.24,Math.pow(kg,.85))*.98,iy=Math.min(127,Math.round(kg*128));for(const path of streakPaths){const phi=path[iy]*Math.PI*2+flowRot;volcanoFeet.push({x:x+Math.sin(phi)*rad,z:z+Math.cos(phi)*rad,dx:Math.sin(phi),dz:Math.cos(phi)})}}
+ flame(x,h-.15,z,.45+r*.2);smoke(x,h+.2,z,2.4+r,6)}
+const VZ=-FZ+1.25;volcano(-FX+1.4,VZ,1.3,1.75);volcano(FX-1.3,VZ+.1,1,1.25);
 updates.push((t,light,moving)=>{for(const v of ventMats)if(v.isLava){const k=moving?Math.sin(t*1.6)*.12:0;v.m.color.setRGB(1,.92+k*.5,.85+k)}});
 
 // ---------- 6. Aiguilles d'obsidienne, rochers, braseros ----------
@@ -95,8 +104,9 @@ const obsidian=new THREE.MeshPhysicalMaterial({color:0x17121a,roughness:.18,meta
 const shard=new THREE.ConeGeometry(1,1,5,1);shard.translate(0,.5,0);
 function spire(x,z,s){const g=new THREE.Group();g.position.set(x,groundH(x,z)-.02,z);root.add(g);const n=3+Math.floor(rnd()*3);for(let i=0;i<n;i++){const m=add(shard,obsidian,g);const h=s*(.5+rnd()*.9)*(i?1:1.5),w=s*(.1+rnd()*.07);m.scale.set(w,h,w);m.position.set((rnd()-.5)*s*.5,0,(rnd()-.5)*s*.5);m.rotation.set((rnd()-.5)*.5,rnd()*6,(rnd()-.5)*.5)}}
 const sideSpots=[];for(let i=0;i<(software?10:20);i++){const side=i%2?1:-1,x=side*(5.95+rnd()*.85),z=-FZ+2.6+rnd()*(FZ*2-3.4);sideSpots.push([x,z])}
-for(const [x,z] of sideSpots)spire(x,z,.5+rnd()*.45);
-for(const [x,z] of[[-2.4,-FZ+1.2],[2.2,-FZ+1.3],[-.2,-FZ+.95],[-5.8,FZ-1.1],[5.9,FZ-1.2],[1.6,FZ-.9],[-2.9,FZ-1]])spire(x,z,.38+rnd()*.25);
+/* v544 — plus d'aiguilles noires : des blocs de roche volcanique veinés de lave (modèles), moins nombreux ; en secours, les aiguilles d'obsidienne d'avant */
+const SPOTS=[...sideSpots.map(([x,z])=>[x,z,.5+rnd()*.45]),...[[-2.4,-FZ+1.2],[2.2,-FZ+1.3],[-5.8,FZ-1.1],[5.9,FZ-1.2],[1.6,FZ-.9],[-2.9,FZ-1]].map(([x,z])=>[x,z,.38+rnd()*.25])];
+decorOr(()=>addDecor(root,'pierres-volcaniques',SPOTS.filter((_,i)=>i%2===0).map(([x,z,sz],i)=>[i%3?'pierres-volcaniques':'roche-volcanique',x,groundH(x,z)-.04,z,i%3?sz*.55:sz*.8,rnd()*6]),{software,flow:'lave'}),()=>{for(const [x,z,sz] of SPOTS)spire(x,z,sz)});
 const boulder=new THREE.IcosahedronGeometry(1,1);{const p=boulder.attributes.position;for(let i=0;i<p.count;i++){const n=noise(p.getX(i)*3,p.getZ(i)*3+p.getY(i));p.setXYZ(i,p.getX(i)*(1+n*.18),p.getY(i)*(1+n*.14),p.getZ(i)*(1+n*.18))}boulder.computeVertexNormals()}
 const rockMat=mat(0x8a7f80,{map:ashTex,flatShading:true});for(let i=0;i<(software?16:34);i++){const side=rnd()>.5?1:-1,alongX=rnd()>.45;const x=alongX?side*(5.2+rnd()*1.7):(rnd()*2-1)*6.3,z=alongX?(rnd()*2-1)*(FZ-.8):side*(BZ+1.65+rnd()*.5);if(outside(x,z)<1.3)continue;const s=.12+Math.pow(rnd(),1.6)*.3,m=add(boulder,rockMat);m.position.set(x,groundH(x,z)+s*.25,z);m.scale.set(s,s*.65,s*(.7+rnd()*.4));m.rotation.y=rnd()*6}
 // Braseros aux quatre coins de l'arène, posés sur la rive.
@@ -223,11 +233,14 @@ updates.push((t,light,moving)=>{for(const h of fumarole)h.material.opacity=.4+(m
    troncs morts calcinés. Ajoutés au décor dessiné ; posés seulement sur la rive, loin des coulées. */
 {const pick=[],tryAt=(n,h,pack,ry)=>{let x,z,k=0;do{x=(rnd()*2-1)*(FX-.6);z=(rnd()*2-1)*(FZ-.6);k++}while((outside(x,z)<1.3||groundH(x,z)<-.05||nearFlow(x,z,.4)||pick.some(p=>Math.hypot(p[1]-x,p[3]-z)<.7))&&k<60);if(k<60)pick.push([n,x,groundH(x,z)-.02,z,h,ry,{pack}])};
  for(let i=0;i<3;i++)tryAt('obsidienne',.26+rnd()*.1,'reliques');tryAt('crane',.2,'reliques');tryAt('os-a',.1,'reliques');tryAt('crane-pierres',.26,'sous-bois');tryAt('os-pierres',.22,'sous-bois');
- for(let i=0;i<4;i++)tryAt('cristal-rouge',.32+rnd()*.14,'village');for(let i=0;i<3;i++)tryAt('arbre-mort',1.3+rnd()*.5,'coniferes');for(let i=0;i<4;i++)tryAt(i%2?'pierres-volcaniques':'roche-volcanique',.3+rnd()*.25,'pierres-volcaniques');/* v543 — roches de lave dont les veines ondulent */
+ for(let i=0;i<3;i++)tryAt('arbre-mort',1.3+rnd()*.5,'coniferes');for(let i=0;i<4;i++)tryAt(i%2?'pierres-volcaniques':'roche-volcanique',.3+rnd()*.25,'pierres-volcaniques');/* v543 — roches de lave dont les veines ondulent */
  const by=k=>pick.filter(p=>p[6].pack===k);
  if(!software){addDecor(root,'village',by('village'),{size:2,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.7}}).catch(()=>{});
   addDecor(root,'reliques',by('reliques'),{size:2,material:m=>m.color.setScalar(.7)}).catch(()=>{});addDecor(root,'sous-bois',by('sous-bois'),{size:2,material:m=>m.color.setScalar(.6)}).catch(()=>{});
   addDecor(root,'pierres-volcaniques',by('pierres-volcaniques'),{flow:'lave'}).catch(()=>{});
+  /* v544 — chute de lave au fond entre les deux volcans, mares de roche en fusion sur les rives */
+  addDecor(root,'coulee-lave',[['coulee-lave',.2,groundH(.2,-FZ+.85)-.1,-FZ+.85,1.7,.15]],{flow:'lave'}).catch(()=>{});
+  addDecor(root,'sol-fusion',[[-6.05,.6],[6.1,-2.6],[-6.1,FZ-2.6]].filter(([x,z])=>!nearFlow(x,z,.3)).map(([x,z])=>['sol-fusion',x,groundH(x,z)-.06,z,.2,rnd()*6,{w:1.15}]),{flow:'lave'}).catch(()=>{});
   addDecor(root,'coniferes',by('coniferes'),{size:2,material:m=>m.color.setRGB(.32,.26,.24)}).catch(()=>{})}}
 // Une seule lumière chaude, près du grand volcan (aucune en mode léger).
 if(!software){const heat=new THREE.PointLight(0xff6a25,3.2,9,1.6);heat.position.set(-FX+1.5,2.2,VZ+.6);root.add(heat);updates.push((t,l,moving)=>{heat.intensity=3.2+(moving?Math.sin(t*1.7)*.5:0)})}

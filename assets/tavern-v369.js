@@ -13,7 +13,7 @@
    Murs bas en coupe : rien ne dépasse la pente de la caméra (≈40°), le plateau reste dégagé quel que soit le côté.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v543';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
 export function createTavern(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2309;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -86,7 +86,12 @@ const glassMats=[0x2f7a4a,0x7a2430,0x2a4f8a,0xb07a20,0x5a2a7a].map(c=>new THREE.
 const CZ=-(BZ+1.12),CL=6.2,CX=-.4,SB=.72,bz=z=>-WZ+SB*(z+WZ);/* v372 — le comptoir et ses étagères à l'échelle des personnages (×0,72, ancrés au mur du fond) */
 const barG=new THREE.Group();barG.position.set(0,0,-WZ*(1-SB));barG.scale.setScalar(SB);root.add(barG);PARENT=barG;
 function mug(x,y,z,full=true,parent=PARENT||root){const m=add(new THREE.CylinderGeometry(.05,.045,.11,10),mugMat,parent,false);m.position.set(x,y+.055,z);const h=add(new THREE.TorusGeometry(.03,.009,5,10,Math.PI),mugMat,parent,false);h.position.set(x+.055,y+.06,z);h.rotation.z=-Math.PI/2;for(const yy of[.025,.085]){const r=add(new THREE.TorusGeometry(.05,.004,4,12),iron,parent,false);r.rotation.x=Math.PI/2;r.position.set(x,y+yy,z)}if(full){const f=add(new THREE.CylinderGeometry(.056,.05,.03,10),foam,parent,false);f.position.set(x,y+.12,z)}}
-{const dais=add(new THREE.BoxGeometry(CL+.2,.28,.55),mat(0x4a2c16,{roughness:.7}));dais.position.set(CX,.14,CZ-.6);
+{
+ /* v544 — le comptoir, ses étagères à bouteilles et le fourneau modélisés ; en secours, le comptoir dessiné d'avant */
+ /* le modèle est pivoté de 33° dans son fichier : on le redresse pour qu'il longe le mur */
+ const bar=[['comptoir',CX,0,CZ,1.89,-.576]],shelves=[-1,0,1].map(k=>['etagere-bouteilles',CX+k*1.9,0,-WZ+.2,1.55,0]);
+ decorOr(()=>addDecor(barG,'taverne',[...bar,...shelves,['fourneau',CX+CL/2+.85,0,-WZ+.45,1.15,0]],{software}),()=>{PARENT=barG;const dais=add(new THREE.BoxGeometry(CL+.2,.28,.55),mat(0x4a2c16,{roughness:.7}));dais.position.set(CX,.14,CZ-.6);
+
  const c=add(new THREE.BoxGeometry(CL,.92,.6),wood);c.position.set(CX,.46,CZ);const top=add(new THREE.BoxGeometry(CL+.2,.08,.78),woodTop);top.position.set(CX,.95,CZ);
  for(let k=0;k<8;k++){const p=add(new THREE.BoxGeometry(.08,.8,.04),dark,root,false);p.position.set(CX-CL/2+.4+k*(CL-.8)/7,.46,CZ+.31)}
  const panel=new THREE.Mesh(new THREE.PlaneGeometry(.7,.62),new THREE.MeshStandardMaterial({map:shieldTex,transparent:true,roughness:.6}));panel.position.set(CX,.5,CZ+.315);root.add(panel);
@@ -94,7 +99,8 @@ function mug(x,y,z,full=true,parent=PARENT||root){const m=add(new THREE.Cylinder
  for(const tx of[-1.9,-1.5,-1.1]){const tap=add(new THREE.CylinderGeometry(.04,.05,.32,10),brass,root,false);tap.position.set(tx,1.15,CZ-.1);const h=add(new THREE.BoxGeometry(.04,.16,.05),mat(0x7a1d1d),root,false);h.position.set(tx,1.36,CZ-.1)}
  for(let k=0;k<9;k++)mug(.1+k*.3,.99,CZ+(k%2?.14:-.06),k%3!==1);
  for(const x of[-3.1,-2.5])candle(x,.99,CZ+.1);
- for(const s of[0,1]){const sh=add(new THREE.BoxGeometry(CL-.4,.06,.32),wood);sh.position.set(CX,.55+s*.4,-WZ+.28);for(let k=0;k<12;k++){const bm=glassMats[Math.floor(rnd()*glassMats.length)],bt=add(new THREE.CylinderGeometry(.05,.06,.26+rnd()*.12,8),bm,root,false);bt.position.set(CX-CL/2+.5+k*(CL-1)/11+(rnd()-.5)*.08,.72+s*.4,-WZ+.28+(rnd()-.5)*.1);const nk=add(new THREE.CylinderGeometry(.018,.025,.08,6),bm,root,false);nk.position.set(bt.position.x,bt.position.y+.17,bt.position.z)}}}
+ for(const s of[0,1]){const sh=add(new THREE.BoxGeometry(CL-.4,.06,.32),wood);sh.position.set(CX,.55+s*.4,-WZ+.28);for(let k=0;k<12;k++){const bm=glassMats[Math.floor(rnd()*glassMats.length)],bt=add(new THREE.CylinderGeometry(.05,.06,.26+rnd()*.12,8),bm,root,false);bt.position.set(CX-CL/2+.5+k*(CL-1)/11+(rnd()-.5)*.08,.72+s*.4,-WZ+.28+(rnd()-.5)*.1);const nk=add(new THREE.CylinderGeometry(.018,.025,.08,6),bm,root,false);nk.position.set(bt.position.x,bt.position.y+.17,bt.position.z)}}
+ PARENT=null})}
 PARENT=null;
 function barrel(x,z,y=.3,lay=false,s=.72){const g=new THREE.Group();g.position.set(x,y*s,z);g.scale.setScalar(s);if(lay)g.rotation.z=Math.PI/2;root.add(g);const b=add(new THREE.CylinderGeometry(.27,.27,.6,14),mat(0x7a4a24),g);for(const yy of[-.2,.2]){const h=add(new THREE.TorusGeometry(.275,.015,4,18),iron,g,false);h.rotation.x=Math.PI/2;h.position.y=yy}const tap=add(new THREE.CylinderGeometry(.02,.02,.08,6),brass,g,false);tap.rotation.x=Math.PI/2;tap.position.set(0,-.12,.29);return g}
 /* v541 — tonneaux de la cave modélisés (decor-kit), avec caisses, sacs et provisions ; secours : tonneaux dessinés */
@@ -106,16 +112,20 @@ if(!software)addDecor(root,'taverne',[['tonneaux-chevalet',5.1,0,-WZ+.42,.5,0]])
 
 // ---------- 5. La grande cheminée, le blason du griffon, le chat ----------
 {const g=new THREE.Group();g.position.set(-WX+.3,0,-1.8);g.rotation.y=Math.PI/2;g.scale.setScalar(.9);root.add(g);
+ const flames=[];
+ /* v544 — la cheminée modélisée (blason, chandelles et feu compris) ; en secours, l'âtre dessiné d'avant */
+ decorOr(()=>addDecor(g,'taverne',[['cheminee',0,0,0,1.85,0]],{software}),()=>{
  for(let i=0;i<20;i++){const col=i%5,row=Math.floor(i/5);if(col>=1&&col<=3&&row<2)continue;const s=add(new THREE.BoxGeometry(.3+rnd()*.08,.24,.38),stoneMat,g);s.position.set(-.62+col*.31,.12+row*.25,0)}
  const mantel=add(new THREE.BoxGeometry(1.8,.12,.52),beam,g);mantel.position.set(0,1.04,.06);
  const back=new THREE.Mesh(new THREE.PlaneGeometry(.9,.5),new THREE.MeshBasicMaterial({color:0x120604}));back.position.set(0,.26,-.16);g.add(back);
  for(let k=0;k<4;k++){const log=add(new THREE.CylinderGeometry(.055,.055,.6,8),mat(0x3a2414),g,false);log.rotation.z=Math.PI/2;log.rotation.y=(k-1.5)*.25;log.position.set(0,.07+(k%2?.08:0),-.02)}
- const flames=[];for(let k=0;k<8;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.07+rnd()*.05,.3+rnd()*.22,8),new THREE.MeshBasicMaterial({color:[0xffd27a,0xffa13a,0xff6a22][k%3],transparent:true,opacity:.88}));f.position.set((k-3.5)*.09,.27,(rnd()-.5)*.08);g.add(f);flames.push({f,p:rnd()*6})}
- const gl=glow(0xff8a3a,2.2,.6,g);gl.position.set(0,.4,.3);const gl2=glow(0xffc46b,.9,.7,g);gl2.position.set(0,.3,.05);
- const sparks=[];for(let k=0;k<(software?3:10);k++){const s=glow(0xffb347,.06,.9,g);sparks.push({s,p:rnd(),x:(rnd()-.5)*.5})}
+for(let k=0;k<8;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.07+rnd()*.05,.3+rnd()*.22,8),new THREE.MeshBasicMaterial({color:[0xffd27a,0xffa13a,0xff6a22][k%3],transparent:true,opacity:.88}));f.position.set((k-3.5)*.09,.27,(rnd()-.5)*.08);g.add(f);flames.push({f,p:rnd()*6})}
  const shield=new THREE.Mesh(new THREE.PlaneGeometry(.62,.72),new THREE.MeshStandardMaterial({map:shieldTex,transparent:true,roughness:.5,metalness:.2}));shield.position.set(0,1.42,.12);g.add(shield);
  for(const sx of[-.55,.55])candle(sx,1.1,.12,g,1.1);
  for(const sx of[-.75,.75]){const pot=add(new THREE.CylinderGeometry(.06,.05,.1,10),mat(0x9a4a2a),g,false);pot.position.set(sx,1.15,.12)}
+ });
+ const gl=glow(0xff8a3a,2.2,.6,g);gl.position.set(0,.4,.3);const gl2=glow(0xffc46b,.9,.7,g);gl2.position.set(0,.3,.05);
+ const sparks=[];for(let k=0;k<(software?3:10);k++){const s=glow(0xffb347,.06,.9,g);sparks.push({s,p:rnd(),x:(rnd()-.5)*.5})}
  updates.push((t,l,moving)=>{for(const F of flames){const k=moving?Math.sin(t*11+F.p)*.5+Math.sin(t*7.3+F.p*2)*.5:0;F.f.scale.set(1+k*.12,1+k*.3,1+k*.12)}gl.material.opacity=.55+(moving?Math.sin(t*9)*.1:0);
   for(const S of sparks){const k=moving?(t*.5+S.p)%1:S.p;S.s.position.set(S.x+Math.sin(k*9)*.05,.3+k*.9,.05);S.s.material.opacity=(1-k)*.9}})
  // le chat roux endormi devant l'âtre
@@ -169,11 +179,14 @@ function drawRunes(t){rc.fillStyle='#e9d6a8';rc.fillRect(0,0,256,256);rc.fillSty
  rc.font='18px serif';rc.textBaseline='top';for(let row=0;row<9;row++)for(let col=0;col<11;col++){const k=(row*11+col),a=.35+.55*Math.max(0,Math.sin(t*1.7+k*.9));rc.fillStyle=`rgba(${70+row*8},${30+row*4},${110+row*6},${a})`;rc.fillText(GLYPHS[(k*7+Math.floor(t*1.3+k))%GLYPHS.length],10+col*22,20+row*24)}runeTex.needsUpdate=true}
 drawRunes(0);
 const sealTex=c=>canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,30,4,32,32,30);gr.addColorStop(0,'#fff');gr.addColorStop(.4,c);gr.addColorStop(1,'#3a2a1a');g.fillStyle=gr;g.beginPath();g.arc(32,32,28,0,7);g.fill();g.fillStyle='rgba(30,20,10,.75)';g.beginPath();g.ellipse(30,34,9,6,-.4,0,7);g.fill();g.beginPath();g.moveTo(37,30);g.lineTo(52,22);g.lineTo(39,34);g.fill();g.beginPath();g.moveTo(26,32);g.lineTo(16,22);g.lineTo(24,36);g.fill()});
-{const g=new THREE.Group();g.position.set(WX-.16,0,-1.4);g.rotation.y=-Math.PI/2;root.add(g);
- const frame=add(new THREE.BoxGeometry(1.5,.95,.08),beam,g);frame.position.y=.9;const cork=add(new THREE.BoxGeometry(1.36,.8,.04),mat(0x9a6a3c,{roughness:1}),g,false);cork.position.set(0,.9,.04);
- const notesP=[[-.42,1.05,-.08,'#c7843e'],[.05,1.08,.06,'#c0c4cc'],[.46,1.03,-.05,'#e8c35a'],[-.25,.72,.07,'#c7843e'],[.3,.72,-.03,'#c0c4cc']];
- for(const [x,y,r,seal] of notesP){const n=new THREE.Mesh(new THREE.PlaneGeometry(.34,.32),new THREE.MeshBasicMaterial({map:runeTex,transparent:true,opacity:.96}));n.position.set(x,y,.07);n.rotation.z=r;g.add(n);const s=new THREE.Mesh(new THREE.CircleGeometry(.05,16),new THREE.MeshBasicMaterial({map:sealTex(seal),transparent:true}));s.position.set(x+.1,y-.11,.075);g.add(s)}
- const halo=glow(0x9b6bff,2.1,.35,g);halo.position.set(0,.9,.25);const crest=new THREE.Mesh(new THREE.CircleGeometry(.1,24),new THREE.MeshBasicMaterial({map:sealTex('#e8c35a'),transparent:true}));crest.position.set(0,1.38,.06);g.add(crest);
+{const g=new THREE.Group();g.position.set(-3.75,0,-WZ+.16);root.add(g);
+ /* v544 — le panneau d'affichage modélisé, avec deux avis runiques de la guilde ; en secours, le cadre de liège dessiné d'avant */
+ const runeNote=(x,y,r,seal,z=.07,sz=1)=>{const n=new THREE.Mesh(new THREE.PlaneGeometry(.34*sz,.32*sz),new THREE.MeshBasicMaterial({map:runeTex,transparent:true,opacity:.96}));n.position.set(x,y,z);n.rotation.z=r;g.add(n);const s=new THREE.Mesh(new THREE.CircleGeometry(.05*sz,16),new THREE.MeshBasicMaterial({map:sealTex(seal),transparent:true}));s.position.set(x+.1*sz,y-.11*sz,z+.005);g.add(s)};
+ decorOr(()=>addDecor(g,'tableau-avis',[['tableau-avis',0,0,.26,1.65,0]],{software}).then(()=>{runeNote(-.2,1.02,-.06,'#e8c35a',.33,.7);runeNote(.22,.8,.05,'#c0c4cc',.33,.7)}),()=>{
+  const frame=add(new THREE.BoxGeometry(1.5,.95,.08),beam,g);frame.position.y=.9;const cork=add(new THREE.BoxGeometry(1.36,.8,.04),mat(0x9a6a3c,{roughness:1}),g,false);cork.position.set(0,.9,.04);
+  for(const [x,y,r,seal] of[[-.42,1.05,-.08,'#c7843e'],[.05,1.08,.06,'#c0c4cc'],[.46,1.03,-.05,'#e8c35a'],[-.25,.72,.07,'#c7843e'],[.3,.72,-.03,'#c0c4cc']])runeNote(x,y,r,seal);
+  const crest=new THREE.Mesh(new THREE.CircleGeometry(.1,24),new THREE.MeshBasicMaterial({map:sealTex('#e8c35a'),transparent:true}));crest.position.set(0,1.38,.06);g.add(crest)});
+ const halo=glow(0x9b6bff,2.1,.35,g);halo.position.set(0,.9,.25);
  const motes=[];for(let i=0;i<(software?4:12);i++){const m=glow(i%2?0xc9a8ff:0xffe38a,.09,.9,g);motes.push({m,p:rnd()*6,r:.5+rnd()*.35})}
  let acc=0;updates.push((t,l,moving,dt)=>{if(!moving)return;acc+=dt;if(acc>.12){acc=0;drawRunes(t)}halo.material.opacity=.28+Math.sin(t*1.6)*.1;for(const M of motes){const a=t*.6+M.p;M.m.position.set(Math.cos(a)*M.r*1.1,.9+Math.sin(a*1.3)*.42,.12+Math.sin(a*.7)*.08)}})}
 
@@ -185,20 +198,24 @@ const roast=mat(0xa0531c,{roughness:.55}),bread=mat(0xc9893f),cheese=mat(0xf0c43
 function feast(g){const p=add(new THREE.CylinderGeometry(.16,.14,.02,16),plate,g,false);p.position.set(-.12,.78,.1);const ch=add(new THREE.SphereGeometry(.08,10,8),roast,g,false);ch.scale.set(1.3,.75,1);ch.position.set(-.12,.83,.1);for(const s of[-1,1]){const leg=add(new THREE.SphereGeometry(.035,8,6),roast,g,false);leg.scale.set(1.4,.8,.8);leg.position.set(-.05,.81,.1+s*.07);const bone=add(new THREE.CylinderGeometry(.008,.008,.06,5),mat(0xf2ead8),g,false);bone.rotation.z=Math.PI/2;bone.position.set(.01,.81,.1+s*.08)}
  const br=add(new THREE.CapsuleGeometry(.04,.12,4,8),bread,g,false);br.rotation.z=Math.PI/2;br.position.set(.15,.81,-.12);const wheel=add(new THREE.CylinderGeometry(.08,.08,.06,16,1,false,0,Math.PI*1.6),cheese,g,false);wheel.position.set(.05,.8,.22)}
 const diceTables=[];
-function table(x,z,opts={}){const g=new THREE.Group();g.position.set(x,0,z);root.add(g);const top=add(new THREE.CylinderGeometry(.5,.5,.06,24),woodTop,g);top.position.y=.74;const rim=add(new THREE.TorusGeometry(.5,.02,5,28),wood,g,false);rim.rotation.x=Math.PI/2;rim.position.y=.74;
- const leg=add(new THREE.CylinderGeometry(.06,.08,.7,10),wood,g);leg.position.y=.37;const foot=add(new THREE.CylinderGeometry(.26,.3,.05,14),wood,g);foot.position.y=.03;
- /* v543 — tabourets modélisés ; en secours (rendu logiciel ou fichier illisible), les tabourets dessinés d'avant */
- const seats=opts.seats??3,stools=[];for(let k=0;k<seats;k++){const a=k/seats*Math.PI*2+(opts.rot||0);stools.push(['tabouret-'+'abcd'[(k+Math.round(x*3))&3],Math.cos(a)*.78,0,Math.sin(a)*.78,.48,a])}
- decorOr(()=>addDecor(g,'taverne',stools,{software}),()=>{for(const [,sx,,sz] of stools){const st=add(new THREE.CylinderGeometry(.17,.15,.05,12),wood,g);st.position.set(sx,.46,sz);for(let l=0;l<3;l++){const la=l/3*Math.PI*2,lg=add(new THREE.CylinderGeometry(.02,.025,.45,5),dark,g,false);lg.position.set(sx+Math.cos(la)*.1,.22,sz+Math.sin(la)*.1)}}});
- if(opts.dice){const mb=new THREE.Mesh(new THREE.BoxGeometry(.4,.02,.5),new THREE.MeshStandardMaterial({map:miniBoard,roughness:.6}));mb.position.y=.785;mb.rotation.y=opts.rot||0;g.add(mb);const dice=[];
-  for(let k=0;k<3;k++){const d=add(new THREE.BoxGeometry(.06,.06,.06),dieMat(ELEM[(k+(opts.seed||0))%ELEM.length]),g,false);const hx=-.32+k*.06,hz=k%2?.22:-.22;d.position.set(hx,.805,hz);d.rotation.set(rnd(),rnd()*6,rnd());dice.push({d,hx,hz,t0:-9})}
-  const cup=add(new THREE.CylinderGeometry(.06,.05,.12,12,1,true),mat(0x5a2a14,{side:THREE.DoubleSide}),g,false);cup.position.set(.32,.83,.05);diceTables.push({g,dice,x,z})}
- else if(opts.feast)feast(g);
- for(let k=0;k<(opts.mugs??2);k++){const a=(k+.5)/(opts.mugs??2)*Math.PI*2+.4;mug(Math.cos(a)*.34,.77,Math.sin(a)*.34,k%3!==2,g)}
- if(opts.candle!==false)candle(opts.dice?-.05:0,.77,opts.dice?.3:0,g);
+function table(x,z,opts={}){const g=new THREE.Group();g.position.set(x,0,z);root.add(g);
+ /* v544 — tables modélisées : table ronde (chopes et chandelle comprises) pour les parties de dés et les buveurs, grande table garnie à bancs pour les festins ;
+    en secours (rendu logiciel ou fichier illisible), la table dessinée d'avant avec ses tabourets, chopes et victuailles */
+ const seats=opts.seats??3,stools=[];for(let k=0;k<seats;k++){const a=k/seats*Math.PI*2+(opts.rot||0);stools.push(['tabouret-'+'abcd'[(k+Math.round(x*3))&3],Math.cos(a)*.9,0,Math.sin(a)*.9,.48,a])}
+ const items=opts.feast?[['table-repas',0,0,0,1,(opts.rot||0)+Math.PI/2]]:[['table-ronde',0,0,0,1.3,(opts.rot||0)*3],...stools],dg=new THREE.Group();dg.userData.noBake=true;g.add(dg);
+ decorOr(()=>addDecor(g,'taverne',items,{software}).then(()=>{dg.position.y=-.064}),()=>{const top=add(new THREE.CylinderGeometry(.5,.5,.06,24),woodTop,g);top.position.y=.74;const rim=add(new THREE.TorusGeometry(.5,.02,5,28),wood,g,false);rim.rotation.x=Math.PI/2;rim.position.y=.74;
+  const leg=add(new THREE.CylinderGeometry(.06,.08,.7,10),wood,g);leg.position.y=.37;const foot=add(new THREE.CylinderGeometry(.26,.3,.05,14),wood,g);foot.position.y=.03;
+  for(const [,sx,,sz] of stools){const st=add(new THREE.CylinderGeometry(.17,.15,.05,12),wood,g);st.position.set(sx*.87,.46,sz*.87);for(let l=0;l<3;l++){const la=l/3*Math.PI*2,lg=add(new THREE.CylinderGeometry(.02,.025,.45,5),dark,g,false);lg.position.set(sx*.87+Math.cos(la)*.1,.22,sz*.87+Math.sin(la)*.1)}}
+  if(opts.feast)feast(g);
+  for(let k=0;k<(opts.mugs??2);k++){const a=(k+.5)/(opts.mugs??2)*Math.PI*2+.4;mug(Math.cos(a)*.34,.77,Math.sin(a)*.34,k%3!==2,g)}
+  if(opts.candle!==false)candle(opts.dice?-.05:0,.77,opts.dice?.3:0,g)});
+ if(opts.dice){const mb=new THREE.Mesh(new THREE.BoxGeometry(.4,.02,.5),new THREE.MeshStandardMaterial({map:miniBoard,roughness:.6}));mb.position.y=.785;mb.rotation.y=opts.rot||0;dg.add(mb);const dice=[];
+  for(let k=0;k<3;k++){const d=add(new THREE.BoxGeometry(.06,.06,.06),dieMat(ELEM[(k+(opts.seed||0))%ELEM.length]),dg,false);const hx=-.32+k*.06,hz=k%2?.22:-.22;d.position.set(hx,.805,hz);d.rotation.set(rnd(),rnd()*6,rnd());dice.push({d,hx,hz,t0:-9})}
+  const cup=add(new THREE.CylinderGeometry(.06,.05,.12,12,1,true),mat(0x5a2a14,{side:THREE.DoubleSide}),dg,false);cup.position.set(.32,.83,.05);diceTables.push({g,dice,x,z})}
  g.scale.setScalar(.82);return g}
 table(-SX,2.3,{dice:true,seats:3,seed:0,rot:.3,mugs:2});table(SX,1.2,{dice:true,seats:3,seed:2,rot:-.2,mugs:2});table(-SX,.15,{seats:3,mugs:3,feast:true});table(SX,-1.9,{seats:2,feast:true,mugs:2});table(SX,3.9,{seats:3,mugs:3,feast:true});table(-SX,4.6,{seats:2,mugs:2});table(SX,-4.6,{seats:3,mugs:3,feast:true});table(-2.5,BZ+1.4,{seats:2,mugs:2,feast:true});table(2.6,BZ+1.4,{seats:3,mugs:3});
-for(let k=0;k<4;k++){const st=add(new THREE.CylinderGeometry(.13,.11,.04,12),wood);st.position.set(-1.9+k*.65,.44,bz(CZ+.3)+.3);const lg=add(new THREE.CylinderGeometry(.025,.04,.42,6),dark);lg.position.set(-1.9+k*.65,.21,bz(CZ+.3)+.3)}
+/* v544 — tabourets modélisés devant le comptoir */
+decorOr(()=>addDecor(root,'taverne',[0,1,2,3].map(k=>['tabouret-'+'abcd'[k],-1.4+k*.75,0,bz(CZ+1.3)+.1,.42,k*.7]),{software}),()=>{for(let k=0;k<4;k++){const st=add(new THREE.CylinderGeometry(.13,.11,.04,12),wood);st.position.set(-1.9+k*.65,.44,bz(CZ+.3)+.3);const lg=add(new THREE.CylinderGeometry(.025,.04,.42,6),dark);lg.position.set(-1.9+k*.65,.21,bz(CZ+.3)+.3)}});
 // les dés roulent pour de vrai, de temps en temps
 let nextRoll=3;updates.push((t,l,mv)=>{if(mv&&t>nextRoll&&diceTables.length){nextRoll=t+4+rnd()*5;const T=diceTables[Math.floor(rnd()*diceTables.length)];for(const D of T.dice)D.t0=t+rnd()*.15;T.cheerAt=t+1.1}
  for(const T of diceTables){for(const D of T.dice){const k=(t-D.t0)/1.1;if(k<0||k>1)continue;const arc=Math.sin(k*Math.PI)*.12*(1-k*.5);D.d.position.set(D.hx+k*.18,.805+arc,D.hz*(1-k*.4));D.d.rotation.x+=.35*(1-k);D.d.rotation.z+=.28*(1-k)}

@@ -104,6 +104,8 @@ PACKS = {
  'arbre-marais': ('decor-arbre-marais', 6000, 2048, names('0:arbre-marais'), set()),
  'lampadaire.glb': ('decor-lampadaires', 3000, 1024, names('0:lampadaire-triple 1:lampadaire'), set()),
  'wagonnet': ('decor-wagonnet', 4000, 1024, names('0:wagonnet'), set()),
+ 'Palmier.glb': ('decor-palmier', 4000, 1024, names('0:palmier'), set()),
+ 'cabane-sur-pilotis': ('decor-cabane-pilotis', 6000, 2048, names('0:cabane-pilotis'), set()),
  'Nature_Relics_Pack': ('decor-reliques', 800, 2048, names('0:pierre-grise 1:galets 2:mousse-boule 3:galet-blanc 4:champignon-brun 5:amanite-a 6:champignon-violet 7:champignons-roses 8:branche-a 9:branches 10:gland 11:pomme-pin 12:souche-mousse 13:buche 14:herbe-haute 15:crosse-fougere 16:mousse-a 17:fleurs-blanches-a 18:iris 19:mousse-b 20:os-a 21:fleurs-blanches-b 22:violette 24:pierres-turquoise 25:obsidienne 26:eclats-verts 27:pierre-lisse 28:pierres-violettes 30:crane 31:racine-spirale 32:galets-violets 33:rocher-plat 34:champignons-bruns 35:champignon-rouge 36:champignons-violets 37:amanite-b 38:champignon-oreille 39:champignon-plat 49:trilobite 51:ammonite 53:mousse-c 54:mousse-d 56:fleur-turquoise 57:fleur-violette 58:pousse 59:fleur-mauve 60:fleur-rouge 61:fleur-rose 62:branche-b'), set()),
 }
 
