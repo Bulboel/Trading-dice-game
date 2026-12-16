@@ -4,7 +4,7 @@
    Entièrement procédural : terrasse aux veines électriques, falaises suspendues, mer de nuages, éclairs dans les nuages,
    pylônes de cuivre qui crépitent, îlots flottants à cristaux, étincelles. Les règles restent dans le moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v543';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v543';
 export function createSkyIsland(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=7331;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -66,7 +66,11 @@ const under=add(hanging(BX*1.18,BZ*1.12,5.2),cliffMat);under.position.y=-.32;
 for(let i=0;i<(software?8:16);i++){const a=rnd()*Math.PI*2,x=Math.cos(a)*BX*.85*rnd(),z=Math.sin(a)*BZ*.85*rnd(),s=.5+rnd()*1.1;const m=add(hanging(s,s*.9,1.5+rnd()*2.5),cliffMat);m.position.set(x,-.5-rnd()*.6,z);m.rotation.y=rnd()*6}
 // Filons de cristal qui luisent sous l'île.
 const veinCrystal=new THREE.MeshStandardMaterial({color:0xe8d8ff,emissive:0xa070ff,emissiveIntensity:1.4,roughness:.2,transparent:true,opacity:.92,flatShading:true});const shardG=new THREE.OctahedronGeometry(1,0);
-for(let i=0;i<(software?10:26);i++){const a=rnd()*Math.PI*2,rr=.55+rnd()*.4,y=-.6-rnd()*2.2,k=1-(-y-.3)/5,x=Math.cos(a)*BX*1.05*rr*k,z=Math.sin(a)*BZ*1.0*rr*k,m=add(shardG,veinCrystal,root,false);m.position.set(x,y,z);m.scale.set(.06+rnd()*.05,.18+rnd()*.25,.06+rnd()*.05);m.rotation.set((rnd()-.5)*1.4+Math.PI,rnd()*6,(rnd()-.5)*1.4)}
+/* v544 — cristaux modélisés (lot de cristaux bleus passé au violet), y compris les filons tête en bas sous l'île ; en secours, les octaèdres dessinés d'avant */
+const skyMats=[];const violet=m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.6;m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=diffuseColor.rgb.grb;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance=totalEmissiveRadiance.grb;')};m.customProgramCacheKey=()=>'hk-hue1';skyMats.push(m)};
+const SKY_CB=['cb-05','cb-16','cb-07','cb-10','cb-04','cb-01','cb-17','cb-09'];
+{const V=[];for(let i=0;i<(software?10:26);i++){const a=rnd()*Math.PI*2,rr=.55+rnd()*.4,y=-.6-rnd()*2.2,k=1-(-y-.3)/5;V.push([Math.cos(a)*BX*1.05*rr*k,y,Math.sin(a)*BZ*1.0*rr*k,.06+rnd()*.05,.18+rnd()*.25,(rnd()-.5)*.8,rnd()*6,(rnd()-.5)*.8])}
+ decorOr(()=>addDecor(root,'cristaux-bleus',V.map(([x,y,z,w,h,tx,ry,tz],i)=>[SKY_CB[i%SKY_CB.length],x,y+.05,z,h*2.2,ry,{tilt:[Math.PI+tx,tz]}]),{software,shadow:false,material:violet}),()=>{for(const [x,y,z,w,h,tx,ry,tz] of V){const m=add(shardG,veinCrystal,root,false);m.position.set(x,y,z);m.scale.set(w,h,w);m.rotation.set(tx+Math.PI,ry,tz)}})}
 // Bord rocheux : blocs de schiste organiques autour de la terrasse (jamais sur les cases).
 for(let i=0;i<(software?16:30);i++){const side=i%4,u=rnd()*2-1;let x,z;if(side<2){x=(side?1:-1)*(BX+.36+rnd()*.25);z=u*BZ}else{z=(side===2?1:-1)*(BZ+.36+rnd()*.25);x=u*BX}const s=.22+rnd()*.26,m=add(stoneGeo(s,s*.8,s*(.8+rnd()*.4),i*1.7,2,true),cliffMat);m.position.set(x,-.02-rnd()*.2,z);m.rotation.y=rnd()*6}
 
@@ -125,13 +129,14 @@ const runeStone=mat(0x6c7690,{roughness:.8,flatShading:true});const islets=[];
 for(const [x,z,s,y,kind] of[[-6.3,-4.6,.9,.2,0],[6.4,-2.2,.7,.5,1],[-6.6,3.2,.75,.35,2],[6.1,4.9,1,.15,0],[-2.6,-7.1,.55,.6,1],[3.2,7.2,.6,.45,2]]){const g=new THREE.Group();g.position.set(x,y,z);root.add(g);
  const top=add(stoneGeo(.8*s,.32*s,.68*s,x+z,software?1:2,true),cliffMat,g);top.position.y=-.02;const below=add(hanging(.72*s,.6*s,1.6*s),cliffMat,g);below.position.y=-.1;
  for(let k=0;k<(software?1:3);k++){const st=add(hanging(.12*s,.12*s,(.4+rnd()*.5)*s),cliffMat,g);st.position.set((rnd()-.5)*.7*s,-.3*s-rnd()*.4*s,(rnd()-.5)*.6*s)}
- const n=2+Math.floor(rnd()*3);for(let k=0;k<n;k++){const c=add(crystalGeo,crystalMat,g,false);c.position.set((rnd()-.5)*.55*s,.12*s+.12,(rnd()-.5)*.45*s);c.rotation.set((rnd()-.5)*.6,rnd()*6,(rnd()-.5)*.6);c.scale.setScalar(.6+rnd()*.8)}
+ {const n=2+Math.floor(rnd()*3),C=[];for(let k=0;k<n;k++)C.push([(rnd()-.5)*.55*s,.12*s+.12,(rnd()-.5)*.45*s,(rnd()-.5)*.6,rnd()*6,(rnd()-.5)*.6,.6+rnd()*.8]);
+ decorOr(()=>addDecor(g,'cristaux-bleus',C.map(([cx,cy,cz,tx,ry,tz,sc],k)=>[k?SKY_CB[(k+Math.round(x))%SKY_CB.length]:'cb-00',cx,.1*s,cz,(k?.48:.85)*sc*s+.12,ry,{tilt:[tx*.4,tz*.4]}]),{software,shadow:false,material:violet}),()=>{for(const [cx,cy,cz,tx,ry,tz,sc] of C){const c=add(crystalGeo,crystalMat,g,false);c.position.set(cx,cy,cz);c.rotation.set(tx,ry,tz);c.scale.setScalar(sc)}})}
  if(kind===1){const col=add(new THREE.CylinderGeometry(.09,.11,.6,7),runeStone,g);col.position.set(.15*s,.38,-.1*s);col.rotation.z=.12;const cap=add(new THREE.BoxGeometry(.26,.07,.26),runeStone,g);cap.position.set(.18*s,.7,-.1*s);cap.rotation.set(.25,.4,.1)}
  if(kind===2){const rod=add(new THREE.CylinderGeometry(.018,.025,.9,6),copper,g);rod.position.set(-.1*s,.5,.05);const tipO=add(new THREE.SphereGeometry(.05,10,8),orbMatI,g,false);tipO.position.set(-.1*s,.97,.05)}
  const debris=[];for(let k=0;k<(software?2:5);k++){const d=add(stoneGeo(.06+rnd()*.05,.05,.06,k+x,0),cliffMat,g);debris.push({d,a:rnd()*6,r:(.75+rnd()*.4)*s,y:-.25-rnd()*.5,v:.25+rnd()*.3})}
  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:pulseTex,color:0xa890ff,transparent:true,opacity:.25,depthWrite:false,blending:THREE.AdditiveBlending}));glow.position.y=-.5*s;glow.scale.set(1.6*s,1*s,1);g.add(glow);
  islets.push({g,y,phase:rnd()*6,debris})}
-updates.push((t,light,moving)=>{crystalMat.emissiveIntensity=1+(moving?.35*Math.sin(t*1.5):0);veinCrystal.emissiveIntensity=1.2+(moving?.4*Math.sin(t*2.3)*Math.sin(t*.7):0);if(!moving)return;for(const i of islets){i.g.position.y=i.y+Math.sin(t*.6+i.phase)*.12;i.g.rotation.y=Math.sin(t*.2+i.phase)*.15;for(const d of i.debris){const a=d.a+t*d.v;d.d.position.set(Math.cos(a)*d.r,d.y+Math.sin(t*1.1+d.a)*.05,Math.sin(a)*d.r);d.d.rotation.set(t*.5+d.a,t*.3,0)}}});
+updates.push((t,light,moving)=>{crystalMat.emissiveIntensity=1+(moving?.35*Math.sin(t*1.5):0);veinCrystal.emissiveIntensity=1.2+(moving?.4*Math.sin(t*2.3)*Math.sin(t*.7):0);for(const m of skyMats)m.emissiveIntensity=.6+(moving?.2*Math.sin(t*1.5):0);if(!moving)return;for(const i of islets){i.g.position.y=i.y+Math.sin(t*.6+i.phase)*.12;i.g.rotation.y=Math.sin(t*.2+i.phase)*.15;for(const d of i.debris){const a=d.a+t*d.v;d.d.position.set(Math.cos(a)*d.r,d.y+Math.sin(t*1.1+d.a)*.05,Math.sin(a)*d.r);d.d.rotation.set(t*.5+d.a,t*.3,0)}}});
 
 // ---------- 7. Étincelles et poussière électrique ----------
 const softTex=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
