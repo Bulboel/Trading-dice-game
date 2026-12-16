@@ -113,7 +113,7 @@ const rockMat=mat(0x8a7f80,{map:ashTex,flatShading:true});for(let i=0;i<(softwar
 for(const sx of[-1,1])for(const sz of[-1,1]){const x=sx*(BX+1.75),z=sz*(BZ+.15);const y=groundH(x,z);const leg=add(new THREE.CylinderGeometry(.05,.08,.5,8),bronze);leg.position.set(x,y+.25,z);const bowl=add(new THREE.CylinderGeometry(.2,.08,.16,12),bronze);bowl.position.set(x,y+.56,z);const coals=new THREE.Mesh(new THREE.CircleGeometry(.17,12),new THREE.MeshBasicMaterial({color:0xff8a2a}));coals.rotation.x=-Math.PI/2;coals.position.set(x,y+.63,z);root.add(coals);flame(x,y+.6,z,.42)}
 
 // ---------- 7. Cadre de basalte forgé ----------
-const frameDark=mat(0x211b1e,{map:strataTex,roughness:.85}),edge=new THREE.MeshBasicMaterial({color:0xc2441c});
+const frameDark=mat(0x6a5450,{map:strataTex,roughness:.85}),edge=new THREE.MeshBasicMaterial({color:0xc2441c});
 for(const s of[-1,1]){const zb=add(new THREE.BoxGeometry(FX*2+.6,1.5,.5),frameDark);zb.position.set(0,-.38,s*(FZ+.25));const zt=add(new THREE.BoxGeometry(FX*2+.7,.12,.6),bronze);zt.position.set(0,.42,s*(FZ+.25));const ze=add(new THREE.BoxGeometry(FX*2,.02,.03),edge,root,false);ze.position.set(0,.49,s*(FZ+.25));
  const xb=add(new THREE.BoxGeometry(.5,1.5,FZ*2+1),frameDark);xb.position.set(s*(FX+.25),-.38,0);const xt=add(new THREE.BoxGeometry(.6,.12,FZ*2+1.1),bronze);xt.position.set(s*(FX+.25),.42,0);const xe=add(new THREE.BoxGeometry(.03,.02,FZ*2),edge,root,false);xe.position.set(s*(FX+.25),.49,0)}
 for(const sx of[-1,1])for(const sz of[-1,1]){const c=add(new THREE.BoxGeometry(.72,.2,.72),bronze);c.position.set(sx*(FX+.25),.46,sz*(FZ+.25));const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.13,0),new THREE.MeshBasicMaterial({color:0xffb45a}));gem.position.set(sx*(FX+.25),.66,sz*(FZ+.25));root.add(gem)}
@@ -182,7 +182,8 @@ function deadTree(x,z,h){const g=new THREE.Group();g.position.set(x,groundH(x,z)
  const lean=V3((rnd()-.5)*.35,1,(rnd()-.5)*.35).normalize();gnarl(g,V3(0,0,0),lean,h,h*.085,software?1:2);
  for(let i=0;i<(software?2:4);i++){const a=i/4*Math.PI*2+rnd(),o=V3(Math.cos(a)*.04,.08+rnd()*.1,Math.sin(a)*.04),c=new THREE.CatmullRomCurve3([o,V3(Math.cos(a)*h*.14,.05,Math.sin(a)*h*.14),V3(Math.cos(a)*h*.28,-.04,Math.sin(a)*h*.28)]);taper(c,h*.045,h*.012,5,5,charMat,g,false)}
  return g}
-for(let i=0;i<(software?5:10);i++){let x,z,k=0;do{x=(rnd()*2-1)*(FX-.6);z=(rnd()*2-1)*(FZ-.6);k++}while((outside(x,z)<1.55||Math.abs(x)>FX-.55||Math.abs(z)>FZ-.5||groundH(x,z)<-.1||nearFlow(x,z,.4)||(x>1.6&&z>1)||(x>0&&z>HZ-.5))&&k<150);if(k<150)deadTree(x,z,.8+rnd()*.6)}
+/* v545 — côté adversaire (derrière le damier) et côté joueur : pas d'arbre ; seulement sur les côtés */
+for(let i=0;i<(software?4:7);i++){let x,z,k=0;do{x=(rnd()*2-1)*(FX-.6);z=(rnd()*2-1)*(FZ-.6);k++}while((outside(x,z)<1.55||Math.abs(x)<BX+.9||Math.abs(x)>FX-.55||Math.abs(z)>FZ-.5||groundH(x,z)<-.1||nearFlow(x,z,.4)||(x>1.6&&z>1)||(x>0&&z>HZ-.5))&&k<150);if(k<150)deadTree(x,z,.8+rnd()*.6)}
 // Squelettes : crâne (mâchoire entrouverte, dents, orbites), colonne, côtes en arcs, bassin, os longs articulés.
 const boneMat=mat(0xe8dcc0,{roughness:.8}),dark=new THREE.MeshBasicMaterial({color:0x0e0908});
 function longBone(parent,a,b,r=.016){r*=1.8;const d=b.clone().sub(a),len=d.length(),m=add(new THREE.CylinderGeometry(r,r*.8,len,6),boneMat,parent,false);m.position.copy(a.clone().add(b).multiplyScalar(.5));m.quaternion.setFromUnitVectors(Y,d.normalize());for(const e of[a,b]){for(const o of[-1,1]){const k=add(new THREE.SphereGeometry(r*1.6,6,5),boneMat,parent,false);k.position.copy(e).addScaledVector(d,0);k.position.x+=o*r*.5;k.position.z+=o*r*.4}}return m}
@@ -231,7 +232,7 @@ for(let i=0;i<(software?5:12);i++){let x,z,k=0;do{x=(rnd()*2-1)*(FX-.5);z=(rnd()
 updates.push((t,light,moving)=>{for(const h of fumarole)h.material.opacity=.4+(moving?Math.sin(t*3.1+h.position.x*2)*.18+Math.sin(t*9+h.position.z)*.06:0)});
 /* v541 — reliques des terres brûlées modélisées (decor-kit) : obsidienne, cristaux de feu qui rougeoient, crânes et ossements,
    troncs morts calcinés. Ajoutés au décor dessiné ; posés seulement sur la rive, loin des coulées. */
-{const pick=[],tryAt=(n,h,pack,ry)=>{let x,z,k=0;do{x=(rnd()*2-1)*(FX-.6);z=(rnd()*2-1)*(FZ-.6);k++}while((outside(x,z)<1.3||groundH(x,z)<-.05||nearFlow(x,z,.4)||pick.some(p=>Math.hypot(p[1]-x,p[3]-z)<.7))&&k<60);if(k<60)pick.push([n,x,groundH(x,z)-.02,z,h,ry,{pack}])};
+{const pick=[],tryAt=(n,h,pack,ry)=>{let x,z,k=0;do{x=(rnd()*2-1)*(FX-.6);z=(rnd()*2-1)*(FZ-.6);k++}while((outside(x,z)<1.3||(h>.6&&Math.abs(x)<BX+.9)||groundH(x,z)<-.05||nearFlow(x,z,.4)||pick.some(p=>Math.hypot(p[1]-x,p[3]-z)<.7))&&k<60);if(k<60)pick.push([n,x,groundH(x,z)-.02,z,h,ry,{pack}])};
  for(let i=0;i<3;i++)tryAt('obsidienne',.26+rnd()*.1,'reliques');tryAt('crane',.2,'reliques');tryAt('os-a',.1,'reliques');tryAt('crane-pierres',.26,'sous-bois');tryAt('os-pierres',.22,'sous-bois');
  for(let i=0;i<3;i++)tryAt('arbre-mort',1.3+rnd()*.5,'coniferes');for(let i=0;i<4;i++)tryAt(i%2?'pierres-volcaniques':'roche-volcanique',.3+rnd()*.25,'pierres-volcaniques');/* v543 — roches de lave dont les veines ondulent */
  const by=k=>pick.filter(p=>p[6].pack===k);
@@ -239,7 +240,7 @@ updates.push((t,light,moving)=>{for(const h of fumarole)h.material.opacity=.4+(m
   addDecor(root,'reliques',by('reliques'),{size:2,material:m=>m.color.setScalar(.7)}).catch(()=>{});addDecor(root,'sous-bois',by('sous-bois'),{size:2,material:m=>m.color.setScalar(.6)}).catch(()=>{});
   addDecor(root,'pierres-volcaniques',by('pierres-volcaniques'),{flow:'lave'}).catch(()=>{});
   /* v544 — chute de lave au fond entre les deux volcans, mares de roche en fusion sur les rives */
-  addDecor(root,'coulee-lave',[['coulee-lave',.2,groundH(.2,-FZ+.85)-.1,-FZ+.85,1.7,.15]],{flow:'lave'}).catch(()=>{});
+  addDecor(root,'coulee-lave',[['coulee-lave',FX-.75,groundH(FX-.75,1.4)-.1,1.4,1,-Math.PI/2]],{flow:'lave'})/* v545 — plus derrière le damier : sur le côté droit, plus basse */.catch(()=>{});
   addDecor(root,'sol-fusion',[[-6.05,.6],[6.1,-2.6],[-6.1,FZ-2.6]].filter(([x,z])=>!nearFlow(x,z,.3)).map(([x,z])=>['sol-fusion',x,groundH(x,z)-.06,z,.2,rnd()*6,{w:1.15}]),{flow:'lave'}).catch(()=>{});
   addDecor(root,'coniferes',by('coniferes'),{size:2,material:m=>m.color.setRGB(.32,.26,.24)}).catch(()=>{})}}
 // Une seule lumière chaude, près du grand volcan (aucune en mode léger).
