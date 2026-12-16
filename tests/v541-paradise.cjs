@@ -3,9 +3,9 @@ const fs=require('fs'),path=require('path'),os=require('os'),assert=require('ass
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),src=read('assets/paradise-v541.js'),cl=read('assets/clearing-v105.js'),html=read('index.html'),portal=read('assets/portal-v159.js');
 assert.ok(/export function createParadise\(world,software=false,rows=10,helpers=\{\}\)/.test(src)&&src.includes('return{root,update('),'Module API');
 assert.ok(cl.includes("import { createParadise } from './paradise-v541.js")&&cl.includes("'LE PARADIS PERDU'")&&cl.includes("paradis:'Terre +1 · Eau +1"),'Wired into the 3D board');
-assert.ok(/TL=\[[^\]]*'paradis'\]/.test(html)&&html.includes("paradis:['terre','eau']")&&html.includes("paradis:{n:'Le Paradis perdu'"),'Terrain registered in the game');
+assert.ok(/TL=\[[^\]]*'paradis'[,\]]/.test(html)&&html.includes("paradis:['terre','eau']")&&html.includes("paradis:{n:'Le Paradis perdu'"),'Terrain registered in the game');
 assert.ok(portal.includes("['paradis','🌈','Le Paradis perdu · Terre et Eau']")&&portal.includes("paradis:{text:"),'Terrain in the picker');
-assert.ok(read('assets/pvp-online.js').includes("['paradis','🌈','Le Paradis perdu']")&&read('assets/challenges-v180.js').includes("'taverne','paradis']"),'Online and challenges know it');
+assert.ok(read('assets/pvp-online.js').includes("['paradis','🌈','Le Paradis perdu']")&&read('assets/challenges-v180.js').includes("'taverne','paradis'"),'Online and challenges know it');
 for(const f of['arbres','nuages','village','reliques','sous-bois'])assert.ok(fs.existsSync(path.join(root,'assets/models-web/decor-'+f+'.glb')),'Model pack '+f);
 const ctx=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):k==='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k==='getImageData'?()=>({data:[]}):()=>{},set:()=>true});
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};

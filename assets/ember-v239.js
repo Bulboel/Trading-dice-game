@@ -5,7 +5,7 @@
    Les évents (cases bloquées) sont de vraies cheminées de magma : creuses, rougeoyantes, avec flammes et fumée.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v542';
+import { addDecor } from './decor-kit-v541.js?v=20270102-v543';
 export function createEmberlands(world,vents=[],software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=9173;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
