@@ -87,8 +87,8 @@ const streakPaths=[];const streakTex=canvasTex(256,128,(g,w,h)=>{g.clearRect(0,0
 const volcanoFeet=[];function volcano(x,z,r,h){const prof=[];for(let i=0;i<=14;i++){const k=i/14,rad=mix(r,r*.24,Math.pow(k,.85)),y=mix(-.6,h,k);prof.push(new THREE.Vector2(rad*(1+(i%3?.03:-.03)),y))}prof.push(new THREE.Vector2(r*.16,h-.18));
  const geo=new THREE.LatheGeometry(prof,software?14:30);const p=geo.attributes.position,c=[];for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),n=noise(X*2.2+x,Z*2.2+Y);p.setX(i,X*(1+n*.07));p.setZ(i,Z*(1+n*.07));const col=new THREE.Color(0x857a7c).lerp(new THREE.Color(0xa89a92),smooth(-.4,.6,n)*.6).lerp(new THREE.Color(0x4a3e40),smooth(h*.55,h,Y)*.5);c.push(col.r,col.g,col.b)}geo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));geo.computeVertexNormals();
  /* v544 — volcans modélisés (cratère et coulées qui ondulent) ; en secours, le cône dessiné d'avant */
- const flowRot=rnd()*6,big=r>1.2;
- decorOr(()=>addDecor(root,big?'volcan':'volcan-noir',[[big?'volcan-lave':'volcan-noir',x,-.08,z,h+.1,big?.4:-.6,{w:r*2.25}]],{software,flow:'lave'}),()=>{
+ const flowRot=rnd()*6,big=r>1.15;
+ decorOr(()=>addDecor(root,big?'volcan':'volcan-noir',[[big?'volcan-lave':'volcan-noir',x,-.08,z,h+.1,big?.4:-.6,{w:r*2.33}]],{software,flow:'lave'}),()=>{
  const cone=add(geo,mat(0xffffff,{vertexColors:true,map:ashTex,bumpMap:ashTex,bumpScale:.06}));cone.position.set(x,0,z);
  const crater=new THREE.Mesh(new THREE.CircleGeometry(r*.22,20),new THREE.MeshBasicMaterial({map:magmaTex}));crater.rotation.x=-Math.PI/2;crater.position.set(x,h-.12,z);root.add(crater);
  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));halo.position.set(x,h+.1,z);halo.scale.setScalar(r*1.3);root.add(halo);ventMats.push(halo);
@@ -96,7 +96,7 @@ const volcanoFeet=[];function volcano(x,z,r,h){const prof=[];for(let i=0;i<=14;i
  const flow=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:streakTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));flow.position.copy(cone.position);flow.scale.setScalar(1.006);flow.rotation.y=flowRot;root.add(flow);ventMats.push({isLava:true,m:flow.material})});
  {const kg=clamp((groundH(x,z)+.6)/(h+.6)),rad=mix(r,r*.24,Math.pow(kg,.85))*.98,iy=Math.min(127,Math.round(kg*128));for(const path of streakPaths){const phi=path[iy]*Math.PI*2+flowRot;volcanoFeet.push({x:x+Math.sin(phi)*rad,z:z+Math.cos(phi)*rad,dx:Math.sin(phi),dz:Math.cos(phi)})}}
  flame(x,h-.15,z,.45+r*.2);smoke(x,h+.2,z,2.4+r,6)}
-const VZ=-FZ+1.25;volcano(-FX+1.5,VZ,1.35,1.75);volcano(FX-1.35,VZ+.1,1.05,1.25);
+const VZ=-FZ+1.25;volcano(-FX+1.4,VZ,1.3,1.75);volcano(FX-1.3,VZ+.1,1,1.25);
 updates.push((t,light,moving)=>{for(const v of ventMats)if(v.isLava){const k=moving?Math.sin(t*1.6)*.12:0;v.m.color.setRGB(1,.92+k*.5,.85+k)}});
 
 // ---------- 6. Aiguilles d'obsidienne, rochers, braseros ----------
