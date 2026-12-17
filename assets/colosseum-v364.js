@@ -81,20 +81,35 @@ steps.count=sti;vomit.count=vti;steps.castShadow=!software;steps.receiveShadow=t
 
 // ---------- 6. Façade extérieure : trois étages d'arcades (en ruine côté caméra) ----------
 const FK=tierK(NT)+.12,FH=tierY(NT-1)+.9;
-const arcTex=canvasTex(128,384,(g,w,h)=>{g.fillStyle='#d6be92';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(${120+rnd()*60},${95+rnd()*45},${60+rnd()*30},${.1+rnd()*.15})`;g.fillRect(rnd()*w,rnd()*h,2+rnd()*3,1+rnd()*2)}
- const story=h/3;for(let s=0;s<3;s++){const y0=s*story;g.fillStyle='#b99c6e';g.fillRect(0,y0,w,10);g.fillRect(0,y0+story-8,w,8);
-  if(s>0){g.fillStyle='#2b1f17';g.beginPath();g.moveTo(26,y0+story-8);g.lineTo(26,y0+44);g.arc(w/2,y0+44,w/2-26,Math.PI,0);g.lineTo(w-26,y0+story-8);g.fill();g.strokeStyle='#e8d6ae';g.lineWidth=5;g.beginPath();g.arc(w/2,y0+44,w/2-23,Math.PI,0);g.stroke()}
-  else{g.fillStyle='#2b1f17';g.fillRect(w/2-14,y0+46,28,30)}
-  g.fillStyle='#c8ad80';g.fillRect(4,y0+10,14,story-18);g.fillRect(w-18,y0+10,14,story-18)}});
-const facadeGeo=new THREE.BoxGeometry(1,1,.34);
-const facade=new THREE.InstancedMesh(facadeGeo,mat(0xffffff,{map:arcTex,roughness:.92}),SEG);let fi=0;
-// hauteur de la façade selon l'angle : complète sur les côtés, ruinée aux deux bouts (la caméra s'y place selon le camp qui joue : la vue reste dégagée)
+/* v545 — façade modélisée en volume : arcades réelles (piliers, arcs évidés, intérieur sombre), demi-colonnes engagées,
+   corniches à chaque étage, attique percé de fenêtres ; pierre de travertin en assises, patine plus sombre en bas.
+   Ruinée aux deux bouts (côté caméra) en gradins de pierre cassée, avec des blocs éboulés au pied. */
+const travTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#dcc8a0';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){const off=(y/32%2)*40;for(let x=-80+off;x<w;x+=80){const v=rnd()*24-12;g.fillStyle=`rgb(${214+v},${194+v},${154+v})`;g.fillRect(x+2,y+2,76,28)}g.fillStyle='rgba(90,70,45,.45)';g.fillRect(0,y,w,2)}for(let y=0;y<h;y+=32){const off=(y/32%2)*40;for(let x=off;x<w;x+=80){g.fillStyle='rgba(90,70,45,.35)';g.fillRect(x,y,2,32)}}for(let i=0;i<1600;i++){g.fillStyle=rnd()<.6?`rgba(110,85,55,${.08+rnd()*.14})`:`rgba(255,245,220,${.08+rnd()*.12})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2.5,1+rnd()*1.5)}});
 const RUIN=[.4,Math.PI+.4],facadeH=a=>{const front=Math.max(...RUIN.map(r=>1-smooth(.5,1.35,angDist(a,r))));const ruin=.24+.22*Math.abs(Math.sin(a*7.3))+.12*Math.abs(Math.sin(a*17.1));return FH*(1-front*(1-ruin))};
-for(let i=0;i<SEG;i++){const a=segA(i),a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2,[x0,z0]=onRing(a0,FK),[x1,z1]=onRing(a1,FK),len=Math.hypot(x1-x0,z1-z0),[x,z]=onRing(a,FK),h=facadeH(a);
- dummy.position.set(x,h/2,z);dummy.rotation.set(0,tangentYaw(a,FK)+Math.PI,0);dummy.scale.set(len+.02,h,1);dummy.updateMatrix();facade.setMatrixAt(fi++,dummy.matrix)}
-facade.castShadow=!software;facade.receiveShadow=true;root.add(facade);
-// UV verticales : la texture des trois étages suit la hauteur réelle (une ruine montre ses arcades basses, pas des arcades écrasées)
-facade.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y*=instanceMatrix[1][1]/'+FH.toFixed(3)+';\n#endif')};
+const SH=FH/3,FKO=FK+.32,travMat=mat(0xffffff,{map:travTex,roughness:.95}),voidMat=mat(0x2a1d15,{roughness:1});
+const archGeo=(()=>{const sh=new THREE.Shape();sh.moveTo(-.5,0);sh.lineTo(.5,0);sh.lineTo(.5,1);sh.lineTo(-.5,1);sh.closePath();const hole=new THREE.Path(),r=.27,sp=.56;hole.moveTo(-r,.0);hole.lineTo(r,.0);hole.lineTo(r,sp);hole.absarc(0,sp,r,0,Math.PI,false);hole.lineTo(-r,.0);sh.holes.push(hole);const g=new THREE.ExtrudeGeometry(sh,{depth:.32,bevelEnabled:false,curveSegments:8});g.translate(0,0,-.16);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.9,uv.getY(i)*1.1);return g})();
+const boxGeo=new THREE.BoxGeometry(1,1,1),colGeo=new THREE.CylinderGeometry(.5,.5,1,10,1,false,-Math.PI/2,Math.PI);
+const parts={arch:[],col:[],corn:[],void:[],stub:[],rub:[]},tint=new THREE.Color();
+const put=(list,x,y,z,yaw,sx,sy,sz,shade=1)=>list.push([x,y,z,yaw,sx,sy,sz,shade]);
+const local=(a,k,dx,dz)=>{const [x,z]=onRing(a,k),yaw=tangentYaw(a,k);return[x+Math.cos(yaw)*dx+Math.sin(yaw)*dz,z-Math.sin(yaw)*dx+Math.cos(yaw)*dz,yaw]};
+for(let i=0;i<SEG;i++){const a=segA(i),a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2,[x0,z0]=onRing(a0,FKO),[x1,z1]=onRing(a1,FKO),len=Math.hypot(x1-x0,z1-z0)+.01,h=facadeH(a),full=Math.floor(h/SH+.02),rest=h-full*SH;
+ const vh=Math.min(full,2)*SH,[vx,vz,yaw]=local(a,FKO,0,-.21);if(vh>0)put(parts.void,vx,vh/2,vz,yaw,len,vh,.05);
+ /* dalle de couronnement : ferme le dessus entre la façade et les gradins au niveau du dernier étage entier */
+ if(full>0){const [sx2,sz2]=local(a,FKO,0,-.32);put(parts.corn,sx2,Math.min(full,3)*SH-.04,sz2,yaw,len,.1,.62,.88)}
+ for(let st=0;st<full&&st<3;st++){const [ax,az]=local(a,FKO,0,0),shade=.86+st*.07;
+  if(st<2)put(parts.arch,ax,st*SH,az,yaw,len,SH*.86,1,shade);else{const [wx,wz]=local(a,FKO,0,0);put(parts.stub,wx,st*SH+SH*.43,wz,yaw,len,SH*.86,.32,shade)}
+  const [cx,cz]=local(a,FKO,-len/2,.2);put(parts.col,cx,st*SH+SH*.43,cz,yaw,.14,SH*.86,.14,shade);
+  const [kx,kz]=local(a,FKO,0,.06);put(parts.corn,kx,st*SH+SH*.86+SH*.07,kz,yaw,len,SH*.14,.48,shade*.97)}
+ if(full<3&&rest>.05){/* étage cassé : deux moignons de pilier de hauteurs inégales */for(const side of[-1,1]){const hh=rest*(.45+rnd()*.55),[px,pz]=local(a,FKO,side*len*.38,0);put(parts.stub,px,full*SH+hh/2,pz,yaw,len*.24,hh,.32,.9)}}
+ if(full<3&&RUIN.some(r=>angDist(a,r)<1.2))for(let k=0;k<3;k++){const [rx,rz]=local(a,FKO,(rnd()-.5)*len,.35+rnd()*.5),sz=.12+rnd()*.16;put(parts.rub,rx,sz*.4,rz,rnd()*6,sz*1.3,sz,sz,.85)}}
+const build=(geo,material,list)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,material,list.length);list.forEach(([x,y,z,yaw,sx,sy,sz,shade],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,yaw,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);tint.setRGB(shade,shade*.985,shade*.96).offsetHSL(0,0,(rnd()-.5)*.04);m.setColorAt(i,tint)});m.castShadow=!software;m.receiveShadow=true;root.add(m);return m};
+build(archGeo,travMat,parts.arch);build(colGeo,travMat,parts.col);build(boxGeo,travMat,parts.corn);build(boxGeo,voidMat,parts.void);build(boxGeo,travMat,parts.stub);build(new THREE.DodecahedronGeometry(.6,0),travMat,parts.rub);
+/* le dos des gradins (vu à travers la façade en ruine) prend la même pierre en assises */
+steps.material.map=travTex;steps.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv*=vec2(instanceMatrix[0][0]*1.2,length(instanceMatrix[1].xyz)*1.1);\n#endif')};steps.material.customProgramCacheKey=()=>'stepsTrav';steps.material.needsUpdate=true;
+/* attique (3e étage) : petites fenêtres carrées sombres */
+{const wins=[];for(let i=0;i<SEG;i++){const a=segA(i);if(facadeH(a)<FH-.05)continue;const [x,z,yaw]=local(a,FKO,0,.17);put(wins,x,2*SH+SH*.48,z,yaw,.2,.22,.02)}build(boxGeo,voidMat,wins)}
+/* socle de la façade */
+{const pl=[];for(let i=0;i<SEG;i++){const a=segA(i),a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2,[x0,z0]=onRing(a0,FKO),[x1,z1]=onRing(a1,FKO),[x,z,yaw]=local(a,FKO,0,-.05);put(pl,x,.07,z,yaw,Math.hypot(x1-x0,z1-z0)+.02,.14,.9,.78)}build(boxGeo,travMat,pl)}
 // sol extérieur (esplanade) jusqu'au cadre de la scène
 /* v545 — socle profond comme les autres terrains : esplanade de travertin, remblai, tuf et roche en strates */
 {const strata=canvasTex(1024,128,(g,w,h)=>{const B=[[0,.1,'#cbb38a'],[.1,.16,'#a8916c'],[.16,.42,'#8a6e52'],[.42,.47,'#c9b48e'],[.47,.75,'#6e5a48'],[.75,1,'#3e332c']];for(const [a,b,c] of B){g.fillStyle=c;g.beginPath();g.moveTo(0,a*h);for(let x=0;x<=w;x+=16)g.lineTo(x,a*h+Math.sin(x*.03+a*20)*2.5);for(let x=w;x>=0;x-=16)g.lineTo(x,b*h+Math.sin(x*.025+b*17)*2.5);g.fill()}for(let i=0;i<2200;i++){g.fillStyle=rnd()<.5?`rgba(20,14,8,${.15+rnd()*.2})`:`rgba(240,225,190,${.08+rnd()*.12})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*4,1+rnd()*2)}for(let i=0;i<40;i++){const y=h*(.18+rnd()*.6),x=rnd()*w;g.fillStyle='rgba(30,22,16,.35)';g.beginPath();g.ellipse(x,y,4+rnd()*10,2+rnd()*4,0,0,7);g.fill()}});strata.repeat.set(5,1);
