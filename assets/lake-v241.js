@@ -36,7 +36,7 @@ const pebbleTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#e9c3c8';g.fillRect(0,0
 pebbleTex.repeat.set(6,6*FZ/FX);
 const bedGeo=new THREE.PlaneGeometry(FX*2,FZ*2,software?50:120,software?60:140);bedGeo.rotateX(-Math.PI/2);
 {const p=bedGeo.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=bedH(x,z);p.setY(i,y);let col;
- if(y>WL+.03){const k=smooth(WL+.03,WL+.12,y);col=new THREE.Color(0xf1e4dc).lerp(new THREE.Color(0x6f9450).lerp(new THREE.Color(0x587d42),smooth(-.3,.4,noise(x*1.3,z*1.3))),k)}// plage → herbe
+ if(y>WL+.03){const k=smooth(WL+.03,WL+.12,y);col=new THREE.Color(0xf1e4dc).lerp(new THREE.Color(0x8cc95f).lerp(new THREE.Color(0x67ad45),smooth(-.3,.4,noise(x*1.3,z*1.3))),k)}// plage → herbe
  else{const depth=smooth(WL,-.5,y);col=new THREE.Color(0xf6bccb).lerp(new THREE.Color(0xe0739a),Math.min(1,depth*1.6)).lerp(new THREE.Color(0xa23a68),depth*depth*.7)}// plus c'est profond, plus le rose est soutenu
  c.push(col.r,col.g,col.b)}bedGeo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));bedGeo.computeVertexNormals()}
 add(bedGeo,mat(0xffffff,{vertexColors:true,map:pebbleTex,bumpMap:pebbleTex,bumpScale:.025,roughness:.75}),root,false).renderOrder=-3;
@@ -81,9 +81,15 @@ function pine(x,z,s){const g=new THREE.Group();g.position.set(x,bedH(x,z),z);g.r
 function birch(x,z,s){const g=new THREE.Group();g.position.set(x,bedH(x,z),z);root.add(g);const tr=add(new THREE.CylinderGeometry(.035*s,.055*s,1.3*s,7),birchBark,g);tr.position.y=.65*s;tr.rotation.z=(rnd()-.5)*.12;for(let k=0;k<5;k++){const c=add(crown,birchLeaf[k%3],g);const a=k*1.3;c.position.set(Math.cos(a)*.22*s,(1.15+(k%3)*.2)*s,Math.sin(a)*.2*s);c.scale.set(.32*s,.38*s,.3*s)}}
 const treeSpots=[];const tryTree=(x,z,s,kind)=>{if(outside(x,z)<.7||bedH(x,z)<WL+.06)return;if(treeSpots.some(([a,b])=>Math.hypot(a-x,b-z)<1.1))return;treeSpots.push([x,z,s,kind])};/* v541 : posés plus bas */
 /* v545 — arbres posés à la main : berges des coins arrière et rives des côtés seulement ; rien derrière le damier ni devant */
-for(const [x,z,sc,kind] of[[-6.25,-6.55,1,1],[-5.55,-6.95,.7,0],[-6.5,-2.3,.8,0],[6.5,-2.9,.75,0],[6.5,-1.6,.6,0],[-6.5,1.4,.75,1]])treeSpots.push([x,z,sc,kind]);
+for(const [x,z,sc,kind] of[[-6.2,-6.5,.95,1],[-6.5,-2.3,.72,1],[6.5,-2.2,.68,1],[-6.5,1.6,.62,1]])treeSpots.push([x,z,sc,kind]);
 /* v541 — sapins et feuillus modélisés (decor-kit) ; secours : arbres dessinés */
-decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>[kind?'arbre-vert':'sapin-vert',x,bedH(x,z)-.03,z,(kind?1.45:1.75)*s,null,{tint:kind?[0xffffff,0xe8ffd8,0xfff0e0][i%3]:[0xd8f0d0,0xc0dcc0,0xe0f4d0][i%3]}]),{size:2,software,material:m=>m.color.setScalar(.75)}),()=>{for(const [x,z,s,kind] of treeSpots)(kind?birch:pine)(x,z,s)});
+/* v545 — arbres en fleurs blanches (légèrement rosées) aux troncs pâles : ils répondent au rose du lac */
+const blossom=m=>{m.color.set(0xffe6ee)};
+decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>['arbre-givre',x,bedH(x,z)-.03,z,1.45*s,i*1.7]),{size:2,software,material:blossom}),()=>{for(const [x,z,s] of treeSpots)birch(x,z,s)});
+// Pétales blancs et roses qui tombent des arbres et dérivent sur l'eau.
+if(!software){const n=70,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3),ps=[];for(let i=0;i<n;i++){const t=treeSpots[i%treeSpots.length];ps.push({x:t[0],z:t[1],h:1.6*t[2],p:rnd(),dx:(rnd()-.5)*2.2,dz:(rnd()-.5)*2.2,sp:.05+rnd()*.05})}geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const petals=new THREE.Points(geo,new THREE.PointsMaterial({map:dotTex,color:0xffe4ee,size:5,sizeAttenuation:false,transparent:true,depthWrite:false,opacity:.9}));petals.frustumCulled=false;root.add(petals);
+ const place=T=>{ps.forEach((q,i)=>{const k=(T*q.sp+q.p)%1,x=q.x+q.dx*k+Math.sin(T+i)*.08,z=q.z+q.dz*k;pos[i*3]=Math.max(-FX+.1,Math.min(FX-.1,x));pos[i*3+1]=Math.max(bedH(x,z)>WL?bedH(x,z)+.02:WL+.01,q.h*(1-k*1.4));pos[i*3+2]=Math.max(-FZ+.1,Math.min(FZ-.1,z))});geo.attributes.position.needsUpdate=true};place(3);updates.push((t,l,moving)=>{if(moving)place(t)})}
 
 // ---------- 5. Rochers de granit et quartz roses ----------
 const granite=mat(0xffffff,{map:canvasTex(64,64,(g,w,h)=>{g.fillStyle='#9a9590';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=rnd();g.fillStyle=v>.75?'#e7b3c2':v>.45?'#5b5654':'#cfc9c2';g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}}),flatShading:true});
