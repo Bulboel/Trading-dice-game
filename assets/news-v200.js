@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v546',title:'Des terrains qui s’entendent',items:['Chaque terrain a maintenant son ambiance sonore pendant les duels. Réglable dans Options › Son.','Les terrains s’affichent plus légèrement : la partie reste fluide, même sur les petits téléphones.']},
+ {id:'v546',title:'Des terrains qui s’entendent',items:['Chaque terrain a maintenant son ambiance sonore pendant les duels. Réglable dans Options › Son.','Caméra plus vivante : un court survol du terrain au début du duel, et pendant les combats la caméra se place de profil pour mieux voir les créatures s’affronter.','Les terrains s’affichent plus légèrement : la partie reste fluide, même sur les petits téléphones.']},
  {id:'v545',title:'De plus beaux terrains',items:['Amélioration du design des terrains : chaque décor forme un tableau soigné, avec un ciel en dégradé.','Le camp adverse reste bien visible : plus de grand décor pour gêner la vue.']},
  {id:'v544',title:'Des décors refaits',items:['Amélioration des décors avec de nouveaux modèles 3D sur une dizaine de terrains.']},
  {id:'v543',title:'Deux nouveaux terrains',items:['Nouveaux terrains : le désert d’Alisk (Feu et Vent +1) et les marais de Filandrin (Eau et Foudre +1).','L’eau et la lave des décors s’animent.']},

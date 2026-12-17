@@ -2486,5 +2486,6 @@
  "Des terrains qui s’entendent": "Battlefields you can hear",
  "Chaque terrain a maintenant son ambiance sonore pendant les duels. Réglable dans Options › Son.": "Each battlefield now has its own ambient soundscape during duels. Adjustable in Options › Sound.",
  "Ambiance des terrains": "Battlefield ambience",
- "Sons d’ambiance pendant les duels (vent, rivière, oiseaux, feu…)": "Ambient sounds during duels (wind, river, birds, fire…)"
+ "Sons d’ambiance pendant les duels (vent, rivière, oiseaux, feu…)": "Ambient sounds during duels (wind, river, birds, fire…)",
+ "Caméra plus vivante : un court survol du terrain au début du duel, et pendant les combats la caméra se place de profil pour mieux voir les créatures s’affronter.": "A livelier camera: a short flyover of the battlefield when the duel starts, and during fights the camera swings to a side view to better watch the creatures clash."
 }
