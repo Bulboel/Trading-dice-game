@@ -86,12 +86,13 @@ function darkTree(x,z,s){const g=new THREE.Group();g.position.set(x,yAt(x,z),z);
 const taken=[[-6.4,-7],[6.3,-7],[-6.6,4.9],[6.6,4.4],[6.6,.5]];
 const free=(x,z,d)=>!taken.some(p=>Math.hypot(p[0]-x,p[1]-z)<d);
 /* v545 — arbres seulement sur les côtés et dans les coins du fond */
-const fairyTrees=[[-6.75,-4.6,.78],[6.75,-4.9,.8],[-6.8,-1.4,.66],[6.8,-2.3,.7],[-6.8,1.9,.62],[6.85,2.4,.58],[-5.6,-7.55,.6]].slice(0,software?5:7);for(const [x,z] of fairyTrees)taken.push([x,z]);
+const fairyTrees=[[-6.75,-4.4,.8,'A',.4],[6.8,-2.5,.72,'B',2.1],[-6.8,2.1,.64,'B',4],[6.85,2.5,.6,'A',-1.2]];for(const [x,z] of fairyTrees)taken.push([x,z]);
 /* v545 — arbres féeriques : feuillage lumineux qui passe du turquoise au lilas (arbres modélisés recolorés) ; secours : arbres dessinés */
-const TREE_STYLE='A';
 const fairyLeaf=m=>{m.color.setRGB(1,1,1);m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.3;m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying float vFy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFy=position.y;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vFy;').replace('#include <map_fragment>','#include <map_fragment>\n{vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11)),leaf=smoothstep(.01,.08,c.g-max(c.r,c.b));vec3 f=mix(vec3(.25,.85,.95),vec3(.78,.5,1.),smoothstep(.15,.45,l))*(.55+l*.7);diffuseColor.rgb=mix(c*vec3(.55,.5,.75),f,leaf);}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance=diffuseColor.rgb*.45;')};m.customProgramCacheKey=()=>'fairyLeaf'};
 const frostGlow=m=>{m.emissiveMap=m.map;m.emissive.set(0xc9b8ff);m.emissiveIntensity=.35;m.color.multiply(new THREE.Color(0xd8d0ff))};
-decorOr(()=>addDecor(root,'arbres',fairyTrees.map(([x,z,s])=>[TREE_STYLE==='A'?'arbre-givre':'arbre-vert',x,yAt(x,z)-.03,z,2.05*s]),{size:1.7,software,material:TREE_STYLE==='A'?frostGlow:fairyLeaf}),()=>{for(const t of fairyTrees)darkTree(...t)});
+/* v545 — moitié moins d'arbres, deux essences alternées (givrée lilas / feuillage turquoise-lilas), tournées différemment pour ne pas se ressembler */
+const treeItems=style=>fairyTrees.filter(t=>t[3]===style).map(([x,z,sc,,ry])=>[style==='A'?'arbre-givre':'arbre-vert',x,yAt(x,z)-.03,z,2.05*sc,ry]);
+decorOr(()=>Promise.all([addDecor(root,'arbres',treeItems('A'),{size:1.7,software,material:frostGlow}),addDecor(root,'arbres',treeItems('B'),{size:1.7,software,material:fairyLeaf})]),()=>{for(const [x,z,sc] of fairyTrees)darkTree(x,z,sc)});
 /* v545 — champignons géants, fleur magique et lanterne cosmique modélisés, qui luisent ; aux coins avant et sur les côtés */
 const glowLook=k=>m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=k};
 const bigs=[['champignon-geant','champignon-geant-rose',6.25,6.85,1.75,-2.2],['champignon-corail','champignon-corail',-6.4,6.7,1.45,.5],['fleur-magique','fleur-magique',-6.85,.25,1.45,1.4],['lanterne-cosmique','lanterne-cosmique',5.55,6.2,.85,-.6]];
