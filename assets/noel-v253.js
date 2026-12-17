@@ -5,11 +5,12 @@
    et une sphère d'orage (Foudre). Neige qui tombe, feux d'artifice, traîneau qui traverse le ciel.
    Foudre, Glace et Feu y sont favorisés (règles : moteur du jeu). Coordonnées réelles des cases (root.scale.z = 1/ZS). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v545';
 export function createNoel(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2512;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
-const HZ=rows/2,BX=4.3,BZ=HZ+.3,TOP=.2,FX=10,FZ=HZ+4.6;
+const HZ=rows/2,BX=4.3,BZ=HZ+.3,TOP=.2,FX=7.4,FZ=BZ+3;
 const mat=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.85,...extra});
 const add=(geo,material,parent=root,shadow=!software)=>{const m=new THREE.Mesh(geo,material);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m};
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
@@ -20,9 +21,13 @@ let lastT=0,dt=0;updates.push(t=>{dt=Math.min(.1,Math.max(0,t-lastT));lastT=t});
 
 // ---------- 1. Sol enneigé qui scintille ----------
 const snowTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#e9f1fb';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=215+rnd()*40;g.fillStyle=`rgba(${v-20},${v-8},${v},.5)`;g.beginPath();g.arc(rnd()*w,rnd()*h,1+rnd()*5,0,7);g.fill()}for(let i=0;i<140;i++){g.fillStyle='rgba(255,255,255,.95)';g.fillRect(rnd()*w,rnd()*h,1.5,1.5)}});snowTex.repeat.set(6,6*FZ/FX);
-const groundGeo=new THREE.PlaneGeometry(FX*2,FZ*2,50,50);groundGeo.rotateX(-Math.PI/2);{const p=groundGeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=outside(x,z);p.setY(i,d<.5?.02:.02+Math.min(.9,(d-.5)*.09)+Math.max(0,Math.sin(x*1.3+z)*Math.cos(z*.9))*.18*Math.min(1,d-.5))}groundGeo.computeVertexNormals()}
-add(groundGeo,mat(0xb9c9e6,{map:snowTex,roughness:.7}),root,false);
-const sparkle=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:software?150:420},()=>{let x,z;do{x=(rnd()*2-1)*FX;z=(rnd()*2-1)*FZ}while(outside(x,z)<.5);return[x,.08+Math.min(.9,(outside(x,z)-.5)*.09),z]}).flat(),3)),new THREE.PointsMaterial({map:dotTex,color:0xdff2ff,size:.09,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));root.add(sparkle);
+/* v545 — terrain fermé : congères dans les coins du fond et sur les côtés, plat autour du plateau ; socle de neige, glace et roche */
+const bump=(x,z,x0,z0,r,h)=>{const q=1-((x-x0)**2+(z-z0)**2)/(r*r);return q>0?h*q*q:0};
+const yAt=(x,z)=>{const d=outside(x,z),k=Math.min(1,Math.max(0,(d-.4)/1.6));return .02+k*k*(3-2*k)*(bump(x,z,-6.4,-7.1,2.6,.7)+bump(x,z,6.4,-7.1,2.5,.65)+bump(x,z,6.9,1.2,1.8,.3)+bump(x,z,-6.9,5.9,1.6,.3)+bump(x,z,6.8,6.2,1.5,.22)+Math.max(0,Math.sin(x*1.3+z)*Math.cos(z*.9))*.14)};
+const groundGeo=new THREE.PlaneGeometry(FX*2,FZ*2,64,64);groundGeo.rotateX(-Math.PI/2);{const p=groundGeo.attributes.position,col=[],c=new THREE.Color(),cA=new THREE.Color(0xdfe9fb),cB=new THREE.Color(0xa9bfe6);for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=yAt(x,z);p.setY(i,y);c.copy(cB).lerp(cA,Math.min(1,.35+y*1.3+.25*Math.sin(x*.7+z*.4)));col.push(c.r,c.g,c.b)}groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));groundGeo.computeVertexNormals()}
+add(groundGeo,mat(0xffffff,{map:snowTex,vertexColors:true,roughness:.7}),root,false);
+closeTerrain(root,{FX,FZ,deep:-1.25,groundH:yAt,bands:[[0,.14,'#eef4ff'],[.14,.3,'#b8d4f0'],[.3,.36,'#7fb8e8'],[.36,.62,'#7a6e66'],[.62,.68,'#a89a8a'],[.68,1,'#4a4448']],top:'rgba(255,255,255,',roots:'rgba(180,215,255,.35)',specks:['#ffffff','#cfe6ff','#8a7d70'],baseColor:0x10141f,seed:2512});
+const sparkle=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:software?150:420},()=>{let x,z;do{x=(rnd()*2-1)*(FX-.2);z=(rnd()*2-1)*(FZ-.2)}while(outside(x,z)<.5);return[x,yAt(x,z)+.06,z]}).flat(),3)),new THREE.PointsMaterial({map:dotTex,color:0xdff2ff,size:.09,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));root.add(sparkle);
 
 // ---------- 2. Le damier : marbre givré, liseré d'or ----------
 const slabTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#e8eef7';g.fillRect(0,0,w,h);g.strokeStyle='rgba(150,175,210,.45)';for(let i=0;i<6;i++){g.lineWidth=.5+rnd()*1.5;g.beginPath();let x=rnd()*w,y=0;g.moveTo(x,y);while(y<h){x+=(rnd()-.5)*24;y+=10+rnd()*14;g.lineTo(x,y)}g.stroke()}g.strokeStyle='#c9a24a';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1;g.strokeRect(7,7,w-14,h-14)});
@@ -45,7 +50,7 @@ for(const s of[-1,1])for(const z of[-HZ*.5,HZ*.5])cane(s*(BX+.35),z,s<0?Math.PI:
 const edgeBulbs=[];for(const s of[-1,1]){for(let i=0;i<=(software?10:22);i++){const k=i/(software?10:22),z=-BZ-.3+k*(2*BZ+.6),g=glow([0xffd36a,0xff5a5a,0x7fd0ff,0x9dff9d][i%4],.26,.9);g.position.set(s*(BX+.33),.95-Math.sin(k*Math.PI*4)**2*.25,z);root.add(g);edgeBulbs.push({g,p:i*.7})}}
 updates.push((t,l,moving)=>{for(const b of edgeBulbs)b.g.material.opacity=moving?(Math.sin(t*2.5+b.p)>-.2?.95:.3):.8});
 // ---------- 3. Le grand sapin, l'étoile, la guirlande ----------
-const tree=new THREE.Group();tree.position.set(-BX-3.6,0,.8);tree.scale.setScalar(1.2);root.add(tree);// à gauche du damier : bien visible à l'écran
+const tree=new THREE.Group();tree.position.set(-6.15,yAt(-6.15,.6)-.02,.6);tree.scale.setScalar(.74);/* v545 — sur le côté gauche, dans le terrain fermé */root.add(tree);// à gauche du damier : bien visible à l'écran
 const needle=mat(0x1f5a3a,{flatShading:true,roughness:.9}),needle2=mat(0x174a30,{flatShading:true}),snowCap=mat(0xffffff,{flatShading:true,roughness:.6});
 add(new THREE.CylinderGeometry(.22,.3,1,8),mat(0x5a3820),tree).position.y=.5;
 const tiers=[[2.3,1.9,1],[1.95,1.75,2.1],[1.55,1.6,3.1],[1.15,1.45,4],[.75,1.3,4.85]];
@@ -65,27 +70,35 @@ const ribbon=['#e2b64a','#ffffff','#d6202c','#2e8b57'],papers=['#d6202c','#2e6fe
 function gift(x,z,s,ry,parent=root){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;parent.add(g);const w=s*(.8+rnd()*.5),h=s*(.6+rnd()*.6),d=s*(.8+rnd()*.5);const pc=papers[Math.floor(rnd()*papers.length)],rc=ribbon[Math.floor(rnd()*ribbon.length)];
  add(new THREE.BoxGeometry(w,h,d),mat(pc,{roughness:.5}),g).position.y=h/2;const rm=mat(rc,{roughness:.35,metalness:.3});add(new THREE.BoxGeometry(w+.01,h+.01,d*.16),rm,g,false).position.y=h/2;add(new THREE.BoxGeometry(w*.16,h+.01,d+.01),rm,g,false).position.y=h/2;
  for(const s2 of[-1,1]){const bow=add(new THREE.TorusGeometry(s*.13,s*.04,6,10),rm,g,false);bow.position.set(s2*s*.1,h+s*.08,0);bow.rotation.set(0,Math.PI/2,s2*.5)}return g}
-for(let i=0;i<(software?8:16);i++){const a=rnd()*6.3,r=3+rnd()*.9;gift(tree.position.x+Math.cos(a)*r,tree.position.z+Math.sin(a)*r,.32+rnd()*.25,rnd()*6)}
+for(let i=0,n=0;i<60&&n<(software?7:13);i++){const a=rnd()*6.3,r=1.75+rnd()*.6,x=tree.position.x+Math.cos(a)*r,z=tree.position.z+Math.sin(a)*r;if(outside(x,z)<.45||Math.abs(x)>FX-.3)continue;n++;gift(x,z,.26+rnd()*.18,rnd()*6).position.y=yAt(x,z)}
 
 // ---------- 4. Chalets enneigés aux fenêtres chaudes ----------
 const wallCols=[0x7a4a2c,0x8c5a34,0x6a3f26],warm=new THREE.MeshStandardMaterial({color:0xffcf7a,emissive:0xffa040,emissiveIntensity:1.3});
-function chalet(x,z,w,d,h,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;root.add(g);add(new THREE.BoxGeometry(w,h,d),mat(wallCols[Math.floor(rnd()*3)]),g).position.y=h/2;
+function chalet(x,z,w,d,h,ry){const g=new THREE.Group();g.position.set(x,yAt(x,z)-.04,z);g.rotation.y=ry;root.add(g);add(new THREE.BoxGeometry(w,h,d),mat(wallCols[Math.floor(rnd()*3)]),g).position.y=h/2;
  const roof=new THREE.Shape();roof.moveTo(-w/2-.18,0);roof.lineTo(0,h*.75);roof.lineTo(w/2+.18,0);roof.lineTo(-w/2-.18,0);const rg=new THREE.ExtrudeGeometry(roof,{depth:d+.3,bevelEnabled:false});rg.translate(0,0,-(d+.3)/2);const r=add(rg,mat(0xffffff,{roughness:.6}),g);r.position.y=h;
  for(const side of[-1,1]){const n=Math.max(1,Math.round(w/.7));for(let i=0;i<n;i++){const win=add(new THREE.BoxGeometry(.24,.28,.03),warm,g,false);win.position.set(-w/2+(i+.5)*w/n,h*.55,side*(d/2+.01))}}
  const ch=add(new THREE.BoxGeometry(.2,.5,.2),mat(0x6b6460),g);ch.position.set(w*.25,h+h*.5,0);const sm=glow(0xbfc7d6,.5,.25);sm.position.set(w*.25,h+h*.5+.5,0);g.add(sm);smokes.push({sm,p:rnd()*6,base:sm.position.y});
  const wl=glow(0xffb45a,1.4,.22);wl.position.set(0,h*.5,d/2+.3);g.add(wl);return g}
 const smokes=[];
-chalet(BX+3.1,-HZ+.6,1.9,1.5,1.2,-.2);chalet(BX+3.4,-HZ+3.4,1.6,1.4,1,-.1);chalet(-BX-3.4,-HZ+.6,1.8,1.5,1.15,.2);chalet(-BX-3.1,HZ+.9,1.6,1.3,1,.15);chalet(-1.2,-BZ-2.4,1.8,1.4,1.1,0);chalet(2.2,-BZ-2.6,1.6,1.3,1,-.1);chalet(5.6,-BZ-2.2,1.5,1.3,1,-.3);
+/* v545 — chalets dans les coins du fond et sur les côtés : plus rien de haut derrière le plateau */
+chalet(-6.25,-6.9,1.6,1.3,1.05,.25);chalet(6.25,-6.95,1.7,1.35,1.1,-.25);chalet(6.55,4.2,1.3,1.15,.9,-.1);chalet(-6.45,4.6,1.3,1.1,.9,.12);
 updates.push((t,l,moving)=>{for(const s of smokes){const k=moving?((t*.25+s.p)%1):.3;s.sm.position.y=s.base+k*1.2;s.sm.material.opacity=.3*(1-k);s.sm.scale.setScalar(.4+k*.8)}});
 // sapins enneigés en bordure
-const pineMat=mat(0x24563c,{flatShading:true}),noelPines=[];for(let i=0;i<(software?18:34);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.6||(x>1.5&&z>HZ&&outside(x,z)<3.5)||Math.hypot(x-tree.position.x,z-tree.position.z)<4.1)&&k<40);if(k>=40)continue;noelPines.push([x,z,.5+rnd()*.5])}
-function drawnPine(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);root.add(g);add(new THREE.CylinderGeometry(.08,.1,.4,6),mat(0x5a3820),g).position.y=.2;for(let j=0;j<3;j++){add(new THREE.ConeGeometry(.75-j*.2,.8,8),pineMat,g).position.y=.6+j*.45;const cap=add(new THREE.ConeGeometry(.5-j*.15,.28,8),snowCap,g,false);cap.position.y=.82+j*.45}}
+const pineMat=mat(0x24563c,{flatShading:true}),noelPines=[[-6.85,-5,.62],[-5.55,-7.75,.5],[6.85,-5.1,.6],[5.5,-7.8,.48],[6.9,-.6,.52],[-6.95,-2.6,.55],[6.95,2.5,.46],[-6.95,6.9,.42],[6.95,6.9,.4]].slice(0,software?6:9);
+function drawnPine(x,z,s){const g=new THREE.Group();g.position.set(x,yAt(x,z),z);g.scale.setScalar(s);root.add(g);add(new THREE.CylinderGeometry(.08,.1,.4,6),mat(0x5a3820),g).position.y=.2;for(let j=0;j<3;j++){add(new THREE.ConeGeometry(.75-j*.2,.8,8),pineMat,g).position.y=.6+j*.45;const cap=add(new THREE.ConeGeometry(.5-j*.15,.28,8),snowCap,g,false);cap.position.y=.82+j*.45}}
 /* v541 — sapins enneigés modélisés (decor-kit) ; secours : sapins dessinés */
-decorOr(()=>{/* v543 — un sapin sur trois est un vrai sapin enneigé modélisé */if(!software)addDecor(root,'sapin-enneige',noelPines.filter((p,i)=>i%3===1).map(([x,z,s])=>['sapin-enneige',x,-.03,z,2.1*s]),{size:2}).catch(()=>{});return addDecor(root,'arbres',noelPines.map(([x,z,s],i)=>['sapin-vert',x,-.03,z,2*s,null,{tint:[0x7fa89a,0x93b9ad,0x739a8c][i%3]}]).filter((p,i)=>software||i%3!==1),{size:2,software,snow:.9})},()=>{for(const p of noelPines)drawnPine(...p)});
+/* v545 — sapins enneigés modélisés et pins enneigés, en alternance ; bûches et roche enneigée près des chalets */
+decorOr(()=>Promise.all([addDecor(root,'sapin-enneige',noelPines.filter((p,i)=>i%2===0).map(([x,z,s])=>['sapin-enneige',x,yAt(x,z)-.03,z,3.6*s,rnd()*6]),{software}),addDecor(root,'arbres-neige',noelPines.filter((p,i)=>i%2).map(([x,z,s],i)=>[i%2?'pin-neige':'sapin-neige-b',x,yAt(x,z)-.03,z,3.5*s,rnd()*6]),{software,snow:.6})]),()=>{for(const p of noelPines)drawnPine(...p)});
+decorOr(()=>Promise.all([addDecor(root,'tas-buches',[['tas-buches',-5.35,yAt(-5.35,-6.6),-6.6,.42,.8],['tas-buches',5.4,yAt(5.4,-6.5),-6.5,.4,-.6]],{software,snow:.7}),addDecor(root,'roche-neige',[['roche-neige',6.75,yAt(6.75,-3.9),-3.9,.5,1],['roche-neige',-6.8,yAt(-6.8,3.1),3.1,.42,-.4],['roche-neige',5.9,yAt(5.9,6.7),6.7,.38,2]],{software})]),()=>{});
 
+/* v545 — derrière et devant le plateau, seulement du décor bas : lampadaires givrés, paquets de cadeaux, bûches */
+{const lamps=[[-3,-BZ-1.35],[0,-BZ-1.5],[3,-BZ-1.35]];for(const [x,z] of lamps){const gl=glow(0xffd58a,.7,.6);gl.position.set(x,yAt(x,z)+.72,z);root.add(gl)}
+ decorOr(()=>addDecor(root,'lampadaires',lamps.map(([x,z])=>['lampadaire',x,yAt(x,z),z,.85,0]),{software,snow:.8}),()=>{});
+ for(const [x,z] of[[-1.6,-BZ-1.1],[1.5,-BZ-1.2],[-3.6,BZ+1.3],[2.4,BZ+1.4]])for(let i=0;i<3;i++)gift(x+(rnd()-.5)*.5,z+(rnd()-.5)*.4,.2+rnd()*.12,rnd()*6).position.y=yAt(x,z);
+ decorOr(()=>addDecor(root,'buches',[['buche-a',-.6,yAt(-.6,BZ+1.5),BZ+1.5,.2,.1],['buche-b',4.2,yAt(4.2,-BZ-1.6),-BZ-1.6,.18,1.2]],{software,snow:.8}),()=>{})}
 // ---------- 5. Les trois autels : Feu, Glace, Foudre ----------
 const altarStone=mat(0x9aa7b8,{roughness:.6});
-function altar(x,z){const g=new THREE.Group();g.position.set(x,0,z);root.add(g);add(new THREE.CylinderGeometry(.42,.52,.35,8),altarStone,g).position.y=.17;const ring=add(new THREE.TorusGeometry(.43,.035,6,24),goldMat,g,false);ring.rotation.x=Math.PI/2;ring.position.y=.36;return g}
+function altar(x,z){const g=new THREE.Group();g.position.set(x,yAt(x,z),z);root.add(g);add(new THREE.CylinderGeometry(.42,.52,.35,8),altarStone,g).position.y=.17;const ring=add(new THREE.TorusGeometry(.43,.035,6,24),goldMat,g,false);ring.rotation.x=Math.PI/2;ring.position.y=.36;return g}
 // Feu : brasero
 const fire=altar(BX+1.6,HZ*.15);add(new THREE.CylinderGeometry(.3,.18,.3,10,1,true),mat(0x3a3330,{side:THREE.DoubleSide,metalness:.6}),fire).position.y=.5;
 const flames=[];for(let i=0;i<(software?5:12);i++){const f=glow(i%3?0xff7a2e:0xffd24a,.5,.9);fire.add(f);flames.push({f,p:rnd()*6,r:rnd()*.12})}const fireLight=new THREE.PointLight(0xff8a3a,software?0:6,4,1.8);fireLight.position.y=1;fire.add(fireLight);
@@ -104,11 +117,11 @@ updates.push((t,l,moving)=>{const T=moving?t:0;
 
 // ---------- 6. Aurore boréale ----------
 const auroraTex=canvasTex(256,64,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(140,255,200,0)');gr.addColorStop(.55,'rgba(120,255,190,.55)');gr.addColorStop(.8,'rgba(170,120,255,.4)');gr.addColorStop(1,'rgba(170,120,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let x=0;x<w;x+=3){g.fillStyle=`rgba(255,255,255,${rnd()*.12})`;g.fillRect(x,0,1,h)}});
-const auroras=[];for(let i=0;i<3;i++){const geo=new THREE.PlaneGeometry(22,4.5,48,1);const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:auroraTex,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));if(i<2){m.position.set(1+i*3,3.6+i*.9,-FZ-.6-i*.8);m.rotation.y=.12}else{m.position.set(-FX-.6,4.2,-2);m.rotation.y=Math.PI/2-.1}root.add(m);auroras.push({m,base:geo.attributes.position.array.slice(),p:i*2.1})}
+const auroras=[];for(let i=0;i<3;i++){const geo=new THREE.PlaneGeometry(22,4.5,48,1);const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:auroraTex,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));if(i<2){m.position.set(1+i*3,5+i*.9,-FZ-2.5-i*.8);m.rotation.y=.12}else{m.position.set(-FX-2.5,5.4,-2);m.rotation.y=Math.PI/2-.1}root.add(m);auroras.push({m,base:geo.attributes.position.array.slice(),p:i*2.1})}
 updates.push((t,l,moving)=>{if(!moving)return;for(const A of auroras){const p=A.m.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=A.base[i*3];p.setZ(i,Math.sin(x*.35+t*.4+A.p)*1.2);p.setY(i,A.base[i*3+1]+Math.sin(x*.5+t*.6+A.p)*.35)}p.needsUpdate=true;A.m.material.opacity=.38+Math.sin(t*.5+A.p)*.12}});
 
 // ---------- 7. Neige qui tombe ----------
-const NS=software?120:420,snowPos=new Float32Array(NS*3),snowV=[];for(let i=0;i<NS;i++){snowPos.set([(rnd()*2-1)*FX,rnd()*9,(rnd()*2-1)*FZ],i*3);snowV.push(.35+rnd()*.4)}
+const NS=software?120:420,snowPos=new Float32Array(NS*3),snowV=[];for(let i=0;i<NS;i++){snowPos.set([(rnd()*2-1)*(FX+1),rnd()*9,(rnd()*2-1)*(FZ+1)],i*3);snowV.push(.35+rnd()*.4)}
 const snow=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(snowPos,3)),new THREE.PointsMaterial({map:dotTex,color:0xffffff,size:.13,transparent:true,depthWrite:false,opacity:.95}));root.add(snow);
 updates.push((t,l,moving)=>{if(!moving)return;for(let i=0;i<NS;i++){let y=snowPos[i*3+1]-snowV[i]*dt;if(y<0){y=9;snowPos[i*3]=(rnd()*2-1)*FX;snowPos[i*3+2]=(rnd()*2-1)*FZ}snowPos[i*3+1]=y;snowPos[i*3]+=Math.sin(t+i)*dt*.15}snow.geometry.attributes.position.needsUpdate=true});
 
@@ -128,7 +141,7 @@ const trail=[];for(let i=0;i<14;i++){const s=glow(0xffe7a0,.25-i*.012,.8-i*.05);
 updates.push((t,l,moving)=>{const T=moving?t:0,k=((T*.06)%1),on=moving&&k<.55,u=k/.55;sleigh.visible=on;trail.forEach(s=>s.visible=on);if(!on)return;const x=-14+u*28,y=5.2+Math.sin(u*Math.PI)*1.2,z=-FZ+.4;sleigh.position.set(x,y,z);sleigh.rotation.z=Math.cos(u*Math.PI)*.12;trail.forEach((s,i)=>{const uu=Math.max(0,u-(i+1)*.012);s.position.set(-14+uu*28-.4,5.3+Math.sin(uu*Math.PI)*1.2,z)})});
 
 // ---------- 10. Bonshommes de neige près du damier ----------
-function snowman(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;root.add(g);const sm=mat(0xffffff,{roughness:.55});add(new THREE.SphereGeometry(.3,14,12),sm,g).position.y=.28;add(new THREE.SphereGeometry(.22,14,12),sm,g).position.y=.7;add(new THREE.SphereGeometry(.15,14,12),sm,g).position.y=1.02;const nose=add(new THREE.ConeGeometry(.03,.16,8),mat(0xff7a1e),g,false);nose.position.set(0,1.02,.17);nose.rotation.x=Math.PI/2;for(const s of[-1,1]){const e=add(new THREE.SphereGeometry(.022,6,4),mat(0x111111),g,false);e.position.set(s*.05,1.07,.13)}const hat=add(new THREE.CylinderGeometry(.12,.12,.18,12),mat(0x1a1a1a),g,false);hat.position.y=1.22;add(new THREE.CylinderGeometry(.19,.19,.02,14),mat(0x1a1a1a),g,false).position.y=1.13;const scarf=add(new THREE.TorusGeometry(.15,.04,6,14),mat(0xd6202c),g,false);scarf.rotation.x=Math.PI/2;scarf.position.y=.87}
+function snowman(x,z,ry){const g=new THREE.Group();g.position.set(x,yAt(x,z),z);g.rotation.y=ry;root.add(g);const sm=mat(0xffffff,{roughness:.55});add(new THREE.SphereGeometry(.3,14,12),sm,g).position.y=.28;add(new THREE.SphereGeometry(.22,14,12),sm,g).position.y=.7;add(new THREE.SphereGeometry(.15,14,12),sm,g).position.y=1.02;const nose=add(new THREE.ConeGeometry(.03,.16,8),mat(0xff7a1e),g,false);nose.position.set(0,1.02,.17);nose.rotation.x=Math.PI/2;for(const s of[-1,1]){const e=add(new THREE.SphereGeometry(.022,6,4),mat(0x111111),g,false);e.position.set(s*.05,1.07,.13)}const hat=add(new THREE.CylinderGeometry(.12,.12,.18,12),mat(0x1a1a1a),g,false);hat.position.y=1.22;add(new THREE.CylinderGeometry(.19,.19,.02,14),mat(0x1a1a1a),g,false).position.y=1.13;const scarf=add(new THREE.TorusGeometry(.15,.04,6,14),mat(0xd6202c),g,false);scarf.rotation.x=Math.PI/2;scarf.position.y=.87}
 snowman(-BX-1.1,-HZ*.75,.6);snowman(BX+1.2,HZ+.6,-.5);
 return{root,update(t,light,moving){for(const u of updates)u(t,light,moving)}};
 }

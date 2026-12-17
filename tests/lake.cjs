@@ -6,7 +6,8 @@ assert.ok(cl.includes("import { createLake } from './lake-v241.js")&&cl.includes
 assert.ok(!fs.existsSync(path.join(root,'assets/lake-v230.js')),'Old garden-like lake removed');
 assert.ok(cl.includes("'LE LAC ROSE'")&&cl.includes("eau:'Eau +1 · Le lac rose"));
 for(const k of['galets roses','quartz rose','sapins','bouleaux','Ponton','barque','poissons','pierres levées','ronds dans l'])assert.ok(src.includes(k),'Lake has '+k);
-assert.ok(!/cerisier|lanterne|Cerisiers/i.test(src),'No more Asian-garden props (cherry trees, lanterns)');
+assert.ok(!/lanterne/i.test(src),'No more Asian-garden props (lanterns)');
+assert.ok(/cerisiers en fleurs/.test(src),'Lake shores have blossoming cherry trees (v545)');
 for(const f of['index.html','assets/portal-v159.js','assets/pvp-online.js','assets/clearing-v105.js'])assert.ok(!read(f).includes('Lagon cristallin'),'Old name removed from '+f);
 const ctx=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):k==='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k==='getImageData'?()=>({data:[]}):()=>{},set:()=>true});
 globalThis.document={createElement:()=>({width:0,height:0,getContext:()=>ctx})};
@@ -25,5 +26,5 @@ fs.writeFileSync(file,src.replace("from 'three'","from '"+three+"'").replace(/im
   for(const t of[0,.8,2.3,5.1]){L.update(t,false,true);const wp=water.geometry.attributes.position;for(const g of pads){assert.ok(Math.abs(g.position.x)>4||Math.abs(g.position.z)>rows/2,'Pads off the board');let best=1e9,wy=0;for(let i=0;i<wp.count;i+=1){const d=Math.hypot(wp.getX(i)-g.position.x,wp.getZ(i)-g.position.z);if(d<best){best=d;wy=wp.getY(i)}}if(!software)assert.ok(g.position.y>wy+water.position.y,'Pad stays above the waves')}}
   L.update(1,true,false)}
  fs.rmSync(tmp,{recursive:true,force:true});
- console.log('PASS: Le lac rose — natural mountain lake: clear water over pink pebbles, one stone slab per cell, trees/rocks/ruins off the board, lily pads ride the waves (never sink), Asian-garden props removed.');
+ console.log('PASS: Le lac rose — natural mountain lake: clear water over pink pebbles, one stone slab per cell, trees/rocks/ruins off the board, lily pads ride the waves (never sink), no lanterns, a few blossoming cherry trees on the shores.');
 })().catch(e=>{console.error(e);process.exit(1)});

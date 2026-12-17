@@ -4,11 +4,12 @@
    un petit ruisseau couvert de feuilles, et des feuilles qui tombent en tourbillonnant. Frolgor et Myconide s'y promènent.
    Terre et Vent y sont favorisés (règles : moteur du jeu). Coordonnées réelles des cases (root.scale.z = 1/ZS). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v545';
 export function createAutumn(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=1031;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
-const HZ=rows/2,BX=4.3,BZ=HZ+.3,TOP=.2,FX=9.5,FZ=HZ+4.2;
+const HZ=rows/2,BX=4.3,BZ=HZ+.3,TOP=.2,FX=7.4,FZ=BZ+3,DEEP=-1.25;
 const mat=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.9,...extra});
 const add=(geo,material,parent=root,shadow=!software)=>{const m=new THREE.Mesh(geo,material);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m};
 const canvasTex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t};
@@ -21,10 +22,27 @@ function mapleLeaf(g,cx,cy,r,rot,col){g.save();g.translate(cx,cy);g.rotate(rot);
 
 // ---------- 1. Sol : tapis de feuilles mortes ----------
 const streamX=z=>-BX-1.5+Math.sin(z*.6)*.45;/* v544 — le lit du ruisseau est creusé dans le sol */
-const floorTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#7a4a24';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const c=LEAF[Math.floor(rnd()*LEAF.length)];g.globalAlpha=.55+rnd()*.45;mapleLeaf(g,rnd()*w,rnd()*h,5+rnd()*9,rnd()*6.3,c)}g.globalAlpha=1;for(let i=0;i<160;i++){g.fillStyle='rgba(60,35,15,.35)';g.beginPath();g.arc(rnd()*w,rnd()*h,2+rnd()*5,0,7);g.fill()}});
-floorTex.repeat.set(5,5*FZ/FX);
-const floorGeo=new THREE.PlaneGeometry(FX*2,FZ*2,48,48);floorGeo.rotateX(-Math.PI/2);{const p=floorGeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=outside(x,z);const sd=Math.abs(x-streamX(z)),bed=sd<.85?Math.min(1,(1-sd/.85)*1.6)*.3:0;p.setY(i,Math.min(.3,d<.4?0:Math.sin(x*.9)*Math.cos(z*.7)*.12*Math.min(1,d-.4)+Math.min(.5,(d-.4)*.05))-bed)}floorGeo.computeVertexNormals()}
-add(floorGeo,mat(0xffffff,{map:floorTex,bumpMap:floorTex,bumpScale:.02}),root,false).position.y=.01;
+/* v545 — sol refait : petites buttes, couleurs mêlées (litière orange, feuilles rouges et dorées, humus brun, mousse fanée),
+   sentier de terre tassée là où passent les promeneurs, lit du ruisseau creusé ; terrain fermé par une tranche de terre */
+const noise=(x,z)=>Math.sin(x*1.3+Math.sin(z*.9))*Math.cos(z*1.1-x*.4)*.5+Math.sin(x*3.1+z*2.7)*.18;
+const fbm=(x,z)=>noise(x*.55,z*.55)*.6+noise(x*1.4+5,z*1.4-3)*.3+noise(x*3.3-2,z*3.1+7)*.12;
+const PLX=5.3,PZ0=-(BZ+.95),PZ1=BZ+.85;
+const pathD=(x,z)=>{const dx=Math.max(Math.abs(x)-PLX,0),inX=Math.abs(x)<=PLX,inZ=z>=PZ0&&z<=PZ1;if(inX&&inZ)return Math.min(PLX-Math.abs(x),z-PZ0,PZ1-z);return Math.hypot(dx,Math.max(PZ0-z,z-PZ1,0))};
+const bedK=(x,z)=>{const sd=Math.abs(x-streamX(z));return sd<.85?Math.min(1,(1-sd/.85)*1.6):0};
+function groundH(x,z){const d=outside(x,z);if(d<.12)return .01;const r=Math.min(1,(d-.12)/1.2),pk=1-Math.min(1,pathD(x,z)/.5);return .02+r*(.07+fbm(x,z)*.17)*(1-pk*.7)-bedK(x,z)*.32}
+const floorTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#ddd3c4';g.fillRect(0,0,w,h);for(let i=0;i<1100;i++){const v=rnd();g.globalAlpha=.35+rnd()*.4;mapleLeaf(g,rnd()*w,rnd()*h,4+rnd()*8,rnd()*6.3,v<.4?'#fff6e6':v<.75?'#a88466':'#6e4e36')}g.globalAlpha=1;for(let i=0;i<220;i++){g.fillStyle=rnd()<.5?'rgba(60,40,20,.25)':'rgba(255,250,235,.25)';g.beginPath();g.arc(rnd()*w,rnd()*h,1+rnd()*3,0,7);g.fill()}});
+floorTex.repeat.set(4,4*FZ/FX);
+{const seg=software?60:150,geo=new THREE.PlaneGeometry(FX*2,FZ*2,seg,Math.round(seg*FZ/FX));geo.rotateX(-Math.PI/2);const p=geo.attributes.position,col=[],c=new THREE.Color(),
+  litter=new THREE.Color(0xbf6a28),rust=new THREE.Color(0xa8401e),gold=new THREE.Color(0xe0a63c),humus=new THREE.Color(0x5e3c22),moss=new THREE.Color(0x7d7a3a),path=new THREE.Color(0xa8865c),mud=new THREE.Color(0x3a2818);
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=groundH(x,z);p.setY(i,y);const a=fbm(x*.9+3,z*.9-7),b=fbm(x*1.7-9,z*1.7+2),e=fbm(x*.5+20,z*.5);
+  c.copy(litter);c.lerp(rust,Math.min(1,Math.max(0,a)*2.2));c.lerp(gold,Math.min(1,Math.max(0,-a)*2));c.lerp(humus,Math.min(.85,Math.max(0,b)*2.6));c.lerp(moss,Math.min(.7,Math.max(0,e-.05)*2.2));
+  const pk=1-Math.min(1,Math.max(0,(pathD(x,z)-.12)/.35));if(outside(x,z)>.2)c.lerp(path,pk*.75);c.lerp(mud,Math.min(1,bedK(x,z)*1.3));c.lerp(humus,Math.max(0,.35-outside(x,z))*.0);col.push(c.r,c.g,c.b)}
+ geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
+ const gm=mat(0xffffff,{map:floorTex,vertexColors:true,roughness:.95});
+ gm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\n vec4 tA=texture2D(map,vMapUv),tB=texture2D(map,mat2(.8,-.6,.6,.8)*vMapUv*.43+vec2(.31,.17));\n diffuseColor*=mix(tA,tB,.5)*1.1;\n#endif')};gm.customProgramCacheKey=()=>'hk-antitile';
+ add(geo,gm,root,false)}
+closeTerrain(root,{FX,FZ,deep:DEEP,groundH,seed:1031,top:'rgba(220,120,40,',roots:'rgba(70,45,25,.8)',specks:['#8a7d6a','#6f6455','#a09280'],baseColor:0x241a12,
+ bands:[[0,.07,'#b5602a'],[.07,.14,'#5e3c22'],[.14,.36,'#6e4a2e'],[.36,.42,'#8a6640'],[.42,.64,'#5a3d26'],[.64,.7,'#7a5c3e'],[.7,1,'#3e2a1c']]});
 
 // ---------- 2. Le damier : dalles de pierre chaude, quelques feuilles posées dessus ----------
 const slabTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#c7a77c';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){const v=180+rnd()*40;g.fillStyle=`rgba(${v},${v-25},${v-60},.35)`;g.beginPath();g.arc(rnd()*w,rnd()*h,4+rnd()*10,0,7);g.fill()}for(let i=0;i<4;i++)mapleLeaf(g,10+rnd()*108,10+rnd()*108,5+rnd()*5,rnd()*6,LEAF[Math.floor(rnd()*LEAF.length)]);g.strokeStyle='rgba(70,40,20,.55)';g.lineWidth=5;g.strokeRect(2.5,2.5,w-5,h-5)});
@@ -45,11 +63,12 @@ function tree(x,z,s,birch=false){const g=new THREE.Group();g.position.set(x,0,z)
  if(birch)for(let i=0;i<5;i++){const m=add(new THREE.BoxGeometry(.17,.03,.03),mat(0x2b2620),g,false);m.position.set(0,.4+i*.42,.07);m.rotation.y=rnd()*3}
  const n=birch?3:4+Math.floor(rnd()*2);for(let i=0;i<n;i++){const c=add(crownGeo,crownMats[Math.floor(rnd()*crownMats.length)],g);const a=i/n*6.3+rnd();c.position.set(Math.cos(a)*.45*(i?1:0),h+.25+rnd()*.5+(i?0:.35),Math.sin(a)*.45*(i?1:0));c.scale.set(.75+rnd()*.3,.62+rnd()*.25,.75+rnd()*.3).multiplyScalar(birch?.62:.9)}
  return g}
-const treeSpots=[];
-for(let i=0;i<(software?26:46);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.3||treeSpots.some(p=>Math.hypot(p[0]-x,p[1]-z)<1.15)||(x>2&&z>HZ-1&&outside(x,z)<3.2)||Math.abs(x-streamX(z))<1.05)&&k<40);/* v544 — aucun arbre dans le ruisseau */// rien de haut juste devant la caméra
- if(k>=40)continue;treeSpots.push([x,z]);const front=x>0&&z>0;treeSpots[treeSpots.length-1].push((front?.55:.75)+rnd()*.35,rnd()<.25)}
-/* v541 — érables modélisés (decor-kit), trois teintes d'automne ; secours : érables et bouleaux dessinés */
-decorOr(()=>addDecor(root,'arbres',treeSpots.filter(([x,z])=>Math.abs(x)<FX*.8&&Math.abs(z)<FZ*.8).map(([x,z,s,b],i)=>['arbre-orange',x,-.04,z,(b?1.7:1.55)*s,null,{tint:b?0xfff0a0:[0xffffff,0xff8a70,0xffd070,0xe86a50][i%4]}]),{size:1.55,software,material:m=>m.color.setScalar(.85)}),()=>{for(const [x,z,s,b] of treeSpots)tree(x,z,s,b)});
+/* v545 — dix arbres placés à la main ; derrière le damier (côté adversaire) seulement des petits, les grands vont dans les coins et sur les côtés (au lieu d'une quarantaine semés au hasard), de tailles très différentes :
+   érables rouges, orange et dorés, deux sapins sombres pour le contraste, rien de haut devant le damier */
+const TREES=[['arbre-orange',-2.4,-7.7,1.9,0xffffff],['arbre-orange',1.2,-7.7,1.6,0xff8a70],['sapin-vert',3.4,-7.7,1.9,0x6f8a5a],['arbre-orange',6,-6.8,3.6,0xffd070],
+ ['arbre-orange',-4.7,-7.3,3.1,0xfff0a0],['arbre-orange',6.3,-3.4,2.6,0xfff0a0],['sapin-vert',6.6,-1.5,1.7,0x6f8a5a],['arbre-orange',6.4,.6,2,0xe86a50],['arbre-orange',-6.8,-4.4,2.8,0xff8a70],['arbre-orange',-6.9,1.4,1.6,0xffd070]];
+const treeSpots=TREES.map(([,x,z,h])=>[x,z,h/2.4,false]);
+decorOr(()=>addDecor(root,'arbres',TREES.map(([n,x,z,h,tint],i)=>[n,x,groundH(x,z)-.05,z,h,i*1.7,{tint}]),{software,material:m=>m.color.setScalar(.85)}),()=>{for(const [x,z,s,b] of treeSpots)tree(x,z,s,b)});
 
 // ---------- 4. Petit ruisseau couvert de feuilles (côté gauche) ----------
 /* v544 — ruisseau refait : un ruban d'eau sombre posé dans son lit creusé, rives de boue humide, reflets qui coulent vers l'avant,
@@ -62,6 +81,11 @@ const rippleTex=canvasTex(128,256,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0
 const waterMat=new THREE.MeshStandardMaterial({color:0x3f6a6c,map:rippleTex,roughness:.08,metalness:.25,transparent:true,opacity:.92,emissive:0x0d2224,emissiveIntensity:.5});
 const water=add(ribbon(.42,-.11),waterMat,root,false);
 updates.push((t,l,moving)=>{if(moving)rippleTex.offset.y=-t*.12});
+/* v545 — le ruisseau sort du terrain par une encoche de la tranche avant : petite chute d'eau jusqu'au socle */
+{const fallTex=rippleTex.clone();fallTex.needsUpdate=true;fallTex.repeat.set(1,1.4);const fm=waterMat.clone();fm.map=fallTex;fm.opacity=.85;fm.side=THREE.DoubleSide;
+ const z=FZ+.005,x=streamX(FZ),w=.46*(1+Math.sin(FZ*1.7)*.18);const fw=new THREE.Mesh(new THREE.PlaneGeometry(w*2,-.11-DEEP-.18),fm);fw.position.set(x,(-.11+DEEP+.18)/2,z);root.add(fw);
+ const foam=glow(0xe8fbff,1.1,.35);foam.scale.set(1.4,.4,1);foam.position.set(x,DEEP+.25,z+.08);root.add(foam);
+ updates.push((t,l,moving)=>{if(moving)fallTex.offset.y=t*.9})}
 const floating=new THREE.InstancedMesh(new THREE.PlaneGeometry(.12,.12).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,map:canvasTex(32,32,(g)=>mapleLeaf(g,16,16,13,0,'#fff')),transparent:true,alphaTest:.3}),40);
 const floatData=[];for(let i=0;i<40;i++){floatData.push({u:rnd(),r:rnd()*6,s:.8+rnd()*.6,off:(rnd()-.5)*.35});floating.setColorAt(i,new THREE.Color(LEAF[i%LEAF.length]))}root.add(floating);
 const bridge=new THREE.Group();bridge.position.set(streamX(-1),0,-1);root.add(bridge);
@@ -71,30 +95,30 @@ decorOr(()=>addDecor(bridge,'pont',[['pont',0,-.04,0,.36,0,{w:1.6}]],{software})
 // ---------- 5. Citrouilles, champignons, foin, lanternes ----------
 const pumpkinMat=mat(0xe8741c,{roughness:.6}),stemMat=mat(0x4b5a24),carved=new THREE.MeshStandardMaterial({color:0xffb347,emissive:0xff8a1f,emissiveIntensity:1.6});
 const lights=[];
-function pumpkin(x,z,s,lit=false){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rnd()*6;g.scale.setScalar(s);root.add(g);
+function pumpkin(x,z,s,lit=false){const g=new THREE.Group();g.position.set(x,groundH(x,z)-.02,z);g.rotation.y=rnd()*6;g.scale.setScalar(s);root.add(g);
  for(let i=0;i<6;i++){const lobe=add(new THREE.SphereGeometry(.2,12,10),pumpkinMat,g);const a=i/6*6.3;lobe.position.set(Math.cos(a)*.07,.17,Math.sin(a)*.07);lobe.scale.set(.75,.85,.75)}
  const st=add(new THREE.CylinderGeometry(.025,.035,.12,6),stemMat,g);st.position.y=.36;st.rotation.z=.25;
  if(lit){for(const [ex,ey,w] of[[-.07,.22,.05],[.07,.22,.05],[0,.12,.12]]){const e=add(new THREE.BoxGeometry(w,.035,.02),carved,g,false);e.position.set(ex,ey,.2)}const gl=glow(0xff9a3a,.9,.55);gl.position.set(0,.2,.18);g.add(gl);lights.push({gl,p:rnd()*6})}
  return g}
 const capMat=mat(0xc8321e,{roughness:.5}),dotMat=mat(0xfff6e6),mStem=mat(0xf0e6d0);
-function mushroom(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);root.add(g);const st=add(new THREE.CylinderGeometry(.04,.05,.18,8),mStem,g,false);st.position.y=.09;const cap=add(new THREE.SphereGeometry(.11,12,8,0,6.3,0,1.6),capMat,g,false);cap.position.y=.17;cap.scale.y=.7;for(let i=0;i<4;i++){const d=add(new THREE.SphereGeometry(.018,6,4),dotMat,g,false);const a=i*1.6;d.position.set(Math.cos(a)*.07,.22,Math.sin(a)*.07)}}
-function hay(x,z,ry){const h=add(new THREE.BoxGeometry(.7,.42,.45),mat(0xd8b25a,{map:canvasTex(64,64,(g,w,hh)=>{g.fillStyle='#d6ae55';g.fillRect(0,0,w,hh);g.strokeStyle='rgba(140,100,30,.6)';for(let i=0;i<50;i++){g.beginPath();const y=rnd()*hh;g.moveTo(0,y);g.lineTo(w,y+(rnd()-.5)*8);g.stroke()}})}));h.position.set(x,.21,z);h.rotation.y=ry;for(const s of[-1,1]){const band=add(new THREE.BoxGeometry(.03,.43,.46),mat(0x7a4e22),root,false);band.position.set(x+Math.cos(ry)*s*.18,.21,z-Math.sin(ry)*s*.18);band.rotation.y=ry}}
-function lantern(x,z){const g=new THREE.Group();g.position.set(x,0,z);root.add(g);const post=add(new THREE.CylinderGeometry(.035,.045,1.3,6),mat(0x3a2a1c),g);post.position.y=.65;const arm=add(new THREE.BoxGeometry(.3,.03,.03),mat(0x3a2a1c),g,false);arm.position.set(.13,1.27,0);const box=add(new THREE.BoxGeometry(.16,.2,.16),new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffa53a,emissiveIntensity:1.4}),g,false);box.position.set(.27,1.14,0);const gl=glow(0xffb45a,1.1,.5);gl.position.set(.27,1.14,0);g.add(gl);lights.push({gl,p:rnd()*6})}
+function mushroom(x,z,s){const g=new THREE.Group();g.position.set(x,groundH(x,z)-.01,z);g.scale.setScalar(s);root.add(g);const st=add(new THREE.CylinderGeometry(.04,.05,.18,8),mStem,g,false);st.position.y=.09;const cap=add(new THREE.SphereGeometry(.11,12,8,0,6.3,0,1.6),capMat,g,false);cap.position.y=.17;cap.scale.y=.7;for(let i=0;i<4;i++){const d=add(new THREE.SphereGeometry(.018,6,4),dotMat,g,false);const a=i*1.6;d.position.set(Math.cos(a)*.07,.22,Math.sin(a)*.07)}}
+function hay(x,z,ry){const h=add(new THREE.BoxGeometry(.7,.42,.45),mat(0xd8b25a,{map:canvasTex(64,64,(g,w,hh)=>{g.fillStyle='#d6ae55';g.fillRect(0,0,w,hh);g.strokeStyle='rgba(140,100,30,.6)';for(let i=0;i<50;i++){g.beginPath();const y=rnd()*hh;g.moveTo(0,y);g.lineTo(w,y+(rnd()-.5)*8);g.stroke()}})}));const gy=groundH(x,z);h.position.set(x,.21+gy,z);h.rotation.y=ry;for(const s of[-1,1]){const band=add(new THREE.BoxGeometry(.03,.43,.46),mat(0x7a4e22),root,false);band.position.set(x+Math.cos(ry)*s*.18,.21+gy,z-Math.sin(ry)*s*.18);band.rotation.y=ry}}
+function lantern(x,z){const g=new THREE.Group();g.position.set(x,groundH(x,z),z);root.add(g);const post=add(new THREE.CylinderGeometry(.035,.045,1.3,6),mat(0x3a2a1c),g);post.position.y=.65;const arm=add(new THREE.BoxGeometry(.3,.03,.03),mat(0x3a2a1c),g,false);arm.position.set(.13,1.27,0);const box=add(new THREE.BoxGeometry(.16,.2,.16),new THREE.MeshStandardMaterial({color:0xffd27a,emissive:0xffa53a,emissiveIntensity:1.4}),g,false);box.position.set(.27,1.14,0);const gl=glow(0xffb45a,1.1,.5);gl.position.set(.27,1.14,0);g.add(gl);lights.push({gl,p:rnd()*6})}
 // coins du damier : citrouilles et lanternes
 for(const [sx,sz] of[[-1,-1],[1,-1],[-1,1],[1,1]]){pumpkin(sx*(BX+.55),sz*(BZ+.5),.95,true);pumpkin(sx*(BX+.95),sz*(BZ+.2),.6);lantern(sx*(BX+.45),sz*(BZ-.9))}
-for(let i=0;i<(software?10:22);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.9;z=(rnd()*2-1)*FZ*.9;k++}while(outside(x,z)<.6&&k<30);const r=rnd();if(r<.4)pumpkin(x,z,.5+rnd()*.45,rnd()<.3);else mushroom(x,z,.8+rnd()*.8)}
-hay(BX+1.5,-HZ+.8,.3);hay(BX+1.9,-HZ+1.4,-.2);hay(-BX-2.8,HZ-1,.6);
+for(let i=0;i<(software?10:22);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.9;z=(rnd()*2-1)*FZ*.9;k++}while((outside(x,z)<.6||bedK(x,z)>0||pathD(x,z)<.35)&&k<30);const r=rnd();if(r<.4)pumpkin(x,z,.5+rnd()*.45,rnd()<.3);else mushroom(x,z,.8+rnd()*.8)}
+hay(BX+1.6,-HZ+.6,.3);hay(BX+2.1,-HZ+1.3,-.2);hay(-BX-.65,HZ+1.6,.6);
 // tas de feuilles
-const pileGeo=new THREE.SphereGeometry(.5,10,6,0,6.3,0,1.3);for(let i=0;i<(software?6:12);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.9;z=(rnd()*2-1)*FZ*.9;k++}while(outside(x,z)<.8&&k<30);const p=add(pileGeo,mat(LEAF[Math.floor(rnd()*LEAF.length)],{flatShading:true}),root,false);p.position.set(x,-.1,z);p.scale.set(.6+rnd()*.6,.35,.6+rnd()*.6)}
+const pileGeo=new THREE.SphereGeometry(.5,10,6,0,6.3,0,1.3);for(let i=0;i<(software?6:12);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.9;z=(rnd()*2-1)*FZ*.9;k++}while((outside(x,z)<.8||bedK(x,z)>0||pathD(x,z)<.5)&&k<30);const p=add(pileGeo,mat(LEAF[Math.floor(rnd()*LEAF.length)],{flatShading:true}),root,false);p.position.set(x,groundH(x,z)-.12,z);p.scale.set(.5+rnd()*.5,.3,.5+rnd()*.5)}
 
 /* v544 — sous-bois d'automne modélisé : galets et pierres sur les berges du ruisseau, souches, bûches, fagots, tas de feuilles,
    champignons, paniers de pommes près du foin, vieille barrière ; rien de haut devant le damier */
-if(!software){const at=(n,x,z,h,ry)=>[n,x,-.02,z,h,ry??rnd()*6],bank=[];
+if(!software){const at=(n,x,z,h,ry)=>[n,x,groundH(x,z)-.03,z,h,ry??rnd()*6],bank=[];
  for(let i=0;i<14;i++){const z=-FZ+1+i/13*(FZ*2-2),side=i%2?1:-1,x=streamX(z)+side*(.5+rnd()*.15);if(Math.abs(z+1)<.8)continue;bank.push([['galets','pierre-grise','rocher-plat','galet-blanc'][i%4],x,-.14,z,.1+rnd()*.08,rnd()*6])}
- addDecor(root,'reliques',[...bank,at('souche-mousse',BX+2.3,-HZ-.6,.32),at('buche',-BX-2.9,2.6,.16,1.2),at('champignons-bruns',BX+1.4,2.2,.16),at('amanite-a',-BX-.8,-HZ+.4,.15),at('pomme-pin',BX+2.6,4.1,.08),at('champignon-rouge',-BX-3.2,-2.6,.16),at('champignons-bruns',-1.8,-BZ-1.4,.16),at('souche-mousse',2.6,-BZ-1.8,.3)],{size:2,material:m=>m.color.setScalar(.85)}).catch(()=>{});
+ addDecor(root,'reliques',[...bank,at('souche-mousse',BX+2.3,-HZ-.6,.32),at('buche',-BX-2.9,2.6,.16,1.2),at('champignons-bruns',BX+1.4,2.2,.16),at('amanite-a',-BX-.8,-HZ+.4,.15),at('pomme-pin',BX+2.6,4.1,.08),at('champignon-rouge',-7,-.6,.16),at('champignons-bruns',-1.8,-BZ-1.4,.16),at('souche-mousse',2.6,-BZ-1.8,.3)],{size:2,material:m=>m.color.setScalar(.85)}).catch(()=>{});
  addDecor(root,'sous-bois',[at('souche-couchee',-2.4,-BZ-2.1,.32,.3),at('bois-fagot',BX+1.2,-HZ-.2,.24,1),at('tas-feuilles',BX+1.5,BZ+.9,.16),at('tas-feuilles',-BX-.8,BZ+1.1,.16),at('champignon-orange',1.3,BZ+1.3,.2),at('branche',-BX-2.6,-HZ+1.6,.12,.6),at('racine',.8,-BZ-2.4,.24,2)],{size:2,material:m=>m.color.setRGB(.95,.8,.65)}).catch(()=>{});
  addDecor(root,'village',[at('panier',BX+1.1,-HZ+1.3,.24,.4),at('pomme',BX+1.25,-HZ+1.05,.07),at('pomme',BX+.95,-HZ+1.5,.07),at('tonneau',BX+2.4,-HZ+1.9,.44,.8),at('panier',-BX-2.4,HZ-.5,.22,2)],{size:1.6}).catch(()=>{});
- addDecor(root,'divers',[at('barriere-cassee',BX+2.6,1,.5,Math.PI/2),at('pieux-penches',-BX-3.6,-4.2,.5,.4)],{material:m=>m.color.setScalar(.8)}).catch(()=>{})}
+ addDecor(root,'divers',[at('barriere-cassee',BX+2.6,1,.5,Math.PI/2),at('pieux-penches',-7,.2,.5,.4)],{material:m=>m.color.setScalar(.8)}).catch(()=>{})}
 
 // ---------- 6. Feuilles qui tombent ----------
 const leafTex=canvasTex(64,64,g=>mapleLeaf(g,32,32,26,0,'#ffffff'));

@@ -13,7 +13,8 @@
    Murs bas en coupe : rien ne dépasse la pente de la caméra (≈40°), le plateau reste dégagé quel que soit le côté.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v545';
 export function createTavern(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2309;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -46,6 +47,8 @@ const shieldTex=emblemCanvas(200,230,(g,W,H,full)=>{g.clearRect(0,0,W,H);g.begin
 const planks=canvasTex(512,512,(g,w,h)=>{const cols=['#6b4426','#5e3b20','#74492a','#64401f','#6f4625'];for(let y=0;y<h;y+=32){let x=-(y/32%3)*60;while(x<w){const len=120+rnd()*140;g.fillStyle=cols[Math.floor(rnd()*cols.length)];g.fillRect(x,y,len,32);g.strokeStyle='rgba(30,16,8,.55)';g.lineWidth=2;g.strokeRect(x,y,len,32);
   for(let k=0;k<5;k++){g.strokeStyle=`rgba(40,22,10,${.12+rnd()*.12})`;g.lineWidth=1;g.beginPath();const yy=y+4+rnd()*24;g.moveTo(x,yy);g.bezierCurveTo(x+len*.3,yy+rnd()*4-2,x+len*.6,yy+rnd()*4-2,x+len,yy);g.stroke()}g.fillStyle='rgba(20,12,6,.6)';g.fillRect(x+6,y+14,3,3);g.fillRect(x+len-9,y+14,3,3);x+=len}}},[5,5*FZ/FX]);
 const floor=add(new THREE.PlaneGeometry(FX*2,FZ*2),mat(0xffffff,{map:planks,bumpMap:planks,bumpScale:.02,roughness:.7}),root,false);floor.rotation.x=-Math.PI/2;floor.position.y=.01;
+/* v545 — la taverne repose sur ses fondations : solives, cave en pierre de taille, terre et roche (comme les autres terrains) */
+closeTerrain(root,{FX:FX+.12,FZ:FZ+.12,deep:-1.25,groundH:()=>.01,bands:[[0,.1,'#5e3b20'],[.1,.16,'#3a2414'],[.16,.5,'#7d7266'],[.5,.54,'#9a8e80'],[.54,.78,'#5a4636'],[.78,1,'#2e241e']],top:'rgba(120,80,40,',roots:'rgba(60,40,25,.45)',specks:['#a89a88','#6d6358','#c9a06a'],baseColor:0x140e0a,seed:3690});
 const RW=BX*2+2.6,RD=BZ*2+2.3,ppu=40;/* tapis : champ rouge visible autour du plateau, liserés d'or fins, griffons dans les coins et au milieu des côtés */
 const rugTex=emblemCanvas(Math.round(RW*ppu),Math.round(RD*ppu),(g,w,h,full)=>{g.fillStyle='#6e1a1c';g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){g.fillStyle=`rgba(${rnd()<.5?255:0},${rnd()<.5?200:0},0,${rnd()*.05})`;g.fillRect(rnd()*w,rnd()*h,2,2)}
  g.strokeStyle='#1d3270';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);g.strokeStyle='#d9a441';g.lineWidth=3;g.strokeRect(16,16,w-32,h-32);g.lineWidth=2;g.strokeRect(24,24,w-48,h-48);
@@ -89,7 +92,8 @@ function mug(x,y,z,full=true,parent=PARENT||root){const m=add(new THREE.Cylinder
 {
  /* v544 — le comptoir, ses étagères à bouteilles et le fourneau modélisés ; en secours, le comptoir dessiné d'avant */
  /* le modèle est pivoté de 33° dans son fichier : on le redresse pour qu'il longe le mur */
- const bar=[['comptoir',CX,0,CZ,1.89,-.576]],shelves=[-1,0,1].map(k=>['etagere-bouteilles',CX+k*1.9,0,-WZ+.2,1.55,0]);
+ /* v545 — comptoir un peu plus bas (Maebril dépasse) et doublé : deux comptoirs côte à côte font une longue ligne de bar */
+ const BH=1.25,BL=2.06,bar=[['comptoir',CX-BL/2,0,CZ,BH,-.576],['comptoir',CX+BL/2,0,CZ,BH,-.576]],shelves=[-1,0,1].map(k=>['etagere-bouteilles',CX+k*1.9,0,-WZ+.2,1.55,0]);
  decorOr(()=>addDecor(barG,'taverne',[...bar,...shelves,['fourneau',CX+CL/2+.85,0,-WZ+.45,1.15,0]],{software}),()=>{PARENT=barG;const dais=add(new THREE.BoxGeometry(CL+.2,.28,.55),mat(0x4a2c16,{roughness:.7}));dais.position.set(CX,.14,CZ-.6);
 
  const c=add(new THREE.BoxGeometry(CL,.92,.6),wood);c.position.set(CX,.46,CZ);const top=add(new THREE.BoxGeometry(CL+.2,.08,.78),woodTop);top.position.set(CX,.95,CZ);
@@ -175,20 +179,34 @@ const notes=[];
 // ---------- 10. Le panneau d'affichage magique de la guilde ----------
 const runeCanvas=document.createElement('canvas');runeCanvas.width=256;runeCanvas.height=256;const rc=runeCanvas.getContext('2d'),runeTex=new THREE.CanvasTexture(runeCanvas);runeTex.colorSpace=THREE.SRGBColorSpace;
 const GLYPHS='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ✶◈⟡';
-function drawRunes(t){rc.fillStyle='#e9d6a8';rc.fillRect(0,0,256,256);rc.fillStyle='rgba(120,80,30,.18)';for(let i=0;i<60;i++)rc.fillRect((i*53)%256,(i*97)%256,3,2);
- rc.font='18px serif';rc.textBaseline='top';for(let row=0;row<9;row++)for(let col=0;col<11;col++){const k=(row*11+col),a=.35+.55*Math.max(0,Math.sin(t*1.7+k*.9));rc.fillStyle=`rgba(${70+row*8},${30+row*4},${110+row*6},${a})`;rc.fillText(GLYPHS[(k*7+Math.floor(t*1.3+k))%GLYPHS.length],10+col*22,20+row*24)}runeTex.needsUpdate=true}
+/* v545 — écriture magique : des lignes de runes s'écrivent une à une, à l'encre lumineuse, au bout d'une plume de lumière ; puis elles s'effacent et d'autres s'écrivent */
+const W_LINES=6,W_COLS=9,CH=1/5.5;let wText=[],wStart=0,wTip={x:.5,y:.5,on:false};
+const newText=()=>{wText=[];for(let r=0;r<W_LINES;r++){let line='';const n=4+Math.floor(rnd()*(W_COLS-3));for(let c=0;c<n;c++)line+=GLYPHS[Math.floor(rnd()*GLYPHS.length)];wText.push(line)}};newText();
+function drawRunes(t){if(t-wStart>wText.join('').length*CH+3.2){wStart=t;newText()}const e=t-wStart,total=wText.join('').length,written=e/CH,fade=Math.max(0,Math.min(1,(e-total*CH-2.2)/1));
+ rc.fillStyle='#ecdcb0';rc.fillRect(0,0,256,256);rc.fillStyle='rgba(120,80,30,.16)';for(let i=0;i<60;i++)rc.fillRect((i*53)%256,(i*97)%256,3,2);const vg=rc.createRadialGradient(128,128,60,128,128,180);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(90,55,20,.35)');rc.fillStyle=vg;rc.fillRect(0,0,256,256);
+ rc.font='bold 26px serif';rc.textBaseline='middle';let k=0;wTip.on=false;
+ for(let r=0;r<wText.length;r++){const line=wText[r];for(let c=0;c<line.length;c++,k++){if(k>written)break;const part=Math.min(1,written-k),x=22+c*25,y=30+r*38,fresh=Math.max(0,1-(written-k)/4);
+   rc.save();rc.globalAlpha=part*(1-fade);rc.shadowColor=fresh>0?'rgba(200,150,255,1)':'rgba(170,120,255,.8)';rc.shadowBlur=5+fresh*14;rc.fillStyle=fresh>.2?`rgb(${150+fresh*100},${110+fresh*120},255)`:'#5a2a9a';rc.fillText(line[c],x,y);rc.restore();
+   if(part<1){wTip={x:(x+10)/256,y:y/256,on:true}}}}
+ runeTex.needsUpdate=true}
 drawRunes(0);
 const sealTex=c=>canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,30,4,32,32,30);gr.addColorStop(0,'#fff');gr.addColorStop(.4,c);gr.addColorStop(1,'#3a2a1a');g.fillStyle=gr;g.beginPath();g.arc(32,32,28,0,7);g.fill();g.fillStyle='rgba(30,20,10,.75)';g.beginPath();g.ellipse(30,34,9,6,-.4,0,7);g.fill();g.beginPath();g.moveTo(37,30);g.lineTo(52,22);g.lineTo(39,34);g.fill();g.beginPath();g.moveTo(26,32);g.lineTo(16,22);g.lineTo(24,36);g.fill()});
 {const g=new THREE.Group();g.position.set(-3.75,0,-WZ+.16);root.add(g);
  /* v544 — le panneau d'affichage modélisé, avec deux avis runiques de la guilde ; en secours, le cadre de liège dessiné d'avant */
  const runeNote=(x,y,r,seal,z=.07,sz=1)=>{const n=new THREE.Mesh(new THREE.PlaneGeometry(.34*sz,.32*sz),new THREE.MeshBasicMaterial({map:runeTex,transparent:true,opacity:.96}));n.position.set(x,y,z);n.rotation.z=r;g.add(n);const s=new THREE.Mesh(new THREE.CircleGeometry(.05*sz,16),new THREE.MeshBasicMaterial({map:sealTex(seal),transparent:true}));s.position.set(x+.1*sz,y-.11*sz,z+.005);g.add(s)};
- decorOr(()=>addDecor(g,'tableau-avis',[['tableau-avis',0,0,.26,1.65,0]],{software}).then(()=>{runeNote(-.2,1.02,-.06,'#e8c35a',.33,.7);runeNote(.22,.8,.05,'#c0c4cc',.33,.7)}),()=>{
+ decorOr(()=>addDecor(g,'tableau-avis',[['tableau-avis',0,0,.26,1.65,0]],{software}).then(()=>{runeNote(0,.98,0,'#e8c35a',.47,1.55)}),()=>{
   const frame=add(new THREE.BoxGeometry(1.5,.95,.08),beam,g);frame.position.y=.9;const cork=add(new THREE.BoxGeometry(1.36,.8,.04),mat(0x9a6a3c,{roughness:1}),g,false);cork.position.set(0,.9,.04);
   for(const [x,y,r,seal] of[[-.42,1.05,-.08,'#c7843e'],[.05,1.08,.06,'#c0c4cc'],[.46,1.03,-.05,'#e8c35a'],[-.25,.72,.07,'#c7843e'],[.3,.72,-.03,'#c0c4cc']])runeNote(x,y,r,seal);
   const crest=new THREE.Mesh(new THREE.CircleGeometry(.1,24),new THREE.MeshBasicMaterial({map:sealTex('#e8c35a'),transparent:true}));crest.position.set(0,1.38,.06);g.add(crest)});
  const halo=glow(0x9b6bff,2.1,.35,g);halo.position.set(0,.9,.25);
+ const tip=glow(0xe6d2ff,.16,0,g),tipHalo=glow(0xb48cff,.45,0,g);
  const motes=[];for(let i=0;i<(software?4:12);i++){const m=glow(i%2?0xc9a8ff:0xffe38a,.09,.9,g);motes.push({m,p:rnd()*6,r:.5+rnd()*.35})}
- let acc=0;updates.push((t,l,moving,dt)=>{if(!moving)return;acc+=dt;if(acc>.12){acc=0;drawRunes(t)}halo.material.opacity=.28+Math.sin(t*1.6)*.1;for(const M of motes){const a=t*.6+M.p;M.m.position.set(Math.cos(a)*M.r*1.1,.9+Math.sin(a*1.3)*.42,.12+Math.sin(a*.7)*.08)}})}
+ let acc=0;updates.push((t,l,moving,dt)=>{if(!moving)return;acc+=dt;if(acc>.06){acc=0;drawRunes(t)}const NW=.34*1.55,NH=.32*1.55;tip.position.set(-NW/2+wTip.x*NW,.98+NH/2-wTip.y*NH,.5);tipHalo.position.copy(tip.position);const on=wTip.on?1:0;tip.material.opacity=on*(.8+Math.sin(t*20)*.2);tipHalo.material.opacity=on*.5;halo.material.opacity=.28+Math.sin(t*1.6)*.1;for(const M of motes){const a=t*.6+M.p;M.m.position.set(Math.cos(a)*M.r*1.1,.9+Math.sin(a*1.3)*.42,.12+Math.sin(a*.7)*.08)}})}
+
+/* v545 — torches murales modélisées sur les murs de côté, et un tas de sacs près de la cave */
+{const T=[[-WX+.16,-1.6,Math.PI/2],[-WX+.16,2.6,Math.PI/2],[WX-.16,-2.2,-Math.PI/2],[WX-.16,2.8,-Math.PI/2]];
+ decorOr(()=>addDecor(root,'torche-murale',T.map(([x,z,ry])=>['torche-murale',x,.3,z,.62,ry]),{software}).then(()=>{for(const [x,z] of T){const f=glow(0xffa040,.7,.55),dir=Math.sign(-x);f.position.set(x+dir*.22,.92,z);updates.push((t,l,mv)=>{f.material.opacity=.5+(mv?Math.sin(t*9+z)*.08+Math.sin(t*13.7+x)*.05:0)})}}),()=>{});
+ decorOr(()=>addDecor(root,'tas-sacs',[['tas-sacs',4.9,0,-WZ+.55,.36,.3]],{software}),()=>{})}
 
 // ---------- 11. Tables bondées, festin, parties de dés ----------
 const pipTex={};const dieMat=face=>{if(pipTex[face])return pipTex[face];const t=canvasTex(64,64,(g,w,h)=>{g.fillStyle=face;g.fillRect(0,0,w,h);g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4);g.fillStyle='#fff8e1';for(const [px,py] of[[16,16],[48,48],[32,32],[48,16],[16,48]]){g.beginPath();g.arc(px,py,5,0,7);g.fill()}});return pipTex[face]=new THREE.MeshStandardMaterial({map:t,roughness:.4})};
