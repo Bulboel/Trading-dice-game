@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v553',title:'Deux nouveaux terrains',items:['Deux nouveaux terrains se débloquent au fil de l’Histoire : décors animés, ambiance sonore et deux éléments favorisés chacun.']},
  {id:'v552',title:'Nouveaux noms de titres',items:['Deux titres changent de nom : Voyageur et Terreur des dieux.']},
  {id:'v551',title:'Titres en ligne',items:['En partie en ligne, votre titre s’affiche désormais à côté de votre nom chez votre adversaire.','Le titre se choisit plus facilement, depuis l’accueil ou l’écran Défis.']},
  {id:'v550',title:'Succès et titres',items:['Nouveaux succès à accomplir pendant les parties, chacun débloque un titre.','Le titre choisi s’affiche sous votre niveau sur l’accueil.']},
