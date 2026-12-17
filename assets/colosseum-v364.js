@@ -96,7 +96,12 @@ facade.castShadow=!software;facade.receiveShadow=true;root.add(facade);
 // UV verticales : la texture des trois étages suit la hauteur réelle (une ruine montre ses arcades basses, pas des arcades écrasées)
 facade.material.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y*=instanceMatrix[1][1]/'+FH.toFixed(3)+';\n#endif')};
 // sol extérieur (esplanade) jusqu'au cadre de la scène
-{const base=add(new THREE.CylinderGeometry(1,1.02,.5,72),[mat(0x9c8462,{roughness:1}),mat(0xbfa67c,{roughness:1}),mat(0x6e5b44)],root,false);base.scale.set(AX+FK+.55,1,AZ+FK+.55);base.position.y=-.245;
+/* v545 — socle profond comme les autres terrains : esplanade de travertin, remblai, tuf et roche en strates */
+{const strata=canvasTex(1024,128,(g,w,h)=>{const B=[[0,.1,'#cbb38a'],[.1,.16,'#a8916c'],[.16,.42,'#8a6e52'],[.42,.47,'#c9b48e'],[.47,.75,'#6e5a48'],[.75,1,'#3e332c']];for(const [a,b,c] of B){g.fillStyle=c;g.beginPath();g.moveTo(0,a*h);for(let x=0;x<=w;x+=16)g.lineTo(x,a*h+Math.sin(x*.03+a*20)*2.5);for(let x=w;x>=0;x-=16)g.lineTo(x,b*h+Math.sin(x*.025+b*17)*2.5);g.fill()}for(let i=0;i<2200;i++){g.fillStyle=rnd()<.5?`rgba(20,14,8,${.15+rnd()*.2})`:`rgba(240,225,190,${.08+rnd()*.12})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*4,1+rnd()*2)}for(let i=0;i<40;i++){const y=h*(.18+rnd()*.6),x=rnd()*w;g.fillStyle='rgba(30,22,16,.35)';g.beginPath();g.ellipse(x,y,4+rnd()*10,2+rnd()*4,0,0,7);g.fill()}});strata.repeat.set(5,1);
+ const base=add(new THREE.CylinderGeometry(1,.97,1.5,96,1,true),mat(0xffffff,{map:strata,roughness:1}),root,false);base.scale.set(AX+FK+.55,1,AZ+FK+.55);base.position.y=-.75;
+ const cap=add(new THREE.CircleGeometry(1,96),mat(0xbfa67c,{roughness:1}),root,false);cap.rotation.x=-Math.PI/2;cap.scale.set(AX+FK+.55,AZ+FK+.55,1);cap.position.y=-.002;
+ const foot=add(new THREE.CylinderGeometry(.97,.95,.14,96),mat(0x1c1612),root,false);foot.scale.set(AX+FK+.55,1,AZ+FK+.55);foot.position.y=-1.57;
+ const trim=add(new THREE.TorusGeometry(1,.03,5,96),mat(0x8a6a3a,{metalness:.5,roughness:.4}),root,false);trim.rotation.x=Math.PI/2;trim.scale.set((AX+FK+.55)*.97,(AZ+FK+.55)*.97,1);trim.position.y=-1.5;
  const curbR=add(new THREE.TorusGeometry(1,.035,5,96),stoneDark,root,false);curbR.rotation.x=Math.PI/2;curbR.scale.set(AX+FK+.55,AZ+FK+.55,1);curbR.position.y=.0}
 
 // ---------- 7. Loge impériale (baldaquin pourpre), tribune d'honneur ----------
