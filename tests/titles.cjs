@@ -3,7 +3,7 @@ globalThis.HackeniaProgress={levelOf:xp=>({level:1+Math.floor(xp/100)})};
 const T=require(path.join(__dirname,'../assets/titles-v550.js'));
 const end=o=>({mode:'quick',outcome:'win',me:0,win:2,kw:4,scores:[2,0],kills:[1,1],turn:14,difficulty:'difficile',log:{sum:[4,3],won:[1,1],lost:[1,1],magic:[0,0],crush:[0,0],champ:[{},{}]},...o});
 let p={version:1,gold:0,inventory:{},decks:[]};
-// victoire par passages : succès « Passeur de frontières »
+// victoire par passages : succès « Voyageur »
 let r=T.record(p,end());assert.deepEqual(r.unlocked.map(x=>x.id),['passeur']);p=r.profile;assert.equal(p.feats.passWins,1);assert.equal(p.feats.played,1);
 // les modes local et tutoriel ne comptent pas
 assert.equal(T.record(p,end({mode:'local'})).profile,p);assert.equal(T.record(p,end({mode:'tutorial'})).profile,p);
