@@ -10,7 +10,7 @@ assert.ok(ch.includes("{id:'arena'")&&ch.includes("terrain:'colisee'"),'défi H�
 assert.ok(coli.includes("addEventListener('hackenia:roll-result'")&&/set\(seat,'cheer'/.test(coli)&&/set\(other,'boo'/.test(coli)&&/set\(seat,'dismay'/.test(coli)&&coli.includes("'ovation'"),'la foule acclame, hue, se désole, ovationne');
 assert.ok(coli.includes('const RUIN=[')&&coli.includes('TD=.42,TH=.3'),'gradins sous la pente de la caméra, façade en ruine aux deux bouts');
 const city=read('assets/city-v246.js'),lake=read('assets/lake-v241.js'),ember=read('assets/ember-v545.js');
-assert.ok(city.includes("house(x,-FZ+1.2,w,1.1,.95+rnd()*.4,0)")&&city.includes('if(hits(x,z,hx,hz))return null'),'Dassom : maisons basses côté adversaire, pas de chevauchement');
+assert.ok(city.includes("house(x,-FZ+1.2,w,1.1,Math.abs(x)<6?.8:.95+rnd()*.4,0)")&&city.includes("'rempart'")&&city.includes('if(hits(x,z,hx,hz))return null'),'Dassom : maisons basses côté adversaire, pas de chevauchement');
 assert.ok(lake.includes('vraie barque')&&!lake.includes('hull.scale.set(.62,.2,.24)'),'barque refaite');
 assert.ok(ember.includes('volcan-lave')&&!ember.includes('ribcage('),'v545 — terres embrasées refaites avec les modèles, sans squelettes');
 const tav=read('assets/tavern-v369.js'),story=read('assets/story-data-v193.js');
