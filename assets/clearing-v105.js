@@ -1,28 +1,28 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v545';
-import { createEmberlands } from './ember-v545.js?v=20270102-v545';
-import { applyLook } from './variant-look.js?v=20270102-v545';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v545';
-import { autoBake } from './bake-static.js?v=20270102-v545';
-import { createLake } from './lake-v241.js?v=20270102-v545';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v545';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v545';
-import { createWoodland } from './woodland-v238.js?v=20270102-v545';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v545';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v545';
-import { createCity } from './city-v246.js?v=20270102-v545';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v545';
-import { createTavern } from './tavern-v369.js?v=20270102-v545';
-import { createCave } from './cave-v246.js?v=20270102-v545';
-import { createAutumn } from './autumn-v253.js?v=20270102-v545';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v545';
-import { createNoel } from './noel-v253.js?v=20270102-v545';
-import { createParadise } from './paradise-v541.js?v=20270102-v545';
-import { createDesert } from './desert-v543.js?v=20270102-v545';
-import { createMarsh } from './marsh-v543.js?v=20270102-v545';
-import { addDecor, decorOr, tickFlow } from './decor-kit-v541.js?v=20270102-v545';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v545';
+import { orientBoardModel } from './model-facing.js?v=20270102-v546';
+import { createEmberlands } from './ember-v545.js?v=20270102-v546';
+import { applyLook } from './variant-look.js?v=20270102-v546';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v546';
+import { autoBake, bakeStatic } from './bake-static.js?v=20270102-v546';
+import { createLake } from './lake-v241.js?v=20270102-v546';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v546';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v546';
+import { createWoodland } from './woodland-v238.js?v=20270102-v546';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v546';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v546';
+import { createCity } from './city-v246.js?v=20270102-v546';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v546';
+import { createTavern } from './tavern-v369.js?v=20270102-v546';
+import { createCave } from './cave-v246.js?v=20270102-v546';
+import { createAutumn } from './autumn-v253.js?v=20270102-v546';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v546';
+import { createNoel } from './noel-v253.js?v=20270102-v546';
+import { createParadise } from './paradise-v541.js?v=20270102-v546';
+import { createDesert } from './desert-v543.js?v=20270102-v546';
+import { createMarsh } from './marsh-v543.js?v=20270102-v546';
+import { addDecor, decorOr, tickFlow } from './decor-kit-v541.js?v=20270102-v546';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v546';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -204,7 +204,7 @@ function engraveVine(map){
 for(const z of[-7.786,7.786])engraveVine((x,y)=>new THREE.Vector3(x,y,z));
 for(const x of[-7.296,7.296])for(const center of[-4.6,4.6])engraveVine((z,y)=>new THREE.Vector3(x,y,center+z));
 world.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(engravingPoints),new THREE.LineBasicMaterial({color:0xb19c67,transparent:true,opacity:.7})));
-const boardFrame=new THREE.Group();for(const part of world.children.slice(frameStart)){world.remove(part);boardFrame.add(part)}world.add(boardFrame);
+const boardFrame=new THREE.Group();for(const part of world.children.slice(frameStart)){world.remove(part);boardFrame.add(part)}world.add(boardFrame);bakeStatic(boardFrame);/* v546 — cadre du plateau fusionné : 78 pièces → une par matière */
 // Narrow ribbons follow the banks exactly, avoiding triangular colour bands.
 for(const side of[-1,1]){
  const bankGeo=new THREE.PlaneGeometry(14,.52,100,4);bankGeo.rotateX(-Math.PI/2);const p=bankGeo.attributes.position,c=[];
@@ -303,7 +303,7 @@ for(const object of[petals,stems,centres,flowerLeaves]){object.receiveShadow=tru
 const moteGeo=new THREE.BufferGeometry(),motePos=[];for(let i=0;i<22;i++)motePos.push(rand()*12-6,.5+rand()*2.3,rand()*12-6);moteGeo.setAttribute('position',new THREE.Float32BufferAttribute(motePos,3));const motes=new THREE.Points(moteGeo,new THREE.PointsMaterial({color:0xffe3a1,size:.045,transparent:true,opacity:.6,depthWrite:false}));world.add(motes);
 // Retain the same grid and score zones while switching scenery.
 const forest=new THREE.Group(),shared=new Set([grid,boardFrame,...world.children.filter(o=>o.geometry?.type==='PlaneGeometry'&&o.geometry.parameters.width===8&&o.geometry.parameters.height===1)]);for(const o of [...world.children])if(!shared.has(o))forest.add(o);world.add(forest);
-/* v238 — sous-bois, rivière vivante et petite faune du Bois tendre */const woodland=createWoodland({forest,river,height,waterHeight,rand,software:!!renderer.isSoftware,crownShapes,leafMats});
+/* v238 — sous-bois, rivière vivante et petite faune du Bois tendre */const woodland=createWoodland({forest,river,height,waterHeight,rand,software:!!renderer.isSoftware,crownShapes,leafMats});/* v546 — Bois tendre : décor immobile fusionné ; l’eau, les reflets et les filets d’eau (sommets animés) restent à part */{forest.traverse(o=>{if(o.geometry===wg)o.userData.noBake=1});for(const g of glints)g.m.userData.noBake=1;for(const r of fallingRills)r.m.userData.noBake=1;if(!window.__hkNoBake)try{autoBake({root:forest},t=>woodland.update(t,true))}catch(e){console.warn('autoBake',e)}}
 let crater=null,lake=null,skyIsland=null,windLand=null,frostRoad=null,cityScene=null,coliScene=null,tavernScene=null,caveScene=null,autumnScene=null,noelScene=null,fairyScene=null,paraScene=null,desertScene=null,marshScene=null;
 // 8×BH board: the scenery is stretched lengthwise; cells, pieces and effects keep their real one-unit spacing.
 const decor=new THREE.Group();decor.scale.z=ZS;for(const o of [...world.children]){world.remove(o);decor.add(o)}world.add(decor);
