@@ -54,10 +54,10 @@ closeTerrain(root,{FX,FZ,deep:-1.25,groundH:yAt,bands:[[0,.12,'#3f5a2c'],[.12,.3
 
 // ---------- 3. Herbes hautes qui ondulent ----------
 const bladeGeo=(()=>{const g=new THREE.BufferGeometry(),v=[];for(let k=0;k<5;k++){const a=k/5*Math.PI*2,dx=Math.cos(a)*.07,dz=Math.sin(a)*.07,tx=dx*2.2,tz=dz*2.2;v.push(dx-.03,0,dz,dx+.03,0,dz,tx,1,tz)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})();// touffe de 5 brins
-const grassCount=software?140:340,grass=new THREE.InstancedMesh(bladeGeo,mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),grassCount),gSeeds=[];root.add(grass);
+const grassCount=software?180:480,grass=new THREE.InstancedMesh(bladeGeo,mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),grassCount),gSeeds=[];root.add(grass);
 const tint=new THREE.Color();
 for(let i=0;i<grassCount;i++){let x,z;do{x=(rnd()*2-1)*(FX-.15);z=(rnd()*2-1)*(FZ-.15)}while(Math.abs(x)<BX+.35&&Math.abs(z)<BZ+.35);const ground=-1.6+0;const onPlateau=false;
- gSeeds.push({x,z,y:yAt(x,z),h:.35+rnd()*.5,phase:x*.6+rnd()*.6,lean:rnd()*.2});tint.setHSL(.22+rnd()*.07,.5+rnd()*.15,.38+rnd()*.14);grass.setColorAt(i,tint)}
+ gSeeds.push({x,z,y:yAt(x,z),h:.11+rnd()*.13,w:.5+rnd()*.15,phase:x*.6+rnd()*.6,lean:rnd()*.2});tint.setHSL(.22+rnd()*.07,.5+rnd()*.15,.38+rnd()*.14);grass.setColorAt(i,tint)}
 function yAt(x,z){// v545 — sol de la prairie fermée : plat au pied du plateau, collines dans les coins arrière et sur les côtés
  const ex=Math.max(0,Math.abs(x)-BX-.45),ez=Math.max(0,Math.abs(z)-BZ-.45),k=Math.min(1,Math.hypot(ex,ez)/1.1);
  let y=G0+(Math.sin(x*.8+z*.5)*.1+Math.sin(x*1.9-z*1.3)*.04)*k;
@@ -65,8 +65,8 @@ function yAt(x,z){// v545 — sol de la prairie fermée : plat au pied du platea
  return y}
 // Touffes au bord du plateau (au niveau du jeu), sans jamais couvrir les cases.
 const tuftCount=software?60:140,tufts=new THREE.InstancedMesh(bladeGeo,mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),tuftCount),tSeeds=[];root.add(tufts);
-for(let i=0;i<tuftCount;i++){const side=i%4,u=rnd()*2-1;let x,z;if(side<2){x=(side?1:-1)*(BX+.05+rnd()*.12);z=u*BZ}else{z=(side===2?1:-1)*(BZ+.05+rnd()*.12);x=u*BX}tSeeds.push({x,z,y:.1,h:.18+rnd()*.22,phase:x*.6+rnd()*.6,lean:rnd()*.2});tint.setHSL(.25+rnd()*.05,.5,.4+rnd()*.12);tufts.setColorAt(i,tint)}
-function sway(inst,seeds,t,moving){const g=moving?gust(t):.4;for(let i=0;i<seeds.length;i++){const s=seeds[i],b=(moving?Math.sin(t*2.4-s.phase):0)*.18*g+g*.35+s.lean;dmy.position.set(s.x,s.y,s.z);dmy.rotation.set(0,0,-b);dmy.scale.set(1,s.h,1);dmy.updateMatrix();inst.setMatrixAt(i,dmy.matrix)}inst.instanceMatrix.needsUpdate=true}
+for(let i=0;i<tuftCount;i++){const side=i%4,u=rnd()*2-1;let x,z;if(side<2){x=(side?1:-1)*(BX+.05+rnd()*.12);z=u*BZ}else{z=(side===2?1:-1)*(BZ+.05+rnd()*.12);x=u*BX}tSeeds.push({x,z,y:.1,h:.09+rnd()*.09,w:.5,phase:x*.6+rnd()*.6,lean:rnd()*.2});tint.setHSL(.25+rnd()*.05,.5,.4+rnd()*.12);tufts.setColorAt(i,tint)}
+function sway(inst,seeds,t,moving){const g=moving?gust(t):.4;for(let i=0;i<seeds.length;i++){const s=seeds[i],b=(moving?Math.sin(t*2.4-s.phase):0)*.18*g+g*.35+s.lean;dmy.position.set(s.x,s.y,s.z);dmy.rotation.set(0,0,-b);dmy.scale.set(s.w||1,s.h,s.w||1);dmy.updateMatrix();inst.setMatrixAt(i,dmy.matrix)}inst.instanceMatrix.needsUpdate=true}
 sway(grass,gSeeds,0,false);sway(tufts,tSeeds,0,false);updates.push((t,light,moving)=>{if(!moving||light&&Math.floor(t*10)%2)return;sway(grass,gSeeds,t,true);sway(tufts,tSeeds,t,true)});
 
 // ---------- 4. Pierres levées aux runes du vent ----------
