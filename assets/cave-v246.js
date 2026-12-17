@@ -5,6 +5,7 @@
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
 import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v544';
 export function createCave(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=6607;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -23,6 +24,8 @@ const rockTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#a49a90';g.fillRect(0,0,w
 function floorH(x,z){const d=outside(x,z);return d<0?TOP-.3:mix(TOP-.3,.05,smooth(0,.6,d))+Math.max(0,d-.6)*.1+noise(x*.8,z*.8)*.08*smooth(0,1,d)}
 const fg=new THREE.PlaneGeometry(FX*2,FZ*2,software?36:90,software?40:100);fg.rotateX(-Math.PI/2);{const p=fg.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,floorH(x,z));const col=new THREE.Color(0x8c7f72).lerp(new THREE.Color(0x5a4f47),smooth(-.3,.4,noise(x*.7,z*.7))*.7);c.push(col.r,col.g,col.b)}fg.setAttribute('color',new THREE.Float32BufferAttribute(c,3));fg.computeVertexNormals()}
 add(fg,mat(0xffffff,{vertexColors:true,map:rockTex,bumpMap:rockTex,bumpScale:.05}),root,false);
+/* v545 — la grotte est fermée comme les autres terrains : tranche de roche en couches, filon de cristal, socle sombre */
+{closeTerrain(root,{FX,FZ,deep:-1.25,groundH:floorH,bands:[[0,.1,'#6e6156'],[.1,.32,'#4e443d'],[.32,.4,'#7a6c60'],[.4,.46,'#5d7fb8'],[.46,.72,'#3a332e'],[.72,1,'#251f1b']],top:'rgba(150,135,118,',roots:'rgba(110,160,220,.35)',specks:['#9fd4ff','#c49bff','#6e6358'],baseColor:0x15110e,seed:6607});}
 
 // ---------- 2. Le damier : dalles de roche polie, bien éclairées ----------
 const slabTex=canvasTex(128,128,(g,w,h)=>{const img=g.createImageData(w,h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-1-x,h-1-y),bevel=smooth(0,9,e),n=noise(x*.07,y*.07)*.5+noise(x*.2,y*.23)*.25,v=clamp(.66+n*.14+(rnd()-.5)*.06)*(.62+.38*bevel),i=(y*w+x)*4;img.data[i]=v*235;img.data[i+1]=v*222;img.data[i+2]=v*205;img.data[i+3]=255}g.putImageData(img,0,0)});
@@ -35,10 +38,11 @@ slabs.castShadow=false;slabs.receiveShadow=true;root.add(slabs);
 const wallMat=mat(0xffffff,{vertexColors:true,flatShading:true,map:rockTex});
 function crag(x,z,h,r,seedOff){const g=new THREE.ConeGeometry(r,h,8,5);g.translate(0,h/2,0);const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),n=noise(X*2+seedOff,Z*2+Y);if(Y<h*.97){p.setX(i,X*(1+n*.3));p.setZ(i,Z*(1+n*.3))}const col=new THREE.Color(0x857868).lerp(new THREE.Color(0x4a413a),smooth(0,h,Y)*.55+n*.2);c.push(col.r,col.g,col.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();const m=add(g,wallMat);m.position.set(x,floorH(x,z)-.05,z);m.rotation.y=rnd()*6;return m}
 // Parois : un anneau de rochers hauts au fond et sur les côtés gauche, plus bas devant et à droite (vue dégagée).
-for(let x=-FX;x<=FX;x+=.7)crag(x+(rnd()-.5)*.3,-FZ+.35+rnd()*.3,2.2+rnd()*1.6,.55+rnd()*.25,x);
-for(let z=-FZ+1;z<=FZ-.5;z+=.8)crag(-FX+.3+rnd()*.25,z,1.8+rnd()*1.2,.5+rnd()*.2,z+9);
-for(let z=-FZ+1;z<=FZ-.5;z+=.9)crag(FX-.3-rnd()*.2,z,.7+rnd()*.5,.45+rnd()*.2,z+19);
-for(let x=-FX+.6;x<=FX-.6;x+=.9)crag(x,FZ-.3,.45+rnd()*.35,.4+rnd()*.15,x+29);
+/* v545 — parois du fond plus basses (elles ne dominent plus le camp adverse), plus hautes seulement dans les coins */
+for(let x=-FX+.3;x<=FX-.3;x+=.7){const corner=smooth(4.2,6.6,Math.abs(x));crag(x+(rnd()-.5)*.3,-FZ+.5+rnd()*.2,.9+rnd()*.6+corner*1.4,.5+rnd()*.2,x)}
+for(let z=-FZ+1;z<=FZ-.5;z+=.8)crag(-FX+.45+rnd()*.2,z,(z<0?1.3:.8)+rnd()*.8,.45+rnd()*.2,z+9);
+for(let z=-FZ+1;z<=FZ-.5;z+=.9)crag(FX-.45-rnd()*.2,z,.7+rnd()*.5,.42+rnd()*.2,z+19);
+for(let x=-FX+.6;x<=FX-.6;x+=.9)crag(x,FZ-.45,.4+rnd()*.3,.36+rnd()*.12,x+29);
 for(let i=0;i<(software?10:24);i++){let x,z;do{x=(rnd()*2-1)*(FX-.9);z=(rnd()*2-1)*(FZ-.9)}while(outside(x,z)<.85);const front=z>BZ||x>BX;crag(x,z,(front?.35:.6)+rnd()*(front?.3:.7),.12+rnd()*.12,i*3.3)}
 
 // ---------- 4. Cristaux lumineux et champignons phosphorescents ----------
@@ -62,7 +66,7 @@ function crystals(x,z,s,k){const [c,e,hi]=crystalCols[k%3],mats=[];
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:floorGlowTex,color:c,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));fl.rotation.x=-Math.PI/2;fl.position.y=.04;fl.scale.setScalar(s*3.2);g.add(fl);
  const gl=glow(c,s*1.1,.35);gl.position.y=s*.75;g.add(gl);const sparks=[];for(let i=0;i<3;i++){const sp=glow(hi,s*.16,0);sp.position.set((rnd()-.5)*s*.6,s*(.3+rnd()*.9),(rnd()-.5)*s*.6);g.add(sp);sparks.push({sp,p:rnd()*6,v:1.5+rnd()*2})}
  glows.push({gl,fl,mats,sparks,p:rnd()*6})}
-let ck=0;for(const [x,z,s] of[[-5.9,-FZ+2.1,1],[5.6,-FZ+2.3,.8],[-5.7,1.6,.65],[5.7,-1.4,.6],[-5.6,HZ-.1,.65],[5.6,HZ+.7,.55],[-2.6,-BZ-1,.55],[2.9,-BZ-1.05,.6],[0,-FZ+1.2,.8]])if(outside(x,z)>.6)crystals(x,z,s,ck++);
+let ck=0;for(const [x,z,s] of[[-5.9,-FZ+2.1,1],[5.6,-FZ+2.3,.8],[-5.7,1.6,.65],[5.7,-1.4,.6],[-5.6,HZ-.1,.65],[5.6,HZ+.7,.55],[-2.6,-BZ-1,.55],[2.9,-BZ-1.05,.6],[0,-FZ+1.2,.42]])if(outside(x,z)>.6)crystals(x,z,s,ck++);
 updates.push((t,l,moving)=>{for(const G of glows){const k=moving?Math.sin(t*1.4+G.p):0;G.gl.material.opacity=.3+k*.1;G.fl.material.opacity=.42+k*.12;for(const M of G.mats)M.emissiveIntensity=(M.isMeshPhysicalMaterial?.7:.45)+k*.2;for(const S of G.sparks)S.sp.material.opacity=moving?Math.pow(Math.max(0,Math.sin(t*S.v+S.p)),8)*.95:0}});
 const capGeo=new THREE.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2),shroomCap=new THREE.MeshStandardMaterial({color:0x6ff2e0,emissive:0x1fbfa8,emissiveIntensity:1.1,roughness:.5}),shroomStem=mat(0xd9e8e0);
 for(let i=0;i<(software?10:26);i++){let x,z;do{x=(rnd()*2-1)*(FX-.7);z=(rnd()*2-1)*(FZ-.7)}while(outside(x,z)<.75);const y=floorH(x,z),s=.05+rnd()*.06,h=s*(1.6+rnd());const st=add(new THREE.CylinderGeometry(s*.3,s*.4,h,6),shroomStem,root,false);st.position.set(x,y+h/2,z);const cp=add(capGeo,shroomCap,root,false);cp.scale.set(s,s*.6,s);cp.position.set(x,y+h,z)}
@@ -83,7 +87,7 @@ updates.push((t,l,moving)=>{shroomCap.emissiveIntensity=1+(moving?Math.sin(t*.9)
 
 // ---------- 5. La mine : étais de bois, rails, wagonnet ----------
 const timber=mat(0x6b4a2e);
-for(const [x,z,ry] of[[-5.7,-3.2,Math.PI/2],[-5.7,3.4,Math.PI/2],[0,-FZ+1.05,0]]){const g=new THREE.Group();g.position.set(x,floorH(x,z),z);g.rotation.y=ry;root.add(g);for(const s of[-.55,.55]){const p=add(new THREE.BoxGeometry(.14,1.5,.14),timber,g);p.position.set(s,.75,0)}const top=add(new THREE.BoxGeometry(1.4,.16,.18),timber,g);top.position.y=1.52;const lamp=glow(0xffb45a,.6,.8);lamp.position.set(0,1.3,.1);g.add(lamp);const lb=add(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xffd27a}),g,false);lb.position.set(0,1.32,.1)}
+for(const [x,z,ry] of[[-5.7,-3.2,Math.PI/2],[-5.7,3.4,Math.PI/2],[5.95,-FZ+1.95,Math.PI/2]]){const g=new THREE.Group();g.position.set(x,floorH(x,z),z);g.rotation.y=ry;root.add(g);for(const s of[-.55,.55]){const p=add(new THREE.BoxGeometry(.14,1.5,.14),timber,g);p.position.set(s,.75,0)}const top=add(new THREE.BoxGeometry(1.4,.16,.18),timber,g);top.position.y=1.52;const lamp=glow(0xffb45a,.6,.8);lamp.position.set(0,1.3,.1);g.add(lamp);const lb=add(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xffd27a}),g,false);lb.position.set(0,1.32,.1)}
 const rail=mat(0x5d5d63,{metalness:.7,roughness:.4});{const rz=-FZ+1.95;for(const off of[-.13,.13]){const r=add(new THREE.BoxGeometry(FX*2-1.4,.03,.04),rail,root,false);r.position.set(0,floorH(0,rz)+.06,rz+off)}for(let x=-FX+.8;x<=FX-.8;x+=.35){const sl=add(new THREE.BoxGeometry(.08,.04,.4),timber,root,false);sl.position.set(x,floorH(x,rz)+.03,rz)}
  const cart=new THREE.Group();root.add(cart);const body=add(new THREE.BoxGeometry(.6,.32,.38),mat(0x4f4a45,{metalness:.5,roughness:.5}),cart);body.position.y=.28;const ore=add(new THREE.SphereGeometry(.2,8,6),mat(0x6b5a48,{flatShading:true}),cart);ore.scale.set(1.2,.45,.75);ore.position.y=.45;for(let i=0;i<3;i++){const g2=add(new THREE.OctahedronGeometry(.05,0),new THREE.MeshBasicMaterial({color:0x9fe0ff}),cart,false);g2.position.set(-.15+i*.15,.52,0)}for(const sx of[-.2,.2])for(const sz of[-.13,.13]){const w=add(new THREE.CylinderGeometry(.08,.08,.04,10),rail,cart);w.rotation.x=Math.PI/2;w.position.set(sx,.08,sz)}
  /* v543 — le wagonnet modélisé remplace le wagonnet dessiné (gardé en secours) */
