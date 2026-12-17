@@ -83,9 +83,9 @@ const treeSpots=[];const tryTree=(x,z,s,kind)=>{if(outside(x,z)<.7||bedH(x,z)<WL
 /* v545 — arbres posés à la main : berges des coins arrière et rives des côtés seulement ; rien derrière le damier ni devant */
 for(const [x,z,sc,kind] of[[-6.2,-6.5,.95,1],[-6.5,-2.3,.72,1],[6.5,-2.2,.68,1],[-6.5,1.6,.62,1]])treeSpots.push([x,z,sc,kind]);
 /* v541 — sapins et feuillus modélisés (decor-kit) ; secours : arbres dessinés */
-/* v545 — arbres en fleurs blanches (légèrement rosées) aux troncs pâles : ils répondent au rose du lac */
-const blossom=m=>{m.color.setRGB(1,1,1);if(m.emissive)m.emissive.setRGB(0,0,0);m.emissiveMap=null;m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 c=diffuseColor.rgb;float leaf=smoothstep(.0,.12,c.b-c.r);vec3 petal=mix(vec3(.78,.42,.58),vec3(.97,.8,.87),smoothstep(.25,.85,c.b))*(.42+c.b*.42);diffuseColor.rgb=mix(c*vec3(.85,.8,.82),petal,leaf);}')};m.customProgramCacheKey=()=>'lac-saule-rose'};
-decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>['saule-bleu',x,bedH(x,z)-.03,z,1.45*s,i*1.7]),{size:2,software,material:blossom}),()=>{for(const [x,z,s] of treeSpots)birch(x,z,s)});
+/* v545 — cerisiers en fleurs (l'arbre du Bois tendre, feuillage passé au rose) : ils répondent au rose du lac */
+const blossom=m=>{m.color.setRGB(1,1,1);m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11)),leaf=smoothstep(.01,.08,c.g-max(c.r,c.b));vec3 petal=mix(vec3(.82,.36,.55),vec3(.99,.78,.86),smoothstep(.12,.5,l))*(.5+l*.6);diffuseColor.rgb=mix(c,petal,leaf);}')};m.customProgramCacheKey=()=>'lac-cerisier'};
+decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>['arbre-vert',x,bedH(x,z)-.03,z,1.45*s,i*1.7]),{size:2,software,material:blossom}),()=>{for(const [x,z,s] of treeSpots)birch(x,z,s)});
 // Pétales blancs et roses qui tombent des arbres et dérivent sur l'eau.
 if(!software){const n=70,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3),ps=[];for(let i=0;i<n;i++){const t=treeSpots[i%treeSpots.length];ps.push({x:t[0],z:t[1],h:1.6*t[2],p:rnd(),dx:(rnd()-.5)*2.2,dz:(rnd()-.5)*2.2,sp:.05+rnd()*.05})}geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
  const petals=new THREE.Points(geo,new THREE.PointsMaterial({map:dotTex,color:0xffe4ee,size:5,sizeAttenuation:false,transparent:true,depthWrite:false,opacity:.9}));petals.frustumCulled=false;root.add(petals);
