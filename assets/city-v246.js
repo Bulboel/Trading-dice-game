@@ -5,6 +5,7 @@
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
 import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v544';
 import { bakeStatic } from './bake-static.js?v=20270102-v544';
 export function createCity(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
@@ -23,6 +24,8 @@ const cobble=(base,stones)=>canvasTex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillR
 const streetTex=cobble('#4d4640',['#7a7068','#857a6e','#6e655d','#8f8578','#766a5f']);streetTex.repeat.set(7,7*FZ/FX);
 const street=add(new THREE.PlaneGeometry(FX*2,FZ*2),mat(0xffffff,{map:streetTex,bumpMap:streetTex,bumpScale:.03}),root,false);street.rotation.x=-Math.PI/2;street.position.y=.02;
 
+/* v545 — socle fermé : pavés, remblai, pierre de taille et roche, comme les autres terrains */
+closeTerrain(root,{FX:FX+.35,FZ:FZ+.35,deep:-1.25,groundH:()=>.02,bands:[[0,.1,'#6e665d'],[.1,.3,'#5a4a3a'],[.3,.52,'#8b8377'],[.52,.56,'#a39a8c'],[.56,.8,'#5e574f'],[.8,1,'#3a3530']],top:'rgba(150,140,128,',roots:'rgba(70,55,40,.45)',specks:['#9a9286','#c9c0b0','#6e665d'],baseColor:0x17141a,seed:1789});
 // ---------- 2. La place : une dalle pavée par case, bordure de pierre ----------
 const slabTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#b9ab98';g.fillRect(0,0,w,h);for(let y=4;y<h;y+=30)for(let x=4+(Math.floor(y/30)%2)*14;x<w;x+=30){const v=170+rnd()*40;g.fillStyle=`rgb(${v},${v-10},${v-24})`;g.beginPath();g.roundRect?g.roundRect(x,y,26,26,6):g.rect(x,y,26,26);g.fill();g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x+4,y+3,12,3)}g.strokeStyle='rgba(60,45,30,.55)';g.lineWidth=5;g.strokeRect(2.5,2.5,w-5,h-5)});
 const plinth=add(new THREE.BoxGeometry(BX*2,.5,BZ*2),mat(0x6b625a));plinth.position.y=TOP-.31;
@@ -79,7 +82,10 @@ for(const [x,z] of[[-5.3,-5.55],[5.3,-5.55]])block(x,z,.35,.2);/* v247 : rangés
  const jets=[];for(let i=0;i<(software?4:10);i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0xcfefff,transparent:true,opacity:.8}));d.userData.noBake=1;g.add(d);jets.push({d,a:i/10*Math.PI*2,p:i/10})}
  updates.push((t,l,moving)=>{for(const j of jets){const k=moving?(t*.9+j.p)%1:j.p;j.d.position.set(Math.cos(j.a)*(.08+k*.38),1.05+Math.sin(k*Math.PI)*.22-k*.7,Math.sin(j.a)*(.08+k*.38));j.d.visible=k<.98}})})}
 const lampMat=new THREE.MeshBasicMaterial({color:0xffd58a});
-for(const [x,z] of[[-4.75,-BZ+.4],[4.75,-BZ+.4],[-4.75,BZ-.4],[4.75,BZ-.4],[-4.75,0],[4.75,0]]){const post=add(new THREE.CylinderGeometry(.03,.045,1.05,6),mat(0x2e2e33,{metalness:.5,roughness:.5}));post.position.set(x,.52,z);const lamp=add(new THREE.BoxGeometry(.14,.18,.14),lampMat,root,false);lamp.position.set(x,1.1,z);const cap=add(new THREE.ConeGeometry(.13,.1,4),mat(0x2e2e33),root,false);cap.position.set(x,1.24,z);cap.rotation.y=Math.PI/4;const gl=glow(0xffb866,.7,.65);gl.position.set(x,1.1,z);root.add(gl);updates.push((t,l,moving)=>{gl.material.opacity=.58+(moving?Math.sin(t*3.3+x*z)*.08:0)})}
+const lampSpots=[[-4.75,-BZ+.4],[4.75,-BZ+.4],[-4.75,BZ-.4],[4.75,BZ-.4],[-4.75,0],[4.75,0]];
+/* v545 — lampadaires modélisés (secours : poteaux dessinés), halo chaud à la lanterne */
+for(const [x,z] of lampSpots){const gl=glow(0xffb866,.72,.6);gl.position.set(x,1.12,z);root.add(gl);updates.push((t,l,moving)=>{gl.material.opacity=.52+(moving?Math.sin(t*3.3+x*z)*.08:0)})}
+decorOr(()=>addDecor(root,'lampadaires',lampSpots.map(([x,z],i)=>[i>3?'lampadaire-triple':'lampadaire',x,0,z,1.25,x<0?Math.PI/2:-Math.PI/2]),{software}),()=>{for(const [x,z] of lampSpots){const post=add(new THREE.CylinderGeometry(.03,.045,1.05,6),mat(0x2e2e33,{metalness:.5,roughness:.5}));post.position.set(x,.52,z);const lamp=add(new THREE.BoxGeometry(.14,.18,.14),lampMat,root,false);lamp.position.set(x,1.1,z);const cap=add(new THREE.ConeGeometry(.13,.1,4),mat(0x2e2e33),root,false);cap.position.set(x,1.24,z);cap.rotation.y=Math.PI/4;}});
 const bannerTex=canvasTex(64,160,(g,w,h)=>{g.fillStyle='#1f4f8f';g.fillRect(0,0,w,h-22);g.beginPath();g.moveTo(0,h-22);g.lineTo(w/2,h);g.lineTo(w,h-22);g.fill();g.strokeStyle='#e8c35a';g.lineWidth=4;g.strokeRect(5,5,w-10,h-34);g.fillStyle='#e8c35a';g.beginPath();g.moveTo(32,40);g.lineTo(44,64);g.lineTo(32,96);g.lineTo(20,64);g.closePath();g.fill();g.fillRect(14,104,36,6)});
 const banners=[];for(const [x,z] of[[-2.2,-BZ-.55],[2.2,-BZ-.55],[-4.6,-2.6],[4.6,2.6]]){const pole=add(new THREE.CylinderGeometry(.025,.025,1.7,6),mat(0x5a4632));pole.position.set(x,.85,z);const b=new THREE.Mesh(new THREE.PlaneGeometry(.36,.9),new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide,roughness:.8}));b.position.set(x,1.15,z+.02);b.userData.noBake=1;root.add(b);banners.push({b,p:rnd()*6})}
 updates.push((t,l,moving)=>{for(const B of banners){B.b.rotation.y=moving?Math.sin(t*1.2+B.p)*.18:0}});
@@ -99,15 +105,23 @@ bakeStatic(houses);/* v446 — toutes les maisons (≈ 525 blocs) fusionnées en
 const puffs=[];for(const s of smokes)for(let k=0;k<(software?2:4);k++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:0xd9d4cc,transparent:true,depthWrite:false,opacity:0}));root.add(m);puffs.push({m,s,p:k/4})}
 updates.push((t,l,moving)=>{for(const f of puffs){const k=moving?(t*.12+f.p)%1:f.p;f.m.position.set(f.s.x-k*.5,f.s.y+k*1.4,f.s.z-k*.2);f.m.scale.setScalar(.25+k*.6);f.m.material.opacity=Math.sin(k*Math.PI)*.45}});
 
-// ---------- 6. Remparts et donjon au fond ----------
+// ---------- 6. Remparts et tours (v545 : modèles 3D rempart et tour) ----------
 const wallStone=mat(0x8b8377,{map:streetTex});
+/* Fond : rempart bas au centre (vue dégagée sur le camp adverse), qui remonte vers les coins ; deux tours dans les coins du fond.
+   Côtés et avant : le même rempart en version basse. Secours : murs dessinés. */
+const wallH=x=>.62+.6*smooth(4.4,6.6,Math.abs(x)),rampart=[];
+{let x=-FX-.35;while(x<FX+.35){const h=wallH(x+.5),w=2*h/1.86,c=Math.min(x+w/2,FX+.35-w/2);rampart.push(['rempart',c,0,-FZ-.12,h,0]);x+=w*.97}}
+for(const s of[-1,1]){let z=-FZ+.35;while(z<FZ+.2){const h=.5,w=2*h/1.86;rampart.push(['rempart',s*(FX+.15),0,Math.min(z+w/2,FZ+.2-w/2),h,s*Math.PI/2]);z+=w*.97}}
+{let x=-FX;while(x<FX){const h=.46,w=2*h/1.86;rampart.push(['rempart',Math.min(x+w/2,FX-w/2),0,FZ+.15,h,Math.PI]);x+=w*.97}}
+decorOr(()=>Promise.all([addDecor(root,'rempart',rampart,{software}),addDecor(root,'tour',[['tour',-FX+.15,0,-FZ+.05,2.3,.5],['tour',FX-.15,0,-FZ+.05,2.3,-.5]],{software})]),()=>{
 /* v545 — rempart bas au centre (vue dégagée), plus haut vers les coins */
 const wallH=x=>.55+.55*smooth(4.4,6.4,Math.abs(x));for(let x=-FX-.25;x<FX+.25;x+=.5){const h=wallH(x+.25),w0=add(new THREE.BoxGeometry(.5,h,.5),wallStone);w0.position.set(x+.25,h/2,-FZ-.1);const m=add(new THREE.BoxGeometry(.28,.28,.5),wallStone,root,false);m.position.set(x+.25,h+.14,-FZ-.1)}
-for(const x of[-FX+.3]){const tw=add(new THREE.CylinderGeometry(.6,.68,2,12),wallStone);tw.position.set(x,1,-FZ-.1);const r=add(new THREE.ConeGeometry(.75,.9,12),mat(0x40495a,{roughness:.7}));r.position.set(x,2.45,-FZ-.1)}
-{const keep=add(new THREE.BoxGeometry(1.4,2.4,1.2),wallStone);keep.position.set(FX-.6,1.2,-FZ-.6);const kr=add(new THREE.ConeGeometry(1.05,1.2,4),mat(0x3b4556));kr.position.set(FX-.6,3,-FZ-.6);kr.rotation.y=Math.PI/4;const flag=new THREE.Mesh(new THREE.PlaneGeometry(.5,.28),new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide}));flag.position.set(FX-.3,3.9,-FZ-.6);flag.userData.noBake=1;root.add(flag);const fp=add(new THREE.CylinderGeometry(.02,.02,.6,5),mat(0x5a4632));fp.position.set(FX-.6,3.85,-FZ-.6);updates.push((t,l,moving)=>{flag.rotation.y=moving?Math.sin(t*1.7)*.3:0})}
+for(const x of[-FX+.3,FX-.3]){const tw=add(new THREE.CylinderGeometry(.6,.68,2,12),wallStone);tw.position.set(x,1,-FZ-.1);const r=add(new THREE.ConeGeometry(.75,.9,12),mat(0x40495a,{roughness:.7}));r.position.set(x,2.45,-FZ-.1)}
 // Côtés et avant : murets bas (la vue sur le plateau reste dégagée).
 for(const s of[-1,1]){const w2=add(new THREE.BoxGeometry(.4,.5,FZ*2+.5),wallStone);w2.position.set(s*(FX+.15),.25,0)}
 const fw=add(new THREE.BoxGeometry(FX*2+.6,.45,.4),wallStone);fw.position.set(0,.22,FZ+.15);
+});
+{const flag=new THREE.Mesh(new THREE.PlaneGeometry(.5,.28),new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide}));flag.position.set(FX-.05,2.75,-FZ-.25);flag.userData.noBake=1;root.add(flag);const fp=add(new THREE.CylinderGeometry(.02,.02,.6,5),mat(0x5a4632));fp.position.set(FX-.35,2.7,-FZ-.25);updates.push((t,l,moving)=>{flag.rotation.y=moving?Math.sin(t*1.7)*.3:0})}
 
 // ---------- 7. Pigeons qui volettent ----------
 const birds=[];for(let i=0;i<(software?2:6);i++){const g=new THREE.Group();const body=add(new THREE.SphereGeometry(.06,8,6),mat(0x8d8f99),g,false);body.scale.set(1.3,.9,.9);const wings=[];for(const s of[-1,1]){const w=add(new THREE.PlaneGeometry(.14,.06),new THREE.MeshStandardMaterial({color:0x7c7f8a,side:THREE.DoubleSide}),g,false);w.position.set(0,.02,s*.07);w.rotation.x=Math.PI/2;wings.push({w,s})}root.add(g);g.userData.noBake=1;birds.push({g,wings,p:rnd()*6,cx:(rnd()-.5)*10,cz:-FZ+1.8+rnd()*1.2})}
