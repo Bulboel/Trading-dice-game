@@ -31,4 +31,10 @@ for(let trial=0;trial<5;trial++){
  assert.ok(choice&&choice.length===4,'AI returns hand index, anchor and rotation');
  const legal=run(`(()=>{const[i,x,y,r]=${JSON.stringify(choice)},m=pl[1].h[i];return !!ok(cellsOf(m,r,{x,y}),M[m].lv)})()`);assert.equal(legal,true,'Chosen placement is legal');
 }
-console.log('PASS: no suicidal contact or losing attack, takes winning combats, defends its camp, legal and fast rotated placements.');
+// v549 — quel que soit son style, l'IA marque quand le couloir est libre (elle ne s'arrête pas juste avant le camp adverse)
+// et préfère un passage (1 sur 2) à un petit combat gagné (1 sur 4).
+for(const st of ['prudent','équilibré','audacieux'])for(let t=0;t<4;t++){
+ {const run=setup();run(`aiStyle='${st}';for(let y=4;y<=11;y++)tile(3,y,1,3);tile(6,2,0,3);unit(1,1,3,4);unit(2,0,6,2);`);run('play()');assert.equal(run('pl[1].s'),1,'AI ('+st+') scores through a free lane')}
+ {const run=setup();run(`aiStyle='${st}';for(let y=4;y<=11;y++)tile(3,y,1,3);for(let x=4;x<=6;x++)tile(x,6,1,3);tile(6,7,0,2);unit(1,1,3,4);unit(2,0,6,7);`);run('play()');assert.equal(run('pl[1].s'),1,'AI ('+st+') prefers a crossing to a small fight')}
+}
+console.log('PASS: scores free crossings in every style, no suicidal contact or losing attack, takes winning combats, defends its camp, legal and fast rotated placements.');

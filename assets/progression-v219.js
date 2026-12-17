@@ -25,6 +25,10 @@ const DAILY=[
  {id:'pass2',text:'Faites passer 2 créatures dans le camp adverse',kind:'pass',target:2},
  {id:'legend',text:'Remportez un combat avec une créature légendaire ou divine',kind:'combat',minRarity:5,target:1},
  {id:'pouch2',text:'Ouvrez 2 boubourses',kind:'pouch',target:2},
+ {id:'summon10',text:'Invoquez 10 créatures',kind:'summon',target:10},/* v547 */
+ {id:'win-hard',text:'Gagnez une partie contre un adversaire difficile ou divin',kind:'win',hard:true,target:1},
+ {id:'story1',text:'Jouez un duel de l’Histoire',kind:'play',mode:'story',target:1},
+ {id:'online1',text:'Jouez une partie en ligne',kind:'play',mode:'online',target:1},
  ...Object.keys(EL_NAME).map(el=>({id:'summon-'+el,text:'Invoquez 4 créatures '+({eau:'d’',}[el]||'de ')+EL_NAME[el].toLowerCase(),kind:'summon',el,target:4}))];
 const WEEKLY=[
  {id:'w-win10',text:'Gagnez 10 parties',kind:'win',target:10},
@@ -32,6 +36,7 @@ const WEEKLY=[
  {id:'w-summon30',text:'Invoquez 30 créatures',kind:'summon',target:30},
  {id:'w-pass8',text:'Faites passer 8 créatures dans le camp adverse',kind:'pass',target:8}];
 const DAILY_REWARD={xp:40,gold:15},WEEKLY_REWARD={xp:200,gold:100};
+/* v547 — les trois objectifs du jour réussis : un coffre bonus ; un objectif peut être changé une fois par jour */const ALL_DAILY_REWARD={xp:60,gold:30};
 const pad=n=>String(n).padStart(2,'0');
 function dayKey(now=new Date()){return now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())}
 // Semaine commençant le lundi (heure locale) : clé = date du lundi.
@@ -39,7 +44,7 @@ function weekKey(now=new Date()){const d=new Date(now.getFullYear(),now.getMonth
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function pick(list,count,seed){const pool=list.slice(),out=[];let h=hash(seed);while(out.length<count&&pool.length){h=Math.imul(h^(h>>>15),2246822507)>>>0;const q=pool.splice(h%pool.length,1)[0];
   if(q.kind==='summon'&&out.some(o=>o.kind==='summon'))continue;// une seule quête d'invocation par jour
-  if(q.kind==='combat'&&out.some(o=>o.kind==='combat'))continue;out.push(q)}return out}
+  if(q.kind==='combat'&&out.some(o=>o.kind==='combat'))continue;if(q.mode&&out.some(o=>o.mode))continue;if(out.some(o=>o.kind===q.kind))continue;/* trois sortes différentes chaque jour */out.push(q)}return out}
 const fresh=q=>({id:q.id,progress:0,done:false});
 function dailyFor(day){return pick(DAILY,3,'d'+day)}
 function weeklyFor(week){return pick(WEEKLY,1,'w'+week)}
@@ -50,7 +55,7 @@ function ensure(profile,now=new Date()){const day=dayKey(now),week=weekKey(now),
  const next=structuredClone(profile),old=next.quests||{};
  next.quests={day,daily:old.day===day&&Array.isArray(old.daily)?old.daily:dailyFor(day).map(fresh),week,weekly:old.week===week&&old.weekly?old.weekly:fresh(weeklyFor(week)[0])};
  return next}
-function matches(def,e){if(def.kind!==e.kind)return false;if(def.el&&!(e.el===def.el||e.multi))return false;if(def.minRarity&&!(e.rarity>=def.minRarity&&e.rarity!==7))return false;return true}
+function matches(def,e){if(def.kind!==e.kind)return false;if(def.mode&&e.mode!==def.mode)return false;if(def.hard&&!['difficile','divin'].includes(e.difficulty))return false;if(def.el&&!(e.el===def.el||e.multi))return false;if(def.minRarity&&!(e.rarity>=def.minRarity&&e.rarity!==7))return false;return true}
 // Ajoute l'expérience et distribue les récompenses de niveau.
 function gainXp(profile,amount){const before=levelOf(profile.xp||0).level,next=structuredClone(profile);next.xp=Math.max(0,Math.floor((profile.xp||0)+amount));const after=levelOf(next.xp).level,levels=[];
  for(let l=before+1;l<=after;l++){const r=levelReward(l);next.gold+=r.gold;if(r.unlock?.bonusFx){next.unlocks={...(next.unlocks||{})};const list=new Set(next.unlocks.bonusFx||[]);list.add(r.unlock.bonusFx);next.unlocks.bonusFx=[...list]}levels.push({level:l,...r})}
@@ -59,12 +64,18 @@ function gainXp(profile,amount){const before=levelOf(profile.xp||0).level,next=s
 function record(profile,event,now=new Date()){let next=ensure(profile,now);const done=[];next=structuredClone(next);const n=Math.max(1,event.n||1);
  const step=(q,reward,weekly)=>{if(q.done)return q;const def=defOf(q.id);if(!def||!matches(def,event))return q;const progress=Math.min(def.target,q.progress+n);const finished=progress>=def.target;if(finished)done.push({...def,weekly,reward});return{...q,progress,done:finished}};
  next.quests.daily=next.quests.daily.map(q=>step(q,DAILY_REWARD,false));next.quests.weekly=step(next.quests.weekly,WEEKLY_REWARD,true);
+ if(next.quests.daily.length&&next.quests.daily.every(q=>q.done)&&!next.quests.bonus){next.quests.bonus=true;done.push({id:'all-daily',text:'Tous les objectifs du jour',bonus:true,reward:ALL_DAILY_REWARD})}
  let levels=[];for(const d of done){next.gold+=d.reward.gold;const g=gainXp(next,d.reward.xp);next=g.profile;levels=levels.concat(g.levels)}
  return{profile:next,done,levels}}
+// v547 — change un objectif du jour non terminé (une fois par jour) : un autre tirage, sans doublon d'invocation ou de combat.
+function canReroll(profile,now=new Date()){const q=ensure(profile,now).quests;return!q.rerolled&&q.daily.some(x=>!x.done)}
+function reroll(profile,id,now=new Date()){let next=ensure(profile,now);if(!canReroll(next,now))return null;const i=next.quests.daily.findIndex(q=>q.id===id&&!q.done);if(i<0)return null;
+ const keep=next.quests.daily.filter((_,k)=>k!==i).map(q=>defOf(q.id)).filter(Boolean),used=new Set(next.quests.daily.map(q=>q.id)),pool=DAILY.filter(d=>!used.has(d.id)&&!keep.some(k=>k.kind===d.kind)&&!(d.mode&&keep.some(k=>k.mode)));if(!pool.length)return null;
+ const d=pool[hash('r'+next.quests.day+id)%pool.length];next=structuredClone(next);next.quests.daily[i]=fresh(d);next.quests.rerolled=true;return next}
 function unlocked(profile,fx){return(profile?.unlocks?.bonusFx||[]).includes(fx)}
 function view(profile,now=new Date()){const p=ensure(profile,now),lv=levelOf(p.xp||0),tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
- return{...lv,xp:p.xp||0,daily:p.quests.daily.map(q=>({...defOf(q.id),...q,reward:DAILY_REWARD})).filter(q=>q.text),weekly:{...defOf(p.quests.weekly.id),...p.quests.weekly,reward:WEEKLY_REWARD},
+ return{...lv,xp:p.xp||0,bonus:!!p.quests.bonus,allReward:ALL_DAILY_REWARD,canReroll:canReroll(p,now),daily:p.quests.daily.map(q=>({...defOf(q.id),...q,reward:DAILY_REWARD})).filter(q=>q.text),weekly:{...defOf(p.quests.weekly.id),...p.quests.weekly,reward:WEEKLY_REWARD},
   resetIn:tomorrow-now,nextReward:levelReward(Math.min(MAX_LEVEL,lv.level+1)),nextUnlock:Object.entries(UNLOCKS).map(([l,u])=>({level:+l,...u})).find(u=>u.level>lv.level)||null}}
-const api={MAX_LEVEL,need,levelOf,levelReward,matchXp,DAILY,WEEKLY,DAILY_REWARD,WEEKLY_REWARD,UNLOCKS,dayKey,weekKey,dailyFor,weeklyFor,ensure,record,gainXp,unlocked,view,lastGain:null};
+const api={MAX_LEVEL,need,levelOf,levelReward,matchXp,DAILY,WEEKLY,DAILY_REWARD,WEEKLY_REWARD,ALL_DAILY_REWARD,canReroll,reroll,UNLOCKS,dayKey,weekKey,dailyFor,weeklyFor,ensure,record,gainXp,unlocked,view,lastGain:null};
 root.HackeniaProgress=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

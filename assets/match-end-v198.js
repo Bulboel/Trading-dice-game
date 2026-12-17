@@ -26,11 +26,26 @@ function balai(kind){const img=kind==='loss'?'assets/story/balai-triste.webp':'a
  const said=kind==='win'?'Hourra ! Quelle partie !':kind==='loss'?'Oh non… On les aura la prochaine fois.':'Ni vainqueur ni vaincu… hmm.';
  return `<div class="mb-wrap mb-${kind}"><div class="mb-crest">${CREST[kind]}</div><div class="mb-balai"><img src="${img}" alt="Messire Balai ${kind==='loss'?'triste':kind==='win'?'ravi':'pensif'}" draggable="false"></div>${fx}<p class="mb-say">${said}</p></div>`}
 function ensure(){if(root)return root;root=document.createElement('section');root.id='match-end';root.hidden=true;root.setAttribute('role','dialog');root.setAttribute('aria-modal','false');root.setAttribute('aria-labelledby','me-title');
- root.innerHTML='<div class="me-veil"></div><div class="me-rays"></div><canvas class="me-fx" aria-hidden="true"></canvas><div class="me-card"><div class="me-crest"></div><h2 id="me-title" class="me-title"></h2><p class="me-sub"></p><div class="me-stats"></div><div class="me-reward"></div><div class="me-xp"></div><div class="me-actions"></div></div>';
+ root.innerHTML='<div class="me-veil"></div><div class="me-rays"></div><canvas class="me-fx" aria-hidden="true"></canvas><div class="me-card"><div class="me-crest"></div><h2 id="me-title" class="me-title"></h2><p class="me-sub"></p><div class="me-stats"></div><div class="me-moments"></div><div class="me-reward"></div><div class="me-xp"></div><div class="me-titles"></div><div class="me-daily"></div><div class="me-actions"></div></div>';
  document.body.append(root);
  root.addEventListener('click',e=>{const a=e.target.closest('[data-me]')?.dataset.me;if(!a)return;if(a==='board')close();else if(a==='menu'){close();portal()?.open('home')}else if(a==='again'){const view=root.dataset.again;close();portal()?.open(view)}});
  document.addEventListener('keydown',e=>{if(!root.hidden&&e.key==='Escape')close()});return root}
 
+/* v548 — récapitulatif : moments forts du duel (journal du moteur) et avancement des objectifs du jour */
+const plural=(n,a,b)=>n>1?b:a;
+function moments(d,who){const L=d.log;if(!L)return '';const at=(k)=>L[k]?.[who]|0,out=[];
+ const sum=at('sum'),won=at('won'),lost=at('lost'),magic=at('magic'),crush=at('crush'),champ=Object.entries(L.champ?.[who]||{}).sort((a,b)=>b[1]-a[1])[0],top=L.top?.[who];
+ const item=(icon,label,value,extra='',cls='')=>`<li${cls?` class="${cls}"`:''}><i aria-hidden="true">${icon}</i><span class="mm-label">${label}</span><b>${value}</b>${extra?`<small>${extra}</small>`:''}</li>`;
+ if(champ&&champ[1]>0)out.push(item('♛','Champion du duel',esc(champ[0]),`<span>${champ[1]}</span> <span>${plural(champ[1],'victoire','victoires')}</span>`,'mm-wide'));
+ else if(top&&top.name)out.push(item('✦','Plus grande invocation',esc(top.name),`<span>niveau</span> <span>${top.lv}</span>`,'mm-wide'));
+ out.push(item('⬢',plural(sum,'Créature invoquée','Créatures invoquées'),sum));
+ if(won+lost)out.push(item('⚔','Combats remportés',`${won} / ${won+lost}`));
+ if(magic)out.push(item('✧',plural(magic,'Dé magique','Dés magiques'),magic));
+ else if(crush)out.push(item('▼',plural(crush,'Créature écrasée','Créatures écrasées'),crush));
+ return `<p class="me-moments-head">Moments forts</p><ul>${out.slice(0,4).join('')}</ul>`}
+function daily(d){const P=window.HackeniaProgress,prof=portal()?.profile?.();if(!P||!prof||!['quick','play','online'].includes(d.mode))return '';let v;try{v=P.view(prof)}catch{return ''}
+ if(!v?.daily?.length)return '';if(v.bonus)return `<p class="me-daily-head done"><span>✔</span> <span>Objectifs du jour accomplis</span></p>`;
+ return `<p class="me-daily-head">Objectifs du jour</p><ul>${v.daily.map(q=>`<li class="${q.done?'done':''}"><i aria-hidden="true">${q.done?'✔':'◇'}</i><span>${esc(q.text)}</span><b>${q.progress}/${q.target}</b><span class="me-daily-bar" aria-hidden="true"><s style="width:${Math.round(Math.min(1,q.progress/q.target)*100)}%"></s></span></li>`).join('')}</ul>`}
 function letters(text){return [...text].map((c,i)=>`<span style="--i:${i}">${c===' '?'&nbsp;':esc(c)}</span>`).join('')}
 
 function show(d){if(document.body.classList.contains('tutorial-mode'))return;const el=ensure(),motion=motionOn();clearTimeout(closeTimer);cancelAnimationFrame(raf);
@@ -40,13 +55,15 @@ function show(d){if(document.body.classList.contains('tutorial-mode'))return;con
  const stats=kind==='draw'?'':`<span><b>${s[who]??0}</b> / ${d.win} passages</span><span><b>${k[who]??0}</b> / ${d.kw} ennemis vaincus</span><span><b>${d.turn||1}</b> tour${(d.turn||1)>1?'s':''}</span>`;
  const R=window.HackeniaMatchRewards,gold=['quick','play'].includes(d.mode)&&R?R.amount(kind==='win',d.mode,d.difficulty):0;
  el.className='me-'+kind+(motion?'':' me-still');el.dataset.again=d.mode==='online'?'pvp':d.mode==='quick'?'quick':d.mode==='story'?'story':'play';
- el.querySelector('.me-crest').innerHTML=balai(kind);el.querySelector('.me-title').innerHTML=letters(title);el.querySelector('.me-sub').innerHTML=sub;el.querySelector('.me-stats').innerHTML=stats;
+ el.querySelector('.me-crest').innerHTML=balai(kind);el.querySelector('.me-title').innerHTML=letters(window.HackeniaI18n?.t?.(title)??title);el.querySelector('.me-sub').innerHTML=sub;el.querySelector('.me-stats').innerHTML=stats;const mo=el.querySelector('.me-moments');mo.innerHTML=story?'':moments(d,who);mo.hidden=!mo.innerHTML;
  el.querySelector('.me-reward').innerHTML=gold?`<span class="me-bubble" aria-hidden="true"></span><b data-gold="${gold}">+0</b> Bubulles`:'';
  // v219 — Expérience gagnée et barre de niveau (avec « Niveau supérieur ! »).
  const G=window.HackeniaProgress?.lastGain,gain=G&&Date.now()-G.at<8000?G:null,xpBox=el.querySelector('.me-xp');xpBox.innerHTML='';xpBox.hidden=!gain;
  if(gain){const up=gain.levels.length,from=up?0:Math.round(gain.before.into/gain.before.need*100),to=gain.after.max?100:Math.round(gain.after.into/gain.after.need*100);
   xpBox.innerHTML=`<div class="me-xp-row"><span class="me-xp-level">Niv. <b>${gain.after.level}</b></span><span class="me-xp-bar"><i style="width:${motion?from:to}%"></i></span><b class="me-xp-gain">+${gain.xp} XP</b></div>${up?`<p class="me-levelup">⬆ Niveau supérieur ! <b>+${gain.levels.reduce((a,l)=>a+l.gold,0)} Bubulles</b>${gain.levels.filter(l=>l.unlock).map(l=>' · '+esc(l.unlock.label)+' débloqué').join('')}</p>`:''}${gain.done.length?`<div class="me-quests">${gain.done.map(q=>`<p><span class="me-quest-tag">✔ Défi validé</span> ${esc(q.text)}${q.reward?` <small>+${q.reward.xp} XP · +${q.reward.gold} Bubulles</small>`:''}</p>`).join('')}</div>`:''}`;
   if(motion)setTimeout(()=>{const i=xpBox.querySelector('.me-xp-bar i');if(i)i.style.width=to+'%'},1500)}
+ const TU=window.HackeniaTitles?.lastUnlocked,newT=TU&&Date.now()-TU.at<8000?TU.list:[];const nt=el.querySelector('.me-titles');nt.innerHTML=newT.map(x=>`<p><span class="me-title-tag">🏅 <span>Nouveau titre</span></span> <b>${esc(x.title)}</b></p>`).join('');nt.hidden=!newT.length;
+ const dy=el.querySelector('.me-daily');dy.innerHTML=story?'':daily(d);dy.hidden=!dy.innerHTML;
  el.querySelector('.me-actions').innerHTML=story?'':`<button type="button" data-me="board">Voir le plateau</button><button type="button" data-me="menu">Menu</button><button type="button" class="portal-primary" data-me="again">${kind==='loss'?'Revanche':'Rejouer'}</button>`;
  el.hidden=false;requestAnimationFrame(()=>el.classList.add('me-in'));
  if(gold){const b=el.querySelector('[data-gold]'),t0=performance.now()+(motion?1400:0);const tick=t=>{const p=Math.min(1,Math.max(0,(t-t0)/700));b.textContent='+'+Math.round(gold*p);if(p<1&&!el.hidden)requestAnimationFrame(tick)};requestAnimationFrame(tick)}

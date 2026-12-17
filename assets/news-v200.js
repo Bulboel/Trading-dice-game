@@ -3,6 +3,10 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v550',title:'Succès et titres',items:['Nouveaux succès à accomplir pendant les parties, chacun débloque un titre.','Le titre choisi s’affiche sous votre niveau sur l’accueil.']},
+ {id:'v549',title:'Des adversaires plus vivants',items:['L’adversaire a désormais un style de jeu propre à chaque partie : prudent, réfléchi ou audacieux.','Il tente davantage les passages quand le chemin est libre, et défend mieux son camp.']},
+ {id:'v548',title:'Récapitulatif de fin de partie',items:['La carte de fin de partie montre les moments forts du duel et l’avancement des objectifs du jour.','Meilleure lisibilité sur les petits écrans et en anglais.']},
+ {id:'v547',title:'Objectifs du jour',items:['Les objectifs du jour s’affichent au centre du menu principal, avec leur progression.','Les trois réussis le même jour donnent un coffre bonus, et un objectif peut être changé une fois par jour.','Nouveaux objectifs au programme.']},
  {id:'v546',title:'Des terrains qui s’entendent',items:['Chaque terrain a maintenant son ambiance sonore pendant les duels. Réglable dans Options › Son.','Caméra plus vivante : un court survol du terrain au début du duel, et pendant les combats la caméra se place de profil pour mieux voir les créatures s’affronter.','Les terrains s’affichent plus légèrement : la partie reste fluide, même sur les petits téléphones.']},
  {id:'v545',title:'De plus beaux terrains',items:['Amélioration du design des terrains : chaque décor forme un tableau soigné, avec un ciel en dégradé.','Le camp adverse reste bien visible : plus de grand décor pour gêner la vue.']},
  {id:'v544',title:'Des décors refaits',items:['Amélioration des décors avec de nouveaux modèles 3D sur une dizaine de terrains.']},

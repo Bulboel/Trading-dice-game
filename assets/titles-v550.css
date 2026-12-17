@@ -1,0 +1,20 @@
+/* v550 — Succès et titres */
+.feat-hint b{color:#ffd77a}
+.feat-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
+.feat-card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid #839dc73b;border-radius:12px;background:linear-gradient(120deg,#1c2a41bd,#0a1426e0);color:#dfe6f0}
+.feat-card.complete{border-color:#e3c57366;background:linear-gradient(120deg,#2a2412d0,#111a2be6)}
+.feat-card.worn{border-color:#ffd77a;box-shadow:0 0 0 1px #ffd77a55,0 0 18px #ffd77a22}
+.feat-seal{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a142699;border:1px solid #ffffff1f;color:#8fa0b8;font-size:15px}
+.feat-card.complete .feat-seal{color:#ffd77a;border-color:#e3c57388}
+.feat-copy{min-width:0}
+.feat-copy strong{display:block;font:700 14px/1.25 system-ui,sans-serif;color:#f3e6bf}
+.feat-copy p{margin:2px 0 0;font:500 12px/1.35 system-ui,sans-serif;color:#b8c4d6}
+.feat-bar{display:block;height:4px;margin-top:6px;border-radius:4px;background:#ffffff14;overflow:hidden}
+.feat-bar b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#c9a24a,#f5d991)}
+.feat-side{display:flex;align-items:center;justify-content:flex-end}
+.feat-count{font:700 12px/1 system-ui,sans-serif;color:#f5d991;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feat-wear{padding:6px 10px;border-radius:999px;border:1px solid #e3c57388;background:#1b2430;color:#f3e6bf;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.feat-wear[aria-pressed="true"]{background:linear-gradient(180deg,#ffe39a,#c9963a);color:#2a1a04;border-color:#ffe39a}
+/* titre porté : sous la pastille de niveau, sur l'accueil seulement */
+#portal .portal-level .pl-title{display:none}
+body.portal-open[data-portal-view="home"] #portal .portal-head .portal-level .pl-title:not([hidden]){display:block;position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);max-width:min(70vw,260px);padding:2px 10px;border-radius:999px;background:#0b1424cc;border:1px solid #e3c57366;color:#ffd77a;font:700 11px/1.5 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-align:center}
