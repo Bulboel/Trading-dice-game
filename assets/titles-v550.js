@@ -3,7 +3,7 @@
    le titre porté dans profile.title. Tout se met à jour à la fin de chaque partie (« hackenia-match-end »). */
 (function(root){'use strict';
 const FEATS=[
- {id:'passeur',title:'Passeur de frontières',goal:'Gagnez une partie par passages.',stat:'passWins',target:1},
+ {id:'passeur',title:'Voyageur',goal:'Gagnez une partie par passages.',stat:'passWins',target:1},
  {id:'intouchable',title:'Intouchable',goal:'Gagnez une partie sans perdre un seul combat.',stat:'flawless',target:1},
  {id:'eclair',title:'Éclair de Dassom',goal:'Gagnez une partie en dix tours ou moins.',stat:'fast',target:1},
  {id:'invocateur',title:'Grand invocateur',goal:'Invoquez dix créatures dans une même partie.',stat:'bigSummon',target:1},
@@ -15,7 +15,7 @@ const FEATS=[
  {id:'rouleau',title:'Rouleau compresseur',goal:'Écrasez vingt-cinq créatures adverses.',stat:'crush',target:25},
  {id:'inarretable',title:'Inarrêtable',goal:'Gagnez cinq parties d’affilée (Jouer, Partie rapide ou en ligne).',stat:'bestStreak',target:5},
  {id:'duelliste',title:'Duelliste',goal:'Gagnez dix parties en ligne.',stat:'onlineWins',target:10},
- {id:'divin',title:'Défieur des dieux',goal:'Battez un adversaire divin en mode Jouer.',stat:'divineWins',target:1},
+ {id:'divin',title:'Terreur des dieux',goal:'Battez un adversaire divin en mode Jouer.',stat:'divineWins',target:1},
  {id:'assidu',title:'Assidu',goal:'Accomplissez les trois objectifs du jour lors de sept journées.',stat:'bonusDays',target:7},
  {id:'habitue',title:'Habitué de la taverne',goal:'Jouez cent parties.',stat:'played',target:100},
  {id:'veteran',title:'Vétéran',goal:'Atteignez le niveau 25.',stat:'level',target:25},
