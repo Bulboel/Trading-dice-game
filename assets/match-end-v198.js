@@ -39,7 +39,7 @@ function moments(d,who){const L=d.log;if(!L)return '';const at=(k)=>L[k]?.[who]|
  if(champ&&champ[1]>0)out.push(item('♛','Champion du duel',esc(champ[0]),`<span>${champ[1]}</span> <span>${plural(champ[1],'victoire','victoires')}</span>`,'mm-wide'));
  else if(top&&top.name)out.push(item('✦','Plus grande invocation',esc(top.name),`<span>niveau</span> <span>${top.lv}</span>`,'mm-wide'));
  out.push(item('⬢',plural(sum,'Créature invoquée','Créatures invoquées'),sum));
- if(won+lost)out.push(item('⚔','Combats',`${won} / ${won+lost}`,`<span>${plural(won,'remporté','remportés')}</span>`));
+ if(won+lost)out.push(item('⚔','Combats remportés',`${won} / ${won+lost}`));
  if(magic)out.push(item('✧',plural(magic,'Dé magique','Dés magiques'),magic));
  else if(crush)out.push(item('▼',plural(crush,'Créature écrasée','Créatures écrasées'),crush));
  return `<p class="me-moments-head">Moments forts</p><ul>${out.slice(0,4).join('')}</ul>`}

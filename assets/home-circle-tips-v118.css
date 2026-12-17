@@ -552,3 +552,7 @@ body.portal-open[data-portal-view="home"] #portal #portal-nav .home-tip.home-que
 .quest-reroll:hover,.quest-reroll:focus-visible{background:#3a2f4f}
 .quest-bonus{margin:6px 0 12px;padding:6px 10px;border:1px dashed #d9b25f88;border-radius:10px;text-align:center;font-size:13px;color:#f3e1b0}
 .quest-bonus.done{border-style:solid;border-color:#8fe3a188;color:#bdf0c8}
+/* v549 — objectifs de l'accueil : un peu d'air entre le texte et le compteur, compteur aligné à droite */
+.home-tip.home-quests .hq{column-gap:7px;row-gap:0}
+.home-tip.home-quests .hq>span{text-align:left;min-width:0}
+.home-tip.home-quests .hq b{justify-self:end;padding-left:4px}
