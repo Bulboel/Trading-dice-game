@@ -2587,5 +2587,14 @@
  "Nouveaux succès à accomplir pendant les parties, chacun débloque un titre.": "New achievements to earn during matches, each one unlocks a title.",
  "Le titre choisi s’affiche sous votre niveau sur l’accueil.": "The chosen title is shown under your level on the home screen.",
  "Hourra ! Quelle partie !": "Hooray! What a match!",
- "Ni vainqueur ni vaincu… hmm.": "No winner, no loser… hmm."
+ "Ni vainqueur ni vaincu… hmm.": "No winner, no loser… hmm.",
+ "Titres en ligne": "Online titles",
+ "En partie en ligne, votre titre s’affiche désormais à côté de votre nom chez votre adversaire.": "In online matches, your title now appears next to your name for your opponent.",
+ "Titre :": "Title:",
+ "aucun": "none",
+ "Changer de titre": "Change title",
+ "Choisir un titre": "Choose a title",
+ "Voir les succès": "See achievements",
+ "✦ Choisir un titre": "✦ Choose a title",
+ "Le titre se choisit plus facilement, depuis l’accueil ou l’écran Défis.": "Titles are easier to choose, from the home screen or the Challenges screen."
 }

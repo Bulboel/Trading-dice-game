@@ -18,3 +18,9 @@
 /* titre porté : sous la pastille de niveau, sur l'accueil seulement */
 #portal .portal-level .pl-title{display:none}
 body.portal-open[data-portal-view="home"] #portal .portal-head .portal-level .pl-title:not([hidden]){display:block;position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);max-width:min(70vw,260px);padding:2px 10px;border-radius:999px;background:#0b1424cc;border:1px solid #e3c57366;color:#ffd77a;font:700 11px/1.5 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;text-align:center}
+/* v551 — ligne « Titre » du panneau de niveau (en haut de Défis) */
+.pp-title{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:4px 0 6px;font:600 13px/1.3 system-ui,sans-serif;color:#dfe6f0}
+.pp-title-label{color:#b8c4d6}
+.pp-title b{color:#ffd77a}
+.pp-title b span{color:#8fa0b8;font-weight:600}
+.pp-title button{padding:4px 10px;border-radius:999px;border:1px solid #e3c57388;background:#1b2430;color:#f3e6bf;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer}
