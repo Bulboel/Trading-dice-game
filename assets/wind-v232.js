@@ -54,7 +54,7 @@ closeTerrain(root,{FX,FZ,deep:-1.25,groundH:yAt,bands:[[0,.12,'#3f5a2c'],[.12,.3
 
 // ---------- 3. Herbes hautes qui ondulent ----------
 const bladeGeo=(()=>{const g=new THREE.BufferGeometry(),v=[];for(let k=0;k<5;k++){const a=k/5*Math.PI*2,dx=Math.cos(a)*.07,dz=Math.sin(a)*.07,tx=dx*2.2,tz=dz*2.2;v.push(dx-.03,0,dz,dx+.03,0,dz,tx,1,tz)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})();// touffe de 5 brins
-const grassCount=software?240:900,grass=new THREE.InstancedMesh(bladeGeo,mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),grassCount),gSeeds=[];root.add(grass);
+const grassCount=software?140:340,grass=new THREE.InstancedMesh(bladeGeo,mat(0xffffff,{roughness:.8,side:THREE.DoubleSide}),grassCount),gSeeds=[];root.add(grass);
 const tint=new THREE.Color();
 for(let i=0;i<grassCount;i++){let x,z;do{x=(rnd()*2-1)*(FX-.15);z=(rnd()*2-1)*(FZ-.15)}while(Math.abs(x)<BX+.35&&Math.abs(z)<BZ+.35);const ground=-1.6+0;const onPlateau=false;
  gSeeds.push({x,z,y:yAt(x,z),h:.35+rnd()*.5,phase:x*.6+rnd()*.6,lean:rnd()*.2});tint.setHSL(.22+rnd()*.07,.5+rnd()*.15,.38+rnd()*.14);grass.setColorAt(i,tint)}
@@ -116,7 +116,7 @@ const offBoard=(x,z,m=.6)=>Math.abs(x)>BX+m||Math.abs(z)>BZ+m;
 // Moutons qui broutent sur les collines.
 const wool=mat(0xf4f1e8,{roughness:1,flatShading:true}),sheepFace=mat(0x2c2622,{roughness:.8}),sheep=[];
 const woolGeo=new THREE.IcosahedronGeometry(1,1),legGeo=new THREE.CylinderGeometry(.025,.025,.16,5);
-for(const [x,z,ry] of[[-6.2,2.4,.4],[-6.9,3.1,2.1],[-5.6,3.6,-1],[6.3,-1.8,2.6],[6.9,-.9,1.2],[5.9,-2.9,-.6],[-2.8,BZ+2.4,1.6],[2.2,BZ+2.8,-2.2],[3.4,-BZ-2.6,.9]].slice(0,software?5:9)){if(!offBoard(x,z))continue;
+for(const [x,z,ry] of[[-6.2,2.4,.4],[-6.9,3.1,2.1],[-5.6,3.6,-1],[6.3,-1.8,2.6],[6.9,-.9,1.2],[5.9,-2.9,-.6],[-3.4,BZ+.85,1.6],[2.2,BZ+2.8,-2.2],[3.4,-BZ-2.6,.9]].slice(0,software?5:9)){if(!offBoard(x,z))continue;
  const g=new THREE.Group();g.position.set(x,yAt(x,z),z);g.rotation.y=ry;root.add(g);const body=add(woolGeo,wool,g);body.scale.set(.26,.19,.18);body.position.y=.27;for(const [lx,lz] of[[-.13,-.08],[-.13,.08],[.13,-.08],[.13,.08]]){const l=add(legGeo,sheepFace,g);l.position.set(lx,.08,lz)}
  const head=new THREE.Group();head.position.set(.24,.3,0);g.add(head);const face=add(new THREE.SphereGeometry(.075,8,6),sheepFace,head);face.scale.set(1.25,.9,.85);face.position.x=.05;const tuft=add(woolGeo,wool,head);tuft.scale.setScalar(.06);tuft.position.set(.02,.06,0);
  for(const e of[-1,1]){const ear=add(new THREE.SphereGeometry(.03,5,4),sheepFace,head);ear.scale.set(.6,.4,1.4);ear.position.set(.0,.03,e*.07)}
@@ -156,5 +156,11 @@ if(!software){const n=60,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3
  const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)})();
  const fluff=new THREE.Points(geo,new THREE.PointsMaterial({map:dot,color:0xffffff,size:4,sizeAttenuation:false,transparent:true,depthWrite:false,opacity:.85}));fluff.frustumCulled=false;root.add(fluff);
  updates.push((t,l,moving)=>{const T=moving?t:0;seeds.forEach((s,i)=>{const u=((T*s.sp*(.6+gust(T)*.6)+s.off)%30)/30;pos[i*3]=14-u*28;pos[i*3+1]=s.y+Math.sin(T*1.3+s.w)*.25;pos[i*3+2]=s.z+Math.sin(T*.9+s.w)*.3});geo.attributes.position.needsUpdate=true})}
+/* v545 — fleurs de montagne semées dans la prairie (jamais sur le plateau, ni sur les murets, moulins ou la bergerie) */
+{const FLS=['fleurs-blanches-a','fleur-mauve','violette','fleur-rouge','iris','fleurs-blanches-b','fleur-violette','fleur-rose'],busy=[[-6.1,-6.9,1.1],[6.3,4.9,.9],[6.2,-7.1,.9],[-6.2,5.9,1.1],[6.1,BZ+1.9,.9],[-BX-.85,-2.6,.5],[BX+.85,2.4,.5],[-BX-.8,3.6,.5],[BX+.9,-3.9,.5]],fl=[];
+ const nearWall=(x,z)=>[[-7.05,-.9,-5.6,-4.4],[5.6,3.3,7.05,.7],[-5,BZ+1.3,-1.2,BZ+2.5],[1.6,-BZ-1.7,4.6,-BZ-1.35]].some(([a,b,c,d])=>{const dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a-dx*t,z-b-dz*t)<.35});
+ for(let i=0,k=0;i<(software?30:90)&&k<2000;k++){const cx=(rnd()*2-1)*(FX-.3),cz=(rnd()*2-1)*(FZ-.3);if(!offBoard(cx,cz,.45)||busy.some(([bx,bz,r])=>Math.hypot(cx-bx,cz-bz)<r)||nearWall(cx,cz))continue;
+  const n=1+Math.floor(rnd()*3);for(let j=0;j<n;j++){const x=cx+(rnd()-.5)*.35,z=cz+(rnd()-.5)*.35;if(!offBoard(x,z,.4))continue;fl.push([FLS[(i+j)%FLS.length],x,yAt(x,z)+.01,z,.2+rnd()*.09,rnd()*6]);}i++}
+ addDecor(root,'reliques',fl,{size:1.6,material:m=>m.color.setScalar(1.05)}).catch(()=>{})}
 return{root,update(t,light,moving){for(const u of updates)u(t,light,moving)}};
 }
