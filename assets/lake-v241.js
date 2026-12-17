@@ -39,7 +39,7 @@ const bedGeo=new THREE.PlaneGeometry(FX*2,FZ*2,software?50:120,software?60:140);
  if(y>WL+.03){const k=smooth(WL+.03,WL+.12,y);col=new THREE.Color(0xf1e4dc).lerp(new THREE.Color(0x8cc95f).lerp(new THREE.Color(0x67ad45),smooth(-.3,.4,noise(x*1.3,z*1.3))),k)}// plage → herbe
  else{const depth=smooth(WL,-.5,y);col=new THREE.Color(0xf6bccb).lerp(new THREE.Color(0xe0739a),Math.min(1,depth*1.6)).lerp(new THREE.Color(0xa23a68),depth*depth*.7)}// plus c'est profond, plus le rose est soutenu
  c.push(col.r,col.g,col.b)}bedGeo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));bedGeo.computeVertexNormals()}
-add(bedGeo,mat(0xffffff,{vertexColors:true,map:pebbleTex,bumpMap:pebbleTex,bumpScale:.025,roughness:.75}),root,false).renderOrder=-3;
+add(bedGeo,mat(0xffffff,{vertexColors:true,map:pebbleTex,bumpMap:pebbleTex,bumpScale:.008,roughness:.6}),root,false).renderOrder=-3;
 
 // ---------- 2. L'eau : limpide, légèrement turquoise, reflets mouvants ----------
 const normalTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),img=g.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=Math.sin(x/128*Math.PI*6+Math.sin(y/128*Math.PI*4)*1.3),b=Math.cos(y/128*Math.PI*8+Math.cos(x/128*Math.PI*2)*1.1),i=(y*128+x)*4;img.data[i]=128+a*34;img.data[i+1]=128+b*34;img.data[i+2]=255;img.data[i+3]=255}g.putImageData(img,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6*FZ/FX);return t})();
@@ -84,8 +84,8 @@ const treeSpots=[];const tryTree=(x,z,s,kind)=>{if(outside(x,z)<.7||bedH(x,z)<WL
 for(const [x,z,sc,kind] of[[-6.2,-6.5,.95,1],[-6.5,-2.3,.72,1],[6.5,-2.2,.68,1],[-6.5,1.6,.62,1]])treeSpots.push([x,z,sc,kind]);
 /* v541 — sapins et feuillus modélisés (decor-kit) ; secours : arbres dessinés */
 /* v545 — arbres en fleurs blanches (légèrement rosées) aux troncs pâles : ils répondent au rose du lac */
-const blossom=m=>{m.color.set(0xffe6ee)};
-decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>['arbre-givre',x,bedH(x,z)-.03,z,1.45*s,i*1.7]),{size:2,software,material:blossom}),()=>{for(const [x,z,s] of treeSpots)birch(x,z,s)});
+const blossom=m=>{m.color.setRGB(1,1,1);m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11)),leaf=smoothstep(.01,.08,c.g-max(c.r,c.b));vec3 petal=mix(vec3(.82,.36,.55),vec3(.99,.78,.86),smoothstep(.12,.5,l))*(.5+l*.6);diffuseColor.rgb=mix(c,petal,leaf);}')};m.customProgramCacheKey=()=>'lac-cerisier'};
+decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>['arbre-vert',x,bedH(x,z)-.03,z,1.45*s,i*1.7]),{size:2,software,material:blossom}),()=>{for(const [x,z,s] of treeSpots)birch(x,z,s)});
 // Pétales blancs et roses qui tombent des arbres et dérivent sur l'eau.
 if(!software){const n=70,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3),ps=[];for(let i=0;i<n;i++){const t=treeSpots[i%treeSpots.length];ps.push({x:t[0],z:t[1],h:1.6*t[2],p:rnd(),dx:(rnd()-.5)*2.2,dz:(rnd()-.5)*2.2,sp:.05+rnd()*.05})}geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
  const petals=new THREE.Points(geo,new THREE.PointsMaterial({map:dotTex,color:0xffe4ee,size:5,sizeAttenuation:false,transparent:true,depthWrite:false,opacity:.9}));petals.frustumCulled=false;root.add(petals);
