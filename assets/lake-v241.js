@@ -22,10 +22,12 @@ const dotTex=canvasTex(32,32,g=>{const r=g.createRadialGradient(16,16,0,16,16,16
 
 // ---------- 1. Le fond du lac : galets roses, sable clair, quartz ----------
 const islands=[{x:-5.4,z:-HZ+.9,r:.85,h:.45},{x:5.85,z:1.6,r:.85,h:.4},{x:-5.9,z:HZ-.4,r:.7,h:.32}];
+/* v545 — deux berges boisées dans les coins arrière, pour y poser les arbres sans qu'ils débordent du cadre */
+const banks=[{x:-6.2,z:-6.5,r:1.25,h:.26},{x:6.6,z:-6.9,r:.7,h:.2}];
 function bedH(x,z){const e=edgeDist(x,z),o=outside(x,z);
  let y=mix(.16+noise(x*.8,z*.8)*.05,-.52+noise(x*.6+3,z*.6)*.06,smooth(.7,1.9,e));// rive → profondeur
  y=Math.max(y,mix(-.3,-.52,smooth(0,.7,o)));// le socle de la terrasse remonte un peu le fond
- for(const i of islands){const d=Math.hypot(x-i.x,(z-i.z)*.9)/i.r;if(d<1.6)y=Math.max(y,mix(i.h+noise(x*2,z*2)*.05,-.55,smooth(.45,1.5,d)))}
+ for(const i of [...islands,...banks]){const d=Math.hypot(x-i.x,(z-i.z)*.9)/i.r;if(d<1.6)y=Math.max(y,mix(i.h+noise(x*2,z*2)*.05,-.55,smooth(.45,1.5,d)))}
  return y}
 const pebbleTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#e9c3c8';g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){g.fillStyle=`rgba(${215+rnd()*40},${160+rnd()*50},${165+rnd()*40},.5)`;g.fillRect(rnd()*w,rnd()*h,1.5,1.5)}
  const pal=['#f2a7bf','#e98aa9','#f6c3cf','#d9748f','#fbe3e8','#c9657f','#f0b2a5','#ffffff','#b7a7ad'];
@@ -35,7 +37,7 @@ pebbleTex.repeat.set(6,6*FZ/FX);
 const bedGeo=new THREE.PlaneGeometry(FX*2,FZ*2,software?50:120,software?60:140);bedGeo.rotateX(-Math.PI/2);
 {const p=bedGeo.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=bedH(x,z);p.setY(i,y);let col;
  if(y>WL+.03){const k=smooth(WL+.03,WL+.12,y);col=new THREE.Color(0xf1e4dc).lerp(new THREE.Color(0x6f9450).lerp(new THREE.Color(0x587d42),smooth(-.3,.4,noise(x*1.3,z*1.3))),k)}// plage → herbe
- else{const depth=smooth(WL,-.5,y);col=new THREE.Color(0xffd9e3).lerp(new THREE.Color(0xec7aa0),Math.min(1,depth*1.4)).lerp(new THREE.Color(0xb23f70),depth*depth*.6)}// plus c'est profond, plus le rose est soutenu
+ else{const depth=smooth(WL,-.5,y);col=new THREE.Color(0xf6bccb).lerp(new THREE.Color(0xe0739a),Math.min(1,depth*1.6)).lerp(new THREE.Color(0xa23a68),depth*depth*.7)}// plus c'est profond, plus le rose est soutenu
  c.push(col.r,col.g,col.b)}bedGeo.setAttribute('color',new THREE.Float32BufferAttribute(c,3));bedGeo.computeVertexNormals()}
 add(bedGeo,mat(0xffffff,{vertexColors:true,map:pebbleTex,bumpMap:pebbleTex,bumpScale:.025,roughness:.75}),root,false).renderOrder=-3;
 
@@ -43,7 +45,7 @@ add(bedGeo,mat(0xffffff,{vertexColors:true,map:pebbleTex,bumpMap:pebbleTex,bumpS
 const normalTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),img=g.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=Math.sin(x/128*Math.PI*6+Math.sin(y/128*Math.PI*4)*1.3),b=Math.cos(y/128*Math.PI*8+Math.cos(x/128*Math.PI*2)*1.1),i=(y*128+x)*4;img.data[i]=128+a*34;img.data[i+1]=128+b*34;img.data[i+2]=255;img.data[i+3]=255}g.putImageData(img,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6*FZ/FX);return t})();
 const waterGeo=new THREE.PlaneGeometry(FX*2,FZ*2,software?1:56,software?1:64);waterGeo.rotateX(-Math.PI/2);
 const waterMat=new THREE.MeshPhysicalMaterial({color:0xa8ebe6,transparent:true,opacity:software?.45:.36,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:.05,normalMap:normalTex,normalScale:new THREE.Vector2(.35,.35),depthWrite:false});
-{const p=waterGeo.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=smooth(WL,-.5,bedH(x,z)),col=new THREE.Color(0xe8fbfa).lerp(new THREE.Color(0xb5e6e6),d);c.push(col.r,col.g,col.b,software?1:.14+d*.26)}waterGeo.setAttribute('color',new THREE.Float32BufferAttribute(c,4));waterMat.vertexColors=true;waterMat.opacity=1;waterMat.color.set(0xffffff)}
+{const p=waterGeo.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=smooth(WL,-.5,bedH(x,z)),col=new THREE.Color(0xe4faf8).lerp(new THREE.Color(0x86d6da),d);c.push(col.r,col.g,col.b,software?1:.1+d*.2)}waterGeo.setAttribute('color',new THREE.Float32BufferAttribute(c,4));waterMat.vertexColors=true;waterMat.opacity=1;waterMat.color.set(0xffffff)}
 const water=add(waterGeo,waterMat,root,false);water.position.y=WL;water.renderOrder=2;const wPos=waterGeo.attributes.position,wOrig=Float32Array.from(wPos.array);
 updates.push((t,light,moving)=>{if(!moving)return;normalTex.offset.set(t*.01,t*.006);if(light||software)return;for(let i=0;i<wPos.count;i++)wPos.setY(i,waveH(wOrig[i*3],wOrig[i*3+2],t));wPos.needsUpdate=true});
 // Reflet du ciel qui glisse lentement sur l'eau, et ronds dans l'eau (poissons qui gobent).
@@ -78,9 +80,8 @@ const tier=new THREE.ConeGeometry(1,1,8),crown=new THREE.IcosahedronGeometry(1,1
 function pine(x,z,s){const g=new THREE.Group();g.position.set(x,bedH(x,z),z);g.rotation.y=rnd()*6;root.add(g);const tr=add(new THREE.CylinderGeometry(.05*s,.08*s,.4*s,6),bark,g);tr.position.y=.2*s;for(let k=0;k<4;k++){const r=(.6-k*.13)*s,h=(.62-k*.08)*s,c=add(tier,k%2?pineDark:pineMat,g);c.scale.set(r,h,r);c.position.y=(.3+k*.33)*s+h/2}}
 function birch(x,z,s){const g=new THREE.Group();g.position.set(x,bedH(x,z),z);root.add(g);const tr=add(new THREE.CylinderGeometry(.035*s,.055*s,1.3*s,7),birchBark,g);tr.position.y=.65*s;tr.rotation.z=(rnd()-.5)*.12;for(let k=0;k<5;k++){const c=add(crown,birchLeaf[k%3],g);const a=k*1.3;c.position.set(Math.cos(a)*.22*s,(1.15+(k%3)*.2)*s,Math.sin(a)*.2*s);c.scale.set(.32*s,.38*s,.3*s)}}
 const treeSpots=[];const tryTree=(x,z,s,kind)=>{if(outside(x,z)<.7||bedH(x,z)<WL+.06)return;if(treeSpots.some(([a,b])=>Math.hypot(a-x,b-z)<1.1))return;treeSpots.push([x,z,s,kind])};/* v541 : posés plus bas */
-for(const i of islands.slice(1))for(let k=0;k<2;k++){const a=rnd()*6.28,r=rnd()*i.r*.45;tryTree(i.x+Math.cos(a)*r,i.z+Math.sin(a)*r,.75+rnd()*.35,k%2)}
-/* v544 — moins d'arbres, assez loin du bord pour que les couronnes ne débordent pas du cadre, et aucun devant (côté des joueurs) */
-for(let k=0;k<(software?10:22);k++){const side=Math.floor(rnd()*3),u=rnd()*2-1,inset=.85+rnd()*.3;let x,z;if(side===0){x=u*(FX-1);z=-FZ+inset}else{z=-FZ+1+rnd()*(FZ+BZ*.4-1);x=(side===1?1:-1)*(FX-inset)}tryTree(x,z,.7+rnd()*.4,rnd()>.55?1:0)}
+/* v545 — arbres posés à la main : berges des coins arrière et rives des côtés seulement ; rien derrière le damier ni devant */
+for(const [x,z,sc,kind] of[[-6.25,-6.55,1,1],[-5.55,-6.95,.7,0],[-6.5,-2.3,.8,0],[6.5,-2.9,.75,0],[6.5,-1.6,.6,0],[-6.5,1.4,.75,1]])treeSpots.push([x,z,sc,kind]);
 /* v541 — sapins et feuillus modélisés (decor-kit) ; secours : arbres dessinés */
 decorOr(()=>addDecor(root,'arbres',treeSpots.map(([x,z,s,kind],i)=>[kind?'arbre-vert':'sapin-vert',x,bedH(x,z)-.03,z,(kind?1.45:1.75)*s,null,{tint:kind?[0xffffff,0xe8ffd8,0xfff0e0][i%3]:[0xd8f0d0,0xc0dcc0,0xe0f4d0][i%3]}]),{size:2,software,material:m=>m.color.setScalar(.75)}),()=>{for(const [x,z,s,kind] of treeSpots)(kind?birch:pine)(x,z,s)});
 
@@ -140,6 +141,9 @@ const dWing=new THREE.PlaneGeometry(.18,.04);dWing.translate(.09,0,0);dWing.rota
 for(let k=0;k<(software?1:3);k++){const g=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.011,.18,2,5).rotateZ(Math.PI/2),new THREE.MeshStandardMaterial({color:[0xd0507e,0x2f6fd0,0x2aa38d][k],metalness:.4,roughness:.3}));g.add(body);const wings=[];for(const off of[.03,-.02])for(const s of[1,-1]){const w=new THREE.Mesh(dWing,dWingMat);w.position.set(off,.012,0);w.rotation.y=s>0?0:Math.PI;g.add(w);wings.push(w)}root.add(g);dragons.push({g,wings,p:rnd()*9,cx:[-5.2,5.4,1.8][k],cz:[-1.5,-HZ+1.4,BZ+1.1][k]})}
 updates.push((t,l,moving)=>{for(const d of dragons){const T=moving?t:0,cyc=(T*.3+d.p)%1,hop=smooth(.7,1,cyc),seg=Math.floor(T*.3+d.p)%3,ox=[0,.6,-.4][seg],oz=[0,-.4,.5][seg],nx=[.6,-.4,0][seg],nz=[-.4,.5,0][seg];d.g.position.set(d.cx+mix(ox,nx,hop),.4+Math.sin(T*2+d.p)*.03+Math.sin(hop*Math.PI)*.12,d.cz+mix(oz,nz,hop));d.g.rotation.y=Math.atan2(nz-oz,nx-ox)*-1;const fl=moving?Math.sin(t*55+d.p)*.5:.15;d.wings.forEach((w,i)=>{w.rotation.x=(i%2?-1:1)*fl})}});
 
+/* v545 — cabane de pêcheur sur pilotis dans l'eau, côté droit (hors de la vue sur le camp adverse) */
+addDecor(root,'cabane-pilotis',[['cabane-pilotis',6.05,-.5,-5.75,1.3,-Math.PI*.75]],{size:2,software}).catch(()=>{});
+if(!software)addDecor(root,'nenuphars',[['nenuphars',-5.3,WL+.005,-1.3,.06,.4,{w:1.2}],['nenuphars',5.4,WL+.005,4.6,.06,2.1,{w:1.1}]],{size:1.6}).catch(()=>{});
 update0();function update0(){for(const u of updates)u(0,false,false)}
 return{root,update(t,light,moving){for(const u of updates)u(t,light,moving)}};
 }
