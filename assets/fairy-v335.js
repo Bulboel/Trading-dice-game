@@ -7,7 +7,7 @@
    (règle : moteur du jeu, terrain multi-élément) : setMist(élément). Pachié, Bulbalina et Max des Brumes s'y promènent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
 export function createFairyMists(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=7331;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -81,7 +81,19 @@ const free=(x,z,d)=>!taken.some(p=>Math.hypot(p[0]-x,p[1]-z)<d);
 const fairyTrees=[];for(let i=0;i<(software?8:14);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.95;z=(rnd()*2-1)*FZ*.95;k++}while((outside(x,z)<1.6||!free(x,z,2)||(x>2&&z>HZ-1&&outside(x,z)<3.4))&&k<40);if(k>=40)continue;taken.push([x,z]);fairyTrees.push([x,z,.7+rnd()*.35])}
 /* v541 — saules bleus et arbres violets modélisés (decor-kit), qui luisent doucement dans la nuit ; secours : arbres dessinés */
 decorOr(()=>addDecor(root,'arbres',fairyTrees.map(([x,z,s],i)=>[i%3===1?'arbre-violet':'saule-bleu',x,-.03,z,2.05*s]),{size:1.7,software,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.22}}),()=>{for(const t of fairyTrees)darkTree(...t)});
-for(let i=0;i<(software?14:30);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.92;z=(rnd()*2-1)*FZ*.92;k++}while((outside(x,z)<.7||!free(x,z,.9))&&k<40);if(k>=40)continue;taken.push([x,z]);if(rnd()<.6)glowShroom(x,z,.7+rnd()*1.1,pick(RAINBOW));else crystals(x,z,pick(RAINBOW))}
+const shrooms=[],flowers=[];
+for(let i=0;i<(software?14:30);i++){let x,z,k=0;do{x=(rnd()*2-1)*FX*.92;z=(rnd()*2-1)*FZ*.92;k++}while((outside(x,z)<.7||!free(x,z,.9))&&k<40);if(k>=40)continue;taken.push([x,z]);if(rnd()<.6)shrooms.push([x,z,.7+rnd()*1.1,pick(RAINBOW)]);else flowers.push([x,z,pick(RAINBOW)])}
+/* v545 — champignons géants, fleurs magiques, colonnes de lierre et ruines modélisés (decor-kit) ; leur halo reste animé. Secours : champignons et cristaux dessinés */
+const halo=(x,z,color,y,size)=>{const gl=glow(color,size,.4);gl.position.set(x,y,z);root.add(gl);lights.push({gl,p:rnd()*6,base:.38})};
+const ruinSpots=[[-6.2,-2.4],[6.3,3.1],[-6.8,4.6],[6.9,-3.8]].filter(([x,z])=>free(x,z,1.1));for(const [x,z] of ruinSpots)taken.push([x,z]);
+decorOr(()=>{const names=['champignon-geant-rose','champignon-corail','champignon-lumineux'],pk={'champignon-geant-rose':'champignon-geant','champignon-corail':'champignon-corail','champignon-lumineux':'champignon-lumineux'},by={};
+ shrooms.forEach(([x,z,sc,c],i)=>{const n=names[i%3];(by[n]??=[]).push([n,x,0,z,.55*sc*(n==='champignon-geant-rose'?1.5:1)]);halo(x,z,c,.55,1.1)});
+ const F=flowers.map(([x,z,c],i)=>{halo(x,z,c,.35,1);return[i%2?'fleur-magique-orange':'fleur-magique',x,0,z,.6]});
+ const R=ruinSpots.map(([x,z],i)=>[['colonne-lierre','pilier-lierre','ruine-moussue','colonne-lierre'][i],x,0,z,[1.5,1.3,.9,1.6][i]]);
+ const jobs=Object.entries(by).map(([n,L])=>addDecor(root,pk[n],L,{software,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.35}}));
+ jobs.push(addDecor(root,'fleur-magique',F.filter(f=>f[0]==='fleur-magique'),{software,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.3}}),addDecor(root,'fleur-orange',F.filter(f=>f[0]!=='fleur-magique'),{software,material:m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.3}}));
+ for(const n of['colonne-lierre','pilier-lierre','ruine-moussue'])jobs.push(addDecor(root,n,R.filter(r=>r[0]===n),{software}));
+ return Promise.all(jobs)},()=>{for(const [x,z,sc,c] of shrooms)glowShroom(x,z,sc,c);for(const [x,z,c] of flowers)crystals(x,z,c)});
 
 // ---------- 6. Ciel : grande lune et étoiles ----------
 const moon=glow(0xe6e2ff,5,.85);moon.position.set(-4,7.5,-FZ-3);root.add(moon);const moonCore=glow(0xffffff,2.2,.95);moonCore.position.copy(moon.position);root.add(moonCore);

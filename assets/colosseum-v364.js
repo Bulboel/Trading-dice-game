@@ -9,6 +9,7 @@
    Les gradins montent moins vite (≈35°) que la caméra ne plonge (≈40°) : ils ne cachent jamais le plateau, quel que soit l'angle de vue.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé (règles : moteur du jeu). */
 import * as THREE from 'three';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
 export function createColosseum(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=4471;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -117,10 +118,12 @@ const bannerTex=canvasTex(64,128,(g,w,h)=>{g.fillStyle='#8e2a1f';g.fillRect(0,0,
 let emperorArm=null;loge(BOX[0],true);loge(BOX[1],false);
 
 // ---------- 8. Braseros, oriflammes, statues de bronze ----------
-const flames=[];
+const flames=[],braziers=[];
 for(let i=0;i<SEG;i+=9){const a=segA(i+4.5)-Math.PI/SEG*0;if(isGate(a)||isBox(a))continue;const [x,z]=onRing(a,-.05);const g=new THREE.Group();g.position.set(x,WALL+.1,z);root.add(g);
- const tri=add(new THREE.CylinderGeometry(.02,.03,.36,5),ironMat,g,false);tri.position.y=.18;const bowl=add(new THREE.CylinderGeometry(.16,.08,.12,12,1,true),mat(0x8a6a3a,{metalness:.5,roughness:.5,side:THREE.DoubleSide}),g,false);bowl.position.y=.4;
+ braziers.push([g,x,z]);
  const fl=new THREE.Mesh(new THREE.ConeGeometry(.1,.3,8),new THREE.MeshBasicMaterial({color:0xffa13a,transparent:true,opacity:.9}));fl.position.y=.56;g.add(fl);const gl=glow(0xff9a3a,.9,.6);gl.position.y=.6;g.add(gl);flames.push({fl,gl,p:rnd()*6})}
+/* v545 — braseros modélisés (decor-village) ; secours : trépied et vasque dessinés. Les flammes restent animées. */
+decorOr(()=>addDecor(root,'village',braziers.map(([g,x,z])=>['brasero',x,WALL+.1,z,.5,0]),{software}),()=>{for(const [g] of braziers){const tri=add(new THREE.CylinderGeometry(.02,.03,.36,5),ironMat,g,false);tri.position.y=.18;const bowl=add(new THREE.CylinderGeometry(.16,.08,.12,12,1,true),mat(0x8a6a3a,{metalness:.5,roughness:.5,side:THREE.DoubleSide}),g,false);bowl.position.y=.4}});
 updates.push((t,l,moving)=>{for(const f of flames){const k=moving?Math.sin(t*9+f.p)*.5+Math.sin(t*13.7+f.p*2)*.3:0;f.fl.scale.set(1+k*.12,1+k*.25,1+k*.12);f.gl.material.opacity=.5+k*.12}});
 const flagMats=[];
 for(let i=0;i<SEG;i+=6){const a=segA(i);if(RUIN.some(r=>angDist(a,r)<1.05))continue;const [x,z]=onRing(a,FK),h=facadeH(a);const pole=add(new THREE.CylinderGeometry(.025,.025,1.3,6),mat(0x5a4632),root,false);pole.position.set(x,h+.65,z);

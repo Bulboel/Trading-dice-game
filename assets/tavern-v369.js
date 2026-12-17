@@ -13,7 +13,7 @@
    Murs bas en coupe : rien ne dépasse la pente de la caméra (≈40°), le plateau reste dégagé quel que soit le côté.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
 export function createTavern(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2309;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -132,6 +132,9 @@ for(let k=0;k<8;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.07+rnd()*.05
  const cat=new THREE.Group();cat.position.set(.15,0,.75);cat.rotation.y=.6;g.add(cat);const fur=mat(0xd2782e,{roughness:.95});const body=add(new THREE.SphereGeometry(.13,12,9),fur,cat);body.scale.set(1.4,.55,1);body.position.y=.07;const head=add(new THREE.SphereGeometry(.075,10,8),fur,cat);head.position.set(.17,.07,.04);
  for(const ez of[-.035,.035]){const ear=add(new THREE.ConeGeometry(.025,.05,4),fur,cat,false);ear.position.set(.19,.14,.04+ez)}const tail=add(new THREE.TorusGeometry(.12,.025,6,16,Math.PI*1.2),fur,cat,false);tail.rotation.x=Math.PI/2;tail.position.set(-.05,.03,.02);
  const rugc=add(new THREE.CylinderGeometry(.32,.32,.015,20),mat(0x8e2a1f),cat,false);rugc.position.y=.008;updates.push((t,l,mv)=>{body.scale.y=.55+(mv?Math.sin(t*1.6)*.03:0)})}
+
+/* v545 — tas de bûches modélisé contre le mur, près de la cheminée (decor-tas-buches) */
+if(!software)addDecor(root,'tas-buches',[['tas-buches',-WX+.5,0,-3.35,.5,0]]).catch(()=>{});
 
 // ---------- 6. Bannières, fenêtres, menu, appliques ----------
 const banner=(x,y,z,ry,s=1)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.5*s,.94*s,1,6),new THREE.MeshStandardMaterial({map:bannerTex,transparent:true,side:THREE.DoubleSide,roughness:.85}));m.position.set(x,y,z);m.rotation.y=ry;root.add(m);const rod=add(new THREE.CylinderGeometry(.014,.014,.6*s,6),brass,root,false);rod.rotation.z=Math.PI/2;rod.rotation.y=ry;rod.position.set(x,y+.47*s,z);for(const e of[-1,1]){const k=add(new THREE.SphereGeometry(.025,8,6),brass,root,false);k.position.set(x+Math.cos(ry)*e*.3*s,y+.47*s,z-Math.sin(ry)*e*.3*s)}return m};

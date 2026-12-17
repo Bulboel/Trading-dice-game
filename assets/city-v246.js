@@ -4,8 +4,8 @@
    bannières bleu et or de Dassom, et au fond les remparts et le donjon. Aucun élément n'est favorisé (règles : moteur du jeu).
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
-import { bakeStatic } from './bake-static.js?v=20270102-v544';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
+import { bakeStatic } from './bake-static.js?v=20270102-v545';
 export function createCity(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=1789;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -52,10 +52,14 @@ function house(x,z,w,d,h,ry,front=false){const side=Math.abs(Math.sin(ry))>.5,hx
 // ---------- 4. Marché : étals à auvents rayés, tonneaux, caisses ----------
 const stripe=(c1,c2)=>canvasTex(64,16,(g,w,h)=>{for(let x=0;x<w;x+=16){g.fillStyle=c1;g.fillRect(x,0,8,h);g.fillStyle=c2;g.fillRect(x+8,0,8,h)}});
 const wood=mat(0x7a5434),barrelMat=mat(0x8a5a32),hoop=mat(0x3c3c3c,{metalness:.6,roughness:.4});
-function stall(x,z,ry,c1,c2){block(x,z,Math.abs(Math.sin(ry))>.5?.38:.56,Math.abs(Math.sin(ry))>.5?.56:.38);const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;root.add(g);const t=add(new THREE.BoxGeometry(1,.08,.5),wood,g);t.position.y=.45;for(const sx of[-.45,.45])for(const sz of[-.2,.2]){const leg=add(new THREE.BoxGeometry(.05,.85,.05),wood,g);leg.position.set(sx,.42,sz)}
+const stallDecor=new THREE.Group();stallDecor.userData.noBake=true;root.add(stallDecor);
+function stall(x,z,ry,c1,c2,model){block(x,z,Math.abs(Math.sin(ry))>.5?.38:.56,Math.abs(Math.sin(ry))>.5?.56:.38);
+ /* v545 — étals modélisés (decor-marche) ; secours : étal dessiné */
+ decorOr(()=>addDecor(stallDecor,'marche',[[model,x,0,z,1.1,ry]],{software}),()=>drawnStall(x,z,ry,c1,c2))}
+function drawnStall(x,z,ry,c1,c2){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;root.add(g);const t=add(new THREE.BoxGeometry(1,.08,.5),wood,g);t.position.y=.45;for(const sx of[-.45,.45])for(const sz of[-.2,.2]){const leg=add(new THREE.BoxGeometry(.05,.85,.05),wood,g);leg.position.set(sx,.42,sz)}
  const aw=add(new THREE.BoxGeometry(1.1,.03,.7),new THREE.MeshStandardMaterial({map:stripe(c1,c2),roughness:.9}),g);aw.position.set(0,.88,.05);aw.rotation.x=.25;
  const fruitCols=[0xd8402b,0xf2b632,0x7fb04a,0x8d4fb0];for(let i=0;i<7;i++){const f=add(new THREE.SphereGeometry(.05,8,6),mat(fruitCols[i%4]),g,false);f.position.set(-.38+i*.12,.53,(rnd()-.5)*.25)}bakeStatic(g)}
-stall(-5.42,1.1,Math.PI/2,'#c0392b','#f4e9d8');stall(-5.42,-1.3,Math.PI/2,'#2d6a9f','#f4e9d8');stall(5.42,3.2,-Math.PI/2,'#3e8d4f','#f4e9d8');
+stall(-5.42,1.1,Math.PI/2,'#c0392b','#f4e9d8','etal-a');stall(-5.42,-1.3,Math.PI/2,'#2d6a9f','#f4e9d8','etal-c');stall(5.42,3.2,-Math.PI/2,'#3e8d4f','#f4e9d8','etal-e');
 function barrel(x,z){block(x,z+.19,.19,.38);const b=add(new THREE.CylinderGeometry(.17,.17,.42,12),barrelMat);b.position.set(x,.21,z);for(const y of[.08,.34]){const h=add(new THREE.TorusGeometry(.172,.012,4,16),hoop,root,false);h.rotation.x=Math.PI/2;h.position.set(x,y,z)}}
 function crate(x,z,s=.32){const c=add(new THREE.BoxGeometry(s,s,s),wood);c.position.set(x,s/2,z);c.rotation.y=rnd()}
 const marketSpots=[[-5.45,2.3],[-5.45,-2.6],[5.45,4.4],[5.45,-4.6],[-5.45,-4.8],[5.45,1.9]];
@@ -75,7 +79,10 @@ for(const [x,z] of[[-5.3,-5.55],[5.3,-5.55]])block(x,z,.35,.2);/* v247 : rangés
  const jets=[];for(let i=0;i<(software?4:10);i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.025,6,4),new THREE.MeshBasicMaterial({color:0xcfefff,transparent:true,opacity:.8}));d.userData.noBake=1;g.add(d);jets.push({d,a:i/10*Math.PI*2,p:i/10})}
  updates.push((t,l,moving)=>{for(const j of jets){const k=moving?(t*.9+j.p)%1:j.p;j.d.position.set(Math.cos(j.a)*(.08+k*.38),1.05+Math.sin(k*Math.PI)*.22-k*.7,Math.sin(j.a)*(.08+k*.38));j.d.visible=k<.98}})})}
 const lampMat=new THREE.MeshBasicMaterial({color:0xffd58a});
-for(const [x,z] of[[-4.75,-BZ+.4],[4.75,-BZ+.4],[-4.75,BZ-.4],[4.75,BZ-.4],[-4.75,0],[4.75,0]]){const post=add(new THREE.CylinderGeometry(.03,.045,1.05,6),mat(0x2e2e33,{metalness:.5,roughness:.5}));post.position.set(x,.52,z);const lamp=add(new THREE.BoxGeometry(.14,.18,.14),lampMat,root,false);lamp.position.set(x,1.1,z);const cap=add(new THREE.ConeGeometry(.13,.1,4),mat(0x2e2e33),root,false);cap.position.set(x,1.24,z);cap.rotation.y=Math.PI/4;const gl=glow(0xffb866,.7,.65);gl.position.set(x,1.1,z);root.add(gl);updates.push((t,l,moving)=>{gl.material.opacity=.58+(moving?Math.sin(t*3.3+x*z)*.08:0)})}
+const lampSpots=[[-4.75,-BZ+.4],[4.75,-BZ+.4],[-4.75,BZ-.4],[4.75,BZ-.4],[-4.75,0],[4.75,0]];
+/* v545 — lampadaires modélisés (decor-lampadaires) ; secours : poteaux dessinés. La lueur reste animée. */
+decorOr(()=>addDecor(stallDecor,'lampadaires',lampSpots.map(([x,z])=>['lampadaire',x,0,z,1.35,0]),{software}),()=>{for(const [x,z] of lampSpots){const post=add(new THREE.CylinderGeometry(.03,.045,1.05,6),mat(0x2e2e33,{metalness:.5,roughness:.5}));post.position.set(x,.52,z);const lamp=add(new THREE.BoxGeometry(.14,.18,.14),lampMat,root,false);lamp.position.set(x,1.1,z);const cap=add(new THREE.ConeGeometry(.13,.1,4),mat(0x2e2e33),root,false);cap.position.set(x,1.24,z);cap.rotation.y=Math.PI/4;}});
+for(const [x,z] of lampSpots){const gl=glow(0xffb866,.7,.65);gl.position.set(x,1.1,z);root.add(gl);updates.push((t,l,moving)=>{gl.material.opacity=.58+(moving?Math.sin(t*3.3+x*z)*.08:0)})}
 const bannerTex=canvasTex(64,160,(g,w,h)=>{g.fillStyle='#1f4f8f';g.fillRect(0,0,w,h-22);g.beginPath();g.moveTo(0,h-22);g.lineTo(w/2,h);g.lineTo(w,h-22);g.fill();g.strokeStyle='#e8c35a';g.lineWidth=4;g.strokeRect(5,5,w-10,h-34);g.fillStyle='#e8c35a';g.beginPath();g.moveTo(32,40);g.lineTo(44,64);g.lineTo(32,96);g.lineTo(20,64);g.closePath();g.fill();g.fillRect(14,104,36,6)});
 const banners=[];for(const [x,z] of[[-2.2,-BZ-.55],[2.2,-BZ-.55],[-4.6,-2.6],[4.6,2.6]]){const pole=add(new THREE.CylinderGeometry(.025,.025,1.7,6),mat(0x5a4632));pole.position.set(x,.85,z);const b=new THREE.Mesh(new THREE.PlaneGeometry(.36,.9),new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide,roughness:.8}));b.position.set(x,1.15,z+.02);b.userData.noBake=1;root.add(b);banners.push({b,p:rnd()*6})}
 updates.push((t,l,moving)=>{for(const B of banners){B.b.rotation.y=moving?Math.sin(t*1.2+B.p)*.18:0}});
@@ -95,9 +102,12 @@ updates.push((t,l,moving)=>{for(const f of puffs){const k=moving?(t*.12+f.p)%1:f
 
 // ---------- 6. Remparts et donjon au fond ----------
 const wallStone=mat(0x8b8377,{map:streetTex});
-const wall=add(new THREE.BoxGeometry(FX*2+.6,1.1,.5),wallStone);wall.position.set(0,.55,-FZ-.1);
+/* v545 — remparts et tours modélisés (decor-rempart, decor-tour) ; secours : mur, créneaux et tours dessinés */
+decorOr(()=>{const W=FX*2+.6,n=5,w=W/n,R=[];for(let i=0;i<n;i++)R.push(['rempart',-W/2+w*(i+.5),0,-FZ-.1,1.25,0,{w:w+.05}]);
+ const T=[-FX+.3,FX-.3,0].map(x=>['tour',x,0,-FZ-.1,2.5,0]);return Promise.all([addDecor(stallDecor,'rempart',R,{software}),addDecor(stallDecor,'tour',T,{software})])},()=>{const wall=add(new THREE.BoxGeometry(FX*2+.6,1.1,.5),wallStone);wall.position.set(0,.55,-FZ-.1);
 for(let x=-FX;x<=FX;x+=.5){const m=add(new THREE.BoxGeometry(.28,.28,.5),wallStone,root,false);m.position.set(x,1.24,-FZ-.1)}
 for(const x of[-FX+.3,FX-.3,0]){const tw=add(new THREE.CylinderGeometry(.6,.68,2,12),wallStone);tw.position.set(x,1,-FZ-.1);const r=add(new THREE.ConeGeometry(.75,.9,12),mat(0x40495a,{roughness:.7}));r.position.set(x,2.45,-FZ-.1)}
+});
 {const keep=add(new THREE.BoxGeometry(1.4,2.4,1.2),wallStone);keep.position.set(-3.2,1.2,-FZ-.6);const kr=add(new THREE.ConeGeometry(1.05,1.2,4),mat(0x3b4556));kr.position.set(-3.2,3,-FZ-.6);kr.rotation.y=Math.PI/4;const flag=new THREE.Mesh(new THREE.PlaneGeometry(.5,.28),new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide}));flag.position.set(-2.9,3.9,-FZ-.6);flag.userData.noBake=1;root.add(flag);const fp=add(new THREE.CylinderGeometry(.02,.02,.6,5),mat(0x5a4632));fp.position.set(-3.2,3.85,-FZ-.6);updates.push((t,l,moving)=>{flag.rotation.y=moving?Math.sin(t*1.7)*.3:0})}
 // Côtés et avant : murets bas (la vue sur le plateau reste dégagée).
 for(const s of[-1,1]){const w2=add(new THREE.BoxGeometry(.4,.5,FZ*2+.5),wallStone);w2.position.set(s*(FX+.15),.25,0)}
