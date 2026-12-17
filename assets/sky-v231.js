@@ -5,7 +5,6 @@
    pylônes de cuivre qui crépitent, îlots flottants à cristaux, étincelles. Les règles restent dans le moteur du jeu. */
 import * as THREE from 'three';
 import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v544';
 export function createSkyIsland(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=7331;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -55,14 +54,16 @@ const jointPos=(x,y)=>new THREE.Vector3(x-4,.205,y-HZ);
 updates.push((t,light,moving)=>{for(const p of pulses){p.head.visible=p.tail.visible=moving;if(!moving)continue;p.k+=p.v*.016;if(p.k>=1)stepPulse(p);const a=jointPos(p.ax,p.ay),b=jointPos(p.bx,p.by);p.head.position.copy(a).lerp(b,p.k);p.tail.position.copy(a).lerp(b,Math.max(0,p.k-.18));p.head.material.opacity=.75+.25*Math.sin(t*20+p.v)}});
 
 // ---------- 1 bis. v545 — Le dessus de l'île : plateau d'ardoise et de mousse violette, fermé en bloc de roche feuilletée ----------
-/* L'île devient un bloc fermé comme les autres terrains : sol en relief autour de la terrasse, tranche de schiste sur un socle sombre,
-   et la roche suspendue repart sous le socle. Rien de haut devant ni derrière le damier ; cristaux et ruines dans les coins arrière et sur les côtés. */
-const FX=7.4,FZ=BZ+3,G0=-.22;
+/* L'île volante porte le damier : un contour de roche irrégulier, un dessus d'ardoise et de mousse, et une grande roche suspendue dessous.
+   Autour, des îlots flottent à proximité sans jamais toucher l'île. Rien de haut devant ni derrière le damier. */
+const FX=BX+2.2,FZ=BZ+1.9,G0=-.22;
+const edgeR=a=>{const c=Math.cos(a),s=Math.sin(a),k=Math.pow(Math.pow(Math.abs(c)/FX,4)+Math.pow(Math.abs(s)/FZ,4),-.25);return k*(1+Math.sin(a*5+1.3)*.035+Math.sin(a*11)*.02+Math.sin(a*3-.4)*.025)};
+const inIsland=(x,z,m=0)=>Math.hypot(x,z)<edgeR(Math.atan2(z,x))-m;
 const bump=(x,z,cx,cz,r,h)=>h*Math.exp(-((x-cx)**2+(z-cz)**2)/(r*r));
 function yAt(x,z){const ex=Math.max(0,Math.abs(x)-BX-.4),ez=Math.max(0,Math.abs(z)-BZ-.4),k=Math.min(1,Math.hypot(ex,ez)/1.2);
- return G0+fbm(x*.45,z*.45)*.16*k+bump(x,z,-6.1,-6.9,2,.55)+bump(x,z,6.2,-7,2,.5)+bump(x,z,-6.7,.8,1.5,.2)+bump(x,z,6.8,-.9,1.6,.22)}
-{const gg=new THREE.PlaneGeometry(FX*2,FZ*2,software?60:110,software?66:120);gg.rotateX(-Math.PI/2);const gp=gg.attributes.position,gc=[],cA=new THREE.Color(),slateA=new THREE.Color(0x3a4058),slateB=new THREE.Color(0x56607e),mossA=new THREE.Color(0x5a4c92),mossB=new THREE.Color(0x8068c4),dust=new THREE.Color(0x8a86aa);
- for(let i=0;i<gp.count;i++){const x=gp.getX(i),z=gp.getZ(i),y=yAt(x,z);gp.setY(i,y);const n=fbm(x*.7,z*.7)*.5+.5,m=fbm(x*1.6+3,z*1.6-2)*.5+.5,tile=Math.abs(Math.sin(x*2.1+Math.sin(z*1.3)))*Math.abs(Math.sin(z*2.3+Math.sin(x*1.1)));
+ return G0+fbm(x*.45,z*.45)*.16*k+bump(x,z,-5.3,-5.6,1.6,.4)+bump(x,z,5.4,-5.7,1.6,.35)+bump(x,z,-5.7,.8,1.3,.16)+bump(x,z,5.8,-.9,1.3,.18)}
+{const gg=new THREE.PlaneGeometry(FX*2.1,FZ*2.1,software?60:120,software?66:130);gg.rotateX(-Math.PI/2);const gp=gg.attributes.position,gc=[],cA=new THREE.Color(),slateA=new THREE.Color(0x3a4058),slateB=new THREE.Color(0x56607e),mossA=new THREE.Color(0x5a4c92),mossB=new THREE.Color(0x8068c4),dust=new THREE.Color(0x8a86aa);
+ for(let i=0;i<gp.count;i++){let x=gp.getX(i),z=gp.getZ(i);{const a=Math.atan2(z,x),R=edgeR(a),d=Math.hypot(x,z);if(d>R){x=Math.cos(a)*R;z=Math.sin(a)*R}}const y=yAt(x,z);gp.setXYZ(i,x,y,z);const n=fbm(x*.7,z*.7)*.5+.5,m=fbm(x*1.6+3,z*1.6-2)*.5+.5,tile=Math.abs(Math.sin(x*2.1+Math.sin(z*1.3)))*Math.abs(Math.sin(z*2.3+Math.sin(x*1.1)));
   cA.copy(slateA).lerp(slateB,n*.8+tile*.25).lerp(mossA,Math.max(0,m-.45)*1.4).lerp(mossB,Math.max(0,m-.7)*1.6).lerp(dust,Math.max(0,(y-G0)-.25)*.6);gc.push(cA.r,cA.g,cA.b)}
  gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));gg.computeVertexNormals();
  const grain=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#c9c6d6';g.fillRect(0,0,w,h);for(let i=0;i<2400;i++){const v=rnd();g.fillStyle=v<.5?'rgba(120,115,140,.45)':v<.85?'rgba(235,230,250,.4)':'rgba(70,64,96,.5)';g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*2)}
@@ -71,7 +72,14 @@ function yAt(x,z){const ex=Math.max(0,Math.abs(x)-BX-.4),ez=Math.max(0,Math.abs(
  const cracks=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.lineCap='round';g.shadowColor='#a070ff';g.shadowBlur=6;for(let i=0;i<9;i++){let x=rnd()*w,y=rnd()*h,a=rnd()*6;g.strokeStyle=`rgba(200,160,255,${.35+rnd()*.35})`;g.lineWidth=.8+rnd()*.9;g.beginPath();g.moveTo(x,y);for(let k=0;k<9;k++){a+=(rnd()-.5)*1.2;x+=Math.cos(a)*14;y+=Math.sin(a)*14;g.lineTo(x,y)}g.stroke()}});cracks.wrapS=cracks.wrapT=THREE.RepeatWrapping;cracks.repeat.set(2.5,2.5*FZ/FX);
  const groundMat=mat(0xffffff,{map:grain,vertexColors:true,roughness:.9,emissiveMap:cracks,emissive:0xb48cff,emissiveIntensity:.8});updates.push((t,l,moving)=>{groundMat.emissiveIntensity=.65+(moving?.25*Math.sin(t*1.7)*Math.sin(t*.6):0)});
  const ground=add(gg,groundMat,root,false);ground.receiveShadow=true}
-closeTerrain(root,{FX,FZ,deep:-1.25,groundH:yAt,bands:[[0,.1,'#4a3f6e'],[.1,.3,'#2f3446'],[.3,.42,'#454c64'],[.42,.5,'#7a62b8'],[.5,.74,'#272b3a'],[.74,1,'#1b1e29']],top:'rgba(150,120,220,',roots:'rgba(170,130,255,.45)',specks:['#8f7ad6','#4f5670','#b49cff'],baseColor:0x141722,seed:7331});
+// Le dessous : roche feuilletée qui se resserre en pointe, avec un liseré de mousse sur le bord.
+{const rings=10,seg=96,pos=[],col=[],idx=[],c=new THREE.Color();
+ for(let k=0;k<=rings;k++){const t=k/rings,sc=1-Math.pow(t,1.3)*.93,y=k?G0-.12-t*4.8:G0-.02;
+  for(let i=0;i<seg;i++){const a=i/seg*Math.PI*2,r=edgeR(a)*sc*(k?1+Math.sin(a*7+k*1.7)*.05+Math.sin(a*3-k)*.04:1),x=Math.cos(a)*r,z=Math.sin(a)*r;pos.push(x,k?y+Math.sin(a*9+k)*.14:yAt(x,z)-.02,z);
+   c.set(k===0?0x5a4c92:k===1?0x3a3f56:k%2?0x2b3042:0x353b50).lerp(new THREE.Color(0x15171f),t*.7);col.push(c.r,c.g,c.b)}}
+ for(let k=0;k<rings;k++)for(let i=0;i<seg;i++){const a=k*seg+i,b=k*seg+(i+1)%seg,d=(k+1)*seg+i,e=(k+1)*seg+(i+1)%seg;idx.push(a,b,d,b,e,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+ add(g,mat(0xffffff,{vertexColors:true,flatShading:true,side:THREE.DoubleSide,roughness:1}),root,false)}
 
 // ---------- 2. Falaises suspendues sous l'île : schiste feuilleté, stalactites et filons de cristal ----------
 const cliffMat=mat(0xffffff,{roughness:.92,flatShading:true,vertexColors:true}),cliffLight=cliffMat;
@@ -82,14 +90,14 @@ function stoneGeo(sx,sy,sz,seedOff=0,detail=2,flatTop=false){const g=new THREE.I
 function hanging(w,d,depth){const g=new THREE.ConeGeometry(1,1,software?10:18,software?5:10,false);g.rotateX(Math.PI);g.translate(0,-.5,0);const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),n=fbm(Math.cos(a)*2+w,y*3,Math.sin(a)*2),k=1+n*.3*(1+y);p.setX(i,x*k);p.setZ(i,z*k);p.setY(i,y*(1+Math.max(0,n)*.25));
   const band=Math.sin(y*14+n*2)*.5+.5,col=new THREE.Color(0x1f2430).lerp(new THREE.Color(0x3b4256),band*.6).lerp(new THREE.Color(0x14171f),Math.min(1,-y*.8));c.push(col.r,col.g,col.b)}
  g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();g.scale(w,depth,d);return g}
-const under=add(hanging(FX*1.02,FZ*.98,5.2),cliffMat);under.position.y=-1.38;
-for(let i=0;i<(software?8:16);i++){const a=rnd()*Math.PI*2,x=Math.cos(a)*BX*.85*rnd(),z=Math.sin(a)*BZ*.85*rnd(),s=.5+rnd()*1.1;const m=add(hanging(s,s*.9,1.5+rnd()*2.5),cliffMat);m.position.set(x*1.5,-1.5-rnd()*.6,z*1.3);m.rotation.y=rnd()*6}
+
+for(let i=0;i<(software?8:16);i++){const a=rnd()*Math.PI*2,x=Math.cos(a)*BX*.85*rnd(),z=Math.sin(a)*BZ*.85*rnd(),s=.5+rnd()*1.1;const m=add(hanging(s,s*.9,1.5+rnd()*2.5),cliffMat);m.position.set(x*.8,-2.2-rnd()*.8,z*.8);m.rotation.y=rnd()*6}
 // Filons de cristal qui luisent sous l'île.
 const veinCrystal=new THREE.MeshStandardMaterial({color:0xe8d8ff,emissive:0xa070ff,emissiveIntensity:1.4,roughness:.2,transparent:true,opacity:.92,flatShading:true});const shardG=new THREE.OctahedronGeometry(1,0);
 /* v544 — cristaux modélisés (lot de cristaux bleus passé au violet), y compris les filons tête en bas sous l'île ; en secours, les octaèdres dessinés d'avant */
 const skyMats=[];const violet=m=>{m.emissiveMap=m.map;m.emissive.set(0xffffff);m.emissiveIntensity=.6;m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=diffuseColor.rgb.grb;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance=totalEmissiveRadiance.grb;')};m.customProgramCacheKey=()=>'hk-hue1';skyMats.push(m)};
 const SKY_CB=['cb-05','cb-16','cb-07','cb-10','cb-04','cb-01','cb-17','cb-09'];
-{const V=[];for(let i=0;i<(software?10:26);i++){const a=rnd()*Math.PI*2,rr=.55+rnd()*.4,y=-.6-rnd()*2.2,k=1-(-y-.3)/5;V.push([Math.cos(a)*FX*.95*rr*k,y-1.1,Math.sin(a)*FZ*.9*rr*k,.06+rnd()*.05,.18+rnd()*.25,(rnd()-.5)*.8,rnd()*6,(rnd()-.5)*.8])}
+{const V=[];for(let i=0;i<(software?10:26);i++){const a=rnd()*Math.PI*2,rr=.55+rnd()*.4,y=-.6-rnd()*2.2,k=1-(-y-.3)/5;{const t=Math.min(1,(G0-.12-y)/4.8),sc=1-Math.pow(Math.max(0,t),1.3)*.93,R=edgeR(a)*sc*.98;V.push([Math.cos(a)*R,y,Math.sin(a)*R,.06+rnd()*.05,.18+rnd()*.25,(rnd()-.5)*.8,rnd()*6,(rnd()-.5)*.8])}}
  decorOr(()=>addDecor(root,'cristaux-bleus',V.map(([x,y,z,w,h,tx,ry,tz],i)=>[SKY_CB[i%SKY_CB.length],x,y+.05,z,h*2.2,ry,{tilt:[Math.PI+tx,tz]}]),{software,shadow:false,material:violet}),()=>{for(const [x,y,z,w,h,tx,ry,tz] of V){const m=add(shardG,veinCrystal,root,false);m.position.set(x,y,z);m.scale.set(w,h,w);m.rotation.set(tx+Math.PI,ry,tz)}})}
 // Bord rocheux : blocs de schiste organiques autour de la terrasse (jamais sur les cases).
 for(let i=0;i<(software?16:30);i++){const side=i%4,u=rnd()*2-1;let x,z;if(side<2){x=(side?1:-1)*(BX+.36+rnd()*.25);z=u*BZ}else{z=(side===2?1:-1)*(BZ+.36+rnd()*.25);x=u*BX}const s=.22+rnd()*.26,m=add(stoneGeo(s,s*.8,s*(.8+rnd()*.4),i*1.7,2,true),cliffMat);m.position.set(x,yAt(x,z)+.04-rnd()*.08,z);m.rotation.y=rnd()*6}
@@ -146,7 +154,7 @@ updates.push((t,light,moving)=>{orbMat.emissiveIntensity=1.3+(moving?.5*Math.sin
 const crystalMat=new THREE.MeshStandardMaterial({color:0xe0ccff,emissive:0x8a7dff,emissiveIntensity:1.2,roughness:.25,metalness:.1,transparent:true,opacity:.9,flatShading:true});
 const crystalGeo=new THREE.OctahedronGeometry(.14,0);crystalGeo.scale(1,2.2,1);
 const runeStone=mat(0x6c7690,{roughness:.8,flatShading:true});const islets=[];
-for(const [x,z,s,y,kind] of[[-9.6,-4.2,.9,-1.7,0],[9.6,-1.8,.75,-1.5,1],[-9.8,2.8,.75,-1.9,2],[9.6,4.6,.9,-2,0],[-3.8,-10.6,.6,-1.8,1],[4.2,-10.4,.65,-1.6,2]]){const g=new THREE.Group();g.position.set(x,y,z);root.add(g);
+for(const [x,z,s,y,kind] of[[-8.3,-4.4,1.2,.15,0],[8.4,-2.2,1.05,.4,1],[-8.5,2.7,.95,-.05,2],[8.3,4.5,1.1,.1,0],[-4.6,-9.2,.75,-.45,1],[4.9,-9,.8,-.3,2]]){const g=new THREE.Group();g.position.set(x,y,z);root.add(g);
  const top=add(stoneGeo(.8*s,.32*s,.68*s,x+z,software?1:2,true),cliffMat,g);top.position.y=-.02;const below=add(hanging(.72*s,.6*s,1.6*s),cliffMat,g);below.position.y=-.1;
  for(let k=0;k<(software?1:3);k++){const st=add(hanging(.12*s,.12*s,(.4+rnd()*.5)*s),cliffMat,g);st.position.set((rnd()-.5)*.7*s,-.3*s-rnd()*.4*s,(rnd()-.5)*.6*s)}
  {const n=2+Math.floor(rnd()*3),C=[];for(let k=0;k<n;k++)C.push([(rnd()-.5)*.55*s,.12*s+.12,(rnd()-.5)*.45*s,(rnd()-.5)*.6,rnd()*6,(rnd()-.5)*.6,.6+rnd()*.8]);
@@ -159,10 +167,10 @@ for(const [x,z,s,y,kind] of[[-9.6,-4.2,.9,-1.7,0],[9.6,-1.8,.75,-1.5,1],[-9.8,2.
 updates.push((t,light,moving)=>{crystalMat.emissiveIntensity=1+(moving?.35*Math.sin(t*1.5):0);veinCrystal.emissiveIntensity=1.2+(moving?.4*Math.sin(t*2.3)*Math.sin(t*.7):0);for(const m of skyMats)m.emissiveIntensity=.6+(moving?.2*Math.sin(t*1.5):0);if(!moving)return;for(const i of islets){i.g.position.y=i.y+Math.sin(t*.6+i.phase)*.12;i.g.rotation.y=Math.sin(t*.2+i.phase)*.15;for(const d of i.debris){const a=d.a+t*d.v;d.d.position.set(Math.cos(a)*d.r,d.y+Math.sin(t*1.1+d.a)*.05,Math.sin(a)*d.r);d.d.rotation.set(t*.5+d.a,t*.3,0)}}});
 
 // ---------- 6 bis. v545 — Sur le plateau : grands cristaux dans les coins arrière, ruines et paratonnerre sur les côtés (bas devant) ----------
-{const C=[[-6.15,-6.9,1.5,.3],[-5.45,-7.35,.8,1.4],[-6.75,-6.1,.65,2.2],[6.0,-7.0,1.35,4],[5.5,-7.4,.6,5.1],[6.8,-6.3,.5,.7],[-6.7,-3.4,.45,1],[6.75,-3.9,.42,2.5],[-6.6,3.9,.32,3.3],[6.7,2.6,.3,.2],[-6.3,6.6,.26,1.8],[6.2,6.9,.28,4.4]];
+{const C=[[-5.4,-5.7,1.1,.3],[-4.9,-6.1,.6,1.4],[-5.85,-5.1,.5,2.2],[5.45,-5.8,1,4],[4.95,-6.2,.55,5.1],[5.9,-5.2,.45,.7],[-5.7,-3.2,.4,1],[5.75,-3.6,.38,2.5],[-5.6,3.6,.3,3.3],[5.7,2.6,.28,.2],[-4.9,6.2,.24,1.8],[4.8,6.4,.26,4.4]];
  decorOr(()=>addDecor(root,'cristaux-bleus',C.map(([x,z,h,ry],k)=>[k%3?SKY_CB[k%SKY_CB.length]:'cb-00',x,yAt(x,z)-.03,z,h,ry]),{software,shadow:!software,material:violet}),()=>{for(const [x,z,h,ry] of C){const c=add(crystalGeo,crystalMat,root,false);c.position.set(x,yAt(x,z)+h*.3,z);c.scale.setScalar(h*1.6);c.rotation.y=ry}});
- for(const [x,z,h,tilt] of[[-6.5,-1.2,.9,.05],[-6.8,-.4,.45,.5],[6.6,.4,.7,-.08]]){const col=add(new THREE.CylinderGeometry(.13,.16,h,8),runeStone);col.position.set(x,yAt(x,z)+h/2-.04,z);col.rotation.z=tilt;const cap=add(new THREE.BoxGeometry(.34,.08,.34),runeStone);cap.position.set(x+tilt*h*.5,yAt(x,z)+h+.0,z);cap.rotation.set(tilt*.4,.4,tilt)}
- {const x=6.5,z=-5,y=yAt(x,z);const rod=add(new THREE.CylinderGeometry(.025,.035,1.3,6),copper);rod.position.set(x,y+.65,z);const tip=add(new THREE.SphereGeometry(.07,10,8),orbMatI,root,false);tip.position.set(x,y+1.33,z)}}
+ for(const [x,z,h,tilt] of[[-5.6,-1.2,.9,.05],[-5.9,-.4,.45,.5],[5.7,.4,.7,-.08]]){const col=add(new THREE.CylinderGeometry(.13,.16,h,8),runeStone);col.position.set(x,yAt(x,z)+h/2-.04,z);col.rotation.z=tilt;const cap=add(new THREE.BoxGeometry(.34,.08,.34),runeStone);cap.position.set(x+tilt*h*.5,yAt(x,z)+h+.0,z);cap.rotation.set(tilt*.4,.4,tilt)}
+ {const x=5.75,z=-4.6,y=yAt(x,z);const rod=add(new THREE.CylinderGeometry(.025,.035,1.3,6),copper);rod.position.set(x,y+.65,z);const tip=add(new THREE.SphereGeometry(.07,10,8),orbMatI,root,false);tip.position.set(x,y+1.33,z)}}
 
 // ---------- 7. Étincelles et poussière électrique ----------
 const softTex=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.35,'rgba(255,255,255,.4)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
