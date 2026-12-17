@@ -5,9 +5,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const KEEP = ['position', 'normal', 'uv'];
-function prepare(geo, matrix) {
+function prepare(geo, matrix, colors = false) {
   let g = geo.index ? geo.toNonIndexed() : geo.clone();
-  for (const name of Object.keys(g.attributes)) if (!KEEP.includes(name)) g.deleteAttribute(name);
+  for (const name of Object.keys(g.attributes)) if (!KEEP.includes(name) && !(colors && name === 'color')) g.deleteAttribute(name);
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
   g.morphAttributes = {};
@@ -20,8 +20,10 @@ function prepare(geo, matrix) {
 // géométrie sans attributs spéciaux (sinon la fusion changerait son apparence).
 function simple(o) {
   const m = o.material, g = o.geometry;
-  if (!m || m.isShaderMaterial || m.isRawShaderMaterial || m.vertexColors || m.transparent || m.onBeforeCompile?.toString() !== THREE.Material.prototype.onBeforeCompile.toString()) return false;
-  for (const name of Object.keys(g.attributes)) if (!KEEP.includes(name)) return false;
+  if (!m || m.isShaderMaterial || m.isRawShaderMaterial || m.transparent || m.onBeforeCompile?.toString() !== THREE.Material.prototype.onBeforeCompile.toString()) return false;
+  // v546 — les couleurs par sommet (rochers, feuillages) sont conservées : elles suivent l'objet dans la fusion
+  if (m.vertexColors && g.attributes.color?.itemSize !== 3) return false;
+  for (const name of Object.keys(g.attributes)) if (!KEEP.includes(name) && !(m.vertexColors && name === 'color')) return false;
   return !Object.keys(g.morphAttributes || {}).length;
 }
 
@@ -42,7 +44,7 @@ export function bakeStatic(group, { minimum = 2, only = null } = {}) {
   for (const list of buckets.values()) {
     if (list.length < minimum) continue;
     let merged = null;
-    try { merged = mergeGeometries(list.map(m => prepare(m.geometry, new THREE.Matrix4().multiplyMatrices(inverse, m.matrixWorld))), false); } catch { merged = null; }
+    try { merged = mergeGeometries(list.map(m => prepare(m.geometry, new THREE.Matrix4().multiplyMatrices(inverse, m.matrixWorld), !!m.material.vertexColors)), false); } catch { merged = null; }
     if (!merged) continue;
     const first = list[0], mesh = new THREE.Mesh(merged, first.material);
     mesh.castShadow = first.castShadow; mesh.receiveShadow = first.receiveShadow; mesh.renderOrder = first.renderOrder;

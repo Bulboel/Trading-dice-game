@@ -4,9 +4,9 @@
    bannières bleu et or de Dassom, et au fond les remparts et le donjon. Aucun élément n'est favorisé (règles : moteur du jeu).
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v545';
-import { bakeStatic } from './bake-static.js?v=20270102-v545';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v546';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v546';
+import { bakeStatic } from './bake-static.js?v=20270102-v546';
 export function createCity(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=1789;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -109,11 +109,11 @@ updates.push((t,l,moving)=>{for(const f of puffs){const k=moving?(t*.12+f.p)%1:f
 const wallStone=mat(0x8b8377,{map:streetTex});
 /* Fond : rempart bas au centre (vue dégagée sur le camp adverse), qui remonte vers les coins ; deux tours dans les coins du fond.
    Côtés et avant : le même rempart en version basse. Secours : murs dessinés. */
-const wallH=x=>.62+.6*smooth(4.4,6.6,Math.abs(x)),rampart=[];
+const wallH=x=>.62+.6*smooth(4.4,6.6,Math.abs(x)),rampart=[],lowWall=[];/* v546 — côtés et avant : modèle allégé, sans ombre portée */
 {let x=-FX-.35;while(x<FX+.35){const h=wallH(x+.5),w=2*h/1.86,c=Math.min(x+w/2,FX+.35-w/2);rampart.push(['rempart',c,0,-FZ-.12,h,0]);x+=w*.97}}
-for(const s of[-1,1]){let z=-FZ+.35;while(z<FZ+.2){const h=.5,w=2*h/1.86;rampart.push(['rempart',s*(FX+.15),0,Math.min(z+w/2,FZ+.2-w/2),h,s*Math.PI/2]);z+=w*.97}}
-{let x=-FX;while(x<FX){const h=.46,w=2*h/1.86;rampart.push(['rempart',Math.min(x+w/2,FX-w/2),0,FZ+.15,h,Math.PI]);x+=w*.97}}
-decorOr(()=>Promise.all([addDecor(root,'rempart',rampart,{software}),addDecor(root,'tour',[['tour',-FX+.15,0,-FZ+.05,2.3,.5],['tour',FX-.15,0,-FZ+.05,2.3,-.5]],{software})]),()=>{
+for(const s of[-1,1]){let z=-FZ+.35;while(z<FZ+.2){const h=.5,w=2*h/1.86;lowWall.push(['rempart-bas',s*(FX+.15),0,Math.min(z+w/2,FZ+.2-w/2),h,s*Math.PI/2]);z+=w*.97}}
+{let x=-FX;while(x<FX){const h=.46,w=2*h/1.86;lowWall.push(['rempart-bas',Math.min(x+w/2,FX-w/2),0,FZ+.15,h,Math.PI]);x+=w*.97}}
+decorOr(()=>Promise.all([addDecor(root,'rempart',rampart,{software}),addDecor(root,'rempart',lowWall,{software,shadow:false}),addDecor(root,'tour',[['tour',-FX+.15,0,-FZ+.05,2.3,.5],['tour',FX-.15,0,-FZ+.05,2.3,-.5]],{software})]),()=>{
 /* v545 — rempart bas au centre (vue dégagée), plus haut vers les coins */
 const wallH=x=>.55+.55*smooth(4.4,6.4,Math.abs(x));for(let x=-FX-.25;x<FX+.25;x+=.5){const h=wallH(x+.25),w0=add(new THREE.BoxGeometry(.5,h,.5),wallStone);w0.position.set(x+.25,h/2,-FZ-.1);const m=add(new THREE.BoxGeometry(.28,.28,.5),wallStone,root,false);m.position.set(x+.25,h+.14,-FZ-.1)}
 for(const x of[-FX+.3,FX-.3]){const tw=add(new THREE.CylinderGeometry(.6,.68,2,12),wallStone);tw.position.set(x,1,-FZ-.1);const r=add(new THREE.ConeGeometry(.75,.9,12),mat(0x40495a,{roughness:.7}));r.position.set(x,2.45,-FZ-.1)}

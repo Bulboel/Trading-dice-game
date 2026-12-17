@@ -13,8 +13,8 @@
    Murs bas en coupe : rien ne dépasse la pente de la caméra (≈40°), le plateau reste dégagé quel que soit le côté.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v545';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v546';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v546';
 export function createTavern(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2309;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -242,8 +242,10 @@ let nextRoll=3;updates.push((t,l,mv)=>{if(mv&&t>nextRoll&&diceTables.length){nex
 // ---------- 12. Les habitués, les ménestrels, la serveuse ----------
 const regulars=[];
 if(!software&&helpers.spawnFighter){const cast=[['maebril',CX*SB,bz(CZ-.55),0,null,null,.2],['bulbalina',-6.2,-WZ+1.0,null,0,0,.36],['ven',-5.55,-WZ+1.15,null,0,0,.36],['pennedra',-SX+.55,2.3-.85,null,-SX,2.3],['frolgor',-SX-.65,2.3+.7,null,-SX,2.3],['sameron',SX-.75,1.2+.7,null,SX,1.2],['velmarys',SX+.7,1.2-.65,null,SX,1.2],['max',-SX+.3,.15+1,null,-SX,.15],['bosco',2.6+.95,BZ+1.4-.25,null,2.6,BZ+1.4],['orven',SX-.6,-4.6+.85,null,SX,-4.6],['hilam',SX+.75,3.9-.6,null,SX,3.9],['zackarie',-2.5-.85,BZ+1.4+.2,null,-2.5,BZ+1.4],['mineur',2.6-.9,BZ+1.4+.3,null,2.6,BZ+1.4],['myconide',SX+.8,-1.9+.5,null,SX,-1.9],['soryan',-SX+.75,4.6+.55,null,-SX,4.6],['hydrelithe',SX-.85,-4.6-.35,null,SX,-4.6],['mineur',-SX-.75,.15-.55,null,-SX,.15]];
- cast.forEach(([key,x,z,yaw,tx,tz,y=.03],n)=>setTimeout(()=>helpers.spawnFighter(key,1.06).then(w=>{if(!w)return;w.group.position.set(x,y,z);w.group.rotation.y=yaw??Math.atan2(tx-x,tz-z);root.add(w.group);regulars.push({w,x,z})}),400+n*450))}
-updates.push((t,l,moving,dt)=>{if(moving)for(const R of regulars)R.w.update(dt)});
+ /* v546 — petit téléphone : moitié moins d’habitués, sans ombre portée */const weak=!!window.__hkGpu?.weak;
+ cast.filter((c,i)=>!weak||i<3||i%2).forEach(([key,x,z,yaw,tx,tz,y=.03],n)=>setTimeout(()=>helpers.spawnFighter(key,1.06).then(w=>{if(!w)return;if(weak)w.group.traverse(o=>{if(o.isMesh)o.castShadow=false});w.group.position.set(x,y,z);w.group.rotation.y=yaw??Math.atan2(tx-x,tz-z);root.add(w.group);regulars.push({w,x,z})}),400+n*450))}
+/* v546 — les habitués s’animent une image sur deux (deux moitiés en alternance) : même mouvement, moitié moins de calcul */
+let half=0;updates.push((t,l,moving,dt)=>{if(!moving)return;half^=1;for(let i=half;i<regulars.length;i+=2)regulars[i].w.update(dt*2)});
 // la serveuse fait le tour de la salle, son plateau de chopes en main
 const LX=BX+.62,LZ0=-(BZ+.45),LZ1=BZ+.6,loop=[[-LX,LZ0],[LX,LZ0],[LX,LZ1],[-LX,LZ1]],segLen=loop.map((p,i)=>{const q=loop[(i+1)%4];return Math.hypot(q[0]-p[0],q[1]-p[1])}),total=segLen.reduce((a,b)=>a+b,0);
 function onLoop(d){d=((d%total)+total)%total;let i=0;while(d>segLen[i]){d-=segLen[i];i++}const p=loop[i],q=loop[(i+1)%4],k=d/segLen[i];return{x:p[0]+(q[0]-p[0])*k,z:p[1]+(q[1]-p[1])*k,yaw:Math.atan2(q[0]-p[0],q[1]-p[1])}}

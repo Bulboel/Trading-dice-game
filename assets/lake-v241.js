@@ -6,7 +6,8 @@
    et sur un îlot le vieux sanctuaire : un cercle de pierres levées autour d'un grand quartz rose.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v545';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v546';
+import { mergeGeometries } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
 export function createLake(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=4417;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -95,7 +96,7 @@ if(!software){const n=70,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3
 const granite=mat(0xffffff,{map:canvasTex(64,64,(g,w,h)=>{g.fillStyle='#9a9590';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const v=rnd();g.fillStyle=v>.75?'#e7b3c2':v>.45?'#5b5654':'#cfc9c2';g.fillRect(rnd()*w,rnd()*h,1+rnd()*2,1+rnd()*2)}}),flatShading:true});
 const rockGeo=new THREE.IcosahedronGeometry(1,1);{const p=rockGeo.attributes.position;for(let i=0;i<p.count;i++){const n=noise(p.getX(i)*3,p.getZ(i)*3+p.getY(i));p.setXYZ(i,p.getX(i)*(1+n*.2),p.getY(i)*(1+n*.15),p.getZ(i)*(1+n*.2))}rockGeo.computeVertexNormals()}
 for(let i=0;i<(software?14:30);i++){let x,z,tries=0;do{x=(rnd()*2-1)*(FX-.3);z=(rnd()*2-1)*(FZ-.3);tries++}while((outside(x,z)<.35||edgeDist(x,z)>2.2)&&tries<40);const s=.12+Math.pow(rnd(),1.6)*.35,y=bedH(x,z),m=add(rockGeo,granite);m.position.set(x,y+s*.25,z);m.scale.set(s,s*.7,s*(.7+rnd()*.4));m.rotation.y=rnd()*6}
-const quartz=new THREE.MeshPhysicalMaterial({color:0xf7b6cb,emissive:0x8a2d54,emissiveIntensity:.25,roughness:.12,transparent:true,opacity:.9,clearcoat:1,flatShading:true});
+/* v546 — quartz opaque (l’écart d’opacité était invisible) : les prismes peuvent être fusionnés, une centaine d’appels de dessin en moins */const quartz=new THREE.MeshPhysicalMaterial({color:0xf7b6cb,emissive:0x8a2d54,emissiveIntensity:.25,roughness:.12,clearcoat:1,flatShading:true});
 const prism=new THREE.CylinderGeometry(0,1,1,6);prism.translate(0,.5,0);
 function quartzCluster(x,z,s,parent=root){const g=new THREE.Group();g.position.set(x,bedH(x,z),z);parent.add(g);for(let k=0;k<5+Math.floor(rnd()*3);k++){const m=add(prism,quartz,g);const h=s*(.35+rnd()*.7)*(k?1:1.5);m.scale.set(s*.11,h,s*.11);m.position.set((rnd()-.5)*s*.35,-.02,(rnd()-.5)*s*.35);m.rotation.set((rnd()-.5)*.7,rnd()*6,(rnd()-.5)*.7)}return g}
 for(const [x,z,s] of[[5.2,-HZ+.2,.55],[-5.0,1.8,.45],[4.9,HZ+.9,.4],[-4.9,-HZ-1.3,.5],[2.8,-BZ-.7,.4],[-2.4,BZ+.75,.4]])if(outside(x,z)>.4)quartzCluster(x,z,s);
@@ -111,9 +112,14 @@ const reedGeo=new THREE.CylinderGeometry(.01,.018,1,5);reedGeo.translate(0,.5,0)
 for(let i=0;i<500&&ri<reeds.count;i++){const x=(rnd()*2-1)*(FX-.3),z=(rnd()*2-1)*(FZ-.3),y=bedH(x,z);if(outside(x,z)<.5||y>WL+.04||y<WL-.18)continue;for(let k=0;k<4&&ri<reeds.count;k++){const px=x+(rnd()-.5)*.25,pz=z+(rnd()-.5)*.25;dummy.position.set(px,bedH(px,pz),pz);dummy.rotation.set((rnd()-.5)*.2,0,(rnd()-.5)*.2);dummy.scale.set(1,.45+rnd()*.5-bedH(px,pz),1);dummy.updateMatrix();reeds.setMatrixAt(ri++,dummy.matrix)}}
 reeds.count=ri;root.add(reeds);
 const padGeo=new THREE.CircleGeometry(1,16,.25,Math.PI*2-.5);padGeo.rotateX(-Math.PI/2);const padMats=[0x4f8a3c,0x5f9a45,0x3f7a35].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.6,side:THREE.DoubleSide}));
-const lilyPetal=new THREE.SphereGeometry(1,8,6,0,Math.PI*2,0,Math.PI/2);const floaters=[];
+const lilyPetal=new THREE.SphereGeometry(1,8,6,0,Math.PI*2,0,Math.PI/2);
+/* v546 — une fleur de nénuphar = un seul objet (sept pétales et le cœur fusionnés, couleurs par sommet) au lieu de huit */
+let lilyFlowerGeo=null;const lilyFlowerMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5});
+function lilyFlower(){if(lilyFlowerGeo)return lilyFlowerGeo;const parts=[],o=new THREE.Object3D(),paint=(g,hex)=>{const c=new THREE.Color(hex),a=new Float32Array(g.attributes.position.count*3);for(let i=0;i<a.length;i+=3){a[i]=c.r;a[i+1]=c.g;a[i+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));return g};
+ for(let j=0;j<7;j++){o.scale.set(.022,.03,.05);o.position.set(Math.cos(j/7*6.28)*.025,.01,Math.sin(j/7*6.28)*.025);o.rotation.set(-.6,-j/7*6.28+Math.PI/2,0);o.updateMatrix();parts.push(paint(lilyPetal.clone().applyMatrix4(o.matrix),j%2?0xffffff:0xffd8e4))}
+ parts.push(paint(new THREE.SphereGeometry(.014,6,4).translate(0,.02,0),0xf5c84a));lilyFlowerGeo=mergeGeometries(parts,false);return lilyFlowerGeo}const floaters=[];
 function lilyCluster(cx,cz){for(let k=0;k<4+Math.floor(rnd()*4);k++){const x=cx+(rnd()-.5)*.8,z=cz+(rnd()-.5)*.8;if(outside(x,z)<.35||bedH(x,z)>WL-.06)continue;const g=new THREE.Group(),s=.1+rnd()*.08;const pad=new THREE.Mesh(padGeo,padMats[k%3]);pad.scale.setScalar(s);pad.receiveShadow=true;g.add(pad);
- if(rnd()>.55){const flower=new THREE.Group();for(let j=0;j<7;j++){const p=new THREE.Mesh(lilyPetal,new THREE.MeshStandardMaterial({color:j%2?0xffffff:0xffd8e4,roughness:.5}));p.scale.set(.022,.03,.05);p.position.set(Math.cos(j/7*6.28)*.025,.01,Math.sin(j/7*6.28)*.025);p.rotation.set(-.6,-j/7*6.28+Math.PI/2,0);flower.add(p)}const heart=new THREE.Mesh(new THREE.SphereGeometry(.014,6,4),new THREE.MeshStandardMaterial({color:0xf5c84a}));heart.position.y=.02;flower.add(heart);g.add(flower)}
+ if(rnd()>.55){const flower=new THREE.Mesh(lilyFlower(),lilyFlowerMat);g.add(flower)}
  g.rotation.y=rnd()*6;root.add(g);g.renderOrder=3;floaters.push({g,x,z,y:.006,p:rnd()*6,spin:(rnd()-.5)*.05})}}
 for(const [x,z] of[[-5.1,-1.2],[5.3,-HZ+1.6],[-4.9,HZ-1.8],[1.6,BZ+1],[-1.8,-BZ-1.1],[5.2,HZ-.6],[-5.2,3.0]])lilyCluster(x,z);
 

@@ -25,6 +25,10 @@ Déposez ici vos bruitages : s'ils existent, ils remplacent automatiquement les 
 
 Musiques : remplacez `assets/audio/musique-en-duel.mp3` (duels) et `assets/Musique menu jeu.mp3` (menus), en MP3 stéréo 128 kbit/s, bouclables (début et fin raccordés).
 
+## Ambiances des terrains
+
+Pendant un duel, chaque terrain a une ambiance sonore synthétisée (vent, rivière, oiseaux, feu, foule…). Pour la remplacer, déposez `assets/sfx/ambiance/<terrain>.mp3` : MP3 stéréo 96 à 128 kbit/s, de 30 s à 2 min, **bouclable** (début et fin raccordés), sans silence, volume modéré (environ −20 dB efficaces). Noms : `terre`, `eau`, `feu`, `glace`, `vent`, `foudre`, `ville`, `grotte`, `automne`, `noel`, `brumes`, `colisee`, `taverne`, `paradis`, `desert`, `marais`.
+
 ## Voix des créatures
 
 Dans `assets/sfx/creatures/`, un fichier par créature, nommé d'après son nom en minuscules, sans accent, espaces remplacés par des tirets (`messire-balai.mp3`). La voix joue quand la créature entre en jeu et quand elle apparaît à l'ouverture d'une boubourse ; les variantes portent la même voix (« Eberien légendaire » → `eberien.mp3`).
