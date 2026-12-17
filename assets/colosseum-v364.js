@@ -85,7 +85,8 @@ const FK=tierK(NT)+.12,FH=tierY(NT-1)+1.55;/* v545 — façade plus haute que le
    corniches à chaque étage, attique percé de fenêtres ; pierre de travertin en assises, patine plus sombre en bas.
    Ruinée aux deux bouts (côté caméra) en gradins de pierre cassée, avec des blocs éboulés au pied. */
 const travTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#dcc8a0';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32){const off=(y/32%2)*40;for(let x=-80+off;x<w;x+=80){const v=rnd()*24-12;g.fillStyle=`rgb(${214+v},${194+v},${154+v})`;g.fillRect(x+2,y+2,76,28)}g.fillStyle='rgba(90,70,45,.45)';g.fillRect(0,y,w,2)}for(let y=0;y<h;y+=32){const off=(y/32%2)*40;for(let x=off;x<w;x+=80){g.fillStyle='rgba(90,70,45,.35)';g.fillRect(x,y,2,32)}}for(let i=0;i<1600;i++){g.fillStyle=rnd()<.6?`rgba(110,85,55,${.08+rnd()*.14})`:`rgba(255,245,220,${.08+rnd()*.12})`;g.fillRect(rnd()*w,rnd()*h,1+rnd()*2.5,1+rnd()*1.5)}});
-const RUIN=[.4,Math.PI+.4],facadeH=a=>{const front=Math.max(...RUIN.map(r=>1-smooth(.3,.95,angDist(a,r))));const ruin=.24+.22*Math.abs(Math.sin(a*7.3))+.12*Math.abs(Math.sin(a*17.1));return FH*(1-front*(1-ruin))};
+/* v545 — Colisée neuf : pas de ruine ; la façade est simplement moins haute face aux deux caméras (2 étages), par paliers nets avec corniche, puis 4 niveaux sur les côtés */
+const RUIN=[.4,Math.PI+.4],facadeH=a=>{const front=Math.max(...RUIN.map(r=>1-smooth(.3,.95,angDist(a,r))));return FH/4*(4-Math.round(front*2))};
 const SH=FH/4,FKO=FK+.32,travMat=mat(0xffffff,{map:travTex,roughness:.95}),voidMat=mat(0x2a1d15,{roughness:1});
 const archGeo=(()=>{const sh=new THREE.Shape();sh.moveTo(-.5,0);sh.lineTo(.5,0);sh.lineTo(.5,1);sh.lineTo(-.5,1);sh.closePath();const hole=new THREE.Path(),r=.27,sp=.56;hole.moveTo(-r,.0);hole.lineTo(r,.0);hole.lineTo(r,sp);hole.absarc(0,sp,r,0,Math.PI,false);hole.lineTo(-r,.0);sh.holes.push(hole);const g=new THREE.ExtrudeGeometry(sh,{depth:.32,bevelEnabled:false,curveSegments:8});g.translate(0,0,-.16);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.9,uv.getY(i)*1.1);return g})();
 const boxGeo=new THREE.BoxGeometry(1,1,1),colGeo=new THREE.CylinderGeometry(.5,.5,1,10,1,false,-Math.PI/2,Math.PI);
@@ -99,9 +100,7 @@ for(let i=0;i<SEG;i++){const a=segA(i),a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2
  for(let st=0;st<full&&st<4;st++){const [ax,az]=local(a,FKO,0,0),shade=.86+st*.07;
   if(st<3)put(parts.arch,ax,st*SH,az,yaw,len,SH*.86,1,shade);else{const [wx,wz]=local(a,FKO,0,0);put(parts.stub,wx,st*SH+SH*.43,wz,yaw,len,SH*.86,.32,shade)}
   const [cx,cz]=local(a,FKO,-len/2,.2);put(parts.col,cx,st*SH+SH*.43,cz,yaw,.14,SH*.86,.14,shade);
-  const [kx,kz]=local(a,FKO,0,.06);put(parts.corn,kx,st*SH+SH*.86+SH*.07,kz,yaw,len,SH*.14,.48,shade*.97)}
- if(full<4&&h<FH-.05){/* étage cassé : deux moignons de pilier de hauteurs inégales */for(const side of[-1,1]){const hh=SH*(.25+rnd()*.5),[px,pz]=local(a,FKO,side*len*.38,0);put(parts.stub,px,full*SH+hh/2,pz,yaw,len*.24,hh,.32,.9)}}
- if(full<4&&RUIN.some(r=>angDist(a,r)<1.2))for(let k=0;k<3;k++){const [rx,rz]=local(a,FKO,(rnd()-.5)*len,.35+rnd()*.5),sz=.12+rnd()*.16;put(parts.rub,rx,sz*.4,rz,rnd()*6,sz*1.3,sz,sz,.85)}}
+  const [kx,kz]=local(a,FKO,0,.06);put(parts.corn,kx,st*SH+SH*.86+SH*.07,kz,yaw,len,SH*.14,.48,shade*.97)}}
 const build=(geo,material,list)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,material,list.length);list.forEach(([x,y,z,yaw,sx,sy,sz,shade],i)=>{dummy.position.set(x,y,z);dummy.rotation.set(0,yaw,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix);tint.setRGB(shade,shade*.985,shade*.96).offsetHSL(0,0,(rnd()-.5)*.04);m.setColorAt(i,tint)});m.castShadow=!software;m.receiveShadow=true;root.add(m);return m};
 build(archGeo,travMat,parts.arch);build(colGeo,travMat,parts.col);build(boxGeo,travMat,parts.corn);build(boxGeo,voidMat,parts.void);build(boxGeo,travMat,parts.stub);build(new THREE.DodecahedronGeometry(.6,0),travMat,parts.rub);
 /* le dos des gradins (vu à travers la façade en ruine) prend la même pierre en assises */
