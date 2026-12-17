@@ -94,7 +94,9 @@ const parts={arch:[],col:[],corn:[],void:[],stub:[],rub:[]},tint=new THREE.Color
 const put=(list,x,y,z,yaw,sx,sy,sz,shade=1)=>list.push([x,y,z,yaw,sx,sy,sz,shade]);
 const local=(a,k,dx,dz)=>{const [x,z]=onRing(a,k),yaw=tangentYaw(a,k);return[x+Math.cos(yaw)*dx+Math.sin(yaw)*dz,z-Math.sin(yaw)*dx+Math.cos(yaw)*dz,yaw]};
 for(let i=0;i<SEG;i++){const a=segA(i),a0=i/SEG*Math.PI*2,a1=(i+1)/SEG*Math.PI*2,[x0,z0]=onRing(a0,FKO),[x1,z1]=onRing(a1,FKO),len=Math.hypot(x1-x0,z1-z0)+.01,h=facadeH(a),full=Math.min(4,Math.round(h/SH)),rest=h-full*SH;
- const vh=Math.min(full,3)*SH,[vx,vz,yaw]=local(a,FKO,0,-.21);if(vh>0)put(parts.void,vx,vh/2,vz,yaw,len,vh,.05);
+ const topY=tierY(NT-1),vh=Math.min(Math.min(full,3)*SH,topY),[vx,vz,yaw]=local(a,FKO,0,-.21);if(vh>0)put(parts.void,vx,vh/2,vz,yaw,len,vh,.05);
+ /* au-dessus des gradins, l'arrière de la façade est un mur de pierre (plus de trou noir vu depuis l'arène) */
+ if(full*SH>topY){const wh=full*SH-topY,[ix,iz]=local(a,FKO,0,-.24);put(parts.stub,ix,topY+wh/2,iz,yaw,len,wh,.1,.9);const [lx,lz]=local(a,FKO,0,-.4);put(parts.corn,lx,topY-.04,lz,yaw,len+.02,.08,.36,.86)}
  /* dalle de couronnement : ferme le dessus entre la façade et les gradins au niveau du dernier étage entier */
  if(full>0){const [sx2,sz2]=local(a,FKO,0,-.32);put(parts.corn,sx2,Math.min(full,4)*SH-.04,sz2,yaw,len,.1,.62,.88)}
  for(let st=0;st<full&&st<4;st++){const [ax,az]=local(a,FKO,0,0),shade=.86+st*.07;
