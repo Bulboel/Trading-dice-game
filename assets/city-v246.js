@@ -89,7 +89,9 @@ decorOr(()=>addDecor(marketDecor,'village',tubSpots.map(([x,z],i)=>[i%2?'buis-po
 
 // v364 — maisons construites APRÈS le décor : une maison qui chevaucherait un étal, un arbre, la fontaine… n'est pas bâtie.
 // Rangée du fond (côté adversaire) basse pour ne pas cacher le plateau, côtés moyennes, avant basses.
-for(let x=-6.4;x<=6.4;x+=1.6){const w=1.3+rnd()*.25;house(x,-FZ+1.2,w,1.1,.95+rnd()*.4,0)}
+/* v545 — côté adversaire dégagé : maisons seulement dans les coins du fond, au centre un jardin bas (jardinières, puits, balustrades) */
+for(const x of[-6.4,-4.95,4.95,6.4]){const w=1.3+rnd()*.25;house(x,-FZ+1.2,w,1.1,Math.abs(x)<6?.8:.95+rnd()*.4,0)}
+{const L=[['puits',0,0,-FZ+1.15,.75,0]];for(const x of[-3.3,-1.6,1.6,3.3])L.push(['jardiniere',x,0,-FZ+.85,.42,Math.PI/2]);for(const x of[-2.45,2.45])L.push(['plante-pot-b',x,0,-FZ+.9,.5,0]);for(const x of[-3.3,-1.6,1.6,3.3])L.push(['balustrade',x,0,-FZ+.45,.42,0]);for(const [x] of L)block(x,-FZ+1,.5,.5);decorOr(()=>addDecor(marketDecor,'village',L,{software}),()=>{})}
 for(const s of[-1,1])for(let z=-FZ+3.2;z<=FZ-1.6;z+=1.55){if(s<0&&Math.abs(z-.4)<2.3)continue;if(s>0&&(Math.abs(z+.6)<1.3||Math.abs(z-3.2)<1.1))continue;house(s*(FX-.75),z,1.25,1.1,1.1+rnd()*.7,s<0?Math.PI/2:-Math.PI/2,s>0)}
 for(let x=-5.6;x<=5.6;x+=2.2)if(Math.abs(x)>1.4)house(x,FZ-.75,1.4,.8,1,Math.PI,true);
 bakeStatic(houses);/* v446 — toutes les maisons (≈ 525 blocs) fusionnées en une quinzaine d’objets, un par matière */
@@ -99,10 +101,10 @@ updates.push((t,l,moving)=>{for(const f of puffs){const k=moving?(t*.12+f.p)%1:f
 
 // ---------- 6. Remparts et donjon au fond ----------
 const wallStone=mat(0x8b8377,{map:streetTex});
-const wall=add(new THREE.BoxGeometry(FX*2+.6,1.1,.5),wallStone);wall.position.set(0,.55,-FZ-.1);
-for(let x=-FX;x<=FX;x+=.5){const m=add(new THREE.BoxGeometry(.28,.28,.5),wallStone,root,false);m.position.set(x,1.24,-FZ-.1)}
-for(const x of[-FX+.3,FX-.3,0]){const tw=add(new THREE.CylinderGeometry(.6,.68,2,12),wallStone);tw.position.set(x,1,-FZ-.1);const r=add(new THREE.ConeGeometry(.75,.9,12),mat(0x40495a,{roughness:.7}));r.position.set(x,2.45,-FZ-.1)}
-{const keep=add(new THREE.BoxGeometry(1.4,2.4,1.2),wallStone);keep.position.set(-3.2,1.2,-FZ-.6);const kr=add(new THREE.ConeGeometry(1.05,1.2,4),mat(0x3b4556));kr.position.set(-3.2,3,-FZ-.6);kr.rotation.y=Math.PI/4;const flag=new THREE.Mesh(new THREE.PlaneGeometry(.5,.28),new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide}));flag.position.set(-2.9,3.9,-FZ-.6);flag.userData.noBake=1;root.add(flag);const fp=add(new THREE.CylinderGeometry(.02,.02,.6,5),mat(0x5a4632));fp.position.set(-3.2,3.85,-FZ-.6);updates.push((t,l,moving)=>{flag.rotation.y=moving?Math.sin(t*1.7)*.3:0})}
+/* v545 — rempart bas au centre (vue dégagée), plus haut vers les coins */
+const wallH=x=>.55+.55*smooth(4.4,6.4,Math.abs(x));for(let x=-FX-.25;x<FX+.25;x+=.5){const h=wallH(x+.25),w0=add(new THREE.BoxGeometry(.5,h,.5),wallStone);w0.position.set(x+.25,h/2,-FZ-.1);const m=add(new THREE.BoxGeometry(.28,.28,.5),wallStone,root,false);m.position.set(x+.25,h+.14,-FZ-.1)}
+for(const x of[-FX+.3]){const tw=add(new THREE.CylinderGeometry(.6,.68,2,12),wallStone);tw.position.set(x,1,-FZ-.1);const r=add(new THREE.ConeGeometry(.75,.9,12),mat(0x40495a,{roughness:.7}));r.position.set(x,2.45,-FZ-.1)}
+{const keep=add(new THREE.BoxGeometry(1.4,2.4,1.2),wallStone);keep.position.set(FX-.6,1.2,-FZ-.6);const kr=add(new THREE.ConeGeometry(1.05,1.2,4),mat(0x3b4556));kr.position.set(FX-.6,3,-FZ-.6);kr.rotation.y=Math.PI/4;const flag=new THREE.Mesh(new THREE.PlaneGeometry(.5,.28),new THREE.MeshStandardMaterial({map:bannerTex,side:THREE.DoubleSide}));flag.position.set(FX-.3,3.9,-FZ-.6);flag.userData.noBake=1;root.add(flag);const fp=add(new THREE.CylinderGeometry(.02,.02,.6,5),mat(0x5a4632));fp.position.set(FX-.6,3.85,-FZ-.6);updates.push((t,l,moving)=>{flag.rotation.y=moving?Math.sin(t*1.7)*.3:0})}
 // Côtés et avant : murets bas (la vue sur le plateau reste dégagée).
 for(const s of[-1,1]){const w2=add(new THREE.BoxGeometry(.4,.5,FZ*2+.5),wallStone);w2.position.set(s*(FX+.15),.25,0)}
 const fw=add(new THREE.BoxGeometry(FX*2+.6,.45,.4),wallStone);fw.position.set(0,.22,FZ+.15);
