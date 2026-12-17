@@ -36,11 +36,13 @@ function createCore(o){
  /* parties */
  async function createGame(p){await ensureAuth();reset();let r;/* v264 — 2 contre 2 : 4 sièges, des IA (pilotées par l'hôte) peuvent compléter la table */
   if(p.team2){const ai=(p.aiSeats||[]).map(Number);r=first(await rpc('create_team_game',{p_name:p.name,p_deck:p.deck,p_terrain:p.terrain,p_ai_seats:ai,p_ai_decks:p.aiDecks||{}}));S.team2=true;S.aiSeats=ai;S.needed=4-ai.length;S.camp=0}
-  else r=first(await rpc('create_game',{p_name:p.name,p_deck:p.deck,p_terrain:p.terrain}));S.gameId=r.game_id;S.code=r.game_code;S.seat=0;S.status='waiting';S.terrain=p.terrain;if(p.open){await rpc('set_table_public',{p_game:S.gameId,p_public:true});S.open=true;S.beat=Date.now()}watch();emit();return r}
+  else r=first(await rpc('create_game',{p_name:p.name,p_deck:p.deck,p_terrain:p.terrain}));S.gameId=r.game_id;S.code=r.game_code;S.seat=0;S.status='waiting';S.terrain=p.terrain;sendTitle(p.title);if(p.open){await rpc('set_table_public',{p_game:S.gameId,p_public:true});S.open=true;S.beat=Date.now()}watch();emit();return r}
  /* v247 — tables ouvertes : visibles de tous, sans code. La table se signale toutes les 45 s tant qu'elle attend. */
  async function listTables(){await ensureAuth();return (await rpc('open_tables',{}))||[]}
  async function listTeamTables(){await ensureAuth();return (await rpc('open_team_tables',{}))||[]}
- async function joinGame(p){await ensureAuth();reset();S.gameId=await rpc('join_game',{p_code:p.code,p_name:p.name,p_deck:p.deck});S.status='joining';watch();await refreshGame();emit();return S.gameId}
+ async function joinGame(p){await ensureAuth();reset();S.gameId=await rpc('join_game',{p_code:p.code,p_name:p.name,p_deck:p.deck});sendTitle(p.title);S.status='joining';watch();await refreshGame();emit();return S.gameId}
+ /* v551 — titre du joueur (identifiant de « Succès et titres ») : un serveur sans 22-titres.sql refuse l'appel, on l'ignore */
+ function sendTitle(t){if(typeof t!=='string'||!S.gameId)return;rpc('set_player_title',{p_game:S.gameId,p_title:t}).then(()=>refreshGame?.()).catch(()=>{})}
  function reset(){stopWatch();Object.assign(S,{features:S.features||null,gameId:null,code:'',seat:null,players:[],gameRow:null,applied:0,queue:[],started:false,ended:false,endSent:false,opponent:'',error:'',status:'idle',versionOK:true,lastAct:0,lastCur:null,idleLeft:null,team2:false,camp:null,aiSeats:[],driverSeat:0,needed:2,open:false})}
  function watch(){stopWatch();const id=S.gameId;
   try{chan=sb.channel('hk-game-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'game_events',filter:'game_id=eq.'+id},p=>ingest([p.new])).on('postgres_changes',{event:'*',schema:'public',table:'game_players',filter:'game_id=eq.'+id},()=>refreshGame().catch(()=>{})).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'id=eq.'+id},()=>refreshGame().catch(()=>{})).subscribe()}catch(e){chan=null}
@@ -52,7 +54,7 @@ function createCore(o){
   const me=S.players.find(x=>x.user_id===S.user.id),op=S.players.find(x=>x.user_id!==S.user.id);if(me)S.seat=me.seat;
   S.team2=S.gameRow.mode==='2v2';S.aiSeats=(S.gameRow.ai_seats||[]).map(Number);S.needed=S.team2?4-S.aiSeats.length:2;S.camp=S.seat===null?null:(S.team2?S.seat%2:S.seat);
   S.driverSeat=0;/* l'hôte (siège 0) pilote les IA, comme le serveur le vérifie */
-  if(S.team2){const foes=S.players.filter(x=>x.seat%2!==S.camp).map(x=>x.name||'Adversaire');if(S.aiSeats.some(a=>a%2!==S.camp))foes.push(S.aiSeats.filter(a=>a%2!==S.camp).length>1?'2 adversaires virtuels':'Adversaire virtuel');S.opponent=foes.join(' & ')}else S.opponent=op?op.name||'Adversaire':'';
+  if(S.team2){const foes=S.players.filter(x=>x.seat%2!==S.camp).map(x=>x.name||'Adversaire');if(S.aiSeats.some(a=>a%2!==S.camp))foes.push(S.aiSeats.filter(a=>a%2!==S.camp).length>1?'2 adversaires virtuels':'Adversaire virtuel');S.opponent=foes.join(' & ')}else S.opponent=op?op.name||'Adversaire':'';S.opponentTitle=!S.team2&&op&&typeof op.title==='string'?op.title:'';S.foeTitles=S.team2?S.players.filter(x=>x.seat%2!==S.camp&&typeof x.title==='string'&&x.title).map(x=>({name:x.name||'Adversaire',title:x.title})):[];
   if(!S.started&&S.gameRow.status==='playing'&&S.players.length===S.needed)startMatch();
   if(S.started&&!S.ended&&S.gameRow.status==='finished'){await fetchEvents();if(S.applied>=Number(S.gameRow.last_seq||0))finishFromServer()}emit()}
  function startMatch(){try{const seats=S.team2?[0,1,2,3]:[0,1],decks=seats.map(s=>{const p=S.players.find(x=>x.seat===s);return sanitizeDeck(p?p.deck:(S.gameRow.ai_decks||{})[s],monsters)});
@@ -125,6 +127,8 @@ async function ensureCore(){if(core)return core;const c=root.HACKENIA_PVP_CONFIG
  const sb=root.__hackeniaSupabase||(root.__hackeniaSupabase=root.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true}}));// v204 : client partagé avec la sauvegarde en ligne
  core=createCore({sb,game:root.hackeniaGame,cfg:c,enter:f=>bridge.enterMatch(f)});core.onChange(updateHud);setInterval(updateHud,1000);core.onTrade(()=>{if(U.view==='trade')draw()});core.onChange(()=>{if(U.view==='wait')draw()});return core}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function myTitle(){try{const P=root.HackeniaPortal?.profile?.(),T=root.HackeniaTitles;return P&&T&&T.current(P)?String(P.title):''}catch(e){return ''}}
+function titleText(id){const d=(root.HackeniaTitles?.FEATS||[]).find(x=>x.id===id);return d?d.title:''}
 function myName(){if(!U.name){try{U.name=localStorage.getItem('hackenia-pvp-name')||''}catch(e){}if(!U.name)U.name='Joueur'+String(Math.floor(100+Math.random()*900))}return U.name}
 function saveName(v){U.name=(v||'').trim().slice(0,24)||U.name;try{localStorage.setItem('hackenia-pvp-name',U.name)}catch(e){}}
 function legalDecks(){const p=bridge.getProfile();return p.decks.filter(d=>bridge.legal(d.dice))}
@@ -176,10 +180,10 @@ async function act(a,el){U.err='';
    if(a==='create-team'||a==='create-team-open'){const m=TEAM_MODES.find(x=>x[0]===U.t2)||TEAM_MODES[1],ai=m[3],aiDecks={};
     for(const seat of ai)aiDecks[seat]=bridge.aiDeck?bridge.aiDeck(seat%2===0?'moyen':'difficile'):null;
     if(ai.length&&ai.some(x=>!aiDecks[x]))throw new Error('Impossible de composer le deck des équipiers virtuels.');
-    await c.createGame({name:myName(),deck:deck.dice,terrain:U.terrain,open:a==='create-team-open',team2:true,aiSeats:ai,aiDecks});U.view='wait'}
-   else if(a==='create'||a==='create-open'){await c.createGame({name:myName(),deck:deck.dice,terrain:U.terrain,open:a==='create-open'});U.view='wait'}
-   else if(a==='join-table'){await c.joinGame({code:String(el.dataset.code||''),name:myName(),deck:deck.dice});U.view='wait'}
-   else{const code=U.code.trim().toUpperCase();if(code.length!==6)throw new Error('Le code contient 6 caractères.');await c.joinGame({code,name:myName(),deck:deck.dice});U.view='wait'}}
+    await c.createGame({name:myName(),title:myTitle(),deck:deck.dice,terrain:U.terrain,open:a==='create-team-open',team2:true,aiSeats:ai,aiDecks});U.view='wait'}
+   else if(a==='create'||a==='create-open'){await c.createGame({name:myName(),title:myTitle(),deck:deck.dice,terrain:U.terrain,open:a==='create-open'});U.view='wait'}
+   else if(a==='join-table'){await c.joinGame({code:String(el.dataset.code||''),name:myName(),title:myTitle(),deck:deck.dice});U.view='wait'}
+   else{const code=U.code.trim().toUpperCase();if(code.length!==6)throw new Error('Le code contient 6 caractères.');await c.joinGame({code,name:myName(),title:myTitle(),deck:deck.dice});U.view='wait'}}
   else if(a==='cancel-wait'){core&&core.leave();U.view='home'}
   else if(a==='copy'){try{await navigator.clipboard.writeText(core.S.code);bridge.toast('Code copié')}catch(e){bridge.toast('Code : '+core.S.code)}}
   else if(a==='trade-create'||a==='trade-join'){U.busy=true;draw();const c=await ensureCore(),inv=bridge.getProfile().inventory;
@@ -203,8 +207,9 @@ function updateHud(){if(typeof document==='undefined')return;if(!hud){hud=docume
  const S=core.S,inMenu=document.body.classList.contains('portal-open');if(inMenu&&S.started&&S.ended)core.leave();/* v254 — retour au menu après la partie : on quitte proprement la session en ligne */
  const on=S.started&&root.hackeniaGame&&root.hackeniaGame.isOnline&&root.hackeniaGame.isOnline();hud.hidden=!on||inMenu;if(hud.hidden)return;core.idleCheck();
  const camp=(S.camp??S.seat)===0?'🟢 Vert':'🟠 Orange';
- /* v479 — bandeau rangé dans la ligne du terrain, sous le plateau : il ne couvre plus les scores ni les boutons */const tt=document.getElementById('terrain-tools');if(tt&&hud.parentNode!==tt)tt.append(hud);hud.title=(S.team2?'2 contre 2':'En ligne')+' · contre '+(S.opponent||'…')+' · tu es '+camp;
- hud.innerHTML='<span>🌐 '+(S.status==='draw'?'Match nul · ':S.team2?'2v2 · ':'')+'<b>'+esc(S.opponent||'…')+'</b> · '+camp.split(' ')[0]+'</span>'+(S.idleLeft!==null&&S.idleLeft<=45&&!S.ended?'<span class="pvp-hud-idle">⏳ '+S.idleLeft+' s pour jouer</span>':'')+(S.error?'<span class="pvp-hud-err">'+esc(S.error)+'</span>':'')+(S.ended||S.status==='desync'?'<button data-hud="quit">Quitter</button>':'<button data-hud="resign">Abandonner</button>')}
+ /* v479 — bandeau rangé dans la ligne du terrain, sous le plateau : il ne couvre plus les scores ni les boutons */const tt=document.getElementById('terrain-tools');if(tt&&hud.parentNode!==tt)tt.append(hud);hud.title=(S.team2?'2 contre 2':'En ligne')+' · contre '+(S.opponent||'…')+(titleText(S.opponentTitle)?' « '+titleText(S.opponentTitle)+' »':'')+' · tu es '+camp;
+ const foeT=titleText(S.opponentTitle)?[titleText(S.opponentTitle)]:(S.foeTitles||[]).map(f=>titleText(f.title)).filter(Boolean);
+ hud.innerHTML='<span class="pvp-hud-who"><span class="pvp-hud-line">🌐 '+(S.status==='draw'?'Match nul · ':S.team2?'2v2 · ':'')+'<b>'+esc(S.opponent||'…')+'</b> · '+camp.split(' ')[0]+'</span>'+(foeT.length?'<span class="pvp-foe-title">'+foeT.map(esc).join(' · ')+'</span>':'')+'</span>'+(S.idleLeft!==null&&S.idleLeft<=45&&!S.ended?'<span class="pvp-hud-idle">⏳ '+S.idleLeft+' s pour jouer</span>':'')+(S.error?'<span class="pvp-hud-err">'+esc(S.error)+'</span>':'')+(S.ended||S.status==='desync'?'<button data-hud="quit">Quitter</button>':'<button data-hud="resign">Abandonner</button>')}
 root.HackeniaPVP={mount,updateHud,createCore,sanitizeDeck,raritiesMatch,rarityCounts,applyTrade};
 if(typeof module!=='undefined'&&module.exports)module.exports={createCore,sanitizeDeck,raritiesMatch,rarityCounts,applyTrade,KEEP_ONE};
 })(typeof window!=='undefined'?window:globalThis);
