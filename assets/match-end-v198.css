@@ -146,3 +146,11 @@
 @media(max-height:780px){#match-end .me-moments li{padding:5px 6px}#match-end .me-moments li b{font-size:14.5px}}
 #match-end .me-moments li:not(.mm-wide){justify-content:flex-start}
 #match-end .me-moments li:not(.mm-wide) i{display:flex;align-items:center;justify-content:center;height:20px}
+/* v550 — nouveaux titres débloqués pendant la partie */
+#match-end .me-titles{display:flex;flex-direction:column;gap:4px;width:100%}
+#match-end .me-titles p{margin:0;font:600 13px/1.35 system-ui,sans-serif;color:#fff3d1}
+#match-end .me-title-tag{display:inline-block;margin-right:6px;padding:2px 8px;border-radius:999px;background:linear-gradient(180deg,#ffe39a,#c9963a);color:#2a1a04;font:800 11px/1.4 system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+/* v550 — moments forts : les cases remplissent toujours la ligne, qu'il y en ait 2 ou 3 */
+#match-end .me-moments ul{display:flex;flex-wrap:wrap}
+#match-end .me-moments li{flex:1 1 90px}
+#match-end .me-moments li.mm-wide{flex-basis:100%}
