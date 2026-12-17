@@ -14,6 +14,7 @@
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé. */
 import * as THREE from 'three';
 import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v544';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v544';
 export function createTavern(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2309;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -46,6 +47,8 @@ const shieldTex=emblemCanvas(200,230,(g,W,H,full)=>{g.clearRect(0,0,W,H);g.begin
 const planks=canvasTex(512,512,(g,w,h)=>{const cols=['#6b4426','#5e3b20','#74492a','#64401f','#6f4625'];for(let y=0;y<h;y+=32){let x=-(y/32%3)*60;while(x<w){const len=120+rnd()*140;g.fillStyle=cols[Math.floor(rnd()*cols.length)];g.fillRect(x,y,len,32);g.strokeStyle='rgba(30,16,8,.55)';g.lineWidth=2;g.strokeRect(x,y,len,32);
   for(let k=0;k<5;k++){g.strokeStyle=`rgba(40,22,10,${.12+rnd()*.12})`;g.lineWidth=1;g.beginPath();const yy=y+4+rnd()*24;g.moveTo(x,yy);g.bezierCurveTo(x+len*.3,yy+rnd()*4-2,x+len*.6,yy+rnd()*4-2,x+len,yy);g.stroke()}g.fillStyle='rgba(20,12,6,.6)';g.fillRect(x+6,y+14,3,3);g.fillRect(x+len-9,y+14,3,3);x+=len}}},[5,5*FZ/FX]);
 const floor=add(new THREE.PlaneGeometry(FX*2,FZ*2),mat(0xffffff,{map:planks,bumpMap:planks,bumpScale:.02,roughness:.7}),root,false);floor.rotation.x=-Math.PI/2;floor.position.y=.01;
+/* v545 — la taverne repose sur ses fondations : solives, cave en pierre de taille, terre et roche (comme les autres terrains) */
+closeTerrain(root,{FX:FX+.12,FZ:FZ+.12,deep:-1.25,groundH:()=>.01,bands:[[0,.1,'#5e3b20'],[.1,.16,'#3a2414'],[.16,.5,'#7d7266'],[.5,.54,'#9a8e80'],[.54,.78,'#5a4636'],[.78,1,'#2e241e']],top:'rgba(120,80,40,',roots:'rgba(60,40,25,.45)',specks:['#a89a88','#6d6358','#c9a06a'],baseColor:0x140e0a,seed:3690});
 const RW=BX*2+2.6,RD=BZ*2+2.3,ppu=40;/* tapis : champ rouge visible autour du plateau, liserés d'or fins, griffons dans les coins et au milieu des côtés */
 const rugTex=emblemCanvas(Math.round(RW*ppu),Math.round(RD*ppu),(g,w,h,full)=>{g.fillStyle='#6e1a1c';g.fillRect(0,0,w,h);for(let i=0;i<4000;i++){g.fillStyle=`rgba(${rnd()<.5?255:0},${rnd()<.5?200:0},0,${rnd()*.05})`;g.fillRect(rnd()*w,rnd()*h,2,2)}
  g.strokeStyle='#1d3270';g.lineWidth=14;g.strokeRect(7,7,w-14,h-14);g.strokeStyle='#d9a441';g.lineWidth=3;g.strokeRect(16,16,w-32,h-32);g.lineWidth=2;g.strokeRect(24,24,w-48,h-48);
