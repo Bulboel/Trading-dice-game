@@ -93,11 +93,14 @@ const RECIPES={
  taverne:{beds:[B('pink','bandpass',460,.9,.065,.19,.1,110,.5),B('pink','bandpass',1150,1.3,.02,.24,.12,250,.6),B('brown','lowpass',150,.6,.05,.06)],ev:[['crackle',.5,2.2],['clink',2.5,6.5]]},
  paradis:{beds:[B('pink','bandpass',850,.7,.07,.15,.05,200),B('pink','highpass',3400,.5,.01,.08)],ev:[['bird',1.8,5],['dove',8,17],['chime',9,18],['drop',5,11]]},
  desert: {beds:[B('pink','bandpass',900,1.5,.07,.08,.07,380,.6),B('white','highpass',4200,.5,.008,.13,.05,800)],ev:[['gust',5,11],['pebble',6,14]]},
- marais: {beds:[B('brown','lowpass',420,.6,.09,.16,.03,80,.5)],ev:[['croak',1.2,3.8],['cricket',2,5],['drop',4,9]]}
+ marais: {beds:[B('brown','lowpass',420,.6,.09,.16,.03,80,.5)],ev:[['croak',1.2,3.8],['cricket',2,5],['drop',4,9]]},
+ // v553 — brume de Mirrhol : vent froid dans les chênes, cloche lointaine ; Académie de Vox : accord clair et carillons
+ mirrhol:{beds:[B('pink','bandpass',700,.9,.06,.12,.07,260,.55),B('brown','lowpass',300,.6,.05,.1)],ev:[['gust',4,9],['rustle',3,7],['bell',45,90],['drop',5,11]]},
+ vox:{beds:[B('pink','bandpass',1500,1.6,.016,.05,.03,300,.5)],pad:{notes:[261.6,329.6,392,523.3],g:.006,breath:.05},ev:[['chime',3,8],['sparkle',3,7],['rustle',9,18]]}
 };
 
 /* Gain de chaque recette pour que toutes sonnent à peu près aussi fort (mesuré hors ligne : ~ −33 dB efficaces au volume 50 %) */
-const NORM={terre:8.81,eau:2.14,feu:1.8,glace:14.13,vent:7.76,foudre:4.52,ville:16.6,grotte:1.91,automne:16.03,noel:16.03,brumes:4.17,colisee:10.0,taverne:7.0,paradis:11.09,desert:13.34,marais:4.32};
+const NORM={terre:8.81,eau:2.14,feu:1.8,glace:14.13,vent:7.76,foudre:4.52,ville:16.6,grotte:1.91,automne:16.03,noel:16.03,brumes:4.17,colisee:10.0,taverne:7.0,paradis:11.09,desert:13.34,marais:4.32,mirrhol:7.76,vox:4.17};
 /* Construit l'ambiance d'un terrain dans un contexte (temps réel ou hors ligne) ; plan(t0,t1) sème les événements de l'intervalle. */
 function build(ctx,dest,kind){const R=RECIPES[kind];if(!R)return null;const out=ctx.createGain();out.gain.value=0;out.connect(dest);const stop=[];
  for(const b of R.beds)stop.push(...bed(ctx,out,b));if(R.pad)stop.push(...pad(ctx,out,R.pad));
