@@ -2534,5 +2534,11 @@
  "Les deux camps se séparent sans vainqueur.": "Both sides part ways without a winner.",
  "Récapitulatif de fin de partie": "End-of-match recap",
  "La carte de fin de partie montre les moments forts du duel et l’avancement des objectifs du jour.": "The end-of-match card shows the duel’s highlights and your daily goals progress.",
- "Meilleure lisibilité sur les petits écrans et en anglais.": "Easier to read on small screens and in English."
+ "Meilleure lisibilité sur les petits écrans et en anglais.": "Easier to read on small screens and in English.",
+ "Votre adversaire semble prudent : il protège ses créatures.": "Your opponent seems cautious: they protect their creatures.",
+ "Votre adversaire semble réfléchi : il attaque comme il défend.": "Your opponent seems thoughtful: they attack as well as they defend.",
+ "Votre adversaire semble audacieux : surveillez vos arrières, il cherche les passages !": "Your opponent seems bold: watch your back, they’re looking for crossings!",
+ "Des adversaires plus vivants": "Livelier opponents",
+ "L’adversaire a désormais un style de jeu propre à chaque partie : prudent, réfléchi ou audacieux.": "Your opponent now has its own play style each match: cautious, thoughtful or bold.",
+ "Il tente davantage les passages quand le chemin est libre, et défend mieux son camp.": "It goes for crossings more often when the path is clear, and defends its camp better."
 }

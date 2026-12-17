@@ -7,8 +7,8 @@
    Braseros aux coins de l'arène ; braises qui montent, cendres qui tombent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v548';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v548';
+import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v549';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v549';
 export function createEmberlands(world,vents=[],software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=9173;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
