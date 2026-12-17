@@ -47,6 +47,14 @@ slabs.castShadow=false;slabs.receiveShadow=true;root.add(slabs);
 const rimMat=new THREE.MeshBasicMaterial({color:MIST[''],transparent:true,opacity:.85});
 for(const s of[-1,1]){const a=add(new THREE.BoxGeometry(BX*2+.1,.03,.05),rimMat,root,false);a.position.set(0,TOP-.04,s*(BZ+.02));const b=add(new THREE.BoxGeometry(.05,.03,BZ*2+.1),rimMat,root,false);b.position.set(s*(BX+.02),TOP-.04,0)}
 
+/* v545 — brins d'herbe turquoise luminescents (touffes de 5 brins), qui ondulent doucement ; jamais sur les cases */
+{const bladeGeo=(()=>{const g=new THREE.BufferGeometry(),v=[];for(let k=0;k<5;k++){const a=k/5*Math.PI*2,dx=Math.cos(a)*.07,dz=Math.sin(a)*.07,tx=dx*2.2,tz=dz*2.2;v.push(dx-.03,0,dz,dx+.03,0,dz,tx,1,tz)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})();
+ const N=software?220:620,gm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,side:THREE.DoubleSide,emissive:0x1fa7b0,emissiveIntensity:.55}),grass=new THREE.InstancedMesh(bladeGeo,gm,N),seeds=[],tint=new THREE.Color(),dmy=new THREE.Object3D();grass.castShadow=false;grass.receiveShadow=!software;root.add(grass);
+ for(let i=0;i<N;i++){let x,z,k=0;const edge=i<N*.22;do{if(edge){const side=i%4,u=rnd()*2-1;if(side<2){x=(side?1:-1)*(BX+.08+rnd()*.3);z=u*BZ}else{z=(side===2?1:-1)*(BZ+.08+rnd()*.3);x=u*BX}}else{x=(rnd()*2-1)*(FX-.2);z=(rnd()*2-1)*(FZ-.2)}k++}while(outside(x,z)<.06&&k<20);
+  seeds.push({x,z,y:yAt(x,z),h:.1+rnd()*.14,w:.55+rnd()*.2,ph:x*.5+z*.3+rnd(),lean:(rnd()-.5)*.3,ry:rnd()*6});tint.setHSL(.47+rnd()*.06,.65+rnd()*.2,.42+rnd()*.18);grass.setColorAt(i,tint)}
+ const sway=(t,mv)=>{for(let i=0;i<N;i++){const s=seeds[i];dmy.position.set(s.x,s.y,s.z);dmy.rotation.set(0,s.ry,(mv?Math.sin(t*1.3+s.ph)*.12:0)+s.lean);dmy.scale.set(s.w,s.h,s.w);dmy.updateMatrix();grass.setMatrixAt(i,dmy.matrix)}grass.instanceMatrix.needsUpdate=true};
+ sway(0,false);updates.push((t,l,mv)=>{if(!mv||l&&Math.floor(t*10)%2)return;sway(t,true)})}
+
 // ---------- 3. Pierres runiques aux couleurs des éléments ----------
 const lights=[];
 function runestone(x,z,color){const g=new THREE.Group();g.position.set(x,yAt(x,z),z);g.rotation.y=rnd()*6;root.add(g);const st=add(new THREE.BoxGeometry(.32,.9,.18),mat(0x2c2f45,{roughness:.95}),g);st.position.y=.45;st.rotation.z=(rnd()-.5)*.12;
