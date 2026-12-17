@@ -56,8 +56,8 @@ function pine(x,z,s){const g=new THREE.Group();g.position.set(x,groundH(x,z),z);
  for(let k=0;k<4;k++){const r=(.62-k*.13)*s,h=(.62-k*.08)*s,y=(.3+k*.33)*s;const c=add(tierGeo,k%2?pineDark:pineMat,g);c.scale.set(r,h,r);c.position.y=y+h/2;const sn=add(capGeo,snowCap,g);sn.scale.set(r*.82,h*.42,r*.82);sn.position.y=y+h*.82}
  return g}
 const pineSpots=[];const duelZone=(x,z,pad=0)=>x<-4.5+pad&&Math.abs(z)<3.9+pad;const tryPine=(x,z,s)=>{if(outside(x,z)<.55||duelZone(x,z,.3))return;if(pineSpots.some(([a,b,r])=>Math.hypot(a-x,b-z)<(r+s)*.55))return;pineSpots.push([x,z,s])};/* v541 : posés plus bas (modèles ou, en secours, sapins dessinés) */
-for(const [x,z,s] of[[-6.4,-FZ+2.6,1.3],[6.3,-FZ+2.4,1.25],[-6.5,-4.6,1.05],[-6.5,3.9,1.15],[6.6,-.6,1.0],[-6.7,4.6,.8]])tryPine(x,z,s);
-for(let i=0;i<(software?3:6);i++){const side=rnd()>.5?1:-1;tryPine(side*(5.6+rnd()*1.2),-FZ+1.2+rnd()*(FZ-.6),.55+rnd()*.4)}
+for(const [x,z,s] of[[-6.4,-FZ+2.6,1.12],[6.3,-FZ+2.4,1.25],[-6.5,3.9,1.15],[6.6,-.6,1.0],[-6.7,4.6,.8]])tryPine(x,z,s);
+for(let i=0;i<(software?2:4);i++){tryPine(5.6+rnd()*1.2,-FZ+1.2+rnd()*(FZ-.6),.55+rnd()*.4)}
 /* v541 — sapins enneigés et arbres givrés modélisés (decor-kit) ; les sapins dessinés restent la solution de secours */
 const frostPines=new THREE.Group();frostPines.userData.noBake=true;root.add(frostPines);
 decorOr(()=>{const L=pineSpots.map(([x,z,s],i)=>s>1.1&&i%3===0?['arbre-givre',x,groundH(x,z)-.04,z,1.05*s]:['sapin-vert',x,groundH(x,z)-.04,z,1.55*s,null,{tint:[0x9fc9c0,0xb4d8d6,0x8fbab4][i%3]}]);
@@ -65,12 +65,14 @@ decorOr(()=>{const L=pineSpots.map(([x,z,s],i)=>s>1.1&&i%3===0?['arbre-givre',x,
  const S=L.filter((it,i)=>it[0]==='sapin-vert'&&i%3===1).map(it=>['sapin-enneige',it[1],it[2],it[3],it[4]*1.05,it[5]]);
  if(S.length)addDecor(frostPines,'sapin-enneige',S,{size:2,software,material:m=>m.color.setScalar(.95)}).catch(()=>{});
  return addDecor(frostPines,'arbres',L.filter((it,i)=>!(it[0]==='sapin-vert'&&i%3===1)),{size:2,software,snow:.85,material:m=>m.color.setScalar(.95)})},()=>{for(const [x,z,s] of pineSpots)pine(x,z,s)});
+/* v545 — quelques pins tordus enneigés et bouleaux nus pour varier les silhouettes (côtés seulement) */
+if(!software)addDecor(root,'arbres-neige',[['bouleau-nu',-6.55,-2.4,1.9,.4],['pin-neige',6.45,-1.2,1.4,2],['bouleau-nu',6.6,.6,1.7,1.3],['pin-neige',-6.5,5.6,1.1,4],['bouleau-nu',6.5,5.4,1.3,2.6]].filter(([,x,z])=>!duelZone(x,z,.2)&&!pineSpots.some(([a,b])=>Math.hypot(a-x,b-z)<.9)).map(([n,x,z,h,r])=>[n,x,groundH(x,z)-.03,z,h,r]),{size:1.4,snow:.6}).catch(()=>{});
 const rockMat=mat(0x6f7f8c,{flatShading:true});const rockGeo=new THREE.IcosahedronGeometry(1,1);{const p=rockGeo.attributes.position;for(let i=0;i<p.count;i++){const n=noise(p.getX(i)*3,p.getZ(i)*3+p.getY(i));p.setXYZ(i,p.getX(i)*(1+n*.2),p.getY(i)*(1+n*.15),p.getZ(i)*(1+n*.2))}rockGeo.computeVertexNormals()}
 for(let i=0;i<(software?10:22);i++){const side=rnd()>.5?1:-1,alongX=rnd()>.4,x=alongX?side*(4.9+rnd()*2.1):(rnd()*2-1)*6.4,z=alongX?(rnd()*2-1)*(FZ-.7):(rnd()>.5?1:-1)*(BZ+.7+rnd()*1.2);if(outside(x,z)<.45||duelZone(x,z,.2))continue;const s=.1+Math.pow(rnd(),1.5)*.28,m=add(rockGeo,rockMat);m.position.set(x,groundH(x,z)+s*.2,z);m.scale.set(s,s*.7,s*(.7+rnd()*.4));m.rotation.y=rnd()*6;const cap=add(rockGeo,snowCap);cap.position.set(x,groundH(x,z)+s*.55,z);cap.scale.set(s*.85,s*.3,s*.8*(.7+rnd()*.4))}
 const crystalMat=new THREE.MeshPhysicalMaterial({color:0xaee6ff,emissive:0x2a7fb0,emissiveIntensity:.45,roughness:.08,transparent:true,opacity:.88,clearcoat:1,flatShading:true});
 const shardGeo=new THREE.OctahedronGeometry(1,0);
 function crystals(x,z,s){const g=new THREE.Group();g.position.set(x,groundH(x,z),z);root.add(g);for(let k=0;k<4+Math.floor(rnd()*3);k++){const m=add(shardGeo,crystalMat,g);const h=s*(.4+rnd()*.7);m.scale.set(s*.12,h,s*.12);m.position.set((rnd()-.5)*s*.4,h*.6,(rnd()-.5)*s*.4);m.rotation.set((rnd()-.5)*.6,rnd()*6,(rnd()-.5)*.6)}const gl=glow(0x9fe3ff,s*1.2,.35);gl.position.y=s*.35;g.add(gl)}
-const crystalSpots=[[5.4,-3.2,.8],[-5.3,-5.2,.7],[5.3,5.0,.6],[-5.0,5.3,.7],[2.7,-BZ-.8,.55],[-3.2,BZ+.9,.5],[3.4,BZ+1,.45],[-6.3,-1.4,.55],[6.3,4.4,.5]].filter(([x,z])=>outside(x,z)>.4);
+const crystalSpots=[[5.4,-3.2,.8],[5.3,5.0,.6],[-5.0,5.3,.7],[2.7,-BZ-.8,.55],[-3.2,BZ+.9,.5],[3.4,BZ+1,.45],[-6.3,-1.4,.55],[6.3,4.4,.5]].filter(([x,z])=>outside(x,z)>.4);
 /* v541 — vrais cristaux de givre (decor-kit), avec leur halo ; secours : cristaux dessinés */
 /* v543 — un cristal géant dans le coin du fond, des rochers enneigés */
 if(!software){const gx=6.1,gz=-5.7;if(outside(gx,gz)>.4){addDecor(root,'cristal-geant',[['cristal-geant',gx,groundH(gx,gz)-.05,gz,1.5,.6]],{material:m=>{m.emissive.set(0x2a7fb0);m.emissiveIntensity=.3}}).catch(()=>{});const gg=glow(0x9fe3ff,1.6,.35);gg.position.set(gx,groundH(gx,gz)+.8,gz);root.add(gg)}
@@ -82,7 +84,7 @@ decorOr(()=>{const K=['cristal-a','cristal-b','cristal-c','cristal-d','cristal-f
 const peakGeo=(h,r,k)=>{const g=new THREE.ConeGeometry(r,h,7,6);g.translate(0,h/2,0);const p=g.attributes.position,c=[];for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=noise(x*2.3+k,z*2.3+y*.8);if(y<h*.98){p.setX(i,x*(1+n*.22));p.setZ(i,z*(1+n*.22))}const snow=smooth(h*.42,h*.58,y+n*h*.12),col=new THREE.Color(0x5d6f7e).lerp(new THREE.Color(0x8193a1),smooth(-.3,.4,n)*.5).lerp(new THREE.Color(0xf4f9fd),snow);c.push(col.r,col.g,col.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g};
 const peakMat=mat(0xffffff,{vertexColors:true,flatShading:true,roughness:.85});
 /* v545 — pics seulement dans les coins du fond : rien de haut derrière le damier */
-for(const [x,h,r] of[[-6.2,2.2,1],[-5.2,1.3,.7],[6.25,2.4,1],[5.3,1.4,.7]]){const z=-FZ+.95+(rnd()-.5)*.25;const m=add(peakGeo(h,r,x),peakMat);m.position.set(x,groundH(x,z)-.05,z);m.rotation.y=rnd()*6}
+for(const [x,h,r] of[[-5.3,1.5,.75],[6.25,2.4,1],[5.3,1.4,.7]]){const z=-FZ+.95+(rnd()-.5)*.25;const m=add(peakGeo(h,r,x),peakMat);m.position.set(x,groundH(x,z)-.05,z);m.rotation.y=rnd()*6}
 // Route pavée qui file du damier vers la porte.
 const cobTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#e9f1f6';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=(y/16%2)*10;x<w;x+=20){g.fillStyle=`rgb(${110+rnd()*30},${125+rnd()*30},${140+rnd()*30})`;g.beginPath();g.ellipse(x+9,y+8,8,6,0,0,7);g.fill()}});cobTex.repeat.set(1,2);
 const roadLen=FZ-BZ,road=add(new THREE.PlaneGeometry(2.1,roadLen),mat(0xffffff,{map:cobTex,roughness:.8}),root,false);road.rotation.x=-Math.PI/2;road.position.set(0,.13,-BZ-roadLen/2);
@@ -93,18 +95,20 @@ for(const s of[-1,1]){const pil=add(new THREE.BoxGeometry(.42,1.7,.42),gateStone
 const arch=add(new THREE.TorusGeometry(1.25,.13,8,24,Math.PI),gateStone);arch.position.set(0,1.9,gz);const archSnow=add(new THREE.TorusGeometry(1.25,.09,6,24,Math.PI),snowCap);archSnow.position.set(0,1.98,gz);archSnow.scale.set(1,1.02,1.2);
 const key=add(new THREE.OctahedronGeometry(.16,0),crystalMat);key.position.set(0,3.15,gz);updates.push((t,l,moving)=>{key.rotation.y=moving?t*.6:0});const keyGlow=glow(0x9fe3ff,.9,.6);keyGlow.position.copy(key.position);root.add(keyGlow);
 /* v545 — porte de Forfalla plus basse (60 %) : elle reste au bout de la route sans masquer le camp adverse */
-{const gate=new THREE.Group();gate.position.set(0,.12,gz);root.add(gate);for(const o of root.children.slice(gateFrom,-1)){o.position.sub(gate.position);gate.add(o)}gate.scale.setScalar(.6);gate.position.z=gz-.15}
+{const gate=new THREE.Group();gate.userData.noBake=true;gate.position.set(0,.12,gz);root.add(gate);for(const o of root.children.slice(gateFrom,-1)){o.position.sub(gate.position);gate.add(o)}gate.scale.setScalar(.6);gate.position.z=gz-.15;
+ /* v545 — la porte devient l'arche de glace modélisée ; la porte dessinée reste en secours */
+ if(!software)addDecor(root,'arche-glace',[['arche-glace',0,groundH(0,gz)-.03,gz-.1,1.6,0]],{material:m=>{if(m.emissive){m.emissive.set(0x2a7fb0);m.emissiveIntensity=.25}}}).then(()=>{gate.visible=false;const kg=glow(0x9fe3ff,1.1,.45);kg.position.set(0,groundH(0,gz)+1.2,gz-.1);root.add(kg)}).catch(()=>{})}
 
 // ---------- 5. Lanternes le long de la route ----------
 for(const [x,z] of[[-4.75,-3.6],[-4.75,3.6],[4.75,-3.6],[4.75,3.6],[-4.75,-BZ+.3],[4.75,-BZ+.3]]){const y=groundH(x,z);const post=add(new THREE.CylinderGeometry(.03,.04,.62,6),mat(0x3b3f48,{metalness:.5,roughness:.5}));post.position.set(x,y+.31,z);const box=add(new THREE.BoxGeometry(.13,.15,.13),new THREE.MeshBasicMaterial({color:0xffd18a}),root,false);box.position.set(x,y+.68,z);const roof=add(new THREE.ConeGeometry(.12,.08,4),snowCap);roof.position.set(x,y+.79,z);roof.rotation.y=Math.PI/4;const gl=glow(0xffb866,.6,.7);gl.position.set(x,y+.68,z);root.add(gl);updates.push((t,l,moving)=>{gl.material.opacity=.62+(moving?Math.sin(t*3.1+x*z)*.08:0)})}
 
 // ---------- 6. La dispute des élémentaires (rive gauche, hors damier) ----------
-const DX=-5.8,DS=1.6,DZ=2.1/DS;// échelle du duel : bien visible depuis la caméra
+const DX=-5.8,DS=1.15,DZ=1.35/DS;/* v545 — bébémentaires plus petits et plus proches l'un de l'autre */// échelle du duel : bien visible depuis la caméra
 const duel=new THREE.Group();duel.name='elemental-duel';duel.position.set(DX,groundH(DX,0),0);duel.scale.setScalar(DS);root.add(duel);
 const groundAt=z=>(groundH(DX,z*DS)-duel.position.y)/DS;
 // Sol : flaque fondue côté feu, étoile de givre côté glace.
-const puddle=new THREE.Mesh(new THREE.CircleGeometry(.6,24),new THREE.MeshPhysicalMaterial({color:0x5c7488,roughness:.05,clearcoat:1,transparent:true,opacity:.85}));puddle.rotation.x=-Math.PI/2;puddle.position.set(0,groundAt(DZ)+.03,DZ);duel.add(puddle);
-const scorch=new THREE.Mesh(new THREE.RingGeometry(.55,.8,24),new THREE.MeshBasicMaterial({color:0x3a3330,transparent:true,opacity:.35,depthWrite:false}));scorch.rotation.x=-Math.PI/2;scorch.position.set(0,groundAt(DZ)+.025,DZ);duel.add(scorch);
+const puddle=new THREE.Mesh(new THREE.CircleGeometry(.6,24),new THREE.MeshPhysicalMaterial({color:0x5c7488,roughness:.05,clearcoat:1,transparent:true,opacity:.85}));puddle.rotation.x=-Math.PI/2;puddle.position.set(0,groundAt(DZ)+.03,DZ);/* v545 — plus de flaque ronde sous le feu */
+const scorch=new THREE.Mesh(new THREE.RingGeometry(.55,.8,24),new THREE.MeshBasicMaterial({color:0x3a3330,transparent:true,opacity:.35,depthWrite:false}));scorch.rotation.x=-Math.PI/2;scorch.position.set(0,groundAt(DZ)+.025,DZ);
 const frostStar=new THREE.Mesh(new THREE.CircleGeometry(.75,6),new THREE.MeshBasicMaterial({map:canvasTex(128,128,(g,w,h)=>{g.translate(64,64);g.strokeStyle='rgba(200,240,255,.9)';g.lineCap='round';for(let k=0;k<6;k++){g.rotate(Math.PI/3);g.lineWidth=4;g.beginPath();g.moveTo(0,0);g.lineTo(0,-58);g.stroke();g.lineWidth=2.5;for(const d of[20,36]){g.beginPath();g.moveTo(0,-d);g.lineTo(12,-d-12);g.moveTo(0,-d);g.lineTo(-12,-d-12);g.stroke()}}}),transparent:true,depthWrite:false}));frostStar.rotation.x=-Math.PI/2;frostStar.position.set(0,groundAt(-DZ)+.03,-DZ);duel.add(frostStar);
 // Élémentaire de feu : roche volcanique fendue de lave, couronne et mains de flammes.
 const lavaCrack=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#2a1612';g.fillRect(0,0,w,h);g.strokeStyle='#ff7a1e';for(let i=0;i<14;i++){g.lineWidth=1+rnd()*2.5;g.beginPath();let x=rnd()*w,y=rnd()*h;g.moveTo(x,y);for(let k=0;k<4;k++){x+=(rnd()-.5)*40;y+=(rnd()-.5)*40;g.lineTo(x,y)}g.stroke()}});
