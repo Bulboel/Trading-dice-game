@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v570',d:'2026-12-18',title:'Forfalla plus majestueuse',items:['La cathédrale de Forfalla est plus grande et plus claire, entourée de nouvelles maisons.']},
  {id:'v569',d:'2026-12-18',label:'v559 – v569',title:'Des terrains plus beaux et un jeu plus léger',items:['De nouveaux décors en 3D sur plusieurs terrains.','Le jeu pèse environ 70 Mo de moins.','Les objectifs du jour ne débordent plus sur le menu.','Nouvelle option pour désactiver la voix des créatures (Options, Son).','Le filtre de rareté de la collection est simplifié.']},
  {id:'v558',d:'2026-12-18',title:'Un choix de terrain plus clair',items:['Le choix du terrain devient un menu déroulant, rangé par type, avec l’icône des éléments favorisés pour chaque terrain.']},
  {id:'v557',d:'2026-12-18',title:'Un nouveau terrain',items:['Un nouveau terrain se débloque au fil de l’Histoire : les égouts de Forfalla, d’une propreté exemplaire, aux canaux d’eau claire (Eau et Glace favorisées).']},

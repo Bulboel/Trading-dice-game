@@ -8,8 +8,8 @@
    Même organisation que les autres terrains : rien de haut devant (côté joueurs), les grandes pièces au fond et sur les côtés.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v569';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v569';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v570';
+import { addDecor } from './decor-kit-v541.js?v=20270102-v570';
 export function createEgouts(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=5571;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
