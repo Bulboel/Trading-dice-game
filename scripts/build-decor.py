@@ -112,6 +112,7 @@ PACKS = {
  'mondstadt_herbalist': ('decor-herboriste', 7000, 1024, names('0:herboriste'), set()),
  'Lioncrest_Manor': ('decor-manoir', 9000, 1024, names('0:manoir'), set()),
  'Old_Timber_Windmill': ('decor-moulin', 8000, 1024, names('0:moulin'), set()),
+ 'Maison*a*la*place': ('decor-maison-hacko', 8000, 1024, names('0:maison-hacko'), set()),
  'mitras_market_arcade': ('decor-arcade-marche', 7000, 1024, names('0:arcade-marche'), set()),
  'taverne*collection': ('decor-taverne', 2000, 2048, names('0:comptoir 1:cheminee 2:etagere-bouteilles 3:tonneaux-chevalet 4:fourneau 5:tabouret-a 6:table-ronde 7:tabouret-b 8:escalier 9:tabouret-c 10:tabouret-d 11:table-repas'), set()),
  'Lanterne*cosmique': ('decor-lanterne-cosmique', 5000, 1024, names('0:lanterne-cosmique'), set()),
@@ -128,7 +129,7 @@ PACKS = {
 # Objets assemblés de pièces séparées (pont, fontaine fleurie) : gardés entiers, sans découpe.
 WHOLE = {'Fontaine.glb', 'Rustic_Wooden_Bridge', 'buche*empil', 'sac*tissu',
          'Medieval_Watchtower', 'Stonehaven_Cottage', 'Hearthstone_Inn', 'Old_Apothecary_Bookshelf', 'Timberstone_Cottage', 'Autumn_Leaf_Pile', 'Quartet_of_Tree_Stumps',
-         'Emberheart_Tree', 'Gothic_Cathedral', 'RedEyedTreeFrog', 'Stone_and_Timber_Cottage', 'mondstadt_herbalist', 'Lioncrest_Manor', 'Old_Timber_Windmill', 'mitras_market_arcade'}
+         'Emberheart_Tree', 'Gothic_Cathedral', 'RedEyedTreeFrog', 'Stone_and_Timber_Cottage', 'mondstadt_herbalist', 'Lioncrest_Manor', 'Old_Timber_Windmill', 'mitras_market_arcade', 'Maison*a*la*place'}
 def load(path):
     b = path.read_bytes()
     l = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + l])
@@ -196,7 +197,7 @@ REBAKE = {'Champignons*roses', 'Medieval_Notice_Board', 'Feu*de*camp', 'Volcan-b
           'pioche', 'torche*mural', 'Puits.glb', 'Sol*desertique',
           'Lanterne*cosmique', 'arbre-marais', 'wagonnet',
           'Medieval_Watchtower', 'Stonehaven_Cottage', 'Hearthstone_Inn', 'Old_Apothecary_Bookshelf', 'Timberstone_Cottage', 'Gothic_Cathedral', 'RedEyedTreeFrog',
-          'mondstadt_herbalist', 'Lioncrest_Manor', 'Old_Timber_Windmill', 'mitras_market_arcade'}
+          'mondstadt_herbalist', 'Lioncrest_Manor', 'Old_Timber_Windmill', 'mitras_market_arcade', 'Maison*a*la*place'}
 _ml.meshopt_simplify.argtypes = [_P, _P, ctypes.c_size_t, _P, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_float, ctypes.c_uint, _P]
 _ml.meshopt_simplify.restype = ctypes.c_size_t
 

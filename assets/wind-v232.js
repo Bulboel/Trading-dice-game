@@ -3,8 +3,8 @@
    pierres levées aux runes du vent, moulins aux ailes de toile, guirlandes de fanions, traînées de vent,
    feuilles en spirale, collines et pics lointains. Les règles restent dans le moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v559';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v559';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v560';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v560';
 export function createWindHighlands(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2718;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -82,12 +82,16 @@ updates.push((t,light,moving)=>{stoneMat.emissiveIntensity=.7+(moving?.35*Math.s
 // ---------- 5. Moulins à vent aux ailes de toile ----------
 const wood=mat(0x6b4c33,{roughness:.85}),plaster=mat(0xe7e2cf,{roughness:.9}),roof=mat(0x3f6b45,{roughness:.8}),cloth=mat(0xf3efe0,{roughness:.9,side:THREE.DoubleSide});
 const mills=[];
+function buildMills(){
 for(const [x,z,s,ry] of[[-6.1,-6.9,.95,.6],[6.3,4.9,.7,-2.4],[6.2,-7.1,.75,-.8]]){const g=new THREE.Group();g.position.set(x,yAt(x,z),z);g.scale.setScalar(s);g.rotation.y=ry;root.add(g);
  const tower=add(new THREE.CylinderGeometry(.42,.62,2.2,10),plaster,g);tower.position.y=1.1;const cap=add(new THREE.ConeGeometry(.6,.7,10),roof,g);cap.position.y=2.55;
  const door=add(new THREE.BoxGeometry(.3,.5,.05),wood,g);door.position.set(0,.25,.6);
  const hub=new THREE.Group();hub.position.set(0,2.1,.62);g.add(hub);add(new THREE.CylinderGeometry(.08,.08,.25,8),wood,hub).rotation.x=Math.PI/2;
  for(let k=0;k<4;k++){const arm=new THREE.Group();arm.rotation.z=k*Math.PI/2;hub.add(arm);const spar=add(new THREE.BoxGeometry(.06,1.5,.05),wood,arm);spar.position.y=.75;const sail=add(new THREE.PlaneGeometry(.38,1.1),cloth,arm);sail.position.set(.22,.85,.02)}
  mills.push({hub,speed:.07+rnd()*.03,a:rnd()*6.28})}
+}
+// le moulin de Meshy, posé deux fois, remplace les moulins dessinés (secours en rendu logiciel)
+decorOr(()=>addDecor(root,'moulin',[['moulin',-6.1,yAt(-6.1,-6.7)-.03,-6.7,2.5,.5],['moulin',6.2,yAt(6.2,-6.9)-.03,-6.9,2.5,-.5]],{software}),buildMills);
 /* v475 — rotation calme et régulière : l’angle s’accumule image par image (avant, temps × vitesse × rafale s’emballait au fil de la partie) */
 {let last=null;updates.push((t,light,moving)=>{const dt=last==null?0:Math.min(.1,Math.max(0,t-last));last=t;if(!moving)return;for(const m of mills){m.a+=dt*m.speed*(.85+gust(t)*.25);m.hub.rotation.z=-m.a}})}
 
@@ -142,9 +146,13 @@ if(!software)clouds.forEach((c,i)=>addDecor(c.g,'nuages',[['nuage-'+String((i*5+
 const wallStone=mat(0x9a9c8f,{flatShading:true,roughness:1}),stoneGeo=new THREE.DodecahedronGeometry(1,0);
 for(const [x0,z0,x1,z1] of[[-7.05,-.9,-5.6,-4.4],[5.6,3.3,7.05,.7],[-5,BZ+1.3,-1.2,BZ+2.5],[1.6,-BZ-1.7,4.6,-BZ-1.35]]){const n=Math.ceil(Math.hypot(x1-x0,z1-z0)/.2);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;if(!offBoard(x,z,1)||Math.abs(x)>FX-.15||Math.abs(z)>FZ-.15)continue;for(let k=0;k<2;k++){const m=add(stoneGeo,wallStone,root,!software);m.scale.set(.12+rnd()*.05,.08+rnd()*.03,.1+rnd()*.04);m.position.set(x+(rnd()-.5)*.06,yAt(x,z)+.06+k*.13,z+(rnd()-.5)*.06);m.rotation.set(rnd()*3,rnd()*3,rnd()*3)}}}
 // Bergerie de pierre au toit vert, avec sa fumée qui part avec le vent.
+function buildBergerie(){
 {const x=-6.2,z=5.9,y=yAt(x,z),g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=.5;root.add(g);const walls=add(new THREE.BoxGeometry(1.1,.6,.8),mat(0xb8b3a2,{flatShading:true}),g);walls.position.y=.3;const r=add(new THREE.ConeGeometry(.82,.5,4),roof,g);r.rotation.y=Math.PI/4;r.scale.set(1,1,.75);r.position.y=.85;const door=add(new THREE.BoxGeometry(.02,.32,.2),wood,g);door.position.set(.56,.16,0);const chim=add(new THREE.BoxGeometry(.12,.3,.12),mat(0x8d8778),g);chim.position.set(-.3,1.02,.15);
  const puffs=[];for(let i=0;i<5;i++){const m=new THREE.Mesh(woolGeo,new THREE.MeshStandardMaterial({color:0xe8ece6,transparent:true,opacity:.6,flatShading:true}));root.add(m);puffs.push({m,p:i/5})}const ch=new THREE.Vector3();chim.getWorldPosition(ch);root.updateMatrixWorld(true);
  updates.push((t,l,moving)=>{const wp=chim.getWorldPosition(new THREE.Vector3());root.worldToLocal(wp);for(const f of puffs){const k=((moving?t*.25:0)+f.p)%1;f.m.position.set(wp.x-k*1.6*(moving?gust(t)+.3:.6),wp.y+.2+k*.9,wp.z);f.m.scale.setScalar(.07+k*.18);f.m.material.opacity=.6*(1-k)}})}
+}
+// la maison de Meshy remplace la bergerie dessinée (secours en rendu logiciel)
+decorOr(()=>addDecor(root,'maison-hacko',[['maison-hacko',-5.95,yAt(-5.95,5.8)-.03,5.8,1.8,.7]],{software}),buildBergerie);
 // Arche de roche sculptée par le vent.
 {const x=6.1,z=BZ+1.9,y=yAt(x,z),arch=add(new THREE.TorusGeometry(.75,.24,6,14,Math.PI),mat(0x8f9184,{flatShading:true}));arch.position.set(x,y,z);arch.rotation.y=.9;arch.scale.set(1,1.15,1);const cap=add(woolGeo,mat(0x6f9a4f,{flatShading:true}));cap.position.set(x,y+.95,z);cap.scale.set(.42,.1,.3)}
 // Volée d'oiseaux qui tourne au-dessus des collines.
@@ -161,7 +169,6 @@ if(!software){const n=60,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3
  const nearWall=(x,z)=>[[-7.05,-.9,-5.6,-4.4],[5.6,3.3,7.05,.7],[-5,BZ+1.3,-1.2,BZ+2.5],[1.6,-BZ-1.7,4.6,-BZ-1.35]].some(([a,b,c,d])=>{const dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a-dx*t,z-b-dz*t)<.35});
  for(let i=0,k=0;i<(software?30:90)&&k<2000;k++){const cx=(rnd()*2-1)*(FX-.3),cz=(rnd()*2-1)*(FZ-.3);if(!offBoard(cx,cz,.45)||busy.some(([bx,bz,r])=>Math.hypot(cx-bx,cz-bz)<r)||nearWall(cx,cz))continue;
   const n=1+Math.floor(rnd()*3);for(let j=0;j<n;j++){const x=cx+(rnd()-.5)*.35,z=cz+(rnd()-.5)*.35;if(!offBoard(x,z,.4))continue;fl.push([FLS[(i+j)%FLS.length],x,yAt(x,z)+.01,z,.2+rnd()*.09,rnd()*6]);}i++}
- addDecor(root,'moulin',[['moulin',-5.9,yAt(-5.9,-5.6)-.03,-5.6,2.3,.5]],{}).catch(()=>{});
  addDecor(root,'reliques',fl,{size:1.6,material:m=>m.color.setScalar(1.05)}).catch(()=>{})}
 return{root,update(t,light,moving){for(const u of updates)u(t,light,moving)}};
 }
