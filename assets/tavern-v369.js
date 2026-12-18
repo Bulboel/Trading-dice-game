@@ -13,8 +13,8 @@
    Murs bas en coupe : rien ne dépasse la pente de la caméra (≈40°), le plateau reste dégagé quel que soit le côté.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Aucun élément n'est favorisé. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v564';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v564';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v569';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v569';
 export function createTavern(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2309;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -115,7 +115,7 @@ barrel(-WX+.5,4.6,.3,true);
 if(!software)addDecor(root,'taverne',[['tonneaux-chevalet',5.1,0,-WZ+.42,.5,0]]).catch(()=>{});
 
 // ---------- 5. La grande cheminée, le blason du griffon, le chat ----------
-{const g=new THREE.Group();g.position.set(-WX+.07,0,-1.8);g.rotation.y=Math.PI/2;g.scale.setScalar(.9);root.add(g);
+{const g=new THREE.Group();g.position.set(-WX+.07,0,-1.8);g.rotation.y=Math.PI/2+(-9.5)*Math.PI/180;g.scale.setScalar(.9);root.add(g);
  const flames=[];
  /* v544 — la cheminée modélisée (blason, chandelles et feu compris) ; en secours, l'âtre dessiné d'avant */
  decorOr(()=>addDecor(g,'taverne',[['cheminee',0,0,0,1.65,0]],{software}),()=>{
