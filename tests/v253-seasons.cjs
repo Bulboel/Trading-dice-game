@@ -33,7 +33,7 @@ const Q=require(path.join(root,'assets/equipment-v198.js'));const grelot=Q.items
 assert.ok(grelot&&grelot.reroll===1&&grelot.challenge==='noel5'&&fs.existsSync(path.join(root,grelot.art)));
 // Interface
 assert.ok(portal.includes("['automne','🍁','La forêt d’automne")&&portal.includes("['noel','🎄','La nuit des Lumières"));
-assert.ok(portal.includes("(locked?' disabled aria-disabled=\"true\"':'')"),'tuile de Noël verrouillée hors événement');
+assert.ok(portal.includes("(m.locked?' aria-disabled=\"true\"':'')")&&portal.includes("evLocked=!evOpen(id)"),'terrain de Noël verrouillé hors événement');
 assert.ok(!portal.includes('wb-back'),'une seule bulle');
 assert.ok(fs.existsSync(path.join(root,'assets/wallet-v253.css'))&&html.includes('assets/wallet-v253.css'));
 assert.ok(sw.includes('assets/autumn-v253.js')&&sw.includes('assets/noel-v253.js')&&sw.includes('assets/elements/v2-noel-64.webp'),'disponible hors ligne');

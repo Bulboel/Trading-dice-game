@@ -5,7 +5,7 @@
    de feu et un élémentaire de glace se disputent sans fin (boules de feu contre éclats de glace).
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v557';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v558';
 export function createFrostRoad(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=5381;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
