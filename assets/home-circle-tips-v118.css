@@ -538,8 +538,8 @@ body.portal-open[data-portal-view="home"] #portal #portal-nav .home-dice-ring{
 }
 
 /* v547 — objectifs du jour au centre du menu */
-body.portal-open[data-portal-view="home"] #portal #portal-nav .home-tip.home-quests{width:64%!important;min-height:0!important;padding:7px 9px 6px!important;cursor:pointer}
-.home-tip.home-quests .home-tip-text{display:flex!important;flex-direction:column;gap:3px;text-align:left;font-size:clamp(10px,2.8vw,13px);line-height:1.2}
+body.portal-open[data-portal-view="home"] #portal #portal-nav .home-tip.home-quests{width:50%!important;min-height:0!important;padding:7px 9px 6px!important;cursor:pointer}
+.home-tip.home-quests .home-tip-text{display:flex!important;flex-direction:column;gap:3px;text-align:left;font-size:clamp(9px,2.5vw,12px);line-height:1.2}
 .home-tip.home-quests .hq{display:grid;grid-template-columns:auto 1fr auto;gap:5px;align-items:baseline}
 .home-tip.home-quests .hq i{font-style:normal;color:#ffd77a;font-size:.9em}
 .home-tip.home-quests .hq b{color:#ffd77a;font-variant-numeric:tabular-nums;white-space:nowrap}
