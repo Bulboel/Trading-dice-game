@@ -7,8 +7,8 @@
    (règle : moteur du jeu, terrain multi-élément) : setMist(élément). Pachié, Bulbalina et Max des Brumes s'y promènent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v561';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v561';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v562';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v562';
 export function createFairyMists(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=7331;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};

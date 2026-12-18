@@ -5,7 +5,7 @@
    Les modèles viennent de decor-kit-v541.js ; en rendu logiciel, des arbres et des nuages dessinés les remplacent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Terre et Eau y sont favorisés (moteur du jeu). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v561';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v562';
 export function createParadise(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=4177;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
