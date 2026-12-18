@@ -97,6 +97,22 @@ PACKS = {
  'Roche*ensabl': ('decor-roches-sable', 2000, 1024, names('0:roche-sable-a 1:dalle-sable 2:roche-sable-b 3:roche-sable-c'), set()),
  'Sol*desertique': ('decor-sol-desert', 2500, 1024, names('0:sol-desert'), set()),
  'modele*diverses': ('decor-divers', 900, 2048, names('0:arbre-sec-a 1:arbre-sec-b 2:arbre-sec-c 3:ruine-bois 4:planches-rocher 5:rochers-blancs-a 6:palissade-a 7:rocher-buissons 8:buisson-a 9:pieux 10:palissade-angle 12:palissade-caisse 13:buisson-b 16:bache 17:tente-a 18:buissons-duo 19:tente-b 20:tente-c 21:buisson-rocher 23:arbre-sec-d 24:rochers-blancs-b 25:buissons-c 26:pont-pierre 30:rochers-blancs-c 32:arbre-sec-e 33:arbre-sec-f 34:menhir 35:buissons-d 37:pieux-croises 38:barriere-cassee 39:pieux-penches 40:buissons-e 44:mur-ruine-a 45:mur-ruine-b 47:rochers-blancs-d 50:mur-ruine-c 51:mur-ruine-d 52:caisse-d 54:dalles-blanches'), set()),
+ # v559 — 7e envoi (bâtiments, bibliothèque, cathédrale, souches, feuilles, arbre à braises, rainette, moulin) : un fichier par modèle
+ 'Medieval_Watchtower': ('decor-tour-guet', 6000, 1024, names('0:tour-guet'), set()),
+ 'Stonehaven_Cottage': ('decor-chaumiere-pierre', 6000, 1024, names('0:chaumiere-pierre'), set()),
+ 'Hearthstone_Inn': ('decor-auberge', 7000, 1024, names('0:auberge'), set()),
+ 'Old_Apothecary_Bookshelf': ('decor-bibliotheque', 8000, 2048, names('0:bibliotheque'), set()),
+ 'Timberstone_Cottage': ('decor-chaumiere-bois', 6000, 1024, names('0:chaumiere-bois'), set()),
+ 'Autumn_Leaf_Pile': ('decor-tas-feuilles-automne', 2500, 1024, names('0:tas-feuilles-automne'), set()),
+ 'Quartet_of_Tree_Stumps': ('decor-souches', 3000, 1024, names('0:souches'), set()),
+ 'Emberheart_Tree': ('decor-arbre-braises', 4000, 1024, names('0:arbre-braises'), set()),
+ 'Gothic_Cathedral': ('decor-cathedrale', 14000, 2048, names('0:cathedrale'), set()),
+ 'RedEyedTreeFrog': ('decor-rainette', 3000, 1024, names('0:rainette'), set()),
+ 'Stone_and_Timber_Cottage': ('decor-chaumiere-mixte', 4000, 1024, names('0:chaumiere-mixte'), set()),
+ 'mondstadt_herbalist': ('decor-herboriste', 7000, 1024, names('0:herboriste'), set()),
+ 'Lioncrest_Manor': ('decor-manoir', 9000, 1024, names('0:manoir'), set()),
+ 'Old_Timber_Windmill': ('decor-moulin', 8000, 1024, names('0:moulin'), set()),
+ 'mitras_market_arcade': ('decor-arcade-marche', 7000, 1024, names('0:arcade-marche'), set()),
  'taverne*collection': ('decor-taverne', 2000, 2048, names('0:comptoir 1:cheminee 2:etagere-bouteilles 3:tonneaux-chevalet 4:fourneau 5:tabouret-a 6:table-ronde 7:tabouret-b 8:escalier 9:tabouret-c 10:tabouret-d 11:table-repas'), set()),
  'Lanterne*cosmique': ('decor-lanterne-cosmique', 5000, 1024, names('0:lanterne-cosmique'), set()),
  'Diorama_Foliage': ('decor-feuillage-marais', 600, 2048, names('0:feuillage-a 1:feuillage-b 5:feuillage-c 16:feuillage-d 21:feuillage-e 2:herbe-marais-a 4:herbe-marais-b 9:herbe-marais-c 10:herbe-marais-d 14:herbe-marais-e 17:herbe-marais-f 3:mousse-marais-a 6:mousse-marais-b 13:mousse-marais-c 18:mousse-marais-d 15:lentilles-eau 26:pousse-marais'), set()),
@@ -110,7 +126,9 @@ PACKS = {
 }
 
 # Objets assemblés de pièces séparées (pont, fontaine fleurie) : gardés entiers, sans découpe.
-WHOLE = {'Fontaine.glb', 'Rustic_Wooden_Bridge', 'buche*empil', 'sac*tissu'}
+WHOLE = {'Fontaine.glb', 'Rustic_Wooden_Bridge', 'buche*empil', 'sac*tissu',
+         'Medieval_Watchtower', 'Stonehaven_Cottage', 'Hearthstone_Inn', 'Old_Apothecary_Bookshelf', 'Timberstone_Cottage', 'Autumn_Leaf_Pile', 'Quartet_of_Tree_Stumps',
+         'Emberheart_Tree', 'Gothic_Cathedral', 'RedEyedTreeFrog', 'Stone_and_Timber_Cottage', 'mondstadt_herbalist', 'Lioncrest_Manor', 'Old_Timber_Windmill', 'mitras_market_arcade'}
 def load(path):
     b = path.read_bytes()
     l = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + l])
@@ -176,7 +194,9 @@ def simplify(P, N, UV, F, target, sloppy=False):
 REBAKE = {'Champignons*roses', 'Medieval_Notice_Board', 'Feu*de*camp', 'Volcan-b', 'mur*de*glace', 'petite*tour', 'Autre*possibilit',
           'Sol*volcanique*rougeoyant', 'coul.glb', 'rempart', 'Champignon*corail', 'Fleur*magique*orange', 'Fleur-magique.glb',
           'pioche', 'torche*mural', 'Puits.glb', 'Sol*desertique',
-          'Lanterne*cosmique', 'arbre-marais', 'wagonnet'}
+          'Lanterne*cosmique', 'arbre-marais', 'wagonnet',
+          'Medieval_Watchtower', 'Stonehaven_Cottage', 'Hearthstone_Inn', 'Old_Apothecary_Bookshelf', 'Timberstone_Cottage', 'Gothic_Cathedral', 'RedEyedTreeFrog',
+          'mondstadt_herbalist', 'Lioncrest_Manor', 'Old_Timber_Windmill', 'mitras_market_arcade'}
 _ml.meshopt_simplify.argtypes = [_P, _P, ctypes.c_size_t, _P, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_size_t, ctypes.c_float, ctypes.c_uint, _P]
 _ml.meshopt_simplify.restype = ctypes.c_size_t
 

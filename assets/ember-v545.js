@@ -7,8 +7,8 @@
    Braseros aux coins de l'arène ; braises qui montent, cendres qui tombent.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v558';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v558';
+import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v559';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v559';
 export function createEmberlands(world,vents=[],software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=9173;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -118,6 +118,7 @@ if(!software){
  addDecor(deco,'pierres-volcaniques',[at('roche-volcanique',-6.4,-2.9,1.15,.4),at('roche-volcanique',6.5,2.4,.95,2),at('roche-volcanique',-3.9,-7.5,.8,1),at('roche-volcanique',3.4,-7.6,.75,3),at('roche-volcanique',-6.5,5.6,.8,5),
   at('pierres-volcaniques',-5.3,1.9,.5),at('pierres-volcaniques',5.3,-5.5,.55),at('pierres-volcaniques',-.6,-BZ-1.3,.4),at('pierres-volcaniques',1.2,-BZ-2.4,.45),at('pierres-volcaniques',4.9,BZ+1.4,.4),at('pierres-volcaniques',-5.5,BZ+1.1,.42),at('pierres-volcaniques',.9,BZ+2.5,.36),at('pierres-volcaniques',6.6,BZ+.4,.45),at('pierres-volcaniques',-2.8,-BZ-2.6,.4)],{flow:'lave'}).catch(()=>{});
  // Arbres morts calcinés, seulement sur les côtés
+ addDecor(deco,'arbre-braises',[at('arbre-braises',4.9,-6.7,1.7,-.5)],{}).catch(()=>{});
  addDecor(deco,'coniferes',[at('arbre-mort',-6.6,-5,1.7,.5),at('arbre-mort',6.7,-3.1,1.4,2.2),at('arbre-mort',-6.7,2.4,1.2,4),at('arbre-mort',6.6,5.3,1,1)],{size:2,material:m=>m.color.setRGB(.32,.26,.24)}).catch(()=>{});
  // Éclats d'obsidienne au pied des volcans
  addDecor(deco,'reliques',[at('obsidienne',-4.1,-5.9,.28),at('obsidienne',4.7,-6.3,.24),at('obsidienne',-6.6,6.6,.26)],{size:2,material:m=>m.color.setScalar(.7)}).catch(()=>{});

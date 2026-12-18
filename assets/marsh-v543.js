@@ -6,7 +6,7 @@
    Eau et Foudre y sont favorisés (moteur du jeu). Les modèles viennent de decor-kit-v541.js ; en rendu logiciel,
    des formes dessinées les remplacent. Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v558';
+import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v559';
 export function createMarsh(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=6271;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -98,6 +98,7 @@ if(!software){
  FEET.forEach(([x,z],i)=>{const a=rnd()*6;for(let k=0;k<3;k++){const b=a+k*2.1,r=.75+rnd()*.35,xx=x+Math.cos(b)*r,zz=z+Math.sin(b)*r;if(outside(xx,zz)>.5&&poolK(xx,zz)<.3)veg.push(on(['feuillage-a','feuillage-d','feuillage-e','mousse-marais-a','feuillage-b','mousse-marais-c'][(i+k)%6],xx,zz,.3+rnd()*.15))}
   if(i%2===0)roots.push(on('racine',x+.45,z+.4,.15,a));if(i%3===1)forest.push(on('souche-mousse',x-.7,z+.5,.3));
   if(i%2===1){const xx=x+.6,zz=z+.6;if(outside(xx,zz)>.4)shrooms.push([xx,zz])}});
+ addDecor(deco,'rainette',[on('rainette',-5.5,3.6,.5,.9),on('rainette',5.3,-4.4,.4,3.9)],{}).catch(()=>{});
  addDecor(deco,'feuillage-marais',veg,{material:m=>m.color.setRGB(.8,.86,.68)}).catch(()=>{});
  addDecor(deco,'sous-bois',[...roots,on('souche-couchee',-3.2,-6.4,.34,.4),on('souche-couchee',5.1,-6,.3,2.2),on('branche',-5.2,2.1,.12,1)],{size:2,material:m=>m.color.setRGB(.5,.48,.38)}).catch(()=>{});
  addDecor(deco,'reliques',[...forest,on('mousse-boule',-5,-1.2,.22),on('mousse-boule',5.4,.6,.2),on('champignons-bruns',-5.6,-4.4,.16),on('mousse-a',5.1,-3.2,.16),on('mousse-d',-5.3,5.2,.14),on('mousse-a',2.8,BZ+1.1,.12),on('mousse-d',-3.2,BZ+1.3,.12),on('mousse-a',-6.6,BZ+2.5,.13),on('mousse-d',1.4,BZ+2.5,.12),on('champignons-bruns',6.3,BZ+2.3,.14),on('mousse-boule',-3.6,BZ+2.6,.15),on('mousse-a',6.6,BZ+.4,.13),on('champignons-bruns',-6.8,-BZ-2.2,.13)],{size:2,material:m=>m.color.setRGB(.55,.58,.45)}).catch(()=>{});
