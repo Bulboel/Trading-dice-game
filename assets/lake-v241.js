@@ -6,7 +6,7 @@
    et sur un îlot le vieux sanctuaire : un cercle de pierres levées autour d'un grand quartz rose.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). Règles : moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v562';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v564';
 import { mergeGeometries } from './vendor/three/examples/jsm/utils/BufferGeometryUtils.js';
 export function createLake(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
@@ -154,7 +154,7 @@ for(let k=0;k<(software?1:3);k++){const g=new THREE.Group(),body=new THREE.Mesh(
 updates.push((t,l,moving)=>{for(const d of dragons){const T=moving?t:0,cyc=(T*.3+d.p)%1,hop=smooth(.7,1,cyc),seg=Math.floor(T*.3+d.p)%3,ox=[0,.6,-.4][seg],oz=[0,-.4,.5][seg],nx=[.6,-.4,0][seg],nz=[-.4,.5,0][seg];d.g.position.set(d.cx+mix(ox,nx,hop),.4+Math.sin(T*2+d.p)*.03+Math.sin(hop*Math.PI)*.12,d.cz+mix(oz,nz,hop));d.g.rotation.y=Math.atan2(nz-oz,nx-ox)*-1;const fl=moving?Math.sin(t*55+d.p)*.5:.15;d.wings.forEach((w,i)=>{w.rotation.x=(i%2?-1:1)*fl})}});
 
 /* v545 — cabane de pêcheur sur pilotis dans l'eau, côté droit (hors de la vue sur le camp adverse) */
-addDecor(root,'cabane-pilotis',[['cabane-pilotis',6.05,-.5,-5.75,1.3,-Math.PI*.75]],{size:2,software}).catch(()=>{});
+addDecor(root,'cabane-pilotis',[['cabane-pilotis',5.15,-.5,-5.2,1.3,-Math.PI*.75]],{size:1.6,software,material:m=>m.color.setRGB(3.2,3,2.7)}).catch(()=>{});
 if(!software)addDecor(root,'nenuphars',[['nenuphars',-5.3,WL+.005,-1.3,.06,.4,{w:1.2}],['nenuphars',5.4,WL+.005,4.6,.06,2.1,{w:1.1}]],{size:1.6}).catch(()=>{});
 update0();function update0(){for(const u of updates)u(0,false,false)}
 return{root,update(t,light,moving){for(const u of updates)u(t,light,moving)}};

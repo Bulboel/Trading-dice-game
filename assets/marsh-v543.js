@@ -6,7 +6,7 @@
    Eau et Foudre y sont favorisés (moteur du jeu). Les modèles viennent de decor-kit-v541.js ; en rendu logiciel,
    des formes dessinées les remplacent. Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v562';
+import { addDecor, decorOr, loadPack } from './decor-kit-v541.js?v=20270102-v564';
 export function createMarsh(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=6271;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};

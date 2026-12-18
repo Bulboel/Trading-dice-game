@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v562',d:'2026-12-18',label:'v561 – v562',title:'Un jeu plus léger',items:['Les images et les modèles 3D des personnages sont allégés d’environ 40 Mo, sans différence visible à l’écran, et les fichiers inutilisés sont retirés.']},
+ {id:'v564',d:'2026-12-18',label:'v561 – v564',title:'Un jeu plus léger',items:['Les images et les modèles 3D des personnages sont allégés d’environ 40 Mo, sans différence visible à l’écran, et les fichiers inutilisés sont retirés.','La cheminée de la taverne du Griffon Doré est mieux placée contre le mur.','Forêt d’automne : six tas de feuilles répartis sur le terrain, plus aucun dans l’eau. Lac rose : la cabane sur pilotis reste dans le terrain et s’éclaircit.']},
  {id:'v560',d:'2026-12-18',label:'v559 – v560',title:'Des décors plus riches',items:['De nouveaux bâtiments en 3D : la cathédrale de Forfalla, des chaumières, une auberge à Dassom, deux beaux moulins et une chaumière sur les Vents de Hacko, une bibliothèque agrandie à l’Académie de Vox.','Quelques détails en plus en forêt, dans le marais, sur les Terres embrasées et à Mirrhol : feuilles, souches, rainette, arbre de braises.']},
  {id:'v558',d:'2026-12-18',title:'Un choix de terrain plus clair',items:['Le choix du terrain devient un menu déroulant, rangé par type, avec l’icône des éléments favorisés pour chaque terrain.']},
  {id:'v557',d:'2026-12-18',title:'Un nouveau terrain',items:['Un nouveau terrain se débloque au fil de l’Histoire : les égouts de Forfalla, d’une propreté exemplaire, aux canaux d’eau claire (Eau et Glace favorisées).']},
