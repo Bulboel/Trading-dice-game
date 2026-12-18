@@ -1,9 +1,9 @@
 // v554 — Les rues de Forfalla : module 3D, secours dessiné, terrain branché partout, boost Terre et Glace, déblocage par l'Histoire.
 const fs=require('fs'),path=require('path'),os=require('os'),assert=require('assert'),{pathToFileURL}=require('url');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),cl=read('assets/clearing-v105.js'),html=read('index.html'),portal=read('assets/portal-v159.js');
-assert.ok(/TL=\[[^\]]*'marais','mirrhol','vox','forfalla'\]/.test(html)&&html.includes("forfalla:['terre','glace']")&&html.includes("forfalla:{n:'Les rues de Forfalla'"),'Terrain registered with its boosts');
+assert.ok(/TL=\[[^\]]*'marais','mirrhol','vox','forfalla'/.test(html)&&html.includes("forfalla:['terre','glace']")&&html.includes("forfalla:{n:'Les rues de Forfalla'"),'Terrain registered with its boosts');
 assert.ok(cl.includes("import { createForfalla } from './forfalla-v554.js")&&cl.includes("'LES RUES DE FORFALLA'")&&cl.includes('forfallaScene.update('),'Wired into the 3D board');
-assert.equal((cl.match(/'marais','mirrhol','vox','forfalla'\]/g)||[]).length,3,'3D scene allowed everywhere');
+assert.equal((cl.match(/'marais','mirrhol','vox','forfalla'/g)||[]).length,3,'3D scene allowed everywhere');
 assert.ok(portal.includes("forfalla:'c9p5'")&&portal.includes('forfalla:{text:')&&portal.includes("['forfalla','🏰','Les rues de Forfalla · Terre et Glace']"),'Unlocked by the story, described in the picker');
 assert.ok(read('assets/pvp-online.js').includes("['forfalla','🏰','Les rues de Forfalla']")&&read('assets/challenges-v180.js').includes("'forfalla'")&&read('assets/ambience-v546.js').includes('forfalla:{beds'),'Online, challenges and ambience know it');
 const ctx=new Proxy({},{get:(t,k)=>k==='createRadialGradient'||k==='createLinearGradient'?()=>({addColorStop(){}}):k==='createImageData'?(w,h)=>({data:new Uint8ClampedArray(w*h*4)}):k==='getImageData'?()=>({data:[]}):()=>{},set:()=>true});

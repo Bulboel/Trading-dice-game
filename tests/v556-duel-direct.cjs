@@ -8,5 +8,5 @@ assert.ok(!/prog\(\)\.done\[part\.id\]\|\|triedSet/.test(start),'skip no longer 
 assert.ok(/tried\?\(\)=>chooseDeck\(x=>duel\(part,x\),part\):null/.test(start),'skip opens the deck choice then the duel');
 assert.ok(story.includes('sk.hidden=!skipHandler'),'skip button hidden for parts without a duel');
 assert.ok(news.includes("{id:'v556',d:'2026-12-18',label:'v555 – v556'"),'announcement merged with v555');
-assert.ok(portal.includes('data-build="556" data-version="0.6.95"'),'version label');
+assert.ok(/data-build="(\d+)"/.test(portal)&&+portal.match(/data-build="(\d+)"/)[1]>=556,'version label');
 console.log('v556 ok');

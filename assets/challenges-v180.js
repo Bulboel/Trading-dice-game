@@ -95,7 +95,7 @@ const definitions=[
 function chapterParts(n){const parts=(root.HACKENIA_STORY||[]).filter(p=>p.chapter===n&&!p.optional).map(p=>p.id);return parts.length?parts:null}
 for(const d of definitions)if(d.kind==='story')Object.defineProperty(d,'target',{enumerable:true,get(){return chapterParts(d.chapter)?.length||11}});
 const count=n=>Number.isSafeInteger(n)&&n>=0?n:0;
-const TERRAINS=['terre','feu','glace','vent','eau','foudre','ville','grotte','automne','noel','brumes','colisee','taverne','paradis','desert','marais','mirrhol','vox','forfalla'];/* v368 — brumes et colisée manquaient : leurs défis ne progressaient pas */
+const TERRAINS=['terre','feu','glace','vent','eau','foudre','ville','grotte','automne','noel','brumes','colisee','taverne','paradis','desert','marais','mirrhol','vox','forfalla','egouts'];/* v368 — brumes et colisée manquaient : leurs défis ne progressaient pas */
 function stats(profile){const s=profile.challengeStats||{};const BASE=['eau','feu','terre','vent','foudre','glace'];return{wins:count(s.wins),balai:count(s.balai),eberien:count(s.eberien),worm:count(s.worm),wormpass:count(s.wormpass),moon:count(s.moon),divine:count(s.divine),divineTerrain:Object.fromEntries(BASE.map(el=>[el,count(s.divineTerrain?.[el])])),terrain:Object.fromEntries(TERRAINS.map(el=>[el,count(s.terrain?.[el])]))}}
 /* v402 — toute la collection : mêmes dés que l’écran Collection (ni réservés ni Crépitants) */
 function fullSetIds(){const defs=root.hackeniaGame?.monsters||[];return defs.map((d,i)=>!d.reserved&&!d.shiny?i:-1).filter(i=>i>=0)}

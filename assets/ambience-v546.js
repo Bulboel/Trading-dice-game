@@ -98,11 +98,13 @@ const RECIPES={
  mirrhol:{beds:[B('pink','bandpass',700,.9,.06,.12,.07,260,.55),B('brown','lowpass',300,.6,.05,.1)],ev:[['gust',4,9],['rustle',3,7],['bell',45,90],['drop',5,11]]},
  vox:{beds:[B('pink','bandpass',1500,1.6,.016,.05,.03,300,.5)],pad:{notes:[261.6,329.6,392,523.3],g:.006,breath:.05},ev:[['chime',3,8],['sparkle',3,7],['rustle',9,18]]},
  // v554 — rues de Forfalla : vent de neige, cloche lointaine
- forfalla:{beds:[B('pink','lowpass',650,.7,.07,.13,.05,200,.5),B('brown','lowpass',260,.6,.04,.08)],ev:[['gust',5,11],['rustle',4,9],['bell',60,110]]}
+ forfalla:{beds:[B('pink','lowpass',650,.7,.07,.13,.05,200,.5),B('brown','lowpass',260,.6,.04,.08)],ev:[['gust',5,11],['rustle',4,9],['bell',60,110]]},
+ // v557 — égouts de Forfalla : eau qui coule, gouttes, échos sourds
+ egouts:{beds:[B('pink','lowpass',520,.8,.07,.12,.06,160,.5),B('brown','lowpass',220,.6,.05,.09)],ev:[['drop',1.6,4.2],['drop',2.5,6],['rustle',6,12]]}
 };
 
 /* Gain de chaque recette pour que toutes sonnent à peu près aussi fort (mesuré hors ligne : ~ −33 dB efficaces au volume 50 %) */
-const NORM={terre:8.81,eau:2.14,feu:1.8,glace:14.13,vent:7.76,foudre:4.52,ville:16.6,grotte:1.91,automne:16.03,noel:16.03,brumes:4.17,colisee:10.0,taverne:7.0,paradis:11.09,desert:13.34,marais:4.32,mirrhol:7.76,vox:4.17,forfalla:7.76};
+const NORM={terre:8.81,eau:2.14,feu:1.8,glace:14.13,vent:7.76,foudre:4.52,ville:16.6,grotte:1.91,automne:16.03,noel:16.03,brumes:4.17,colisee:10.0,taverne:7.0,paradis:11.09,desert:13.34,marais:4.32,mirrhol:7.76,vox:4.17,forfalla:7.76,egouts:4.32};
 /* Construit l'ambiance d'un terrain dans un contexte (temps réel ou hors ligne) ; plan(t0,t1) sème les événements de l'intervalle. */
 function build(ctx,dest,kind){const R=RECIPES[kind];if(!R)return null;const out=ctx.createGain();out.gain.value=0;out.connect(dest);const stop=[];
  for(const b of R.beds)stop.push(...bed(ctx,out,b));if(R.pad)stop.push(...pad(ctx,out,R.pad));
