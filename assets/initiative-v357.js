@@ -102,12 +102,13 @@ async function show({rolls,winner,crit,names,id,me=0,online=false}){box?.remove(
  document.body.append(box);const players=[...box.querySelectorAll('.ini-player')],hosts=players.map(p=>p.querySelector('.ini-die')),scores=players.map(p=>p.querySelector('.ini-score')),result=box.querySelector('.ini-result');
  /* v488 — les D20 restent cachés jusqu'à leur lancer (avant, ils apparaissaient immobiles pendant le chargement, puis partaient) */
  if(!fast)hosts.forEach(h=>{h.parentElement.style.opacity='0'});
- requestAnimationFrame(()=>box.classList.add('in'));
+ const el=box;/* v555 — `box` peut être remis à null (fin d'une mise en scène précédente) avant ce rendu : on garde notre propre référence */
+ requestAnimationFrame(()=>el.classList.add('in'));
  const dice=await Promise.all(hosts.map(h=>make3D(h,P).catch(()=>null).then(d=>d||flat(h,P))));
  let done=false,skip=false;const cur=[0,0];
- const finish=()=>{if(done)return;done=true;removeEventListener('keydown',onKey,true);dice.forEach(d=>d.dispose());box.classList.add('out');setTimeout(()=>{box?.remove();box=null},380);if(!online)window.hackeniaGame?.initiativeDone?.(id)};
- const skipNow=()=>{if(skip){finish();return}skip=true;hosts.forEach(h=>{h.parentElement.style.opacity=''});box.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch{}});dice.forEach((d,i)=>d.land(cur[i]))};
- const onKey=e=>{if(e.code==='Space'||e.key===' '||e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();skipNow()}};addEventListener('keydown',onKey,true);box.addEventListener('click',skipNow);
+ const finish=()=>{if(done)return;done=true;removeEventListener('keydown',onKey,true);dice.forEach(d=>d.dispose());el.classList.add('out');setTimeout(()=>{el.remove();if(box===el)box=null},380);if(!online)window.hackeniaGame?.initiativeDone?.(id)};
+ const skipNow=()=>{if(skip){finish();return}skip=true;hosts.forEach(h=>{h.parentElement.style.opacity=''});el.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch{}});dice.forEach((d,i)=>d.land(cur[i]))};
+ const onKey=e=>{if(e.code==='Space'||e.key===' '||e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();skipNow()}};addEventListener('keydown',onKey,true);el.addEventListener('click',skipNow);
  await wait(fast?60:320);
  const throwIn=i=>{const side=i?1:-1;hosts[i].parentElement.animate([{transform:`translate(${side*150}px,-110px) scale(.5)`,opacity:0},{opacity:1,offset:.16},{transform:'translate(0,0) scale(1)',offset:.44},{transform:'translate(0,0) scale(1)'}],{duration:ROLL_MS,easing:'cubic-bezier(.25,.7,.3,1)',fill:'both'})};
  for(let k=0;k<rolls.length&&!done;k++){cur[0]=rolls[k][0];cur[1]=rolls[k][1];players.forEach(p=>p.classList.remove('win','lose','landed'));scores.forEach(s=>{s.textContent='·';s.classList.remove('show')});

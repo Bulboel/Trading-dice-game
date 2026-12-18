@@ -82,7 +82,7 @@ function duel(part,dice){const d=part.duel,deck=dice?{dice}:P()?.preferredDeck()
  game.start(deck?deck.dice:LOAN,d.terrain,'story',d.level,{name:d.foe,dice:d.dice,boss:d.boss});window.dispatchEvent(new Event('resize'));
  if(!deck)setTimeout(()=>P()?.toast('Aucun deck valide : Kayla vous prête un deck de départ pour ce duel.'),600)}
 function after(won){if(!pending||window.__hkDuelOwner!=='story')return;const part=PARTS.find(p=>p.id===pending.id);pending=null;if(!part)return;
- setTimeout(()=>{game.pause?.();if(won||part.id==='c1p1')play(part.victory||[],()=>{complete(part.id);P()?.open('story')});else play(part.lose&&part.lose.length?part.lose:[{s:'Voix off',t:'Ce duel est perdu… Reprenez votre souffle et retentez votre chance depuis le menu Histoire.',l:part.title,c:[],cast:[],next:'Retour au menu'}],()=>P()?.open('story'),null,()=>chooseDeck(x=>duel(part,x),part),'↻ Rejouer le duel')},2600)}
+ setTimeout(()=>{game.pause?.();if(won||part.id==='c1p1'){/* v555 — la victoire est enregistrée tout de suite : avant, elle ne l'était qu'à la dernière réplique, et « Menu » (ou une fermeture) la faisait perdre */complete(part.id);play(part.victory||[],()=>{P()?.open('story')})}else play(part.lose&&part.lose.length?part.lose:[{s:'Voix off',t:'Ce duel est perdu… Reprenez votre souffle et retentez votre chance depuis le menu Histoire.',l:part.title,c:[],cast:[],next:'Retour au menu'}],()=>P()?.open('story'),null,()=>chooseDeck(x=>duel(part,x),part),'↻ Rejouer le duel')},2600)}
 window.addEventListener('hackenia-player-victory',e=>{if(e.gameMode==='story')after(true)});
 window.addEventListener('hackenia-player-defeat',e=>{if(e.gameMode==='story')after(false)});
 window.addEventListener('hackenia-player-draw',e=>{if(e.gameMode==='story')after(false)});
