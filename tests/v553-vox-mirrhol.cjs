@@ -1,9 +1,9 @@
 // v553 — L'Académie de Vox et la brume de Mirrhol : modules 3D, secours dessiné, terrains branchés partout, boosts et déblocage par l'Histoire.
 const fs=require('fs'),path=require('path'),os=require('os'),assert=require('assert'),{pathToFileURL}=require('url');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),cl=read('assets/clearing-v105.js'),html=read('index.html'),portal=read('assets/portal-v159.js');
-assert.ok(/TL=\[[^\]]*'marais','mirrhol','vox'\]/.test(html)&&html.includes("mirrhol:['eau','vent']")&&html.includes("vox:['foudre','glace']"),'Terrains registered with their boosts');
+assert.ok(/TL=\[[^\]]*'marais','mirrhol','vox'(?:,'forfalla')?\]/.test(html)&&html.includes("mirrhol:['eau','vent']")&&html.includes("vox:['foudre','glace']"),'Terrains registered with their boosts');
 assert.ok(cl.includes("import { createVox } from './vox-v553.js")&&cl.includes("import { createMirrhol } from './mirrhol-v553.js")&&cl.includes("'L’ACADÉMIE DE VOX'")&&cl.includes("'LA BRUME DE MIRRHOL'"),'Wired into the 3D board');
-assert.equal((cl.match(/'marais','mirrhol','vox'\]/g)||[]).length,3,'3D scene allowed everywhere');
+assert.equal((cl.match(/'marais','mirrhol','vox'(?:,'forfalla')?\]/g)||[]).length,3,'3D scene allowed everywhere');
 assert.ok(portal.includes("mirrhol:'c8p5'")&&portal.includes("vox:'c14p12'"),'Unlocked by the story');
 assert.ok(portal.includes('vox:{text:')&&portal.includes('mirrhol:{text:'),'Terrains described in the picker');
 assert.ok(read('assets/pvp-online.js').includes("['vox','📚','L’Académie de Vox']")&&read('assets/challenges-v180.js').includes("'vox'")&&read('assets/ambience-v546.js').includes('vox'),'Online, challenges and ambience know them');

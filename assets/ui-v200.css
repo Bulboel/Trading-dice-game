@@ -84,3 +84,12 @@ body.portal-open[data-portal-view="home"] #portal>#portal-content:not([hidden]){
 #dev-dialog .dev-body{padding:4px 18px 6px;font-size:14.5px;line-height:1.55}
 #dev-dialog .dev-body p{margin:8px 0}
 #dev-dialog [data-dev="ok"]{align-self:center;min-width:170px;margin-top:6px}
+
+/* v555 — annonces rangées par jour */
+.news-day{margin:0 0 12px}
+.news-day-head{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 2px;font:700 12px/1.2 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#ffcf5a;border-bottom:1px solid #ffcf5a33;cursor:default;list-style:none}
+summary.news-day-head{cursor:pointer}summary.news-day-head::-webkit-details-marker{display:none}
+summary.news-day-head::after{content:'▾';margin-left:auto;font-size:14px}details.news-day[open]>summary.news-day-head::after{content:'▴'}
+.news-day-name{flex:1}.news-n{min-width:20px;padding:2px 6px;border-radius:999px;background:#ffcf5a22;color:#ffe29a;font:700 11px/1.2 system-ui;text-align:center;letter-spacing:0}
+.news-day .news-list{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.news-item .news-ver{font:600 11px/1 ui-monospace,monospace;color:#b9ad8a;opacity:.8}
