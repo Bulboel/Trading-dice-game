@@ -95,7 +95,7 @@ function bookcase(cx,cz,ry,w=2.7,h=3.5,d=.55){
 /* travées entre les colonnes : z des colonnes puis centre et largeur libre de chaque travée */
 const COLZ=[-.4,-3.75,-(FZ-.6)],BAY=[0,1].map(i=>[(COLZ[i]+COLZ[i+1])/2,Math.abs(COLZ[i]-COLZ[i+1])-.75]);
 bookcase(-6.75,BAY[0][0],Math.PI/2,BAY[0][1]);bookcase(-6.75,BAY[1][0],Math.PI/2,BAY[1][1]);
-decorOr(()=>addDecor(root,'bibliotheque',[['bibliotheque',-2.95,FLOOR,BACK+.2,3.2,0],['bibliotheque',1.85,FLOOR,BACK+.2,3.2,0]],{software,material:m=>{m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat wl=dot(diffuseColor.rgb,vec3(.3,.59,.11));float wv=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b));float wsat=(wv-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))/max(wv,.001);float wk=(1.-smoothstep(.2,.3,wv))*smoothstep(.3,.42,wsat)*step(diffuseColor.g,diffuseColor.r)*step(diffuseColor.b,diffuseColor.g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.34,1.25)*(wl*3.4+.3),wk);')};m.customProgramCacheKey=()=>'vox-bleu'}}),()=>bookcase(-1.0,-(FZ-.35),0,2.4,3.0));
+bookcase(-1.0,-(FZ-.35),0,3.0,3.7);
 {const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0xffffff,{roughness:.7}),bookM.length);im.castShadow=false;im.receiveShadow=true;bookM.forEach((m,i)=>{im.setMatrixAt(i,m);im.setColorAt(i,bookC[i])});root.add(im)}
 
 // ---------- 7. Vitraux étoilés (côté droit) ----------
