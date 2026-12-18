@@ -7,8 +7,8 @@
    Même organisation que les marais : rien de haut devant (côté joueurs), les grandes pièces au fond et sur les côtés.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v555';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v555';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v559';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v559';
 export function createVox(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=5531;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -95,7 +95,7 @@ function bookcase(cx,cz,ry,w=2.7,h=3.5,d=.55){
 /* travées entre les colonnes : z des colonnes puis centre et largeur libre de chaque travée */
 const COLZ=[-.4,-3.75,-(FZ-.6)],BAY=[0,1].map(i=>[(COLZ[i]+COLZ[i+1])/2,Math.abs(COLZ[i]-COLZ[i+1])-.75]);
 bookcase(-6.75,BAY[0][0],Math.PI/2,BAY[0][1]);bookcase(-6.75,BAY[1][0],Math.PI/2,BAY[1][1]);
-bookcase(-1.0,-(FZ-.35),0,2.4,3.0);
+bookcase(-1.0,-(FZ-.35),0,3.0,3.7);
 {const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0xffffff,{roughness:.7}),bookM.length);im.castShadow=false;im.receiveShadow=true;bookM.forEach((m,i)=>{im.setMatrixAt(i,m);im.setColorAt(i,bookC[i])});root.add(im)}
 
 // ---------- 7. Vitraux étoilés (côté droit) ----------

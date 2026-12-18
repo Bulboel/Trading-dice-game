@@ -4,7 +4,7 @@ const html=read('index.html'),cl=read('assets/clearing-v105.js'),portal=read('as
 assert.ok(html.includes("NEUTRAL=['ville','grotte','colisee','taverne']")&&html.includes("colisee:{n:'Le Colisée'"),'terrain neutre déclaré');
 assert.ok(html.includes("new CustomEvent('hackenia:roll-result',{detail:{seat:k,mine:k===(ONLINE?ONLINE.camp:0),name:P[k],success:!!outcome.success"),'résultat de chaque lancer annoncé');
 assert.ok(cl.includes("import { createColosseum } from './colosseum-v364.js")&&cl.includes("coliScene=tuned(createColosseum(decor,!!renderer.isSoftware,BH))")&&cl.includes("coliScene.update(t,light,moving)")&&cl.includes("type==='colisee'"),'scène 3D, mise à jour et obstacle branchés');
-assert.ok(portal.includes("['colisee','🏟️','Le Colisée")&&portal.includes("colisee:{text:")&&portal.includes("['ville','grotte','colisee','taverne'].includes(id)"),'proposé dans Jouer');
+assert.ok(portal.includes("['colisee','🏟️','Le Colisée")&&portal.includes("colisee:{text:")&&portal.includes("NEUTRAL_T=['ville','grotte','colisee','taverne']"),'proposé dans Jouer');
 assert.ok(pvp.includes("['colisee','🏟️','Le Colisée']"),'proposé en ligne');
 assert.ok(ch.includes("{id:'arena'")&&ch.includes("terrain:'colisee'"),'défi Héros de l’arène');
 assert.ok(coli.includes("addEventListener('hackenia:roll-result'")&&/set\(seat,'cheer'/.test(coli)&&/set\(other,'boo'/.test(coli)&&/set\(seat,'dismay'/.test(coli)&&coli.includes("'ovation'"),'la foule acclame, hue, se désole, ovationne');

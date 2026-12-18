@@ -3,9 +3,9 @@
 const fs=require('fs'),path=require('path'),assert=require('assert');const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const html=read('index.html'),clearing=read('assets/clearing-v105.js'),portal=read('assets/portal-v159.js'),sw=read('sw.js');
 // Moteur : terrains et éléments favorisés
-assert.ok(html.includes("TL=['terre','feu','glace','vent','eau','foudre','ville','grotte','automne','noel','brumes','colisee','taverne','paradis','desert','marais','mirrhol','vox','forfalla']"));
+assert.ok(html.includes("TL=['terre','feu','glace','vent','eau','foudre','ville','grotte','automne','noel','brumes','colisee','taverne','paradis','desert','marais','mirrhol','vox','forfalla','egouts']"));
 const boost=eval('('+html.match(/const TERRAIN_BOOST=(\{[^}]+\})/)[1]+')');
-assert.deepStrictEqual(boost,{automne:['terre','vent'],paradis:['terre','eau'],desert:['feu','vent'],marais:['eau','foudre'],mirrhol:['eau','vent'],vox:['foudre','glace'],forfalla:['terre','glace'],noel:['foudre','glace','feu']});
+assert.deepStrictEqual(boost,{automne:['terre','vent'],paradis:['terre','eau'],desert:['feu','vent'],marais:['eau','foudre'],mirrhol:['eau','vent'],vox:['foudre','glace'],forfalla:['terre','glace'],egouts:['eau','glace'],noel:['foudre','glace','feu']});
 assert.ok(html.includes('const terrainBonus=els.some(boosted)?(d?.terrain2?2:1):0')&&!/el===TL\[TER\]/.test(html),'le bonus de terrain passe partout par boosted()');
 assert.ok(html.includes("if(t==='noel'){")&&html.includes("lotus.push({x,y,until:turnNumber+4,gift:1})"),'un cadeau (+1, 2 tours) par tour sur la nuit des Lumières');
 assert.ok(html.includes("const open=TL.filter(t=>window.HackeniaEvents?.terrainOpen?.(t)??t!=='noel')"),'Noël hors tirage aléatoire en dehors de l’événement');
@@ -33,7 +33,7 @@ const Q=require(path.join(root,'assets/equipment-v198.js'));const grelot=Q.items
 assert.ok(grelot&&grelot.reroll===1&&grelot.challenge==='noel5'&&fs.existsSync(path.join(root,grelot.art)));
 // Interface
 assert.ok(portal.includes("['automne','🍁','La forêt d’automne")&&portal.includes("['noel','🎄','La nuit des Lumières"));
-assert.ok(portal.includes("(locked?' disabled aria-disabled=\"true\"':'')"),'tuile de Noël verrouillée hors événement');
+assert.ok(portal.includes("(m.locked?' aria-disabled=\"true\"':'')")&&portal.includes("evLocked=!evOpen(id)"),'terrain de Noël verrouillé hors événement');
 assert.ok(!portal.includes('wb-back'),'une seule bulle');
 assert.ok(fs.existsSync(path.join(root,'assets/wallet-v253.css'))&&html.includes('assets/wallet-v253.css'));
 assert.ok(sw.includes('assets/autumn-v253.js')&&sw.includes('assets/noel-v253.js')&&sw.includes('assets/elements/v2-noel-64.webp'),'disponible hors ligne');

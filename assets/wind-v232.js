@@ -3,8 +3,8 @@
    pierres levées aux runes du vent, moulins aux ailes de toile, guirlandes de fanions, traînées de vent,
    feuilles en spirale, collines et pics lointains. Les règles restent dans le moteur du jeu. */
 import * as THREE from 'three';
-import { addDecor } from './decor-kit-v541.js?v=20270102-v555';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v555';
+import { addDecor } from './decor-kit-v541.js?v=20270102-v559';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v559';
 export function createWindHighlands(world,software=false,rows=10){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2718;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -161,6 +161,7 @@ if(!software){const n=60,geo=new THREE.BufferGeometry(),pos=new Float32Array(n*3
  const nearWall=(x,z)=>[[-7.05,-.9,-5.6,-4.4],[5.6,3.3,7.05,.7],[-5,BZ+1.3,-1.2,BZ+2.5],[1.6,-BZ-1.7,4.6,-BZ-1.35]].some(([a,b,c,d])=>{const dx=c-a,dz=d-b,t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a-dx*t,z-b-dz*t)<.35});
  for(let i=0,k=0;i<(software?30:90)&&k<2000;k++){const cx=(rnd()*2-1)*(FX-.3),cz=(rnd()*2-1)*(FZ-.3);if(!offBoard(cx,cz,.45)||busy.some(([bx,bz,r])=>Math.hypot(cx-bx,cz-bz)<r)||nearWall(cx,cz))continue;
   const n=1+Math.floor(rnd()*3);for(let j=0;j<n;j++){const x=cx+(rnd()-.5)*.35,z=cz+(rnd()-.5)*.35;if(!offBoard(x,z,.4))continue;fl.push([FLS[(i+j)%FLS.length],x,yAt(x,z)+.01,z,.2+rnd()*.09,rnd()*6]);}i++}
+ addDecor(root,'moulin',[['moulin',-5.9,yAt(-5.9,-5.6)-.03,-5.6,2.3,.5]],{}).catch(()=>{});
  addDecor(root,'reliques',fl,{size:1.6,material:m=>m.color.setScalar(1.05)}).catch(()=>{})}
 return{root,update(t,light,moving){for(const u of updates)u(t,light,moving)}};
 }

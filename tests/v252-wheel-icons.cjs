@@ -20,7 +20,7 @@ assert.ok(!/ELEMENT_ICONS=\{terre:'/.test(html),'ELEMENT_ICONS ne doit plus cont
 assert.ok(html.includes("window.HackeniaElementIcon=elIcon"));
 assert.ok(sw.includes('assets/elements/v2-feu-64.webp'),'icônes disponibles hors ligne');
 // Sélecteur visuel des terrains, synchronisé avec le <select>.
-assert.ok(portal.includes('class="terrain-picker" role="radiogroup"'));
+assert.ok(portal.includes('class="terrain-dd"')&&portal.includes('role="listbox"'));
 assert.ok(!/terrainList\.map\(\(\[id,em,name\]\)=>'<option value="'\+id\+'">'\+em/.test(portal),'plus d’émoji dans les options');
 // Rival, légendaires, défis.
 assert.ok(/ai\?\(rival\?\.name\|\|'Adversaire'\)/.test(html));

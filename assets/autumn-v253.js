@@ -4,8 +4,8 @@
    un petit ruisseau couvert de feuilles, et des feuilles qui tombent en tourbillonnant. Frolgor et Myconide s'y promènent.
    Terre et Vent y sont favorisés (règles : moteur du jeu). Coordonnées réelles des cases (root.scale.z = 1/ZS). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v555';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v555';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v559';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v559';
 export function createAutumn(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=1031;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -118,6 +118,9 @@ if(!software){const at=(n,x,z,h,ry)=>[n,x,groundH(x,z)-.03,z,h,ry??rnd()*6],bank
  addDecor(root,'reliques',[...bank,at('souche-mousse',BX+2.3,-HZ-.6,.32),at('buche',-BX-2.9,2.6,.16,1.2),at('champignons-bruns',BX+1.4,2.2,.16),at('amanite-a',-BX-.8,-HZ+.4,.15),at('pomme-pin',BX+2.6,4.1,.08),at('champignon-rouge',-7,-.6,.16),at('champignons-bruns',-1.8,-BZ-1.4,.16),at('souche-mousse',2.6,-BZ-1.8,.3)],{size:2,material:m=>m.color.setScalar(.85)}).catch(()=>{});
  addDecor(root,'sous-bois',[at('souche-couchee',-2.4,-BZ-2.1,.32,.3),at('bois-fagot',BX+1.2,-HZ-.2,.24,1),at('tas-feuilles',BX+1.5,BZ+.9,.16),at('tas-feuilles',-BX-.8,BZ+1.1,.16),at('champignon-orange',1.3,BZ+1.3,.2),at('branche',-BX-2.6,-HZ+1.6,.12,.6),at('racine',.8,-BZ-2.4,.24,2)],{size:2,material:m=>m.color.setRGB(.95,.8,.65)}).catch(()=>{});
  addDecor(root,'village',[at('panier',BX+1.1,-HZ+1.3,.24,.4),at('pomme',BX+1.25,-HZ+1.05,.07),at('pomme',BX+.95,-HZ+1.5,.07),at('tonneau',BX+2.4,-HZ+1.9,.44,.8),at('panier',-BX-2.4,HZ-.5,.22,2)],{size:1.6}).catch(()=>{});
+ addDecor(root,'tas-feuilles-automne',[at('tas-feuilles-automne',-5.9,4.9,.34,.5),at('tas-feuilles-automne',5.6,-5.2,.3,2.4)],{}).catch(()=>{});
+ addDecor(root,'souches',[at('souches',-6.3,-3.4,.5,.6),at('souches',6.2,4.6,.46,3.5)],{}).catch(()=>{});
+ addDecor(root,'chaumiere-mixte',[at('chaumiere-mixte',-6.2,-5.6,1.5,.5)],{}).catch(()=>{});
  addDecor(root,'divers',[at('barriere-cassee',BX+2.6,1,.5,Math.PI/2),at('pieux-penches',-7,.2,.5,.4)],{material:m=>m.color.setScalar(.8)}).catch(()=>{})}
 
 // ---------- 6. Feuilles qui tombent ----------

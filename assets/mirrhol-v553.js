@@ -8,8 +8,8 @@
    Même organisation que les marais : rien de haut devant (côté joueurs), les grandes pièces au fond et sur les côtés.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v555';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v555';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v559';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v559';
 export function createMirrhol(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=8053;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -95,6 +95,7 @@ if(!software){
  const fbase=Array.from(fgeo.attributes.position.array),flagP=rnd()*6;
  updates.push((t,l,moving)=>{const T=moving?t:0,p=fgeo.attributes.position;for(let i=0;i<p.count;i++){const k=-fbase[i*3+1]/.7;p.setZ(i,Math.sin(T*1.4+flagP+fbase[i*3+1]*4)*.06*k)}p.needsUpdate=true;lg.material.opacity=.55+Math.sin(T*5.3)*.12+Math.sin(T*2.1)*.1});
  // Une tour de guet à peine visible dans la brume, tout au fond
+ addDecor(deco,'souches',[on('souches',-6.2,-2.0,.5,.4),on('souches',6.1,-2.8,.44,2.6)],{material:m=>m.color.setRGB(.8,.74,.78)}).catch(()=>{});
  addDecor(deco,'tour',[on('tour',3.4,-(FZ-.15),2.1,.4)],{material:m=>m.color.setRGB(.62,.62,.7)}).catch(()=>{});
  // La rune de la pierre d'Aliam : lueur au pied, halo à mi-hauteur, pouls lent
 }else{

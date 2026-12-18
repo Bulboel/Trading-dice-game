@@ -8,8 +8,8 @@
    Les maisons du côté droit ont leur pignon vers l'avant : leur faîtage ne cache jamais le damier.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v555';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v555';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v559';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v559';
 export function createForfalla(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=5541;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -91,10 +91,12 @@ function house(x,z,ry,o={}){
  for(let i=0;i<n;i++)house(-6.3,L0+w/2+i*(w+.08),Math.PI/2,{w,d:1.7,h2:.8+rnd()*.2,rh:1.15+rnd()*.35,pi:i%4,si:i%3,ri:(i+1)%4,chim:i%2===0})}
 for(const [i,cx] of[-6.0,-3.6].entries())house(cx,-(FZ-.95),0,{w:2.35,d:1.7,h1:.85,h2:.7,rh:.95+rnd()*.2,pi:(i+1)%4,si:i,ri:i,chim:i===1});
 for(const [i,cx] of[3.6,6.0].entries())house(cx,-(FZ-.95),0,{w:2.35,d:1.7,h1:.85,h2:.7,rh:.95+rnd()*.2,pi:(i+2)%4,si:(i+1)%3,ri:i+2,chim:i===0});
-{const L0=-FZ+1.95,L1=-.6,n=Math.max(1,Math.floor((L1-L0)/2.45)),d=((L1-L0)-(n-1)*.1)/n;
- for(let i=0;i<n;i++)house(6.3,L0+d/2+i*(d+.1),0,{w:1.8,d,h1:.85,h2:.8,rh:1.1+rnd()*.2,pi:(i+3)%4,si:(i+2)%3,ri:(i+3)%4,chim:true})}
+function buildRightRow(){{const L0=-FZ+1.95,L1=-.6,n=Math.max(1,Math.floor((L1-L0)/2.45)),d=((L1-L0)-(n-1)*.1)/n;
+ for(let i=0;i<n;i++)house(6.3,L0+d/2+i*(d+.1),0,{w:1.8,d,h1:.85,h2:.8,rh:1.1+rnd()*.2,pi:(i+3)%4,si:(i+2)%3,ri:(i+3)%4,chim:true})}}
+decorOr(()=>addDecor(root,'chaumiere-bois',[['chaumiere-bois',6.3,FLOOR,-5.15,2.0,-Math.PI/2]],{software,snow:.6}).then(()=>addDecor(root,'chaumiere-pierre',[['chaumiere-pierre',6.3,FLOOR,-2.2,2.0,-Math.PI/2]],{software,snow:.6})),buildRightRow);
 
 // ---------- 5. La porte fortifiée, bannières de Lunargent, et le château derrière ----------
+function buildGate(){
 const castleM=mat(0xb4bccd,{map:stoneTex,roughness:.95}),castleRoof=mat(0x4a5266,{roughness:.9}),castleSnow=mat(0xf2f6fc,{roughness:.95});
 const merlons=[];
 const GZ=-(BZ+1.35);
@@ -131,6 +133,9 @@ updates.push((t,l,moving)=>{const T=moving?t:0;for(const B of banners){const p=B
  spire(1.5,3.04,0,.36,1.5);spire(-1.2,3.04,0,.3,1.2);
  for(const [x,y,z] of[[-2.1,1.6,.46],[-1.2,1.8,.46],[-.2,1.8,.46],[1.2,1.8,.46],[1.9,1.6,.46],[.7,3.4,.36],[.7,4.0,.36],[-1.9,2.8,.46],[-.6,2.6,.26],[2.4,2.4,.4],[-1.9,3.3,.46],[.7,2.8,.36]]){const wn=add(new THREE.PlaneGeometry(.15,.34),winMats[Math.abs(Math.round(x*10))&1],g,false);wn.position.set(x,y,z)}
  g.userData.castle=true}
+}
+// la cathédrale de Meshy remplace la porte et le château dessinés ; ceux-ci restent le décor de secours
+decorOr(()=>addDecor(root,'cathedrale',[['cathedrale',-.2,FLOOR,-(FZ-1.2),4.9,0]],{software,snow:.55}).then(g=>{g.scale.z=.62}),buildGate);
 
 // ---------- 6. Lampadaires à la flamme chaude ----------
 const pools=[];
