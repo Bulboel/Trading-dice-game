@@ -74,7 +74,7 @@ function recapFor(part){const ch=part.chapter||1,R=(window.HACKENIA_RECAPS||{})[
  return R.map(t=>({s:'Précédemment…',t,l:'Chapitre '+(prev.n||ch-1)+(prev.t?' · '+prev.t:''),c:['narration','recap'],bg,cast:[]}))}
 function start(id){const part=PARTS.find(p=>p.id===id);if(!part||!unlocked(id))return;const recap=recapFor(part);
  const afterIntro=()=>part.duel?chooseDeck(x=>duel(part,x),part):complete(part.id)||P()?.open('story');
- /* v379 — duel déjà tenté (ou partie déjà finie) : un bouton permet de passer directement au duel */const tried=part.duel&&(prog().done[part.id]||triedSet().has(part.id));
+ /* v379 — un bouton permet de passer directement au duel ; v556 — dès la première lecture, pour les plus impatients */const tried=!!part.duel;
  play(recap.concat(part.intro),afterIntro,go=>{if(go==='duel')chooseDeck(x=>duel(part,x),part);else play(part.silence||[],()=>{complete(part.id);P()?.open('story')})},tried?()=>chooseDeck(x=>duel(part,x),part):null);}
 function triedSet(){try{return new Set(JSON.parse(localStorage.getItem('hackenia-story-tried')||'[]'))}catch{return new Set()}}
 function markTried(id){try{const t=triedSet();t.add(id);localStorage.setItem('hackenia-story-tried',JSON.stringify([...t]))}catch{}}
