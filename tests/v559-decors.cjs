@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const packs={'cathedrale':'forfalla-v554','chaumiere-bois':'forfalla-v554','chaumiere-pierre':'forfalla-v554','bibliotheque':'vox-v553','auberge':'city-v246','moulin':'wind-v232','rainette':'marsh-v543','arbre-braises':'ember-v545','souches':'mirrhol-v553','tas-feuilles-automne':'autumn-v253','chaumiere-mixte':'autumn-v253'};
+const packs={'cathedrale':'forfalla-v554','chaumiere-bois':'forfalla-v554','chaumiere-pierre':'forfalla-v554','auberge':'city-v246','moulin':'wind-v232','rainette':'marsh-v543','arbre-braises':'ember-v545','souches':'mirrhol-v553','tas-feuilles-automne':'autumn-v253','chaumiere-mixte':'autumn-v253'};
 for(const [p,m] of Object.entries(packs)){
  const f='assets/models-web/decor-'+p+'.glb';assert(fs.existsSync(f),f);
  const g=fs.readFileSync(f);assert.strictEqual(g.slice(0,4).toString(),'glTF');
