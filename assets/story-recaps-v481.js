@@ -39,5 +39,8 @@ window.HACKENIA_RECAPS={
      'À Dassom, des Hydrelithes fusionnés menaçaient trois fronts. Soryan a rejoint le groupe, et les nouveaux jumeaux n’ont pas réagi aux parténios.'],
  14:['Sur les remparts, les aventuriers ont vaincu l’Hydrelithe majeure de terre, au prix de lourdes pertes.',
      'Ils ont rendu un dernier hommage à Velmarys, et les Nahakins leur ont révélé la prophétie des cinq héritiers.',
-     'Caleïzis aurait eu un jumeau, effacé de toutes les mémoires. Pour en savoir plus, il faut rejoindre Vox et un parténios vieux de deux mille ans.']
+     'Caleïzis aurait eu un jumeau, effacé de toutes les mémoires. Pour en savoir plus, il faut rejoindre Vox et un parténios vieux de deux mille ans.'],
+ 15:['Une alarme a retenti dans le palais de Dassom, et les aventuriers ont veillé sur les nouveaux jumeaux et les Nahakins.',
+    'Après une nuit de rêves troublants, Hilam leur a trouvé un transporteur pour gagner Vox.',
+    'Guidés par Naïa jusqu’à l’Académie, ils ont rencontré Rhydra, le parténios qu’ils cherchaient, qui a accepté de les suivre à Filandrin.']
 };
