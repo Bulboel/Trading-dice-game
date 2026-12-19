@@ -7,6 +7,7 @@ for(const [p,m] of Object.entries(packs)){
  assert(fs.readFileSync('assets/'+m+'.js','utf8').includes("'"+p+"'"),p+' dans '+m);
 }
 const f=fs.readFileSync('assets/forfalla-v554.js','utf8');assert(/decorOr\(\(\)=>addDecor\(root,'cathedrale'/.test(f)&&f.includes('function buildGate'));
-assert(fs.readFileSync('assets/portal-v159.js','utf8').includes('v0.7.5 bêta'));
+assert(fs.readFileSync('assets/portal-v159.js','utf8').includes('v0.7.6 bêta'));
 console.log('v559 ok');
 {const f=fs.readFileSync('assets/forfalla-v554.js','utf8');for(const p of ['manoir','herboriste','arcade-marche','chaumiere-pierre','chaumiere-bois','chaumiere-mixte'])assert(f.includes("'"+p+"'"),p);assert(f.includes('function buildLeftAndBack'));for(const p of ['manoir','herboriste','arcade-marche'])assert(fs.existsSync('assets/models-web/decor-'+p+'.glb'),p)}
+assert(require('fs').readFileSync('assets/vox-v553.js','utf8').includes('Livres volants'),'v574 — livres volants de Vox');
