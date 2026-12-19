@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v572',d:'2026-12-19',title:'Chapitre XV',items:['Le chapitre XV de l’Histoire commence : « Retrouvailles et Marais de Filandrin ».']},
  {id:'v571',d:'2026-12-19',title:'Des terrains à gagner',items:['Le paradis perdu et le désert d’Alisk ne sont plus ouverts d’emblée : on les gagne en jouant (10 victoires, 20 créatures battues).','Le marais de Filandrin arrivera avec la suite de l’Histoire.']},
  {id:'v570',d:'2026-12-18',title:'Forfalla plus majestueuse',items:['La cathédrale de Forfalla est plus grande et plus claire, entourée de nouvelles maisons.']},
  {id:'v569',d:'2026-12-18',label:'v559 – v569',title:'Des terrains plus beaux et un jeu plus léger',items:['De nouveaux décors en 3D sur plusieurs terrains.','Le jeu pèse environ 70 Mo de moins.','Les objectifs du jour ne débordent plus sur le menu.','Nouvelle option pour désactiver la voix des créatures (Options, Son).','Le filtre de rareté de la collection est simplifié.']},

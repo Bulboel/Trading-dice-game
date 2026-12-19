@@ -1,6 +1,6 @@
 const fs=require('fs'),assert=require('assert');
 const C=require('../assets/challenges-v180.js'),p=fs.readFileSync('assets/portal-v159.js','utf8'),h=fs.readFileSync('index.html','utf8');
-assert(p.includes("paradis:{id:'ten'")&&p.includes("desert:{id:'creatures20'")&&p.includes("marais:'c15p1'"));
+assert(p.includes("paradis:{id:'ten'")&&p.includes("desert:{id:'creatures20'")&&p.includes("marais:'c15p8'"));
 assert(h.includes('event.kills=kills['));
 let pr={};
 const d=id=>C.definitions.find(x=>x.id===id);
