@@ -7,8 +7,8 @@
    Même organisation que les marais : rien de haut devant (côté joueurs), les grandes pièces au fond et sur les côtés.
    Coordonnées réelles des cases (root.scale.z = 1/ZS appliqué par clearing-v105.js). */
 import * as THREE from 'three';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v573';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v573';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v574';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v574';
 export function createVox(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=5531;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -167,6 +167,17 @@ for(const [x,y,z] of [[-5.9,3.0,-1.0],[5.2,3.7,-3.6],[-4.2,2.5,-(BZ+1.5)],[3.1,3
  const gl=glow(0x9cc0ff,1.4,.55);g.add(gl);orbs.push({g,y,r1,r2,p:rnd()*6})}
 updates.push((t,l,moving)=>{const T=moving?t:0;for(const O of orbs){O.g.position.y=O.y+Math.sin(T*.9+O.p)*.12;O.r1.rotation.z=T*.6+O.p;O.r2.rotation.y=T*.45+O.p}
  for(const A of rings){A.t.rotation.y=T*A.sp;}});
+
+// ---------- 12b. Livres volants : ils battent des couvertures et tournent lentement dans la salle ----------
+{const covers=[0x7a2330,0x26346f,0x2f6b48,0x6b4a2a,0x4a2f6e],flyers=[],pg=mat(0xf3ead2,{roughness:.8});
+ const routes=[[-5.0,3.0,-2.2,1.1,2.2,.34],[5.2,3.5,-3.2,1.0,1.8,-.3],[0,3.7,-(FZ-2.0),3.4,.8,.28],[-3.0,3.2,-(BZ+1.3),1.7,.7,-.32],[-6.0,2.4,2.8,.6,1.5,.3],[6.0,2.7,2.2,.6,1.6,-.28],[1.8,2.6,-(BZ+1.0),1.2,.6,.3]];
+ routes.forEach(([cx,cy,cz,rx,rz,sp],i)=>{const g=new THREE.Group(),cm=mat(covers[i%covers.length],{roughness:.6}),wings=[];g.scale.setScalar(2);root.add(g);
+  for(const sd of [-1,1]){const w=new THREE.Group();g.add(w);const c=add(new THREE.BoxGeometry(.24,.025,.32),cm,w,false);c.position.x=sd*.12;const pa=add(new THREE.BoxGeometry(.21,.035,.28),pg,w,false);pa.position.set(sd*.12,.03,0);wings.push({w,sd})}
+  const sp1=add(new THREE.BoxGeometry(.03,.07,.32),gold,g,false);sp1.position.y=.02;
+  flyers.push({g,wings,cx,cy,cz,rx,rz,sp,p:rnd()*6.283,fl:5+rnd()*2})});
+ updates.push((t,l,moving)=>{const T=moving?t:0;for(const F of flyers){const a=F.p+T*F.sp,vx=-Math.sin(a)*F.rx*Math.sign(F.sp),vz=Math.cos(a)*F.rz*Math.sign(F.sp);
+   F.g.position.set(F.cx+Math.cos(a)*F.rx,F.cy+Math.sin(T*.8+F.p)*.18,F.cz+Math.sin(a)*F.rz);F.g.rotation.set(0,Math.atan2(vx,vz),Math.sin(T*.6+F.p)*.12);
+   const flap=.5+.45*Math.sin(T*F.fl+F.p);for(const W of F.wings)W.w.rotation.z=W.sd*flap}})}
 
 // ---------- 13. Livres et pupitre (modèles Meshy) ----------
 if(!software){
