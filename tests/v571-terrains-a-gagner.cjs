@@ -1,0 +1,11 @@
+const fs=require('fs'),assert=require('assert');
+const C=require('../assets/challenges-v180.js'),p=fs.readFileSync('assets/portal-v159.js','utf8'),h=fs.readFileSync('index.html','utf8');
+assert(p.includes("paradis:{id:'ten'")&&p.includes("desert:{id:'creatures20'")&&p.includes("marais:'c15p1'"));
+assert(h.includes('event.kills=kills['));
+let pr={};
+const d=id=>C.definitions.find(x=>x.id===id);
+pr=C.advance(pr,{kills:12,won:false,mode:'quick'});assert.equal(C.progress(pr,d('creatures20')),12);
+pr=C.advance(pr,{kills:8,won:true,terrain:'terre',mode:'play'});assert.equal(C.progress(pr,d('creatures20')),20);assert(C.unlocked(pr).some(x=>x.id==='creatures20'));
+assert.equal(C.progress(pr,d('ten')),1);
+for(let i=0;i<9;i++)pr=C.advance(pr,{won:true,terrain:'terre',mode:'quick'});assert.equal(C.progress(pr,d('ten')),10);
+console.log('v571 ok');
