@@ -43,3 +43,4 @@
 #m3 #sheet p{color:#fff;margin:10px 4px;text-align:center}
 @media (prefers-reduced-motion:reduce){#m3 *{transition:none!important}}
 body.m3-open{overflow:hidden}
+#m3 #loot{left:14px;top:calc(var(--t) + 134px);padding:6px 12px;border-radius:12px;background:#12263ad9;color:#fff;font-weight:700;font-size:15px}

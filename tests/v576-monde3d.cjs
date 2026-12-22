@@ -12,3 +12,4 @@ console.log('v576 ok');
  assert(st.includes('HackeniaMonde3D.post(part.id,\'victory\')')&&st.includes('HackeniaMonde3D.post(part.id,\'lose\')'));
  const ids=window.HACKENIA_STORY.filter(p=>p.chapter===2&&!p.optional).map(p=>p.id);for(const id of ids)assert(m.includes(id+':{at:'),'chapitre II : '+id);
  console.log('v577 ok')}
+{const m=fs.readFileSync('assets/monde3d/monde.js','utf8');assert(m.includes('function placeTreasures')&&m.includes('makeSource')&&m.includes('makePouch')&&m.includes('monde3d')&&m.includes("gold:10")&&m.includes("gold:40"),'v578 — trésors cachés');console.log('v578 ok')}

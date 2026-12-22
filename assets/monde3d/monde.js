@@ -11,6 +11,7 @@ ROOT.innerHTML=`<canvas id="m3c" aria-label="Le monde de Hackénia en 3D"></canv
 <div id="hud" hidden>
  <div id="quest"><svg id="arrow" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3 28 29 17 23 6 29Z" fill="#e0559a" stroke="#2b1c10" stroke-width="2.5" stroke-linejoin="round"/></svg><div><b class="t" id="qt"></b><span id="qd"></span></div></div>
  <button id="quit" type="button">✕ Quitter</button>
+ <div id="loot" hidden></div>
  <button id="mini" type="button" aria-label="Ouvrir la carte"></button>
  <button id="lead" type="button" aria-label="Changer de personnage"></button>
  <div id="place" class="t" role="status"></div>
@@ -153,6 +154,70 @@ function lifeTick(dt,h){
 function applyQ(){const q=QS[Q];ratio=Math.min(devicePixelRatio,q.r);ren.setPixelRatio(ratio);size();
   if(q.sh){sun.castShadow=true;if(sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);sun.shadow.map?.dispose();sun.shadow.map=null}}else sun.castShadow=false;
   TREE_D=q.tree;scene.fog.far=q.fog;if(grassIm)grassIm.count=Math.floor(grassN*q.grass)}
+
+// ---------- Trésors cachés : sources de bubulles et boubourses perdues ----------
+const TRES={items:[],total:0,found:new Set()};
+const tglow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+const bubGeo=new T.SphereGeometry(1,12,9),bubMat=new T.MeshStandardMaterial({color:0xd6f2ff,transparent:true,opacity:.6,roughness:.05,metalness:.1,emissive:0x4aa8ff,emissiveIntensity:.55,depthWrite:false});
+function makeSource(){
+  const g=new T.Group(),lib={};
+  const water=new T.Mesh(new T.CircleGeometry(.95,28),new T.MeshStandardMaterial({color:0x3aa7e0,transparent:true,opacity:.88,roughness:.08,emissive:0x0f5f9a,emissiveIntensity:.6}));water.rotation.x=-Math.PI/2;water.position.y=.05;g.add(water);
+  const rim=new T.Mesh(new T.TorusGeometry(.99,.1,8,28),new T.MeshStandardMaterial({color:0xb09a6c,roughness:.95}));rim.rotation.x=Math.PI/2;rim.position.y=.07;g.add(rim);
+  const rings=[0,1].map(()=>{const m=new T.Mesh(new T.RingGeometry(.88,.95,28),new T.MeshBasicMaterial({color:0xcff3ff,transparent:true,opacity:.5,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.09;g.add(m);return m});
+  const glow=new T.Sprite(new T.SpriteMaterial({map:tglow,color:0x7cc8ff,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending,fog:false}));glow.scale.setScalar(3.4);glow.position.y=.5;g.add(glow);
+  const bubs=[];for(let i=0;i<9;i++){const m=new T.Mesh(bubGeo,bubMat),a=i*2.4,r=.15+.5*((i*37)%10)/10,sz=.09+.07*((i*13)%7)/7;m.userData={a,r,sz,y:.35+((i*29)%10)/10*.45,ph:i*1.3};m.scale.setScalar(sz);g.add(m);bubs.push(m)}
+  return{g,water,rim,rings,glow,bubs,kind:'source',gold:10,rad:1.7}
+}
+function makePouch(){
+  const g=new T.Group(),brown=new T.MeshStandardMaterial({color:0x7a4a22,roughness:.9});
+  const body=new T.Mesh(new T.SphereGeometry(.27,14,10),brown);body.scale.set(1,.85,1);body.position.y=.2;g.add(body);
+  const neck=new T.Mesh(new T.CylinderGeometry(.1,.17,.15,12),brown);neck.position.y=.43;g.add(neck);
+  const tie=new T.Mesh(new T.TorusGeometry(.115,.025,6,14),new T.MeshStandardMaterial({color:0xe0c060,roughness:.5,metalness:.3}));tie.rotation.x=Math.PI/2;tie.position.y=.48;g.add(tie);
+  const top=new T.Mesh(new T.ConeGeometry(.1,.16,10),brown);top.position.y=.58;top.rotation.z=.25;g.add(top);
+  const glow=new T.Sprite(new T.SpriteMaterial({map:tglow,color:0xffd36a,transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending,fog:false}));glow.scale.setScalar(1.7);glow.position.y=.4;g.add(glow);
+  const bubs=[];for(let i=0;i<5;i++){const m=new T.Mesh(bubGeo,bubMat),sz=.06+.03*(i%3);m.userData={a:i*1.3,r:.3,sz,y:.55+i*.07,ph:i*1.7};m.scale.setScalar(sz);g.add(m);bubs.push(m)}
+  g.rotation.z=.12;
+  return{g,glow,bubs,rings:[],kind:'pouch',gold:40,rad:1.4}
+}
+function placeTreasures(){
+  TRES.found=new Set(window.HackeniaPortal?.profile?.()?.monde3d?.found||[]);
+  let seed=424242;const rd=()=>(seed=seed*16807%2147483647)/2147483647;
+  const cands=[...trees.map(t=>({x:t.x,z:t.z,r:1})),...solids.filter(q=>q[2]>=1.4).map(q=>({x:q[0],z:q[1],r:q[2]}))];
+  for(let i=cands.length-1;i>0;i--){const j=rd()*(i+1)|0;[cands[i],cands[j]]=[cands[j],cands[i]]}
+  const beac=parts.map(p=>pos(p)),spots=[],RARE=['Bois tendre','Collines noires','Désert d’Alisk','La grotte des jumeaux','Berdésa'];
+  const ok=(x,z,c)=>{const g=ground(x,z);if(!(g>1&&g<4.6)||Math.abs(g-ground(c.x,c.z))>1.1||Math.abs(x)>85||z<-65||z>75)return false;
+    for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+1.1)return false;
+    for(const t of trees)if(Math.abs(t.x-x)<1.5&&Math.abs(t.z-z)<1.5)return false;
+    for(const b of beac)if(Math.hypot(b[0]-x,b[1]-z)<8)return false;
+    for(const s of spots)if(Math.hypot(s.x-x,s.z-z)<14)return false;
+    for(const [dx,dz] of [[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])if(Math.abs(ground(x+dx,z+dz)-g)>.5)return false;return true};
+  const WANT=22;
+  for(const c of cands){if(spots.length>=WANT)break;
+    let bd=1e9,bb=null;for(const b of beac){const d=Math.hypot(c.x-b[0],c.z-b[1]);if(d<bd){bd=d;bb=b}}
+    const base=bb?Math.atan2(c.z-bb[1],c.x-bb[0]):rd()*TAU;
+    for(const da of [0,.6,-.6,1.2,-1.2]){const a=base+da,x=c.x+Math.cos(a)*(c.r+1.9),z=c.z+Math.sin(a)*(c.r+1.9);if(ok(x,z,c)){spots.push({x,z});break}}}
+  const far=s=>Math.hypot(s.x-toX(725),s.z-toZ(870))>35&&RARE.includes(zone(s.x,s.z));
+  let np=0;for(const s of spots)if(np<6&&far(s)){s.pouch=true;np++}
+  for(const s of spots){const id='t'+Math.round(s.x)+'_'+Math.round(s.z),it=s.pouch?makePouch():makeSource();it.id=id;it.x=s.x;it.z=s.z;it.state=TRES.found.has(id)?'gone':'idle';it.ph=rd()*6;
+    it.g.position.set(s.x,ground(s.x,s.z)-(it.kind==='pouch'?.06:.02),s.z);it.g.rotation.y=rd()*TAU;if(it.state==='gone')continue;scene.add(it.g);TRES.items.push(it)}
+  TRES.total=spots.length;TRES.count=()=>TRES.total-TRES.items.filter(i=>i.state!=='gone').length;lootHud()
+}
+function lootHud(){const e=$('#loot');if(!e)return;const n=TRES.total-TRES.items.filter(i=>i.state!=='gone').length;e.textContent='💧 '+(TRES.total?n+' / '+TRES.total:'');e.hidden=!TRES.total}
+function pay(it){const P=window.HackeniaPortal;if(!P?.profile||!P.commit)return false;const pr=P.profile(),next=structuredClone(pr);next.gold=(next.gold||0)+it.gold;next.monde3d={...(pr.monde3d||{}),found:[...new Set([...(pr.monde3d?.found||[]),it.id])]};return P.commit(next)}
+function treasureTick(dt,h){
+  for(let i=TRES.items.length-1;i>=0;i--){const it=TRES.items[i],d=Math.hypot(it.x-h.x,it.z-h.z);
+    if(it.state==='gone'){continue}
+    it.g.visible=d<70||it.state==='fly';if(!it.g.visible)continue;
+    const live=QS[Q].pollen>0||Q<3;
+    for(const b of it.bubs){const u=b.userData;if(it.state==='idle'){b.position.set(Math.cos(u.a+time*.35)*u.r,u.y+Math.sin(time*1.4+u.ph)*.09,Math.sin(u.a+time*.35)*u.r)}}
+    if(it.kind==='source'&&it.state==='idle'){it.rings.forEach((r,k)=>{const f=((time*.5+k*.5)%1);r.scale.setScalar(.4+f*.65);r.material.opacity=.5*(1-f)});it.glow.material.opacity=.45+Math.sin(time*2+it.ph)*.12}
+    if(it.kind==='pouch'&&it.state==='idle')it.glow.material.opacity=.4+Math.sin(time*2.4+it.ph)*.15;
+    if(it.state==='idle'&&d<it.rad&&on&&!talk){it.state='fly';it.t=0;if(pay(it)){TRES.found.add(it.id);const n=it.gold;banner(tr(it.kind==='pouch'?'Boubourse perdue retrouvée !':'Source trouvée !')+' +'+n+' '+tr('Bubulles'));try{navigator.vibrate?.(30)}catch{}}else{it.state='idle'}}
+    if(it.state==='fly'){it.t+=dt;const k=Math.min(1,it.t/.9),hp=new T.Vector3(h.x,ground(h.x,h.z)+1.6,h.z);
+      for(const b of it.bubs){const wp=b.getWorldPosition(new T.Vector3()),q=Math.min(1,k*1.4);b.position.copy(it.g.worldToLocal(wp.lerp(hp,q*.18+.05)));b.scale.setScalar(b.userData.sz*(1-k*.8))}
+      const s=Math.max(.001,1-k);if(it.water)it.water.scale.setScalar(s);if(it.rim)it.rim.scale.setScalar(s);it.rings.forEach(r=>r.visible=false);if(it.kind==='pouch')it.g.scale.setScalar(s);it.glow.material.opacity*=.9;
+      if(k>=1){scene.remove(it.g);it.state='gone';lootHud()}}}
+}
 // ---------- Histoire ----------
 let parts=[],team=[],npc={},beacons={},lead=0,on=false,talk=null,target=null,time=0,yaw=0,pitch=.42,place='',W;
 const GS=()=>window.HackeniaStory,doneMap=()=>window.HackeniaPortal?.profile?.()?.story?.done||{};
@@ -216,7 +281,7 @@ function step(a,dx,dz,d){ // glisse le long des obstacles
 }
 const want=new T.Vector3(),look3=new T.Vector3();let snap=true;
 function tick(dt){
-  time+=dt;const h=team[lead];lifeTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
+  time+=dt;const h=team[lead];lifeTick(dt,h);treasureTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
   let ix=joy.x+(keys.has('r')-keys.has('l')),iy=joy.y+(keys.has('d')-keys.has('u'));const l=Math.min(1,Math.hypot(ix,iy));
   if(on&&!talk&&l>.12){const s=Math.sin(yaw),c=Math.cos(yaw),dx=ix*c+iy*s,dz=-ix*s+iy*c;h.face(h.x+dx,h.z+dz,dt);step(h,dx,dz,SPEED*l*dt);h.a.walk.timeScale=.8+l*.9;h.play('walk');
     const t=trail[0];if(!t||Math.hypot(t[0]-h.x,t[1]-h.z)>.3){trail.unshift([h.x,h.z]);trail.length=Math.min(trail.length,60)}}else h.play('idle');
@@ -250,7 +315,7 @@ async function boot(){
     const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','arbres','arbres-loin'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
-    parts=gameParts();W=build(scene,list);forest(list);decorate();lifeInit();applyQ();
+    parts=gameParts();W=build(scene,list);forest(list);decorate();lifeInit();placeTreasures();applyQ();
     team=TEAM.map(t=>new Actor(...t,true));parts.forEach(beacon);const prev=parts.filter(p=>isDone(p)&&!p.bonus).pop();
     if(prev)teleport(...pos(prev));else{teleport(toX(725),toZ(818));}
     refresh();tick(0);
@@ -281,5 +346,5 @@ function enter(){
 function leave(){on=false;ROOT.hidden=true;document.body.classList.remove('m3-open');music.pause()}
 function quit(){leave();try{localStorage.setItem('hackenia-story-view','map')}catch{}window.HackeniaPortal?.open('story')}
 $('#quit').onclick=quit;
-window.HackeniaMonde3D={enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{yaw=y;teleport(toX(u),toZ(v))},view:()=>({q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
+window.HackeniaMonde3D={enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{yaw=y;teleport(toX(u),toZ(v))},goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},view:()=>({tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
 
