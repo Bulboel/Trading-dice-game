@@ -1,8 +1,11 @@
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import {initDassom,entreeCompose,primesCompose} from './dassom.js';
 import {MeshoptDecoder} from '../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone} from '../vendor/three/examples/jsm/utils/SkeletonUtils.js';
 import {build,ground,zone,toX,toZ,toU,toV,WATER,clamp,smooth,roadDist,ROAD_LINES} from './terrain.js';
+import {makeBumper} from './bumper.js';
+import {lieux,FICHIERS as LIEUX_F,LIEUX_DISQUES} from './lieux.js';
 
 const BASE_URL=new URL('./',import.meta.url),V=new URL(import.meta.url).search,URLX=f=>new URL(f,BASE_URL).href+V;
 const tr=x=>{try{return window.HackeniaI18n?.t?.(x)??x}catch{return x}};
@@ -39,10 +42,10 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   c1p8:{at:[612,399],in:'cave',px:[1430,790],who:[['caleizis','Caleïzis',2.1,0,3.4]]}, c1p8bis:{at:[612,399],in:'cave',px:[1455,150],who:[['balai','Messire Balai',1.5,1.8,-1.5]]},
   c1p9:{at:[985,218],who:[['gardienne','Gardienne du lac',2.1,-2,-2],['gardienne','Gardienne du lac',2.1,2,-2]]}, c1p10:{at:[905,226]},
   // Chapitre II — premier jet : les lieux de Dassom sont placés autour des bâtiments de la ville, les autres sur la carte.
-  c2p1:{at:dm(3.4,-1.8),who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9)},
-  c2p3:{at:dm(-4.6,3.3),who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
-  c2p4bis:{at:dm(4.8,3.1)}, c2p5:{at:[590,872]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
-  c2p8:{at:dm(-3,6.2),who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8)}, c2p10:{at:dm(5.4,-8)}, c2p11:{at:[166,456]}
+  c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
+  c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0.2,10.2],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
+  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[15.7,21.7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
+  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[166,456]}
 };
 const SPEED=8.5,NEAR=4.2;
 // ---------- Qualité : quatre paliers, le jeu descend tout seul si l’appareil peine ----------
@@ -70,6 +73,10 @@ function fit(obj,h,shadow=true){
   g.traverse(o=>{if(o.isMesh){o.castShadow=shadow;o.receiveShadow=true;if(o.isSkinnedMesh)o.frustumCulled=false}});return g;
 }
 const node=(file,name)=>{const s=lib[file].scene;if(!name)return s.clone();const o=s.getObjectByName(name).clone();o.position.set(0,0,0);return o};
+// Porte de Berdésa : le modèle a ses battants fermés ; on retire les triangles du passage pour la laisser libre
+function openGate(scene,half=.19,top=.62){scene.traverse(m=>{if(!m.isMesh||m.userData.open)return;m.userData.open=1;const g=m.geometry;g.computeBoundingBox();const b=g.boundingBox,W=b.max.x-b.min.x,H=b.max.y-b.min.y,P=g.attributes.position,I=g.index.array,o=[];
+  for(let i=0;i<I.length;i+=3){let cx=0,cy=0;for(let k=0;k<3;k++){cx+=P.getX(I[i+k]);cy+=P.getY(I[i+k])}cx/=3;cy/=3;if(Math.abs((cx-b.min.x)/W-.5)<half&&(cy-b.min.y)/H<top)continue;o.push(I[i],I[i+1],I[i+2])}
+  g.setIndex(o)})}
 const solids=[];
 const cityGroup=new T.Group();scene.add(cityGroup);let putTo=scene,putCity=false,cityOn=false;
 function door(u,v,h,ox,oz,file='village'){ // arche posée dans la falaise, avec une ouverture sombre
@@ -84,27 +91,30 @@ class Actor{
   constructor(id,name,h,walk){const s=lib[id];this.name=name;this.h=h;this.g=fit(clone(s.scene),h);this.mix=new T.AnimationMixer(this.g);this.a={idle:s.animations[0]&&this.mix.clipAction(s.animations[0])};if(walk)this.a.walk=this.mix.clipAction(lib[id+'-walk'].animations[0]);this.x=this.z=0;this.dir=0;this.play('idle');scene.add(this.g)}
   play(k){if(this.cur===k||!this.a[k])return;const o=this.a[this.cur];this.cur=k;this.a[k].reset().play();if(o)o.crossFadeTo(this.a[k],.2,false)}
   face(x,z,dt){let d=Math.atan2(x-this.x,z-this.z)-this.dir;d=Math.atan2(Math.sin(d),Math.cos(d));this.dir+=d*Math.min(1,dt*9)}
-  sync(dt){this.g.position.set(this.x,IN?IN.y:Math.max(ground(this.x,this.z),WATER-.5),this.z);this.g.rotation.y=this.dir;this.mix.update(dt)}
+  sync(dt){this.g.position.set(this.x,IN?(IN.gy?IN.gy(this.x,this.z):IN.y):Math.max(ground(this.x,this.z),WATER-.5,bridgeY(this.x,this.z)),this.z);this.g.rotation.y=this.dir;this.mix.update(dt)}
 }
 
 // ---------- Forêt : arbres détaillés tout près, légers au loin ----------
 const KINDS=['arbre-vert','sapin-vert','arbre-orange','arbre-violet'];let trees=[],lod=[],lodT=0;
 // ---------- Zones : chaque chapitre a son territoire ----------
 let worldCh=1,autoCh=true,ALLT=[];
-const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],[778,230,12]],ZW=8; // clairières (u, v en pixels de la carte, rayon en mètres) et largeur du chemin
+const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],[778,230,12]],ZW=6; // clairières (u, v en pixels de la carte, rayon en mètres) et largeur du chemin
 const inBasin=(u,v)=>Math.hypot((u-835)/300,(v-140)/(v>140?130:100))<1;
 function zoneTest(x,z,m){const u=toU(x),v=toV(z);if(inBasin(u,v))return true;if(roadDist(x,z)<ZW+m)return true;for(const d of DISCS)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true;return false}
 const inZone=(x,z)=>worldCh>=2||!!IN||zoneTest(x,z,0);
-function setTrees(){trees=ALLT.filter(t=>worldCh>=2?!t.b:(t.b||zoneTest(t.x,t.z,16)))}
+function setTrees(){trees=ALLT.filter(t=>(worldCh>=2?!t.b&&!LIEUX_DISQUES.some(d=>Math.hypot(t.x-toX(d[0]),t.z-toZ(d[1]))<d[2]):(t.b||zoneTest(t.x,t.z,16)))&&Math.hypot(t.x-toX(1274),t.z-toZ(510))>10)}
 function borderTrees(){ // une haie d’arbres le long des chemins du chapitre I : on voit où l’on peut aller
   const out=[];let s=31;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   for(const L of ROAD_LINES)for(let i=0;i<L.length-1;i++){const a=[toX(L[i][0]),toZ(L[i][1])],b=[toX(L[i+1][0]),toZ(L[i+1][1])],len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
-    for(let t=0;t<len;t+=2.7){for(const sd of [-1,1]){const o=ZW+.2+rnd()*1.1,x=a[0]+(b[0]-a[0])*t/len+nx*o*sd+(rnd()-.5)*.8,z=a[1]+(b[1]-a[1])*t/len+nz*o*sd+(rnd()-.5)*.8,u=toU(x),v=toV(z);
-      if(inBasin(u,v)||roadDist(x,z)<ZW-.4||DISCS.some(d=>Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+1.5)||ground(x,z)<.9)continue;out.push([u,v])}}}
+    for(let t=0;t<len;t+=2.2){for(const sd of [-1,1])for(const row of [0,1]){const o=ZW+.2+rnd()*1.1+row*2.8,x=a[0]+(b[0]-a[0])*t/len+nx*o*sd+(rnd()-.5)*.8,z=a[1]+(b[1]-a[1])*t/len+nz*o*sd+(rnd()-.5)*.8,u=toU(x),v=toV(z);
+      if(inBasin(u,v)||roadDist(x,z)<ZW-.4||DISCS.some(d=>Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+1.5)||ground(x,z)<.4)continue;out.push([u,v])}}}
+  for(const d of DISCS){const R=d[2]+1,n=Math.ceil(TAU*R/2.4); // une couronne d’arbres autour de chaque clairière, interrompue là où un chemin arrive
+    for(let i=0;i<n;i++){const a=i/n*TAU+(rnd()-.5)*.1,x=toX(d[0])+Math.cos(a)*R,z=toZ(d[1])+Math.sin(a)*R,u=toU(x),v=toV(z);
+      if(inBasin(u,v)||roadDist(x,z)<ZW+.6||DISCS.some(e=>e!==d&&Math.hypot(x-toX(e[0]),z-toZ(e[1]))<e[2]+1)||ground(x,z)<.4)continue;out.push([u,v])}}
   return out}
 function forest(list){
   let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647,nb=list.length;
-  ALLT=list.concat(borderTrees()).map(([u,v],i)=>{const q=rnd(),k=q<.68?0:q<.9?1:q<.96?2:3,h=(k===1?7:6)*(.8+rnd()*.5),x=toX(u),z=toZ(v);return{x,z,k,h,r:Math.min(2.4,.3*h+.2),b:i>=nb,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.15,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rnd()*TAU),new T.Vector3(h,h,h))}}).filter(t=>ground(t.x,t.z)>.9);
+  ALLT=list.concat(borderTrees()).map(([u,v],i)=>{const q=rnd(),k=q<.68?0:q<.9?1:q<.96?2:3,h=(k===1?7:6)*(.8+rnd()*.5),x=toX(u),z=toZ(v);return{x,z,k,h,r:Math.min(2.4,.3*h+.2),b:i>=nb,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.15,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rnd()*TAU),new T.Vector3(h,h,h))}}).filter(t=>ground(t.x,t.z)>.4);
   setTrees();
   lod=['arbres','arbres-loin'].map((f,i)=>KINDS.map(n=>{const o=node(f,n);let mesh;o.updateMatrixWorld(true);o.traverse(q=>{if(q.isMesh)mesh=q});const g=mesh.geometry.clone(),src=mesh.geometry.attributes.position,p=new Float32Array(src.count*3),v=new T.Vector3();for(let j=0;j<src.count;j++)v.fromBufferAttribute(src,j).applyMatrix4(mesh.matrixWorld).toArray(p,j*3);g.setAttribute('position',new T.BufferAttribute(p,3));g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale(1/h,1/h,1/h);
     mesh.material.color.set(0xc4cbb4);const im=new T.InstancedMesh(g,mesh.material,i?ALLT.length:60);im.count=0;im.castShadow=true;im.receiveShadow=!i;im.frustumCulled=false;scene.add(im);return im}));
@@ -143,6 +153,29 @@ function decorate(){
   const bl=new T.ConeGeometry(.07,.6,3).translate(0,.28,0),N=2600,im=new T.InstancedMesh(bl,new T.MeshStandardMaterial({roughness:1}),N),o=new T.Object3D(),c=new T.Color();let k=0;
   for(let i=0;i<9000&&k<N;i++){const u=350+rnd()*930,v=415+rnd()*380,x=toX(u),z=toZ(v),y=ground(x,z);if(y>5)continue;for(let j=0;j<4&&k<N;j++){const X=x+(rnd()-.5)*1.1,Z=z+(rnd()-.5)*1.1;o.position.set(X,ground(X,Z),Z);o.rotation.set((rnd()-.5)*.7,rnd()*3,(rnd()-.5)*.7);o.scale.setScalar(.6+rnd()*.8);o.updateMatrix();im.setMatrixAt(k,o.matrix);im.setColorAt(k++,c.set(rnd()<.07?[0xffffff,0xffcf3d,0xe98bd0][rnd()*3|0]:[0x5f8a22,0x7da22f,0xa3ae3e][rnd()*3|0]))}}
   im.count=k;grassIm=im;grassN=k;im.receiveShadow=true;scene.add(im);
+  decorVivant();
+}
+const boats=[];
+function decorVivant(){
+  putTo=scene;putCity=false;
+  const an=(f,h,u,v,rot,r=0)=>put(f,h,u,v,{rot,r,sink:.03});
+  // Lac rose : la source cartoon sur la rive sud, deux barques sur l’eau, une tirée sur la berge
+  put('source-elementaire-b',2.3,945,208,{rot:.4,r:1.2,sink:.12});
+  for(const [u,v,rot,h] of [[880,176,.7,3],[760,150,-.4,3]]){const o=fit(node('barque'),h),X=toX(u),Z=toZ(v);o.position.set(X,WATER-.18,Z);o.rotation.y=rot;scene.add(o);boats.push({o,y:WATER-.18,ph:u})}
+  put('barque',3,838,211,{rot:2.2,sink:.35,r:1.2});
+  // Ponton voûté du lac rose : de la rive sud, vers le large, avec un vrai sol de marche
+  {const o=node('pont-traversee-eau');o.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(o),sz=bb.getSize(new T.Vector3()),LEN=6.8,k=LEN/Math.max(sz.x,sz.z),g=new T.Group(),X=toX(738),Z=toZ(192);
+   o.position.set(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);g.add(o);g.scale.setScalar(k);g.position.set(X,WATER-.1,Z);g.rotation.y=BRIDGE_ROT;scene.add(g);g.updateMatrixWorld(true);
+   BRIDGES.push({x:X,z:Z,rot:BRIDGE_ROT+(sz.x>=sz.z?Math.PI/2:0),hl:LEN/2+.6,hw:1.7,y:WATER+BRIDGE_DECK,arch:BRIDGE_ARCH})}
+  // Berdésa : volailles, chat, chevaux, et quelques accessoires
+  for(const [u,v,rot] of [[1209,463,.5],[1216,470,2.4],[1236,467,4],[1203,482,1.2]])an('poule',.7,u,v,rot);
+  an('chat',.4,1246,428,-.6);
+  an('cheval',1.7,1292,468,2.4,.9);an('cheval',1.7,1165,478,-.7,.9);
+  for(const [u,v,n,h,rot] of [[1262,438,'tonneau',1,0],[1176,450,'caisse-a',.9,.4],[1182,455,'sac-a',.8,1.2]])put('village',h,u,v,{name:n,rot,r:.45});
+  openGate(lib['entree-berdesa'].scene);{put('entree-berdesa',5,1274,505,{rot:0,sink:.1});const X=toX(1274),Z=toZ(505);for(const dx of [-3.1,-4.5,3.1,4.5])solids.push([X+dx,Z,1.15])} // porte du village, passage libre
+  // Bois tendre : cerfs à bonne distance du chemin ; cabane du fermier : un cheval derrière la barrière
+  an('cerf',2,610,590,1,.9);an('cerf',2,790,610,-2,.9);an('cerf',2,860,575,2.6,.9);
+  an('cheval',1.7,748,452,.8,.9);an('poule',.7,812,448,1);an('poule',.7,806,454,3);
 }
 
 
@@ -165,6 +198,7 @@ function lifeInit(){
 let seed2=99;const rnd2=()=>(seed2=seed2*16807%2147483647)/2147483647;
 const lo=new T.Object3D(),oq=new T.Quaternion();
 function lifeTick(dt,h){
+  for(const b of boats){b.o.position.y=b.y+Math.sin(time*.9+b.ph)*.05;b.o.rotation.z=Math.sin(time*.7+b.ph)*.025;b.o.rotation.x=Math.cos(time*.6+b.ph)*.02}
   if(!lifeObj.birds)return;const q=QS[Q],nb=Math.min(24,q.birds);
   for(const m of lifeObj.birds)m.count=nb;
   for(let i=0;i<nb;i++){const b=lifeObj.bird[i];b.a+=b.sp*dt;const x=h.x+Math.cos(b.a)*b.r,z=h.z+Math.sin(b.a)*b.r,y=Math.max(ground(x,z),0)+b.y+Math.sin(time*.5+b.ph)*1.5,hd=-b.a+(b.sp>0?-Math.PI/2:Math.PI/2),fl=Math.sin(time*7+b.ph)*.7;
@@ -268,7 +302,7 @@ function makeUnder(def){
   x0=Math.floor(x0);z0=Math.floor(z0);const nx=Math.ceil(x1-x0),nz=Math.ceil(z1-z0),ins=new Uint8Array(nx*nz);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i+.5,z=z0+j+.5;let ok=0;for(const c of caps)if(segD(x,z,c)<c[4]+(vn(x*.45,z*.45)-.5)*WOB){ok=1;break}if(!ok)for(const r of rects)if(x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]){ok=1;break}ins[j*nx+i]=ok}
   const cell=(x,z)=>{const i=Math.floor(x-x0),j=Math.floor(z-z0);return i>=0&&j>=0&&i<nx&&j<nz&&ins[j*nx+i]===1};
-  const jx=(x,z)=>x+(vn(x*.9+3,z*.9)-.5)*JIT,jz=(x,z)=>z+(vn(x*.9,z*.9+8)-.5)*JIT,ch=(x,z)=>H*(.8+.45*vn(x*.13+5,z*.13));
+  const jx=(x,z)=>x+(vn(x*.9+3,z*.9)-.5)*JIT,jz=(x,z)=>z+(vn(x*.9,z*.9+8)-.5)*JIT,ch=(x,z)=>def.flat?H:H*(.8+.45*vn(x*.13+5,z*.13));
   const pos=[],col=[],uv=[],UVK=.17,cr=new T.Color(rock),cf=new T.Color(floor),tc=new T.Color();
   const V=(x,y,z,c,sh,m)=>{pos.push(jx(x,z),y,jz(x,z));uv.push((m==='x'?z:x+(m==='y'?z*.37:0))*UVK,(m==='f'?z:y)*UVK);const k=sh*(.72+.55*vn(x*.5+y*.3,z*.5));col.push(c.r*k,c.g*k,c.b*k)};
   const Q4=(A,B,C,D,c,sh,m='f')=>{for(const p of [A,B,C,A,C,D])V(p[0],p[1],p[2],c,sh,m)};
@@ -498,26 +532,43 @@ const hl=new T.PointLight(0xffd9a8,28,15,2),tl=[0,1,2].map(()=>new T.PointLight(
 const fadeEl=()=>$('#fade');let warping=false,warpLock=0;
 function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity=1;setTimeout(()=>{fn();fadeEl().style.opacity=0;setTimeout(()=>{warping=false;on=true;warpLock=1.4},380)},420)}
 function setSpace(id){
-  IN=id?INS[id]:null;const out=!IN;
+  IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
-  sky.visible=out;sun.visible=out;hemi.intensity=out?1.7:id==='cave'?.95:1.2;ren.toneMappingExposure=out?.94:1.25;
-  scene.fog=out?new T.Fog(HAZE,55,QS[Q].fog):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=out?null:new T.Color(0x040308);
-  hl.visible=!out;tl.forEach(l=>l.visible=!out);
+  sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:1.2;ren.toneMappingExposure=out?.94:day?.95:id==='taverne'?1.05:1.25;
+  scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=sk?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
+  hl.visible=!out&&!day;tl.forEach(l=>l.visible=!out&&!day);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
   for(const c of lifeObj.clouds)c.visible=out;lifeObj.birds?.forEach(m=>m.visible=out);
   $('#cave').style.opacity=out?0:1;if(!out)banner(IN.name);
 }
+// ---------- Dassom (chapitre II) : une zone par modèle, chargée seule ----------
+const DZ=initDassom({T,scene,INS,lib,load});
+const DASSOM={
+  dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],wall:7,hemiI:1.9,sunI:3,spawn:[0,16],
+    exits:[{lx:0,lz:2.2,r:2.2,to:'dnoble',tx:-14,tz:40,dir:Math.PI},{lx:0,lz:42,r:2.6,out:'dassom'}]},
+  dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,file:'quartier-noble-dassom',extra:['banc-quartier-noble'],props:[{file:'banc-quartier-noble',at:[-14,34],h:1.5,rot:Math.PI/2,r:1.1},{file:'banc-quartier-noble',at:[14,34],h:1.5,rot:-Math.PI/2,r:1.1}],size:100,white:.78,wall:6,hemiI:1.6,sunI:1.7,spawn:[-14,40],
+    exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-6.3,r:2.2,to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,to:'dtemple',tx:0,tz:6,dir:Math.PI}]},
+  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['quartier-primes-griffon','griffon-dore','etal-epices-bazar','forgeron-marchand'],wall:6,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,to:'dnoble',tx:-41,tz:38,dir:1.57},{lx:-2,lz:-19.7,r:1.5,under:'taverne',ulx:0,ulz:3.4,udir:0}]},
+  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,to:'dnoble',tx:0,tz:-3,dir:0}]},
+  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
+let dzBusy=false;
+async function enterDassom(id,lx,lz,dir){
+  if(dzBusy||warping)return;dzBusy=true;
+  try{if(!INS[id]){fadeEl().style.opacity=1;await DZ.build(DASSOM[id]);fadeEl().style.opacity=0}}catch(e){console.error(e);fadeEl().style.opacity=0;dzBusy=false;return}
+  dzBusy=false;warp(()=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir);for(const k of Object.keys(INS))if(INS[k].day&&k!==id)DZ.drop(k)});
+}
 const TRIGS=[ // entrées et sorties à ciel ouvert
   {k:'mine',u:1354,v:408,r:2.1,to:'mine',lx:0,lz:3.6,dir:0,out:{u:1354,v:408,dx:0,dz:5,dir:0}},
   {k:'caveS',u:612,v:399,r:2.1,to:'cave',lx:0,lz:3.6,dir:0,out:{u:612,v:399,dx:0,dz:5,dir:0}},
+  {k:'dassom',u:725,v:794,r:2.4,to:'dentree',lx:0,lz:26,dir:Math.PI,lazy:1,city:1,out:{u:725,v:794,dx:0,dz:-6,dir:Math.PI}}, // porte nord de Dassom : mène à la zone des portes
   {k:'caveN',u:778,v:230,r:2.6,to:'cave',lx:-84.5,lz:20.7,dir:Math.PI/2,out:{u:778,v:230,dx:7,dz:-1.5,dir:Math.PI/2}}];
 const trigXZ=t=>[toX(t.u),toZ(t.v)];
 function arrive(x,z,dir){teleport(x,z);team.forEach(t=>t.dir=dir);yaw=dir+Math.PI}
 function outArrive(k){const t=TRIGS.find(a=>a.k===k),[x,z]=trigXZ(t);arrive(x+t.out.dx,z+t.out.dz,t.out.dir)}
 function triggers(h,dt){
   if(warpLock>0){warpLock-=dt;return}if(warping||!on||talk)return;
-  if(!IN){for(const t of TRIGS){const [x,z]=trigXZ(t);if(Math.hypot(x-h.x,z-h.z)<t.r){warp(()=>{setSpace(t.to);const U=IN;arrive(U.ox+t.lx,U.oz+t.lz,t.dir)});return}}}
-  else for(const e of IN.exits){if(Math.hypot(IN.ox+e.lx-h.x,IN.oz+e.lz-h.z)<e.r){warp(()=>{setSpace('');outArrive(e.out)});return}}
+  if(!IN){for(const t of TRIGS){if(t.city&&!cityOn)continue;const [x,z]=trigXZ(t);if(Math.hypot(x-h.x,z-h.z)<t.r){if(t.lazy){enterDassom(t.to,t.lx,t.lz,t.dir);return}warp(()=>{setSpace(t.to);const U=IN;arrive(U.ox+t.lx,U.oz+t.lz,t.dir)});return}}}
+  else for(const e of IN.exits){if(Math.hypot(IN.ox+e.lx-h.x,IN.oz+e.lz-h.z)<e.r){if(e.to){enterDassom(e.to,e.tx,e.tz,e.dir);return}if(e.under){const V=INS[e.under];if(V)warp(()=>{setSpace(e.under);arrive(V.ox+e.ulx,V.oz+e.ulz,e.udir||0)});return}warp(()=>{setSpace('');outArrive(e.out)});return}}
 }
 function underTick(dt,h){
   if(IN.tiles)IN.tiles.update(h.x,h.z);if(IN.lod)IN.lod(h.x,h.z);
@@ -535,24 +586,32 @@ const isDone=p=>!!doneMap()[p.id];
 const nextPart=()=>parts.find(p=>!p.bonus&&!isDone(p)&&p.ch===worldCh);
 const anyNext=()=>parts.find(p=>!p.bonus&&!isDone(p));
 const open=p=>isDone(p)||!!GS()?.unlocked?.(p.id);
-const pos=p=>{const S=SPOTS[p.id],U=S.in&&INS[S.in];if(S.in){if(!U)return[0,0];const l=U.m(...S.px);return[U.ox+l[0],U.oz+l[1]]}return[toX(S.at[0]),toZ(S.at[1])]};
+const pos=p=>{const S=SPOTS[p.id],U=S.in&&INS[S.in],D=S.in&&DASSOM[S.in];if(D)return[D.ox+S.px[0],D.oz+S.px[1]];if(S.in){if(!U)return[0,0];const l=U.m(...S.px);return[U.ox+l[0],U.oz+l[1]]}return[toX(S.at[0]),toZ(S.at[1])]};
 const spaceOf=p=>SPOTS[p.id].in||'';
-const outXZ=p=>{const S=SPOTS[p.id];if(!S.in)return pos(p);const t=TRIGS.find(a=>a.to===S.in),[x,z]=trigXZ(t);return[x+t.out.dx,z+t.out.dz]};
+const outXZ=p=>{const S=SPOTS[p.id];if(!S.in)return pos(p);const t=DASSOM[S.in]?TRIGS.find(a=>a.k==='dassom'):TRIGS.find(a=>a.to===S.in),[x,z]=trigXZ(t);return[x+t.out.dx,z+t.out.dz]};
 // objectif affiché : le point lui-même, sinon la porte qui y mène
-function goal(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur)return pos(p);const h=team[lead];let c;
+// Dassom : prochaine porte à prendre pour aller d'une zone à l'autre (parcours en largeur)
+function dzDoor(cur,dst){
+  const adj=id=>id===''?[['dentree',()=>trigXZ(TRIGS.find(t=>t.k==='dassom'))]]:DASSOM[id]?DASSOM[id].exits.filter(e=>!e.under).map(e=>[e.to||'',()=>[DASSOM[id].ox+e.lx,DASSOM[id].oz+e.lz]]):[];
+  const seen=new Set([cur]),q=[[cur,null]];
+  while(q.length){const [id,first]=q.shift();if(id===dst)return first;for(const [nx,at] of adj(id)){if(seen.has(nx))continue;seen.add(nx);q.push([nx,first||at()])}}return null}
+function goal(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur)return pos(p);if(DASSOM[sp]||DASSOM[cur]){const d=dzDoor(cur,DASSOM[sp]?sp:'');if(d)return d}const h=team[lead];let c;
   if(IN)c=IN.exits.map(e=>[IN.ox+e.lx,IN.oz+e.lz]);else c=TRIGS.filter(t=>t.to===sp).map(trigXZ);
   return c.sort((a,b)=>Math.hypot(a[0]-h.x,a[1]-h.z)-Math.hypot(b[0]-h.x,b[1]-h.z))[0]}
 const num=p=>p.bonus?'★':parts.filter(q=>!q.bonus).indexOf(p)+1;
-function beacon(p){
-  const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d'),tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
-  const s=new T.Sprite(new T.SpriteMaterial({map:tex,fog:false})),b=new T.Mesh(new T.CylinderGeometry(.55,.9,26,20,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color(0xffc34a)}},vertexShader:'varying float y;void main(){y=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;varying float y;void main(){gl_FragColor=vec4(c,pow(1.-y,1.8)*.2);}'}));
-  const [x,z]=pos(p),y=spaceOf(p)?0:ground(x,z);b.position.set(x,y+13,z);s.position.set(x,y+4,z);s.scale.setScalar(1.7);scene.add(s,b);
-  beacons[p.id]={s,b,y,paint(){const st=isDone(p)?'d':open(p)?'o':'l';if(st===this.st)return;this.st=st;g.clearRect(0,0,128,128);g.beginPath();g.arc(64,64,54,0,TAU);g.fillStyle={d:'#e9b949',o:'#e0559a',l:'#5c6470'}[st];g.fill();g.lineWidth=9;g.strokeStyle=st==='o'?'#fff':'#f3e2bb';g.stroke();g.fillStyle=st==='d'?'#2b1c10':'#fff';g.font='bold 62px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(num(p),64,69);tex.needsUpdate=true;b.visible=st==='o';s.material.opacity=st==='l'?.6:1}};
+const bumperClock={value:0},actPt=new T.Vector3();let actAt=null;
+function beacon(p){ // bumper arc-en-ciel posé au sol (voir bumper.js)
+  const [x,z]=pos(p);let y=0;if(!spaceOf(p)){y=-1e9;for(const [dx,dz] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]])y=Math.max(y,ground(x+dx,z+dz))}
+  const bu=makeBumper(T,bumperClock);bu.g.position.set(x,y+.03,z);bu.g.visible=false;scene.add(bu.g);
+  beacons[p.id]={bu,y,paint(){const st=isDone(p)?'d':open(p)?'o':'l';if(st!==this.st){this.st=st;bu.set(st)}}};
 }
 const shown=p=>p.ch===curCh;
-function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures()}
+// Chapitre II : taverne, quartiers et maisons de Dassom, chargés seulement quand on y arrive
+let LIEUX=null,lieuxP=null;
+function lieuxInit(){if(!lieuxP)lieuxP=Promise.all(LIEUX_F.map(load)).then(()=>{LIEUX=lieux({T,scene,cityGroup,fit,node,toX,toZ,ground,makeUnder,TRIGS,solids,tglow,WATER,Q:()=>Q});for(const k in INS)INS[k].group.visible=INS[k]===IN}).catch(e=>console.error(e));return lieuxP}
+function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures();if(ch>=2&&ready)lieuxInit()}
 const chapterStart=ch=>parts.find(p=>p.ch===ch&&!p.bonus&&!isDone(p))||parts.find(p=>p.ch===ch&&!p.bonus);
-function goChapter(ch){const f=chapterStart(ch);if(!f)return;warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}
+function goChapter(ch){const f=chapterStart(ch);if(!f)return;if(ch>=2){setWorld(ch);refresh();enterDassom('dentree',0,26,Math.PI);return}warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}
 function refresh(){parts.forEach(p=>beacons[p.id].paint());
   if(autoCh){const a=anyNext(),ch=a?a.ch:Math.max(1,...parts.map(p=>p.ch));if(ch!==worldCh){if(ready&&!warping)goChapter(ch);else setWorld(ch)}}
   target=nextPart()||null;$('#qt').textContent=target?target.titre:tr('Aventure 3D terminée');$('#lead').textContent=TEAM[lead][1];$('#chap').textContent=chapLabel();drawMap()}
@@ -578,7 +637,7 @@ let bt;function banner(t){t=tr(t);const e=$('#place');e.textContent=t;e.style.fo
 // Carte
 let miniIn='';
 function drawMap(){const box=$('#img');box.querySelectorAll('button').forEach(b=>b.remove());for(const p of parts.filter(shown)){const b=document.createElement('button'),[u,v]=SPOTS[p.id].at;b.style.left=u/15.36+'%';b.style.top=v/10.24+'%';b.textContent=num(p);b.setAttribute('aria-label',p.titre);b.className=isDone(p)?'done':open(p)?'now':'';b.disabled=!isDone(p);b.onclick=()=>{closeMap();goTo(p)};box.append(b)}}
-function goTo(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur&&!sp){teleport(...pos(p));return}warp(()=>{setSpace(sp);if(sp){const [x,z]=pos(p);arrive(x,z-3,0)}else{const [x,z]=outXZ(p);teleport(x,z)}})}
+function goTo(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(DASSOM[sp]){const [x,z]=pos(p),D=DASSOM[sp];enterDassom(sp,x-D.ox,z-D.oz+3,Math.PI);return}if(sp===cur&&!sp){teleport(...pos(p));return}warp(()=>{setSpace(sp);if(sp){const [x,z]=pos(p);arrive(x,z-3,0)}else{const [x,z]=outXZ(p);teleport(x,z)}})}
 const closeMap=()=>{$('#bigmap').hidden=true;$('#hud').hidden=false;on=true};$('#closemap').onclick=closeMap;
 $('#mini').onclick=()=>{on=false;$('#hud').hidden=true;const h=team[lead],e=$('#me');let fx,fy;
   $('#img').classList.toggle('plan',!!IN);$('#img img').src=IN?IN.planUrl:URLX('carte.webp');
@@ -608,7 +667,9 @@ cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerI
 const up=e=>{pts.delete(e.pointerId);pinch=0;if(look.id!==null&&e.pointerId!==look.id&&pts.size===1){const q=[...pts][0];Object.assign(look,{id:q[0],x:q[1][0],y:q[1][1]})}if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;st.style.transform=knob.style.transform=''}if(e.pointerId===look.id)look.id=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 // ---------- Boucle ----------
-function walkable(x,z,fx,fz){if(IN)return IN.free(x,z);if(!inZone(x,z))return false;const h=ground(x,z);return h>WATER-.35&&h-ground(fx,fz)<Math.hypot(x-fx,z-fz)*1.25+.01&&Math.abs(x)<92&&z>-72&&z<82}
+const BRIDGE_ROT=0,BRIDGE_DECK=.35,BRIDGE_ARCH=.35,BRIDGES=[]; // ponts à pied : rectangles (x,z,rot,demi-longueur,demi-largeur,hauteur du tablier)
+const bridgeY=(x,z)=>{for(const b of BRIDGES){const dx=x-b.x,dz=z-b.z,c=Math.cos(b.rot),s=Math.sin(b.rot),l=dx*s+dz*c,w=dx*c-dz*s;if(Math.abs(l)<=b.hl&&Math.abs(w)<=b.hw)return b.y+(b.arch?b.arch*(1-(l/b.hl)**2):0)}return -1e9};
+function walkable(x,z,fx,fz){if(IN)return IN.free(x,z);if(bridgeY(x,z)>-1e8)return true;if(!inZone(x,z))return false;const h=ground(x,z);return h>WATER-.35&&h-ground(fx,fz)<Math.hypot(x-fx,z-fz)*1.25+.01&&Math.abs(x)<92&&z>-72&&z<82}
 const TR=1.4;
 function step(a,dx,dz,d){ // glisse le long des obstacles
   const L=Math.hypot(dx,dz);dx=dx/L*d;dz=dz/L*d;
@@ -621,7 +682,7 @@ function collide(a){ // les arbres et les bâtiments sont des obstacles
 }
 const want=new T.Vector3(),look3=new T.Vector3();let snap=true;
 function tick(dt){
-  time+=dt;const h=team[lead];if(!IN)lifeTick(dt,h);triggers(h,dt);
+  time+=dt;const h=team[lead];if(LIEUX)LIEUX.tick(h,IN);if(!IN)lifeTick(dt,h);triggers(h,dt);
   if(!IN)treasureTick(dt,h);else underTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
   let ix=joy.x+(keys.has('r')-keys.has('l')),iy=joy.y+(keys.has('d')-keys.has('u'));const l=Math.min(1,Math.hypot(ix,iy));
   if(on&&!talk&&l>.12){const s=Math.sin(yaw),c=Math.cos(yaw),dx=ix*c+iy*s,dz=-ix*s+iy*c;h.face(h.x+dx,h.z+dz,dt);step(h,dx,dz,SPEED*l*dt);h.a.walk.timeScale=.8+l*.9;h.play('walk');
@@ -630,9 +691,9 @@ function tick(dt){
    for(let i=0;i<team.length;i++){if(i===lead)continue;const f=team[i],[sx,sz]=SL[n++%4],tx=h.x-cd*sx+sd*sz,tz=h.z+sd*sx+cd*sz,d=Math.hypot(tx-f.x,tz-f.z);
     if(d>.45){const sp=Math.min(d,SPEED*(d>3?1.6:1.05)*dt);f.face(tx,tz,dt);f.x+=(tx-f.x)/d*sp;f.z+=(tz-f.z)/d*sp;collide(f);f.a.walk.timeScale=1.4;f.play('walk')}else{f.play('idle');if(talk)f.face(...pos(talk.p),dt);else f.face(h.x+sd*5,h.z+cd*5,dt)}}}
   team.forEach(t=>t.sync(dt));
-  let near=null;for(const p of parts){const [x,z]=pos(p),d=Math.hypot(x-h.x,z-h.z),b=beacons[p.id];b.s.position.y=b.y+4+Math.sin(time*2+x)*.18;b.s.scale.setScalar(Math.min(1.7,Math.max(.8,cam.position.distanceTo(b.s.position)*.06)));const here=spaceOf(p)===(IN?IN.id:'');b.s.visible=here&&d<95&&!talk&&shown(p);b.b.visible=b.s.visible&&b.st==='o';if(here&&shown(p)&&d<NEAR&&open(p)&&(!near||p===target))near=p;
+  bumperClock.value=time;let near=null;for(const p of parts){const [x,z]=pos(p),d=Math.hypot(x-h.x,z-h.z),b=beacons[p.id];const here=spaceOf(p)===(IN?IN.id:'');b.bu.g.visible=here&&d<95&&!talk&&shown(p);if(b.bu.g.visible)b.bu.tick(time,d);if(here&&shown(p)&&d<NEAR&&open(p)&&(!near||p===target))near=p;
     for(const a of npc[p.id]||[]){a.g.visible=here&&d<70&&shown(p);if(a.g.visible){if(d<14)a.face(h.x,h.z,dt);a.sync(dt)}}}
-  if(!talk){const b=$('#act');if(near){b.hidden=false;const s=tr(isDone(near)?'Revoir : ':near.duel?'Duel : ':'Récit : ')+near.titre;if(b.textContent!==s)b.textContent=s;b.onclick=()=>start(near)}else b.hidden=true;
+  if(!talk){const b=$('#act');actAt=null;if(near){b.hidden=false;const lab=tr(isDone(near)?'Revoir la partie':'Lancer la partie'),k=lab+'|'+near.titre;if(b.dataset.k!==k){b.dataset.k=k;b.textContent='';const t1=document.createElement('b'),t2=document.createElement('small');t1.textContent=lab;t2.textContent=near.titre;b.append(t1,t2)}b.onclick=()=>start(near);const [ax,az]=pos(near);actAt=[ax,beacons[near.id].y+2.1,az]}else b.hidden=true;
     if(target){const [x,z]=goal(target),d=Math.hypot(x-h.x,z-h.z);$('#qd').textContent=d<NEAR&&spaceOf(target)===(IN?IN.id:'')?tr('Tu y es !'):Math.round(d)+' m';$('#arrow').style.transform=`rotate(${Math.atan2(x-h.x,-(z-h.z))+yaw}rad)`}else{$('#qd').textContent=tr('Explore librement');$('#arrow').style.opacity=.2}
     {const mi=$('#mini');if(IN){if(miniIn!==IN.id){miniIn=IN.id;mi.classList.add('in');mi.style.backgroundImage=`url(${IN.planUrl})`;mi.style.height=Math.round(122*IN.asp)+'px';mi.style.backgroundSize='100% 100%';mi.style.backgroundPosition='center'}
    const [a,b]=IN.frac(h.x-IN.ox,h.z-IN.oz),d=$('#mdot');d.style.left=clamp(a*100,0,100)+'%';d.style.top=clamp(b*100,0,100)+'%'}
@@ -640,11 +701,12 @@ function tick(dt){
     let z=IN?IN.name:zone(h.x,h.z);if(z==='Dassom'&&worldCh<2)z='Le Bois tendre';if(on&&z!==place){place=z;if(z)banner(z)}}
   // caméra
   let far=talk?6.4:(cam.aspect<1?15:13)*zoom;const p=talk?.46:pitch;let f=h;if(talk){const [a,b]=pos(talk.p);f=talk.who||{x:(h.x+a)/2,z:(h.z+b)/2,h:1.8}}
-  const gy=IN?0:Math.max(ground(f.x,f.z),WATER-.5);if(IN){for(let d=1.4;d<=far;d+=.5){const x=f.x+Math.sin(yaw)*Math.cos(p)*d,z=f.z+Math.cos(yaw)*Math.cos(p)*d;if(!IN.cell(x,z)||IN.ch(x,z)<1.4+Math.sin(p)*d+.6){far=Math.max(2.6,d-.9);break}}}else for(let d=1.4;d<=far;d+=.4){const x=f.x+Math.sin(yaw)*Math.cos(p)*d,z=f.z+Math.cos(yaw)*Math.cos(p)*d;if(ground(x,z)+.8>gy+1.5+Math.sin(p)*d||1.4+Math.sin(p)*d<4.2&&solids.some(q=>q[2]>=1.9&&Math.hypot(q[0]-x,q[1]-z)<q[2]+.5)){far=Math.max(2.2,d-.8);break}} // la caméra se rapproche devant une falaise
+  const gy=IN?(IN.gy?IN.gy(f.x,f.z):0):Math.max(ground(f.x,f.z),WATER-.5);if(IN){for(let d=1.4;d<=far;d+=.5){const x=f.x+Math.sin(yaw)*Math.cos(p)*d,z=f.z+Math.cos(yaw)*Math.cos(p)*d;if(IN.camFree?!IN.camFree(x,z,gy+1.4+Math.sin(p)*d):!IN.cell(x,z)||IN.ch(x,z)<1.4+Math.sin(p)*d+.6){far=Math.max(2.6,d-.9);break}}}else for(let d=1.4;d<=far;d+=.4){const x=f.x+Math.sin(yaw)*Math.cos(p)*d,z=f.z+Math.cos(yaw)*Math.cos(p)*d;if(ground(x,z)+.8>gy+1.5+Math.sin(p)*d||1.4+Math.sin(p)*d<4.2&&solids.some(q=>q[2]>=1.9&&Math.hypot(q[0]-x,q[1]-z)<q[2]+.5)){far=Math.max(2.2,d-.8);break}} // la caméra se rapproche devant une falaise
   want.set(f.x+Math.sin(yaw)*Math.cos(p)*far,gy+(talk?.9:1.4)+Math.sin(p)*far,f.z+Math.cos(yaw)*Math.cos(p)*far);
-  if(IN)want.y=Math.min(want.y,IN.ch(want.x,want.z)-.55);else for(let i=1;i<=4;i++){const q=i/4,x=f.x+(want.x-f.x)*q,z=f.z+(want.z-f.z)*q;want.y=Math.max(want.y,ground(x,z)+1.2)}
+  if(IN){if(!IN.camFree)want.y=Math.min(want.y,IN.ch(want.x,want.z)-.55)}else for(let i=1;i<=4;i++){const q=i/4,x=f.x+(want.x-f.x)*q,z=f.z+(want.z-f.z)*q;want.y=Math.max(want.y,ground(x,z)+1.2)}
   look3.set(f.x,gy+(talk?0:1.7),f.z);const k=snap?1:1-Math.exp(-dt*(talk?4:15));cam.position.lerp(want,k);lookAt.lerp(look3,snap?1:1-Math.exp(-dt*(talk?5:22)));snap=false;cam.lookAt(lookAt);
-  sky.position.copy(cam.position);if(!IN){sun.position.set(h.x+28,ground(h.x,h.z)+42,h.z+20);sun.target.position.set(h.x,ground(h.x,h.z),h.z)}
+  {const b=$('#act');let ok=false;if(actAt&&!b.hidden){cam.updateMatrixWorld();actPt.set(...actAt).project(cam);if(actPt.z<1&&Math.abs(actPt.x)<1.1){const W=innerWidth,H=innerHeight,px=clamp((actPt.x+1)/2*W,110,W-110),py=clamp((1-actPt.y)/2*H,90,H-210);b.style.left=px+'px';b.style.top=py+'px';ok=true}}b.classList.toggle('anch',ok)} // le bouton flotte au-dessus du bumper
+  sky.position.copy(cam.position);if(!IN||IN.day){const gh=IN?IN.gy(h.x,h.z):ground(h.x,h.z);sun.position.set(h.x+28,gh+42,h.z+20);sun.target.position.set(h.x,gh,h.z)}
   if(!IN&&(lodT-=dt)<=0){lodT=.12;updateForest()}
 }
 let last=0,slow=0,frames=0;
@@ -656,26 +718,26 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','roche-standard','arbres','arbres-loin','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
     team=TEAM.map(t=>new Actor(...t,true));parts.forEach(beacon);const prev=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();
-    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();if(q)teleport(...outXZ(q));else if(f&&worldCh>=2)teleport(...outXZ(f));else teleport(toX(722),toZ(795))}
+    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();if(q){teleport(...outXZ(q));if(DASSOM[spaceOf(q)])dzStart=true}else if(f&&worldCh>=2){teleport(...outXZ(f));dzStart=true}else teleport(toX(722),toZ(795))}
     refresh();tick(0);
     $('#go').disabled=false;$('#go').textContent=tr(prev?'Reprendre le voyage':'Partir à l’aventure');requestAnimationFrame(loop);
     // les autres personnages arrivent pendant que l'on joue
     for(const p of parts){npc[p.id]=[];for(const [id,name,h,dx,dz] of SPOTS[p.id].who||[]){await load(id);const a=new Actor(id,tr(name),h);const [x,z]=pos(p);a.x=x+dx;a.z=z+dz;a.sync(0);npc[p.id].push(a)}}
     for(const k in INS){const U=INS[k];for(const [id,name,h,px,py,dir] of U.amb||[]){await load(id);const a=new Actor(id,tr(name),h),l=U.m(px,py);a.x=U.ox+l[0];a.z=U.oz+l[1];a.dir=dir;a.g.visible=false;U.actors.push(a)}}
-    ready=true;
+    ready=true;if(worldCh>=2)lieuxInit();
   }catch(e){console.error(e);$('#go').textContent=tr('Le chargement a échoué : recharge la page')}
 }
-let booted=null;
+let booted=null,dzStart=false;
 const music=new Audio(URLX('musique.mp3'));music.loop=true;music.volume=.35;
 const musicOn=()=>{try{return window.HackeniaSettings?.get?.().music!==false}catch{return true}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(on&&!ROOT.hidden&&musicOn())music.play().catch(()=>{})});
 function playMusic(){if(musicOn())music.play().catch(()=>{})}
-$('#go').onclick=()=>{$('#start').hidden=true;$('#hud').hidden=false;on=true;playMusic()};
+$('#go').onclick=()=>{$('#start').hidden=true;$('#hud').hidden=false;on=true;playMusic();if(dzStart&&!IN){dzStart=false;enterDassom('dentree',0,26,Math.PI)}};
 // ---------- Entrée et sortie du monde 3D ----------
 let pending=null;
 function post(id,kind){pending={id,kind};enter()}
@@ -691,5 +753,5 @@ function enter(){
 function leave(){on=false;ROOT.hidden=true;document.body.classList.remove('m3-open');music.pause()}
 function quit(){leave();try{localStorage.setItem('hackenia-story-view','map')}catch{}window.HackeniaPortal?.open('story')}
 $('#quit').onclick=quit;
-window.HackeniaMonde3D={enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{yaw=y;teleport(toX(u),toZ(v))},inside:(id,lx,lz,dir=0)=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir)},reachIn:(id,a,b)=>{const U=INS[id],A=U.m(...a),B=U.m(...b),R=.5,seen=new Set,Qu=[[U.ox+A[0],U.oz+A[1]]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(...Qu[0]));let n=0;while(Qu.length&&n++<200000){const [x,z]=Qu.shift();if(Math.hypot(x-U.ox-B[0],z-U.oz-B[1])<1.5)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(U.free(X,Z)&&!U.solids.some(q=>Math.hypot(q[0]-X,q[1]-Z)<q[2]+.35))Qu.push([X,Z])}}return -n},insidePx:(id,x,y,dir=0)=>{setSpace(id);const l=INS[id].m(x,y);arrive(INS[id].ox+l[0],INS[id].oz+l[1],dir)},trigs:()=>TRIGS.map(t=>[t.k,...trigXZ(t)]),goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},reach:(x0,z0,x1,z1)=>{const R=.5,free=(x,z)=>{if(!walkable(x,z,x,z))return false;for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+.35)return false;for(const t of trees)if(Math.abs(t.x-x)<t.r&&Math.abs(t.z-z)<t.r&&Math.hypot(t.x-x,t.z-z)<t.r*.95)return false;return true},seen=new Set,Q=[[x0,z0]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(x0,z0));let n=0;while(Q.length&&n++<400000){const [x,z]=Q.shift();if(Math.hypot(x-x1,z-z1)<2)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(free(X,Z)&&Math.abs(ground(X,Z)-ground(x,z))<.7)Q.push([X,Z])}}return -n},pos2:id=>pos(parts.find(p=>p.id===id)),gh:(u,v)=>ground(toX(u),toZ(v)),lodInfo:()=>lod[0].map(m=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const a=m.geometry.attributes.position;const R=[0,.1,.2,.3,.5,.8].map(f=>{let r=0;for(let i=0;i<a.count;i++){const y=a.getY(i);if(y>=f&&y<f+.1)r=Math.max(r,Math.hypot(a.getX(i),a.getZ(i)))}return r.toFixed(3)});return [b.max.x-b.min.x,b.max.y,R.join(',')]}),tr:()=>trees.map(t=>[t.x,t.z,t.r,t.h]),src:()=>TRES.items.map(i=>[i.x,i.z,i.kind]),planUrl:id=>INS[id].planUrl,view:()=>({wc:worldCh,nt:trees.length,inn:IN&&IN.id,tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
+window.HackeniaMonde3D={toXZ:(u,v)=>[toX(u),toZ(v)],pos:()=>{const h=team[lead];return[h.x,h.z]},walk:(id,x,z)=>{const U=INS[id];return !!U&&U.free(U.ox+x,U.oz+z)},treesXZ:()=>trees.map(t=>[t.x,t.z,t.r]),zoneAt:(x,z)=>inZone(x,z),enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{if(IN)setSpace('');yaw=y;teleport(toX(u),toZ(v))},dassom:(id,lx,lz,dir=0)=>enterDassom(id,lx,lz,dir),inside:(id,lx,lz,dir=0)=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir)},reachIn:(id,a,b)=>{const U=INS[id],A=U.m(...a),B=U.m(...b),R=.5,seen=new Set,Qu=[[U.ox+A[0],U.oz+A[1]]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(...Qu[0]));let n=0;while(Qu.length&&n++<200000){const [x,z]=Qu.shift();if(Math.hypot(x-U.ox-B[0],z-U.oz-B[1])<1.5)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(U.free(X,Z)&&!U.solids.some(q=>Math.hypot(q[0]-X,q[1]-Z)<q[2]+.35))Qu.push([X,Z])}}return -n},insidePx:(id,x,y,dir=0)=>{setSpace(id);const l=INS[id].m(x,y);arrive(INS[id].ox+l[0],INS[id].oz+l[1],dir)},trigs:()=>TRIGS.map(t=>[t.k,...trigXZ(t)]),goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},reach:(x0,z0,x1,z1)=>{const R=.5,free=(x,z)=>{if(!walkable(x,z,x,z))return false;for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+.35)return false;for(const t of trees)if(Math.abs(t.x-x)<t.r&&Math.abs(t.z-z)<t.r&&Math.hypot(t.x-x,t.z-z)<t.r*.95)return false;return true},seen=new Set,Q=[[x0,z0]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(x0,z0));let n=0;while(Q.length&&n++<400000){const [x,z]=Q.shift();if(Math.hypot(x-x1,z-z1)<2)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(free(X,Z)&&Math.abs(ground(X,Z)-ground(x,z))<.7)Q.push([X,Z])}}return -n},pos2:id=>pos(parts.find(p=>p.id===id)),gh:(u,v)=>ground(toX(u),toZ(v)),lodInfo:()=>lod[0].map(m=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const a=m.geometry.attributes.position;const R=[0,.1,.2,.3,.5,.8].map(f=>{let r=0;for(let i=0;i<a.count;i++){const y=a.getY(i);if(y>=f&&y<f+.1)r=Math.max(r,Math.hypot(a.getX(i),a.getZ(i)))}return r.toFixed(3)});return [b.max.x-b.min.x,b.max.y,R.join(',')]}),tr:()=>trees.map(t=>[t.x,t.z,t.r,t.h]),src:()=>TRES.items.map(i=>[i.x,i.z,i.kind]),planUrl:id=>INS[id].planUrl,view:()=>({wc:worldCh,nt:trees.length,inn:IN&&IN.id,tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
 

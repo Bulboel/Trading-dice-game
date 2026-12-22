@@ -19,6 +19,9 @@
 #m3 #stick{right:22px;bottom:calc(var(--b) + 14px);width:116px;height:116px;border-radius:50%;border:3px solid #ffffff80;background:#ffffff1f}
 #m3 #stick i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff;opacity:.85}
 #m3 #act{right:16px;bottom:calc(var(--b) + 150px);max-width:210px;padding:12px 18px;border-radius:16px;background:var(--gold);border:2px solid #7a5414;pointer-events:auto;font-weight:800;font-size:18px;line-height:1.15;box-shadow:0 4px 0 #7a5414;color:var(--ink)}
+#m3 #act b{display:block}#m3 #act small{display:block;font-weight:600;font-size:13px;opacity:.8;margin-top:2px}
+#m3 #act.anch{right:auto;bottom:auto;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(135deg,#ffe08a,#e9b949);animation:m3pop .35s ease-out}
+@keyframes m3pop{from{opacity:0;margin-top:14px}to{opacity:1;margin-top:0}}
 #m3 #lead{right:14px;top:calc(var(--t) + 116px);width:104px;background:#12263ad9;color:#fff;border-radius:12px;pointer-events:auto;font-weight:700;font-size:15px}
 #m3 #quit{left:14px;top:calc(var(--t) + 78px);padding:0 14px;background:#12263ad9;color:#fff;border-radius:12px;pointer-events:auto;font-weight:700;font-size:15px}
 #m3 #talk{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(16px + env(safe-area-inset-bottom));display:grid;justify-items:center}
