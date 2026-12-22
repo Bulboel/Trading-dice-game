@@ -45,3 +45,4 @@
 body.m3-open{overflow:hidden}
 #m3 #loot{left:14px;top:calc(var(--t) + 134px);padding:6px 12px;border-radius:12px;background:#12263ad9;color:#fff;font-weight:700;font-size:15px}
 #m3 #cave{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 35%,rgba(5,3,12,.78) 100%)}
+#m3 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s;z-index:5}
