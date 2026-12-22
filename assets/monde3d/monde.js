@@ -60,7 +60,7 @@ const lookAt=new T.Vector3();
 const cam=new T.PerspectiveCamera(55,1,.2,400);
 const hemi=new T.HemisphereLight(0xe4f1ff,0x7d6a3c,1.7);scene.add(hemi);
 const sun=new T.DirectionalLight(0xffe3b0,3.1);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:5,far:110});sun.shadow.bias=-.0008;sun.shadow.normalBias=.08;scene.add(sun,sun.target);
-const sky=new T.Mesh(new T.SphereGeometry(300,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){vec3 h=vec3(.62,.75,.82),z=vec3(.16,.42,.74),s=normalize(vec3(.5,.55,.35));vec3 c=mix(h,z,smoothstep(0.,.55,p.y));c+=vec3(1.,.75,.4)*pow(max(dot(normalize(p),s),0.),24.)*.35;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}));scene.add(sky);
+const sky=new T.Mesh(new T.SphereGeometry(300,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{k:{value:0}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float k;varying vec3 p;void main(){vec3 h=mix(vec3(.62,.75,.82),vec3(.98,.86,.62),k),z=mix(vec3(.16,.42,.74),vec3(.1,.5,.98),k),s=normalize(vec3(.5,.55,.35));vec3 c=mix(h,z,smoothstep(0.,.55,p.y));c+=vec3(1.,.75,.4)*pow(max(dot(normalize(p),s),0.),24.)*.35;gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}'}));scene.add(sky);
 function size(){if(ROOT.hidden)return;ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?64:50;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 
 // ---------- Modèles ----------
@@ -591,22 +591,22 @@ function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity
 function setSpace(id){
   IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
-  sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.color.setHex(day&&IN.hemiC||0xe4f1ff);hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:1.2;ren.toneMappingExposure=out?.94:day?.95:id==='taverne'?1.05:1.25;
+  sky.material.uniforms.k.value=day?1:0;sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.color.setHex(day&&IN.hemiC||0xe4f1ff);hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:1.2;ren.toneMappingExposure=out?.94:day?(IN.expo||.95):id==='taverne'?1.05:1.25;
   scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=sk?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
   hl.visible=!out&&!day;tl.forEach(l=>l.visible=!out&&!day);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
   for(const c of lifeObj.clouds)c.visible=out;lifeObj.birds?.forEach(m=>m.visible=out);
-  $('#cave').style.opacity=out?0:1;if(!out)banner(IN.name);
+  $('#cave').style.opacity=out?0:day?.22:1;if(!out)banner(IN.name);
 }
 // ---------- Dassom (chapitre II) : une zone par modèle, chargée seule ----------
 const DZ=initDassom({T,scene,INS,lib,load});
 const DASSOM={
   dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],wall:7,hemiI:1.9,sunI:3,spawn:[0,16],
     exits:[{lx:0,lz:2.2,r:2.2,nom:'Quartier noble',to:'dnoble',tx:0,tz:7.8,dir:Math.PI},{lx:0,lz:42,r:2.6,nom:'Bois tendre',out:'dassom'}]},
-  dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,compose:nobleCompose,files:['sol-quartier-teintable','manoir','maison-tour-campagne','maison-tour-campagne-lod','tour','plantes-lumineuses-brumes','auberge','fontaine-majestueuse','banc-quartier-noble','arbres'],wall:6,hemiI:2.1,sunI:1.6,hemiC:0xfff0d6,spawn:[0,7.8],
+  dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,compose:nobleCompose,files:['sol-quartier-teintable','manoir','maison-tour-campagne','maison-tour-campagne-lod','tour','plantes-lumineuses-brumes','lanterne-champignon','auberge','fontaine-majestueuse','banc-quartier-noble','arbres'],wall:6,hemiI:2.7,sunI:2.4,expo:1.3,hemiC:0xfff4dc,spawn:[0,7.8],
     exits:[{lx:0,lz:15.5,r:2.2,nom:'Portes de Dassom',to:'dentree',tx:0,tz:8,dir:0},{lx:-15.5,lz:0,r:2.2,nom:'Quartier des primes',to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-15.5,r:2.2,nom:'Palais des sages',to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:15.5,lz:0,r:2.2,nom:'Temple',to:'dtemple',tx:0,tz:3,dir:Math.PI}]},
   dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['maison-tour-campagne-lod','maison-simple-brumes','auberge','griffon-dore','etal-epices-bazar','forgeron-marchand','carrefour-pave','etal-fruits-legumes','ressources-marchand','sol-quartier-teintable'],wall:6,decor:11,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Quartier noble',to:'dnoble',tx:-10.5,tz:0,dir:1.57},{lx:-2,lz:-19.7,r:1.5,nom:'Taverne du Griffon doré',under:'taverne',ulx:0,ulz:3.4,udir:0}]},
-  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Quartier noble',to:'dnoble',tx:0,tz:-10.5,dir:0}]},
+  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:2,sunI:2,expo:1.15,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Quartier noble',to:'dnoble',tx:0,tz:-10.5,dir:0}]},
   dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:10.5,tz:0,dir:-1.57}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){

@@ -13,6 +13,7 @@ function sampleTris(root,S,cb){
       for(let i=0;i<=m;i++)for(let j=0;j<=m-i;j++){const s=i/m,r=j/m;cb(a[0]+ux*s+vx*r,a[1]+uy*s+vy*r,a[2]+uz*s+vz*r,cls)}}});
 }
 export function initDassom(ctx){
+  const tmpV=new ctx.T.Vector3();
   const {T,scene,INS,lib,load,getQ,fogOf}=ctx;
   const U_all={};
   function analyse(model,S,spawn,UP=2){
@@ -91,7 +92,7 @@ export function initDassom(ctx){
       const y=gy(e.lx,e.lz)+A.ground+.1,col=e.out&&e.out!=='dassom'?0x9be7ff:0xffd27a,ring=new T.Mesh(new T.RingGeometry(e.r*.7,e.r,32),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));
       ring.rotation.x=-Math.PI/2;ring.position.set(e.lx,y,e.lz);group.add(ring);
       const c=document.createElement('canvas');c.width=512;c.height=96;const g2=c.getContext('2d');g2.textAlign='center';g2.font='bold 52px Georgia,serif';g2.shadowColor='#000';g2.shadowBlur=12;g2.fillStyle='#fff';g2.fillText(e.nom,256,64);
-      const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(5,.95,1);sp.position.set(e.lx,y+3.6,e.lz);group.add(sp)}
+      const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(3.6,.68,1);sp.position.set(e.lx,y+3.2,e.lz);sp.onBeforeRender=(r,sc,cam)=>{sp.material.opacity=Math.max(0,Math.min(1,(13-cam.position.distanceTo(sp.getWorldPosition(tmpV)))/5))};group.add(sp)}
     if(def.wall)ramparts(U,A,group,def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,5]));
     INS[def.id]=U;U_all[def.id]=U;return U;
   }
@@ -181,8 +182,12 @@ export function nobleCompose(T,lib){
        const m=new T.Mesh(new T.PlaneGeometry(1.1,2.8),new T.MeshLambertMaterial({color:COL[ci++%3],side:T.DoubleSide}));
        m.position.copy(h.point).addScaledVector(n,.06);m.position.y=5.4;m.lookAt(m.position.clone().add(n));root.add(m);
        const t=new T.Mesh(new T.PlaneGeometry(1.1,.16),new T.MeshLambertMaterial({color:0xe8c96a,side:T.DoubleSide}));t.position.copy(m.position);t.position.y+=1.3;t.quaternion.copy(m.quaternion);t.translateZ(.01);root.add(t)}}}
+  // lanternes chaudes accrochées aux façades de part et d'autre de chaque ruelle, avec un halo
+  {const gl=document.createElement('canvas');gl.width=gl.height=64;const g=gl.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,130,.95)');gr.addColorStop(.35,'rgba(255,170,70,.45)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
+   const gt=new T.CanvasTexture(gl),gm=new T.SpriteMaterial({map:gt,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+   for(const [x,z,r] of [[-2.9,12.6,0],[2.9,12.6,0],[-2.9,-12.6,0],[2.9,-12.6,0],[12.6,-2.9,0],[12.6,2.9,0],[-12.6,-2.9,0],[-12.6,2.9,0]]){const l=fitObj(T,lib['lanterne-champignon'].scene,{h:.7},r);l.g.position.set(x,2.9,z);root.add(l.g);const sp=new T.Sprite(gm);sp.scale.set(2.2,2.2,1);sp.position.set(x,3.1,z);root.add(sp)}}
   // plantes lumineuses (dépôt, déjà chez Pachié) au pied des façades et aux angles
-  for(const [x,z] of [[-1.9,11.8],[1.9,11.8],[-1.9,-11.8],[1.9,-11.8],[11.8,-1.9],[11.8,1.9],[-11.8,-1.9],[-11.8,1.9]]){const a=fitObj(T,lib['plantes-lumineuses-brumes'].scene,{h:2.2},(x*7+z*3)%6);a.g.position.set(x,0,z);root.add(a.g)}
+  for(const [x,z] of [[-3.5,12.4],[3.5,12.4],[-3.5,-12.4],[3.5,-12.4],[12.4,-3.5],[12.4,3.5],[-12.4,-3.5],[-12.4,3.5]]){const a=fitObj(T,lib['plantes-lumineuses-brumes'].scene,{h:2.2},(x*7+z*3)%6);a.g.position.set(x,0,z);root.add(a.g)}
   // fontaine au centre
   const fo=fitObj(T,lib['fontaine-majestueuse'].scene,{w:6.6},0);fo.g.position.set(0,0,0);root.add(fo.g);
   // bancs tournés vers la fontaine
