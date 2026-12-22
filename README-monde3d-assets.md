@@ -188,11 +188,20 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 - `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
 - Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
 
+## Niveaux de détail par distance (v592)
+Les modèles refaits (100 000 à 280 000 triangles) ne sont montrés qu'**près du héros** ; au-delà, sa version légère prend le relais (bascule avec une marge de 3 m). Les rayons rétrécissent quand le palier de qualité baisse (×1,2 / 1 / 0,75 / 0,55).
+- **Zones de Dassom** (`dassom.js`, `lodReg`) : étals, tas de paniers 9 m ; maisons lourdes 16 m ; dalles de sol 7 m ; lanternes, plantes lumineuses, bancs 9 m. La collision est calculée sur la version légère (même emprise).
+- **Dalle de sol / lanterne / plantes / banc** : `sol-quartier-teintable-lod`, `lanterne-champignon-lod`, `plantes-lumineuses-brumes-lod`, `banc-quartier-noble-lod` sont des **géométries simplifiées sans texture** (2 700 à 3 600 triangles), générées avec meshoptimizer ; elles empruntent la matière du modèle détaillé (même texture, même éclaircissement). Ne pas les utiliser seules : elles n'ont pas de texture.
+- **Autres `-lod`** (étals, maisons, coffre) : les anciennes versions allégées, avec leur propre texture 1 024 px.
+- **Quartiers du monde** (`lieux.js`, `maison`) : maison champignon des myconides 10 m, autres maisons et accessoires 11 à 17 m.
+- **Beau coffre** (158 000 triangles) : refait à moins de 11 m, `beau-coffre-lod` (26 000) au-delà.
+Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : primes 389 → 668, noble 264 → 555, brumes 656 → 787, myconides 654 → 718, bois tendre 559 → 605. Sans les niveaux de détail : primes 1 873, noble 1 056.
+
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 120 fichiers
+### Monde 3D (assets/monde3d/m) — 124 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -202,6 +211,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `arche-glace.glb` | 144 | 5000 | 0 |  |
 | `auberge.glb` | 201 | 6992 | 0 |  |
 | `balai.glb` | 377 | 9940 | 0 |  |
+| `banc-quartier-noble-lod.glb` | 15 | 3150 | 0 |  |
 | `banc-quartier-noble.glb` | 695 | 20780 | 0 |  |
 | `barque.glb` | 202 | 4988 | 0 |  |
 | `beau-coffre-lod.glb` | 646 | 26310 | 0 |  |
@@ -256,6 +266,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `lampe-flottante-fee-pachie.glb` | 728 | 23364 | 0 |  |
+| `lanterne-champignon-lod.glb` | 13 | 2974 | 0 |  |
 | `lanterne-champignon.glb` | 593 | 22624 | 0 |  |
 | `loup.glb` | 194 | 10426 | 0 |  |
 | `maison-arbre-brumes-b.glb` | 837 | 38477 | 0 |  |
@@ -283,7 +294,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
-| `paroi-taverne.glb` | 277 | 14200 | 0 |  |
+| `paroi-taverne.glb` | 276 | 14043 | 0 |  |
+| `plantes-lumineuses-brumes-lod.glb` | 16 | 3563 | 0 |  |
 | `plantes-lumineuses-brumes.glb` | 368 | 23592 | 0 |  |
 | `pont-traversee-eau.glb` | 547 | 21674 | 0 |  |
 | `porche-mine.glb` | 642 | 5144 | 0 |  |
@@ -302,6 +314,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
 | `sol-mine.glb` | 1954 | 16244 | 0 |  |
+| `sol-quartier-teintable-lod.glb` | 29 | 2718 | 0 |  |
 | `sol-quartier-teintable.glb` | 320 | 22660 | 0 |  |
 | `source-bubulle-a.glb` | 378 | 20000 | 0 |  |
 | `source-elementaire-b.glb` | 279 | 16526 | 0 |  |

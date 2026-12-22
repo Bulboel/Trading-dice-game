@@ -187,3 +187,12 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 - `rails-pieces.glb` : le fichier est un seul maillage ; le tronçon droit est isolé par zone (`mineRails`), posé en instances, et les traverses orange sont teintées en brun bois sur une copie de la texture. La courbe et le tronçon court ne sont pas utilisés.
 - `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
 - Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
+
+## Niveaux de détail par distance (v592)
+Les modèles refaits (100 000 à 280 000 triangles) ne sont montrés qu'**près du héros** ; au-delà, sa version légère prend le relais (bascule avec une marge de 3 m). Les rayons rétrécissent quand le palier de qualité baisse (×1,2 / 1 / 0,75 / 0,55).
+- **Zones de Dassom** (`dassom.js`, `lodReg`) : étals, tas de paniers 9 m ; maisons lourdes 16 m ; dalles de sol 7 m ; lanternes, plantes lumineuses, bancs 9 m. La collision est calculée sur la version légère (même emprise).
+- **Dalle de sol / lanterne / plantes / banc** : `sol-quartier-teintable-lod`, `lanterne-champignon-lod`, `plantes-lumineuses-brumes-lod`, `banc-quartier-noble-lod` sont des **géométries simplifiées sans texture** (2 700 à 3 600 triangles), générées avec meshoptimizer ; elles empruntent la matière du modèle détaillé (même texture, même éclaircissement). Ne pas les utiliser seules : elles n'ont pas de texture.
+- **Autres `-lod`** (étals, maisons, coffre) : les anciennes versions allégées, avec leur propre texture 1 024 px.
+- **Quartiers du monde** (`lieux.js`, `maison`) : maison champignon des myconides 10 m, autres maisons et accessoires 11 à 17 m.
+- **Beau coffre** (158 000 triangles) : refait à moins de 11 m, `beau-coffre-lod` (26 000) au-delà.
+Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : primes 389 → 668, noble 264 → 555, brumes 656 → 787, myconides 654 → 718, bois tendre 559 → 605. Sans les niveaux de détail : primes 1 873, noble 1 056.
