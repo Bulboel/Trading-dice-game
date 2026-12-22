@@ -1,7 +1,7 @@
 // Chapitre II — lieux de Dassom : taverne du Griffon doré (intérieur), quartiers des brumes et des myconides,
 // maison de la fée Pachié, maisons-tours du marché. Tout est ici ; monde.js ne fait qu'appeler lieux(C).
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
-export const FICHIERS=['deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','paroi-taverne','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
+export const FICHIERS=['paroi-taverne','deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','maison-champignon-myconides-a','maison-champignon-myconides-b','maison-champignon-myconides-b-lod','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
 export const LIEUX_DISQUES=[[590,845,30],[862,935,22]];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
@@ -11,18 +11,32 @@ export function lieux(C){
   const R=[],tickers=[];let PACHIE_PORTE=null;
   const CX=toX(725),CZ=toZ(870); // fontaine de Dassom
   const teinte=(o,c)=>{o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.set(c)}});return o};
+
+  // Matières peintes à l'exécution (carrelables) : plancher de bois chaud pour la taverne, mousse et feuillage pour la maison de Pachié.
+  const toile=(f)=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');f(g);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+  const hasard=(n)=>()=>(n=n*16807%2147483647)/2147483647;
+  const boisTex=()=>toile(g=>{const r=hasard(11);for(let i=0;i<8;i++){const x=i*64,l=38+r()*14;g.fillStyle=`hsl(${22+r()*8},${52+r()*10}%,${l}%)`;g.fillRect(x,0,64,512);
+      for(let k=0;k<26;k++){g.strokeStyle=`hsla(${20+r()*8},45%,${l-10-r()*8}%,.55)`;g.lineWidth=1+r()*1.5;const gx=x+4+r()*56;g.beginPath();g.moveTo(gx,0);g.bezierCurveTo(gx+r()*6-3,170,gx+r()*6-3,340,gx+r()*4-2,512);g.stroke()}
+      g.fillStyle='rgba(20,10,4,.65)';g.fillRect(x,0,2,512);g.fillStyle='rgba(255,220,170,.18)';g.fillRect(x+2,0,2,512);
+      for(let y=60+r()*120;y<512;y+=210+r()*100){g.fillStyle='rgba(30,16,8,.8)';g.beginPath();g.arc(x+9,y,2.2,0,6.3);g.arc(x+55,y,2.2,0,6.3);g.fill()}}});
+  const moussTex=()=>toile(g=>{const r=hasard(5);g.fillStyle='#7aa84a';g.fillRect(0,0,512,512);
+    const blob=(x,y,rx,ry,a,col)=>{for(const dx of [-512,0,512])for(const dy of [-512,0,512]){g.fillStyle=col;g.beginPath();g.ellipse(x+dx,y+dy,rx,ry,a,0,6.3);g.fill()}};
+    for(let i=0;i<260;i++)blob(r()*512,r()*512,10+r()*26,6+r()*14,r()*6,`hsla(${85+r()*40},${45+r()*25}%,${32+r()*26}%,.55)`);
+    for(let i=0;i<70;i++){const x=r()*512,y=r()*512,a=r()*6;blob(x,y,9+r()*8,3.5,a,'hsl(105,55%,34%)');blob(x+Math.cos(a)*12,y+Math.sin(a)*12,8,3,a,'hsl(95,60%,50%)')}
+    for(let i=0;i<46;i++){const x=r()*512,y=r()*512,c=['#ff8fc4','#fff3f6','#c9a2ff','#ffd978'][i%4];for(let k=0;k<5;k++)blob(x+Math.cos(k*1.26)*3.2,y+Math.sin(k*1.26)*3.2,2.8,2.8,0,c);blob(x,y,2,2,0,'#ffe27a')}});
   const wood=(c)=>new T.MeshStandardMaterial({color:c,roughness:.9});
 
   // ---------- Maisons-arbres, tour et château de fée : posées à même le sol, masquées quand le joueur est loin ----------
   const maisons=[];
-  function maison(file,h,X,Z,rot,{tint,r=0,sink=.25,far=62,name,ctr}={}){
+  function maison(file,h,X,Z,rot,{tint,r=0,sink=.25,far=62,name,ctr,lod}={}){
     if(ctr){for(let i=0;i<8&&ground(X,Z)<WATER+.5&&Math.hypot(X-ctr[0],Z-ctr[1])>6.8;i++){X=ctr[0]+(X-ctr[0])*.9;Z=ctr[1]+(Z-ctr[1])*.9}
       if(ground(X,Z)<WATER+.5)return null} // jamais les pieds dans l'eau, et le centre reste libre pour le point d'histoire
     const o=fit(node(file,name),h,false);
     if(tint)o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.set(tint)}});
     o.position.set(X,ground(X,Z)-sink,Z);o.rotation.y=rot;cityGroup.add(o);o.updateMatrixWorld(true);o.traverse(q=>q.matrixAutoUpdate=false);
     if(r){const q=[X,Z,r];q.city=true;solids.push(q)}
-    maisons.push({o,X,Z,far});return o;
+    let lo=null;if(lod){lo=fit(node(lod),h,false);lo.position.copy(o.position);lo.rotation.y=rot;cityGroup.add(lo);lo.updateMatrixWorld(true);lo.traverse(q=>q.matrixAutoUpdate=false)}
+    maisons.push({o,X,Z,far,lo});return o;
   }
   // lanternes-champignons et plantes lumineuses : lueur douce (sprite additif), masquées avec les maisons
   function lueur(file,h,X,Z,rot,col,gy,{far=48}={}){
@@ -30,10 +44,11 @@ export function lieux(C){
     const gl=new T.Sprite(new T.SpriteMaterial({map:tglow,color:col,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending,fog:false}));
     gl.scale.setScalar(h*.9);gl.position.set(X,ground(X,Z)+h*gy,Z);cityGroup.add(gl);maisons.push({o:gl,X,Z,far});
   }
+  const P_jard=(X,Z)=>maison('village',1.1,X,Z,0,{name:'jardiniere',sink:.05,far:50});
   const rondeau=(cx,cz,n,rad,a0)=>Array.from({length:n},(_,i)=>{const a=a0+i/n*Math.PI*2;return[cx+Math.cos(a)*rad,cz+Math.sin(a)*rad,a]});
   const brume=(cx,cz,n,rad,col)=>{ // voile de brume au ras du sol, sans coût : quelques sprites translucides
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2+.6,X=cx+Math.cos(a)*rad*(.5+.5*((i*7)%5)/4),Z=cz+Math.sin(a)*rad*(.5+.5*((i*3)%4)/3);
-      const s=new T.Sprite(new T.SpriteMaterial({map:tglow,color:col,transparent:true,opacity:.2,depthWrite:false}));s.scale.set(11,3.4,1);s.position.set(X,ground(X,Z)+1.1,Z);cityGroup.add(s)}};
+      const s=new T.Sprite(new T.SpriteMaterial({map:tglow,color:col,transparent:true,opacity:.34,depthWrite:false}));s.scale.set(12,3.6,1);s.position.set(X,ground(X,Z)+1.1,Z);cityGroup.add(s)}};
 
   // Tous les modèles ont leur façade côté +z : on les tourne pour qu'elle regarde vers (tx, tz).
   const vers=(X,Z,tx,tz)=>Math.atan2(tx-X,tz-Z);
@@ -41,24 +56,27 @@ export function lieux(C){
 
   // Quartier des brumes féeriques (clairière à l'ouest des remparts) : la maison de Pachié, grande et majestueuse, au fond ;
   // deux maisons-arbres, la boutique magique et la tour d'astronomie autour d'une placette où l'on arrive.
-  {const cx=toX(590),cz=toZ(872),vert=0xc9d9a8,ctr=[cx,cz];
-   const fee=maison('maison-fee-pachie',14,cx,cz-16,0,{r:3.3,sink:.5,far:95});
-   if(fee){const dz=3.9;// la porte est au pied de la façade
-     const X=cx,Z=cz-16+dz;PACHIE_PORTE=[X,Z]}
+  {const cx=toX(590),cz=toZ(872),ctr=[cx,cz];
+   const fee=maison('maison-fee-pachie',14,cx,cz-14,0,{r:3.3,sink:.5,far:95});
+   if(fee)PACHIE_PORTE=[cx,cz-14+3.9];
    const at=(a,r,f,h,o={})=>{const [X,Z]=dEn(cx,cz,a,r);return maison(f,h,X,Z,vers(X,Z,cx,cz),{sink:.2,ctr,...o})};
-   // Emplacements réservés aux maisons-arbres des brumes (en attente des modèles d'origine) : ouest (π·1,05 ; 11 m) et est (π·1,95 ; 11 m)
-   at(Math.PI*1.05,11,'maison-simple-brumes',6,{r:2.4});                    // ouest
-   at(Math.PI*1.95,11,'maison-champignon-myconides-b',8,{r:2.6});           // est
-   at(Math.PI*.35,12,'boutique-magique-brumes',8,{r:2.6});                  // sud-est
-   maison('tour-astronomie-brumes',17,cx-14,cz-10,vers(cx-14,cz-10,cx,cz),{r:2.8,sink:.2,far:110,ctr});
-   for(const [dx,dz] of [[-5.5,-7],[5.5,-7],[0,6.5]])lueur('lanterne-champignon',3.2,cx+dx,cz+dz,0,0xffe9b0,.72);
-   brume(cx,cz,5,9,0xd9efe6)}
+   // Emplacements réservés aux maisons-arbres des brumes (en attente des modèles d'origine) : ouest (π·1,05 ; 9 m) et est (π·1,95 ; 9 m)
+   at(Math.PI*1.05,9,'maison-simple-brumes',6,{r:2.4});
+   at(Math.PI*1.95,9,'maison-champignon-myconides-b',8,{r:2.6,lod:'maison-champignon-myconides-b-lod'});
+   at(Math.PI*.38,9.5,'boutique-magique-brumes',8,{r:2.6});
+   maison('tour-astronomie-brumes',17,cx-12.5,cz-9,vers(cx-12.5,cz-9,cx,cz),{r:2.8,sink:.2,far:110,ctr});
+   // chemin de pas japonais : du passage à la porte de Pachié, puis un tour de placette
+   {const pts=[[-5,0],[-3.5,-1.6],[-2,-3.3],[-.8,-5],[0,-6.8],[0,-8.6],[0,-10.4],[0,-12],[3.2,1.4],[4.6,3.2]];
+    pts.forEach(([dx,dz],i)=>maison('sousbois',.22,cx+dx+((i*7)%3-1)*.12,cz+dz,i*1.7,{name:'dalles',sink:.05,far:55}))}
+   for(const [dx,dz] of [[-4,-5],[4,-5],[-6.5,2]])lueur('lanterne-champignon',3.2,cx+dx,cz+dz,0,0xffe9b0,.72);
+   for(const [dx,dz] of [[-2.5,-8.5],[2.5,-8.5]])P_jard(cx+dx,cz+dz);
+   brume(cx,cz,12,8,0xb7a6ff)}
 
   // Quartier des myconides : au bord du lac, au sud-est ; quatre habitations tournées vers la placette.
   {const cx=toX(862),cz=toZ(935),ctr=[cx,cz];
    const at=(a,r,f,h,o={})=>{const [X,Z]=dEn(cx,cz,a,r);return maison(f,h,X,Z,vers(X,Z,cx,cz),{sink:.2,ctr,...o})};
    at(-2.7,10,'maison-champignon-myconides-a',7,{r:2.8});
-   at(-.4,10,'maison-champignon-myconides-b',9,{r:2.8});
+   at(-.4,10,'maison-champignon-myconides-b',9,{r:2.8,lod:'maison-champignon-myconides-b-lod'});
    at(-1.55,13,'champignon-myconides',8,{r:1.6,sink:.3});
    for(const [dx,dz] of [[-5,-4],[5,-3.5]])lueur('lanterne-champignon',3.2,cx+dx,cz+dz,0,0xffe9b0,.72);
    brume(cx,cz,4,7,0xbfe0c8)}
@@ -66,79 +84,71 @@ export function lieux(C){
   // Maisons-tours : le long du marché de Dassom, entre l'herboriste et les remparts.
   // (les maisons-tours du marché sont dans les zones de Dassom : l'ancienne ville du bois tendre n'existe plus)
 
-  tickers.push((h,IN)=>{const lim=Q()>=3?.6:1;for(const m of maisons)m.o.visible=!IN&&Math.hypot(m.X-h.x,m.Z-h.z)<m.far*lim});
+  tickers.push((h,IN)=>{const lim=Q()>=3?.6:1;for(const m of maisons){const d=Math.hypot(m.X-h.x,m.Z-h.z),ok=!IN&&d<m.far*lim;if(m.lo){m.o.visible=ok&&d<34;m.lo.visible=ok&&d>=34}else m.o.visible=ok}});
 
-  // ---------- Taverne du Griffon doré : intérieur boisé, entrée à côté de l'auberge de Dassom ----------
-  {const W=14,D=11.8,H=3.7,ox=700,oz=900;
-   const plank=new T.Color(),base=new T.Color(0xa86a3c);
-   const U=makeUnder({id:'taverne',name:'La taverne du Griffon doré',ox,oz,H,flat:true,jit:0,wob:0,rock:0x8c3a40,floor:0xa86a3c,
-     tint:(x,z)=>{const k=.88+.16*Math.abs(Math.sin(Math.floor(x*1.6)*12.9+Math.floor(z/2.2)*7.7)),b=.95+.05*Math.sin(z*6+Math.floor(x*1.6)*3);return plank.copy(base).multiplyScalar(k*b)},
+  // ---------- Taverne du Griffon doré : plancher et murs de bois chaud, poutres, plafond bas ----------
+  {const W=14,D=11.8,H=3,ox=700,oz=900,wt=boisTex();
+   const plank=new T.Color(),base=new T.Color(0xffd9b0);
+   const U=makeUnder({id:'taverne',name:'La taverne du Griffon doré',ox,oz,H,flat:true,jit:0,wob:0,rock:0xd9a878,floor:0xffd9b0,map:wt,
+     tint:(x,z)=>{const k=.92+.1*Math.abs(Math.sin(Math.floor(x*1.6)*12.9+Math.floor(z/2.2)*7.7));return plank.copy(base).multiplyScalar(k)},
      caps:[],rects:[[-W/2,0,W/2,D],[-1.6,-1.2,1.6,0]],
      exits:[{lx:0,lz:-.1,r:1.7,to:'dprimes',tx:-2,tz:-14.6,dir:0}],m:(x,y)=>[x,y],mapAt:[0,0]});
    const g=U.group,P=U.P,PP=(name,h,x,z,o={})=>P('taverne-pieces',h,x,z,{...o,name});
-   // poutres, porte, lambris
-   const dark=wood(0x3a2418);
-   for(let z=1.5;z<D;z+=2.75){const b=new T.Mesh(new T.BoxGeometry(W,.32,.34),dark);b.position.set(0,H-.18,z);g.add(b)}
-   for(let x=-W/2+.2;x<=W/2;x+=W/2-.2){const b=new T.Mesh(new T.BoxGeometry(.4,H,.4),dark);b.position.set(x,H/2,.2);g.add(b)}
-   {const d=new T.Mesh(new T.BoxGeometry(2.1,2.7,.16),wood(0x4a2c1a));d.position.set(0,1.35,-1.15);g.add(d);
-    const f=new T.Mesh(new T.BoxGeometry(2.5,3,.12),dark);f.position.set(0,1.5,-1.22);g.add(f)}
-   // Tous les meubles ont leur face avant côté +z : rot 0 regarde le fond de la salle, π la porte, π/2 l'est, -π/2 l'ouest.
-   // murs : lambris bordeaux, face vers la salle
-   const PW=2.3;
-   for(const x of [-4.6,4.6])teinte(P('paroi-taverne',PW,x,.12,{rot:0}),0xd2b8aa);       // mur de la porte
-   teinte(P('paroi-taverne',PW,4.7,D-.12,{rot:Math.PI}),0xd2b8aa);                         // fond, à droite de la cheminée
-   for(const z of [2,5.9,9.8]){P('paroi-taverne',PW,-W/2+.12,z,{rot:Math.PI/2});P('paroi-taverne',PW,W/2-.12,z,{rot:-Math.PI/2})}
-   // grande cheminée au fond, feu animé
-   PP('cheminee',3.2,0,D-.95,{rot:Math.PI,r:1.5});
-   {const f=U.glow(0,.7,D-1.5,0xff8a2c,2.2,.9);U.flames.push([f,0]);U.light(0,1.2,D-2.2,0xff8a3c,80);U.light(-4.5,2.3,3,0xffb870,70);U.light(4.5,2.3,3,0xffb870,70)}
-   // le bar, le long du mur est : comptoir face à la salle, étagère, fourneau et tonneaux dos au mur
-   PP('comptoir',1.25,4.9,4.9,{rot:-Math.PI/2,r:1.9});
-   PP('etagere',2.3,W/2-.45,4.9,{rot:-Math.PI/2});
-   PP('fourneau',1.6,W/2-.9,8.3,{rot:-Math.PI/2,r:.9});
-   PP('tonneaux',1.15,W/2-.8,1.6,{rot:-Math.PI/2,r:.9});
-   // escalier de l'étage (fermé), le long du fond, qui monte vers l'angle ouest
-   PP('escalier',2.9,-5.2,D-.95,{rot:Math.PI,r:1.2});
+   const dark=wood(0x3a2214),rail=wood(0x5a3820),bx=(w,h,d,x,y,z,m=dark)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);g.add(b);return b};
+   // poutres du plafond, poteaux d'angle, lambris : plinthe et main courante continues le long des quatre murs
+   for(let z=1.5;z<D;z+=2.75)bx(W,.3,.32,0,H-.16,z);
+   for(const x of [-W/2+.2,W/2-.2])for(const z of [.2,D-.2])bx(.4,H,.4,x,H/2,z);
+   for(const sd of [-1,1]){bx(.1,.28,D,sd*(W/2-.05),.14,D/2,rail);bx(.12,.14,D,sd*(W/2-.06),1.1,D/2,rail);bx(.1,.16,D,sd*(W/2-.05),H-.5,D/2,dark)}
+   bx(W,.28,.1,0,.14,D-.05,rail);bx(W,.14,.12,0,1.1,D-.06,rail);bx(W,.16,.1,0,H-.5,D-.05,dark);
+   for(const sg of [-1,1]){bx(W/2-1.9,.28,.1,sg*(W/4+.8),.14,.05,rail);bx(W/2-1.9,.14,.12,sg*(W/4+.8),1.1,.06,rail)}
+   {bx(2.1,2.5,.16,0,1.25,-1.15,wood(0x4a2c1a));bx(2.5,2.8,.12,0,1.4,-1.22)}
+   // arcades de lambris posées contre les murs de bois, face vers la salle
+   for(const x of [-4.6,4.6])P('paroi-taverne',2.2,x,.1,{rot:0});
+   P('paroi-taverne',2.2,4.7,D-.1,{rot:Math.PI});
+   for(const z of [2,5.9,9.8]){P('paroi-taverne',2.2,-W/2+.1,z,{rot:Math.PI/2});P('paroi-taverne',2.2,W/2-.1,z,{rot:-Math.PI/2})}
+   // la cheminée au fond, feu animé ; le comptoir et le bar le long du mur est
+   PP('cheminee',2.7,0,D-.95,{rot:Math.PI,r:1.5});
+   {const f=U.glow(0,.65,D-1.5,0xff8a2c,2,.9);U.flames.push([f,0]);U.light(0,1.1,D-2.2,0xff8a3c,80);U.light(-4.5,2.2,3,0xffb870,60);U.light(4.5,2.2,3,0xffb870,60)}
+   PP('comptoir',1.2,4.9,4.9,{rot:-Math.PI/2,r:1.9});
+   PP('etagere',2.1,W/2-.45,4.9,{rot:-Math.PI/2});
+   PP('fourneau',1.5,W/2-.9,8.3,{rot:-Math.PI/2,r:.9});
+   PP('tonneaux',1.1,W/2-.8,1.6,{rot:-Math.PI/2,r:.9});
+   PP('escalier',2.6,-5.2,D-.95,{rot:Math.PI,r:1.2});
    // trois tables alignées sur les murs, un tabouret de chaque côté, tournés vers la table
-   for(const [x,z] of [[-3.8,3.6],[-3.8,7.4],[1.9,4.4]]){PP('table-haute',1.05,x,z,{rot:0,r:.75});
-     [[-1.05,0,'a',Math.PI/2],[1.05,0,'b',-Math.PI/2]].forEach(([dx,dz,k,rr])=>PP('tabouret-'+k,.55,x+dx,z+dz,{r:.3,rot:rr}));
-     U.glow(x,1.3,z,0xffc97a,1.1,.7)}
-   // L'entrée est dans la zone « dprimes » (monde.js) : porte du bâtiment au fond de la place
+   for(const [x,z] of [[-3.8,3.6],[-3.8,7.4],[1.9,4.4]]){PP('table-haute',1,x,z,{rot:0,r:.75});
+     [[-1,0,'a',Math.PI/2],[1,0,'b',-Math.PI/2]].forEach(([dx,dz,k,rr])=>PP('tabouret-'+k,.52,x+dx,z+dz,{r:.3,rot:rr}));
+     U.glow(x,1.25,z,0xffc97a,1.1,.7)}
    R.push(U)}
 
-
-  // ---------- Maison de la fée Pachié (intérieur) : grande salle-jardin, haute de plafond, trône sur une estrade au fond ----------
-  {const W=22,D=24,H=9,ox=700,oz=960;
-   const base=new T.Color(0x93a55a),mus=new T.Color(0x6fb04a),tmp=new T.Color();
-   const U=makeUnder({id:'pachie',name:'La maison de Pachié',ox,oz,H,flat:true,jit:0,wob:0,rock:0x9fcb6a,floor:0x93a55a,
-     tint:(x,z)=>{const k=.9+.14*Math.abs(Math.sin(Math.floor(x*.9)*9.1+Math.floor(z*.9)*5.3)),m=Math.max(0,Math.sin(x*.35)*Math.cos(z*.3));return tmp.copy(base).lerp(mus,m*.6).multiplyScalar(k)},
+  // ---------- Maison de la fée Pachié (intérieur) : salle-jardin de mousse et de feuillage, trône sous l'arche en cœur ----------
+  {const W=14,D=16,H=6,ox=700,oz=960,wt=moussTex();
+   const tmp=new T.Color(),base=new T.Color(0xe6efd0);
+   const U=makeUnder({id:'pachie',name:'La maison de Pachié',ox,oz,H,flat:true,jit:0,wob:0,rock:0xdde8c0,floor:0xe6efd0,map:wt,
+     tint:(x,z)=>tmp.copy(base).multiplyScalar(.9+.14*Math.abs(Math.sin(Math.floor(x*.9)*9.1+Math.floor(z*.9)*5.3))),
      caps:[],rects:[[-W/2,0,W/2,D],[-1.4,-1.2,1.4,0]],
      exits:[{lx:0,lz:-.1,r:1.6,out:'pachie'}],m:(x,y)=>[x,y],mapAt:[0,0]});
    const g=U.group,P=U.P,dark=wood(0x4a3418);
-   // porte
    {const d=new T.Mesh(new T.BoxGeometry(1.9,2.6,.16),wood(0x5a4020));d.position.set(0,1.3,-1.15);g.add(d);const f=new T.Mesh(new T.BoxGeometry(2.3,2.9,.12),dark);f.position.set(0,1.45,-1.22);g.add(f)}
-   // grands arbres vivants de part et d'autre de la nef (vrais modèles), qui portent la voûte
-   for(const z of [6,13])for(const sd of [-1,1])P('arbres',H*.95,sd*6.8,z,{name:'arbre-vert',r:1,rot:z+sd});
-   // le trône : le coin salon (estrade ronde sous l'arche en cœur) agrandi sert d'écrin, le trône est posé sur son estrade
-   const tz=D-3.6;
-   P('deco-salon-fee-pachie',5.4,0,tz,{rot:Math.PI,r:3});
-   P('siege-trone-fee-pachie',2.5,0,tz-.5,{rot:Math.PI,y:.55});
-   {const halo=U.glow(0,3.8,D-1.4,0xffd6f0,11,.3);halo.material.depthWrite=false}
-   // salon : table, lampe et fiole au centre, buffets le long des parois
-   P('table-fee-pachie',1.3,0,8.8,{r:1.1});P('fiole-poussiere-fee',.5,.45,8.8,{y:1.3});
-   const lamp=P('lampe-flottante-fee-pachie',1.1,0,8.8,{y:2.6});
-   P('meuble-salon-fee-pachie',2.6,W/2-.8,9,{rot:-Math.PI/2,r:1.3});P('meuble-salon-fee-pachie',2.6,-W/2+.8,9,{rot:Math.PI/2,r:1.3});
-   // étagères à potions contre les parois, lanternes-champignons aux pieds de l'estrade, plantes lumineuses dans les angles
-   for(const sd of [-1,1])P('etagere-potions',3.4,sd*(W/2-.35),17,{rot:sd>0?-Math.PI/2:Math.PI/2,r:.9});
-   for(const sd of [-1,1]){const L=P('lanterne-champignon',3.6,sd*6.6,tz-2.2,{r:.4});U.glow(sd*6.6,2.7,tz-2.2,0xffe6b0,2.6,.5);U.light(sd*6.6,2.8,tz-2.2,0xffe0a0,28);
-     const Pl=P('plantes-lumineuses-brumes',2.6,sd*(W/2-1.1),2.6,{rot:sd*.8});U.glow(sd*(W/2-1.1),2.1,2.6,0xff9a6a,2,.45)}
-   // verdure et fleurs : vraies jardinières, plantes en pot et fougères le long des parois
-   for(const z of [3.5,8.5,13.5,19])for(const sd of [-1,1])P('village',1.1,sd*(W/2-1.2),z+1.2*sd,{name:'jardiniere',rot:sd>0?-Math.PI/2:Math.PI/2,r:.6});
-   for(const [x,z,n] of [[-2.6,2.6,'plante-pot-a'],[2.6,2.6,'plante-pot-b'],[-4.2,tz+2,'plante-pot-b'],[4.2,tz+2,'plante-pot-a']])P('village',1.5,x,z,{name:n,r:.4});
+   // l'arche en cœur agrandie fait office d'écrin, le trône est posé sur son estrade
+   const tz=D-3.4;
+   P('deco-salon-fee-pachie',4.6,0,tz,{rot:Math.PI,r:2.6});
+   P('siege-trone-fee-pachie',2.3,0,tz-.4,{rot:Math.PI,y:.5});
+   {const halo=U.glow(0,3.4,D-1.2,0xffd6f0,10,.3);halo.material.depthWrite=false}
+   // autour de l'arche : lanternes-champignons, plantes lumineuses, jardinières fleuries
+   for(const sd of [-1,1]){P('lanterne-champignon',3,sd*3.9,tz-2.4,{r:.4});U.glow(sd*3.9,2.3,tz-2.4,0xffe6b0,2.4,.5);U.light(sd*3.9,2.4,tz-2.4,0xffe0a0,30);
+     P('plantes-lumineuses-brumes',2.4,sd*5.5,tz+.6,{rot:sd*.6});U.glow(sd*5.5,1.9,tz+.6,0xff9a6a,1.8,.45);
+     P('village',1.1,sd*3.2,tz+2.2,{name:'jardiniere',rot:0,r:.6});P('village',1.1,sd*(W/2-1),tz-4.2,{name:'jardiniere',rot:sd>0?-Math.PI/2:Math.PI/2,r:.6})}
+   // salon : table, fiole et lampe au centre ; buffet refait et étagère à potions dos aux parois, près de l'arche
+   P('table-fee-pachie',1.2,0,5.6,{r:1});P('fiole-poussiere-fee',.45,.4,5.6,{y:1.2});
+   const lamp=P('lampe-flottante-fee-pachie',1,0,5.6,{y:2.4});
+   P('meuble-salon-fee-pachie',2.5,-W/2+.7,tz-3.4,{rot:Math.PI/2,r:1.2});
+   P('etagere-potions',2.9,W/2-.3,tz-3.4,{rot:-Math.PI/2,r:.8});
+   // fougères et plantes en pot, quelques-unes seulement
    {let sd0=3;const rnd=()=>(sd0=sd0*16807%2147483647)/2147483647;
-    for(let i=0;i<10;i++){const side=i%2?1:-1,z=2+rnd()*(D-5);P('sousbois',1.2+rnd()*.6,side*(W/2-.7),z,{name:rnd()<.5?'fougere':'feuilles-vertes',rot:rnd()*6})}}
-   // lumières douces : la lampe ne domine plus, le trône est éclairé chaudement
-   {U.glow(0,1.6,8.8,0xb07cff,1.1,.22);U.light(0,3,8.8,0xcdb0ff,26);U.light(0,4.5,D-3,0xffe0a0,130);U.light(0,4,3,0xfff0d0,42);U.light(-7,3,14,0xffd8f0,30);U.light(7,3,14,0xffd8f0,30)}
-   tickers.push((h,IN)=>{if(IN===U)lamp.position.y=2.6+Math.sin(performance.now()/700)*.08});
+    for(let i=0;i<8;i++){const side=i%2?1:-1;P('sousbois',1.1+rnd()*.4,side*(W/2-.6),2.5+i*1.4,{name:i%3?'fougere':'feuilles-vertes',rot:rnd()*6})}}
+   for(const [x,z,n] of [[-2.3,2.4,'plante-pot-a'],[2.3,2.4,'plante-pot-b']])P('village',1.4,x,z,{name:n,r:.4});
+   {U.glow(0,1.5,5.6,0xb07cff,1,.2);U.light(0,2.6,5.6,0xcdb0ff,26);U.light(0,3.6,D-2.6,0xffe0a0,120);U.light(0,3,3,0xfff0d0,45);U.light(-4,2.6,10,0xffd8f0,40);U.light(4,2.6,10,0xffd8f0,40)}
+   tickers.push((h,IN)=>{if(IN===U)lamp.position.y=2.4+Math.sin(performance.now()/700)*.08});
    if(PACHIE_PORTE){const u=toU(PACHIE_PORTE[0]),v=toV(PACHIE_PORTE[1]);TRIGS.push({k:'pachie',u,v,r:1.5,to:'pachie',lx:0,lz:1.8,dir:0,out:{u,v,dx:0,dz:3.4,dir:Math.PI}})}
    R.push(U)}
 

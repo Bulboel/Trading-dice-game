@@ -45,7 +45,7 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
   c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0.2,10.2],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
   c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[15.7,21.7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
-  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[590,812]}
+  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[590,832]}
 };
 const SPEED=8.5,NEAR=4.2;
 // ---------- Qualité : quatre paliers, le jeu descend tout seul si l’appareil peine ----------
@@ -360,7 +360,7 @@ function makeUnder(def){
     if(n(0,1))Q4([x,0,z+1],[x,ch(x,z+1),z+1],[x+1,ch(x+1,z+1),z+1],[x+1,0,z+1],cr,.95,'z')}
   const geoOf=o=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(o.col,3));g.setAttribute('uv',new T.Float32BufferAttribute(o.uv,2));g.computeVertexNormals();return g};
   const group=new T.Group();group.position.set(ox,0,oz);group.visible=false;scene.add(group);
-  const rmap=def.tex?rockMap(def.tex):null;group.add(new T.Mesh(geoOf(GA),new T.MeshStandardMaterial({vertexColors:true,map:wt?null:rmap,roughness:1,flatShading:true,side:T.DoubleSide})));
+  const rmap=def.map||(def.tex?rockMap(def.tex):null);group.add(new T.Mesh(geoOf(GA),new T.MeshStandardMaterial({vertexColors:true,map:wt?null:rmap,roughness:1,flatShading:true,side:T.DoubleSide})));
   if(wt)group.add(new T.Mesh(geoOf(GB),new T.MeshStandardMaterial({vertexColors:true,map:wt.map,emissive:0x6f9bff,emissiveMap:wt.map,emissiveIntensity:wt.emi,roughness:1,flatShading:true,side:T.DoubleSide})));
   const U={id,name,ox,oz,y:0,H,group,solids:[],lights:[],flames:[],exits:def.exits,mapAt:def.mapAt,cell:(x,z)=>cell(x-ox,z-oz),ch:(x,z)=>ch(x-ox,z-oz),
     free(x,z){x-=ox;z-=oz;return cell(x,z)&&cell(x+.5,z)&&cell(x-.5,z)&&cell(x,z+.5)&&cell(x,z-.5)}};
