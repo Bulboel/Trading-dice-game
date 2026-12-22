@@ -409,20 +409,19 @@ function buildUnder(){
   const CS=.06,cp=pxSpace(370,1105,CS),{cap:cc,rect:cr,m:cm}=cp;
   const blue=new T.Color(0x39598f),red=new T.Color(0x8a3a2c),ton=(c,k)=>c.clone().lerp(blue,k);
   const reg=(px,py,x0,y0,x1,y1)=>px>x0&&px<x1&&py>y0&&py<y1;
-  const C=makeUnder({id:'cave',name:'La grotte des jumeaux',ox:700,oz:300,H:7.4,rock:0x5a5a6c,floor:0x4a4a5a,jit:.1,wob:0,m:cm,
-    caps:[cc(400,520,400,520,130),cc(1120,180,1120,180,100),cc(1790,180,1790,180,100)],
-    rects:[cr(310,670,430,1112),cr(220,470,600,700),cr(380,150,470,480),cr(220,20,610,160),cr(590,40,660,110),cr(640,20,840,135),cr(690,100,840,625),cr(820,470,1030,575),cr(925,570,1030,700),cr(830,650,1160,900),cr(1140,700,1320,820),cr(1290,560,1620,990),cr(1600,690,1850,830),cr(1390,960,1530,1095),cr(1380,300,1530,600),cr(1150,0,1750,340)],
+  const C=makeUnder({id:'cave',name:'La grotte des jumeaux',ox:700,oz:300,H:7.4,rock:0x34364a,floor:0x303548,jit:.1,wob:0,m:cm,
+    caps:[cc(1120,180,1120,180,100),cc(1790,180,1790,180,100)],
+    rects:[cr(310,670,430,1112),cr(213,382,540,648),cr(342,640,412,705),cr(345,255,412,415),cr(335,140,410,270),cr(220,20,610,160),cr(590,40,660,110),cr(640,20,840,135),cr(690,100,840,625),cr(820,470,1030,575),cr(925,570,1030,700),cr(830,650,1160,900),cr(1140,700,1320,820),cr(1290,560,1620,990),cr(1600,690,1850,830),cr(1390,960,1530,1095),cr(1380,300,1530,600),cr(1150,0,1750,340)],
     exits:[{lx:0,lz:.2,r:1.9,out:'caveS'},{lx:-87.8,lz:20.7,r:1.9,out:'caveN'}],mapAt:[640,380],
     tint:(x,z,cf)=>{const px=370-x/CS,py=1105-z/CS;if(reg(px,py,830,650,1160,900)||Math.hypot(px-400,py-540)<150)return ton(cf,.55);if(reg(px,py,1290,560,1620,990))return ton(cf,.4);if(reg(px,py,1380,0,1530,340))return cf.clone().lerp(red,.45);if(reg(px,py,1150,0,1750,340))return ton(cf,.35);return cf}});
   // entrée : deux visages de pierre
   C.P('village',2.6,...cm(325,1060),{name:'statue',rot:-Math.PI/2*-1,r:.7});C.P('village',2.6,...cm(415,1060),{name:'statue',rot:Math.PI/2*-1,r:.7});
   C.glow(0,3,-1.8,0xfff1c4,9,.8);C.light(0,3,-1,0xfff1c4,70);
   C.torch(...cm(335,900));C.torch(...cm(405,820));
-  // T3 : la sphère bleue
-  {const [x,z]=cm(400,540),pb=C.P('village',1.1,x,z,{name:'vasque',r:.9});const o=new T.Mesh(new T.SphereGeometry(1.35,24,16),new T.MeshBasicMaterial({color:0x8fd0ff,transparent:true,opacity:.85,fog:false}));o.position.set(x,2.4,z);C.group.add(o);C.glow(x,2.4,z,0x6fb4ff,9,.9);C.light(x,2.4,z,0x6fb4ff,150);C.orb=o}
-  for(const [x,y] of [[260,520],[540,520],[300,640],[500,650]])C.crystal(...cm(x,y),1.3,0x6fb4ff,false);
+  // T3 : la première salle, modèles de Jo (voir caveModels)
+  caveModels(C,cm);caveFloor(C);
   // T4 : couloir à torches, T5 : salle haute
-  for(const y of [220,400])for(const x of [395,455])C.torch(...cm(x,y));
+  for(const x of [345,400])C.torch(...cm(x,200));
   for(const x of [270,340,490,560])C.P('village',3,...cm(x,60),{name:'pilier-a',r:.6});
   C.torch(...cm(415,120));C.P('village',2.2,...cm(415,90),{name:'statue',rot:Math.PI,r:.7});
   C.P('village',1.4,...cm(740,60),{name:'brasero',r:.4});C.torch(...cm(700,70));C.torch(...cm(780,70));
@@ -434,11 +433,11 @@ function buildUnder(){
   // T8-T9 : salle bleue, rochers et cristaux
   for(const [x,y] of [[870,700],[1120,690],[880,870],[1130,870],[990,780]])C.crystal(...cm(x,y),1.6+(x%3)*.4,0x7fd0ff,x%2===0);
   C.torch(...cm(940,640));C.torch(...cm(1040,640));
-  // T10 : le portail de flammes
+  // T10 : le portail, pièce découpée dans structures-magiques
   {const [x,z]=cm(1282,760),g=new T.Group();g.position.set(x,2.2,z);g.rotation.y=Math.PI/2;
-   const ring=new T.Mesh(new T.TorusGeometry(2,.14,10,40),new T.MeshBasicMaterial({color:0xff9a2a}));g.add(ring);
-   const disc=new T.Mesh(new T.CircleGeometry(1.95,36),new T.MeshBasicMaterial({color:0xff5a10,transparent:true,opacity:.55,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false,fog:false}));g.add(disc);C.group.add(g);C.portal=disc;
-   C.glow(x,2.2,z,0xff7a2a,9,.8);C.light(x,2.2,z,0xff7a2a,150);C.light(x-2,2.2,z,0xff7a2a,120)}
+   {const {geo,map}=modelPiece('structures-magiques',MAGIC.portail,5.2),pm=new T.Mesh(geo,glowMat(map,.7));pm.position.y=-2.2;g.add(pm)}
+   const disc=new T.Mesh(new T.CircleGeometry(1.95,36),new T.MeshBasicMaterial({color:0x4a8cff,transparent:true,opacity:.32,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false,fog:false}));g.add(disc);C.group.add(g);C.portal=disc;
+   C.glow(x,2.2,z,0x6fa8ff,9,.8);C.light(x,2.2,z,0x5f98ff,95);C.light(x-2,2.2,z,0x5f98ff,70)}
   // T1 : grande salle fissurée
   {const crack=new T.Mesh(new T.PlaneGeometry(14,1.2,1,1),new T.MeshBasicMaterial({color:0x05060a}));const [x,z]=cm(1450,790);crack.rotation.x=-Math.PI/2;crack.rotation.z=.75;crack.position.set(x,.03,z);C.group.add(crack);
    for(const [px,py] of [[1330,600],[1580,600],[1330,950],[1580,950]])C.P('village',3.4,...cm(px,py),{name:'pilier-b',r:.7});
@@ -454,6 +453,47 @@ function buildUnder(){
   C.torch(...cm(1280,310));C.torch(...cm(1620,310));
   C.glow(-73.6,3,17.25,0xdffaff,12,.9);C.light(-74,3,17.25,0xdffaff,80);
 }
+// sol de la grotte : dalles du modèle de Jo, teintées en gris-bleu sombre ; les plus proches du héros seulement, hors de la salle 1 (qui a son propre sol)
+function caveFloor(U){
+  const S=3.2,TW=1.9*S,{geo,map}=bakeTris('sol-grotte-jumeaux',(x,y)=>y>-.005);geo.scale(S,S,S);
+  const mat=new T.MeshStandardMaterial({map,color:0x4a5878,roughness:1}),mesh=new T.InstancedMesh(geo,mat,10),{z0,z1}=CAVE_ROOM;mesh.frustumCulled=false;mesh.count=0;U.group.add(mesh);
+  const d=new T.Object3D,hash=(i,j)=>{const q=Math.sin(i*127.1+j*311.7)*43758.5453;return q-Math.floor(q)},pts=[[0,0],[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5],[0,-.5],[0,.5],[-.5,0],[.5,0]];let key='';
+  U.tiles={update(x,z){const n=[10,6,4,0][Q],i0=Math.floor(x/TW),j0=Math.floor(z/TW),k=i0+','+j0+','+n;if(k===key)return;key=k;if(!n){mesh.count=0;return}
+    const c=[];for(let j=j0-3;j<=j0+3;j++)for(let i=i0-3;i<=i0+3;i++){const cx=(i+.5)*TW,cz=(j+.5)*TW,lz=cz-U.oz;if(lz>z0-TW/2&&lz<z1+TW/2)continue;if(pts.some(p=>U.cell(cx+p[0]*TW,cz+p[1]*TW)))c.push([Math.hypot(cx-x,cz-z),i,j,cx,cz])}
+    c.sort((a,b)=>a[0]-b[0]);const m=Math.min(n,c.length);for(let q=0;q<m;q++){const [,i,j,cx,cz]=c[q];d.position.set(cx-U.ox,-.02,cz-U.oz);d.rotation.y=hash(i,j)<.5?0:Math.PI;d.updateMatrix();mesh.setMatrixAt(q,d.matrix)}
+    mesh.count=m;mesh.instanceMatrix.needsUpdate=true}};
+}
+// ---------- Grotte des jumeaux : les modèles de Jo (salle 1, sol, parois, stalagmites, portail) ----------
+// une pièce d'un modèle groupé : triangles gardés par leur centre, posée au sol, à la hauteur voulue
+function modelPiece(file,box,h){
+  const {geo,map}=bakeTris(file,(x,y,z)=>!box||(x>box[0]&&x<box[1]&&y>box[2]&&y<box[3]&&z>box[4]&&z<box[5]));
+  geo.computeBoundingBox();const b=geo.boundingBox,k=h/(b.max.y-b.min.y);geo.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);geo.scale(k,k,k);geo.computeBoundingBox();return {geo,map}
+}
+// les runes et les vitres bleues brillent : la texture elle-même éclaire, la pierre noire reste noire
+const glowMat=(map,k,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roughness:.85,emissive:0x7fa4ff,emissiveMap:map,emissiveIntensity:k});
+// les 8 pièces de structures-magiques (boîtes dans le repère du modèle) : portail à arche, anneau, piédestal, autel de cristal, etc.
+const MAGIC={portail:[-.95,-.47,.003,.47,-.33,.06],anneau:[-.43,-.03,.003,.46,-.3,.02]};
+const CAVE_ROOM={S:14,P:[-.4,37.5],z0:25,z1:51.5};
+function caveModels(C,cm){
+  const {S,P}=CAVE_ROOM,W=(x,z)=>[P[0]-x*S,P[1]-z*S],deco=[];
+  const put=(o,x,z,R=32)=>{C.group.add(o);deco.push([o,C.ox+x,C.oz+z,R])};
+  // la salle : zone complète, posée sol à 0, escalier au sud, arche au nord
+  {const {geo,map}=bakeTris('salle1-grotte-jumeaux',()=>true);geo.scale(S,S,S);const m=new T.Mesh(geo,glowMat(map,.4,0xdcdaf2));m.position.set(P[0],.215*S,P[1]);m.rotation.y=Math.PI;C.group.add(m);
+   const [ax,az]=W(0,.125);C.solids.push([C.ox+ax,C.oz+az,2.5]);
+   C.glow(ax,3.4,az,0x9a8cff,9,.7);C.light(ax,3.4,az,0x8f86ff,130);
+   for(const [x,z] of CAVE_LAMPS){const [lx,lz]=W(x,z),f=C.glow(lx,1.5,lz,0xff9a3c,2.4,.9);C.flames.push([f,Math.random()*6]);C.light(lx,1.8,lz,0xffa955,45)}
+   const [nx,nz]=W(0,-.62);C.light(nx,3,nz,0x6f9bff,90)}
+  // parois runiques le long du couloir d'entrée, collées aux murs (le mur est mesuré cellule par cellule)
+  const wallX=(lz,d)=>{let x=0;while(C.cell(C.ox+x+d*.25,C.oz+lz)&&Math.abs(x)<12)x+=d*.25;return x};
+  {const {geo,map}=modelPiece('paroi-grotte-jumeaux',null,2.5),mat=glowMat(map,1.5,0xe8eaff),L=geo.boundingBox.max.x*2;
+   for(const lz of [8,13.5,19])for(const d of [1,-1]){const x=wallX(lz,d),m=new T.Mesh(geo,mat),t=geo.boundingBox.max.z;m.position.set(x-d*t*.9,0,lz);m.rotation.y=-d*Math.PI/2;put(m,x,lz,26);C.solids.push([C.ox+x-d*.6,C.oz+lz,.8],[C.ox+x-d*.6,C.oz+lz-1.6,.8],[C.ox+x-d*.6,C.oz+lz+1.6,.8])}
+   for(const d of [1,-1]){const lz=56,x=wallX(lz,d),m=new T.Mesh(geo,mat);m.position.set(x-d*geo.boundingBox.max.z*.9,0,lz);m.rotation.y=-d*Math.PI/2;put(m,x,lz,26)}}
+  // bosquets de stalagmites bleues
+  {const {geo,map}=modelPiece('stalagmite-bleue',null,2.4),mat=new T.MeshStandardMaterial({map,color:0xcfe0ff,roughness:.8,emissive:0x2a5a9a,emissiveMap:map,emissiveIntensity:.5});
+   for(const [lz,d,k] of [[6,-1,0],[16,1,1],[22.5,-1,2],[53,1,3],[60,-1,4]]){const x=wallX(lz,d),m=new T.Mesh(geo,mat);m.position.set(x-d*1.1,0,lz);m.rotation.y=k*1.7;put(m,x,lz,26);C.solids.push([C.ox+x-d*1.1,C.oz+lz,1.3])}}
+  C.lod=(x,z)=>{for(const [o,ox,oz,R] of deco)o.visible=Math.hypot(ox-x,oz-z)<R}
+}
+const CAVE_LAMPS=[[-.28,-.47],[.245,-.47],[-.72,-.157],[.765,-.157],[-.3,.81],[.29,.81]];
 const hl=new T.PointLight(0xffd9a8,28,15,2),tl=[0,1,2].map(()=>new T.PointLight(0xffaa55,0,16,2));scene.add(hl,...tl);hl.visible=false;tl.forEach(l=>l.visible=false);
 const fadeEl=()=>$('#fade');let warping=false,warpLock=0;
 function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity=1;setTimeout(()=>{fn();fadeEl().style.opacity=0;setTimeout(()=>{warping=false;on=true;warpLock=1.4},380)},420)}
@@ -480,7 +520,7 @@ function triggers(h,dt){
   else for(const e of IN.exits){if(Math.hypot(IN.ox+e.lx-h.x,IN.oz+e.lz-h.z)<e.r){warp(()=>{setSpace('');outArrive(e.out)});return}}
 }
 function underTick(dt,h){
-  if(IN.tiles)IN.tiles.update(h.x,h.z);
+  if(IN.tiles)IN.tiles.update(h.x,h.z);if(IN.lod)IN.lod(h.x,h.z);
   for(const k in INS){const U=INS[k];for(const a of U.actors){a.g.visible=U===IN;if(U===IN){if(Math.hypot(a.x-h.x,a.z-h.z)<9)a.face(h.x,h.z,dt);a.sync(dt)}}}
   if(IN.portal)IN.portal.material.opacity=.5+Math.sin(time*6)*.1+Math.sin(time*13)*.05;if(IN.orb)IN.orb.scale.setScalar(1+Math.sin(time*2)*.04);
   hl.position.set(h.x,3.2,h.z);hl.intensity=(IN.id==='cave'?44:IN.id==='mine'?40:30)+Math.sin(time*7)*1.5;
@@ -616,7 +656,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','roche-standard','arbres','arbres-loin'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','roche-standard','arbres','arbres-loin','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
