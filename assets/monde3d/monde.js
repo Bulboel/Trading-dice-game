@@ -62,7 +62,7 @@ function size(){if(ROOT.hidden)return;ren.setSize(innerWidth,innerHeight,false);
 
 // ---------- Modèles ----------
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),lib={};let done=0,total=1;
-const SHARED={village:'../models-web/decor-village.glb',divers:'../models-web/decor-divers.glb',sousbois:'../models-web/decor-sous-bois.glb'}; // modèles déjà dans le jeu : pas de copie
+const SHARED={village:'../models-web/decor-village.glb',divers:'../models-web/decor-divers.glb',sousbois:'../models-web/decor-sous-bois.glb',torche:'../models-web/decor-torche-murale.glb'}; // modèles déjà dans le jeu : pas de copie
 const load=n=>lib[n]??=loader.loadAsync(URLX(SHARED[n]||'m/'+n+'.glb')).then(g=>{lib[n]=g;$('#go').style.setProperty('--p',++done/total*100+'%');return g});
 function fit(obj,h,shadow=true){
   obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),s=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group(),g=new T.Group();
@@ -312,10 +312,38 @@ const textPlate=(txt,w,h,col)=>{const c=document.createElement('canvas');c.width
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,fog:false}))};
 const webTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.4;for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g.beginPath();g.moveTo(128,128);g.lineTo(128+Math.cos(a)*126,128+Math.sin(a)*126);g.stroke()}
   for(let r=18;r<126;r+=16){g.beginPath();for(let i=0;i<=14;i++){const a=i/14*Math.PI*2,rr=r*(.92+.12*Math.sin(i*5+r));g[i?'lineTo':'moveTo'](128+Math.cos(a)*rr,128+Math.sin(a)*rr)}g.stroke()}return new T.CanvasTexture(c)})();
+const MINE_ROCK=new T.Color(0x3a3532);
+// triangles d'un modèle, déjà dans le repère du modèle, filtrés par leur centre : sert à garder le dessus des dalles et à séparer les rails
+function bakeTris(file,keep){let m=null;lib[file].scene.updateMatrixWorld(true);lib[file].scene.traverse(o=>{if(!m&&o.isMesh)m=o});
+  const g=m.geometry,P=g.attributes.position,N=g.attributes.normal,UV=g.attributes.uv,I=g.index.array,v=[new T.Vector3,new T.Vector3,new T.Vector3],pos=[],nor=[],uv=[],nm=new T.Matrix3().getNormalMatrix(m.matrixWorld),n=new T.Vector3;
+  for(let i=0;i<I.length;i+=3){for(let k=0;k<3;k++)v[k].fromBufferAttribute(P,I[i+k]).applyMatrix4(m.matrixWorld);if(!keep((v[0].x+v[1].x+v[2].x)/3,(v[0].y+v[1].y+v[2].y)/3,(v[0].z+v[1].z+v[2].z)/3))continue;
+    for(let k=0;k<3;k++){pos.push(v[k].x,v[k].y,v[k].z);n.fromBufferAttribute(N,I[i+k]).applyMatrix3(nm).normalize();nor.push(n.x,n.y,n.z);uv.push(UV.getX(I[i+k]),UV.getY(I[i+k]))}}
+  const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(pos,3));o.setAttribute('normal',new T.Float32BufferAttribute(nor,3));o.setAttribute('uv',new T.Float32BufferAttribute(uv,2));o.computeBoundingBox();return {geo:o,map:m.material.map}}
+// sol dallé : seules les dalles les plus proches du héros existent (10 / 6 / 4 selon la qualité, 0 au plus bas palier)
+function mineFloor(U){
+  const S=4,TW=1.9*S,TD=1.72*S,{geo,map}=bakeTris('sol-mine',(x,y)=>y>-.005);geo.scale(S,S,S);
+  const mat=new T.MeshStandardMaterial({map,color:0xb4b0aa,roughness:1}),NMAX=10,mesh=new T.InstancedMesh(geo,mat,NMAX);mesh.frustumCulled=false;mesh.receiveShadow=false;mesh.count=0;U.group.add(mesh);
+  const d=new T.Object3D,hash=(i,j)=>{const q=Math.sin(i*127.1+j*311.7)*43758.5453;return q-Math.floor(q)},pts=[[0,0],[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5],[0,-.5],[0,.5],[-.5,0],[.5,0]];let key='';
+  U.tiles={update(x,z){const n=[10,6,4,0][Q];const i0=Math.floor(x/TW),j0=Math.floor(z/TD),k=i0+','+j0+','+n;if(k===key)return;key=k;if(!n){mesh.count=0;return}
+    const c=[];for(let j=j0-3;j<=j0+3;j++)for(let i=i0-3;i<=i0+3;i++){const cx=(i+.5)*TW,cz=(j+.5)*TD;if(pts.some(p=>U.cell(cx+p[0]*TW,cz+p[1]*TD)))c.push([Math.hypot(cx-x,cz-z),i,j,cx,cz])}
+    c.sort((a,b)=>a[0]-b[0]);const m=Math.min(n,c.length);for(let q=0;q<m;q++){const [,i,j,cx,cz]=c[q];d.position.set(cx-U.ox,-.2,cz-U.oz);d.rotation.y=hash(i,j)<.5?0:Math.PI;d.updateMatrix();mesh.setMatrixAt(q,d.matrix)}
+    mesh.count=m;mesh.instanceMatrix.needsUpdate=true}};
+}
+// rails du modèle de Jo : tronçons droits en instances, traverses orange teintées en brun bois
+function mineRails(U,paths){
+  const {geo,map}=bakeTris('rails-pieces',(x,y,z)=>z<-.2&&x>-.05),bb=geo.boundingBox,len=bb.max.x-bb.min.x,wid=bb.max.z-bb.min.z,S=1.5/wid,SY=Math.min(S,.34/(bb.max.y-bb.min.y));
+  geo.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2);
+  const cv=document.createElement('canvas'),img=map.image;cv.width=img.width;cv.height=img.height;const cx=cv.getContext('2d');cx.drawImage(img,0,0);const id=cx.getImageData(0,0,cv.width,cv.height),D=id.data;
+  for(let i=0;i<D.length;i+=4){const r=D[i],g=D[i+1],b=D[i+2];if(r>g*1.35&&r>b*2){D[i]=r*.52;D[i+1]=g*.6+6;D[i+2]=b*1.1+6}}cx.putImageData(id,0,0);
+  const tex=new T.CanvasTexture(cv);tex.flipY=map.flipY;tex.colorSpace=T.SRGBColorSpace;tex.wrapS=map.wrapS;tex.wrapT=map.wrapT;tex.anisotropy=4;
+  const jobs=[];for(const P of paths)for(let i=0;i<P.length-1;i++){const [a,b]=P[i],[e,f]=P[i+1],L=Math.hypot(e-a,f-b),n=Math.max(1,Math.round(L/(len*S))),sx=L/n/(len*S),th=-Math.atan2(f-b,e-a);for(let t=0;t<n;t++){const u=(t+.5)/n;jobs.push([a+(e-a)*u,b+(f-b)*u,th,sx])}}
+  const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({map:tex,roughness:.8,metalness:.15,color:0xd8d4cc}),jobs.length),d=new T.Object3D;mesh.frustumCulled=false;
+  jobs.forEach((q,i)=>{d.position.set(q[0],.06,q[1]);d.rotation.set(0,q[2],0);d.scale.set(S*q[3],SY,S);d.updateMatrix();mesh.setMatrixAt(i,d.matrix)});U.group.add(mesh);
+}
 function buildUnder(){
   // ======== La mine de Berdésa — d’après le plan de l’auteur (arrivée en bas à gauche) ========
   const mp=pxSpace(150,1295,.072),{cap:mc,rect:mr,m:mm}=mp;
-  const M=makeUnder({id:'mine',name:'La mine de Berdésa',ox:700,oz:0,H:6.2,tex:'paroi-roche-mine',rock:0xa8947a,floor:0x5a4a3a,jit:.55,wob:1.3,m:mm,
+  const M=makeUnder({id:'mine',name:'La mine de Berdésa',ox:700,oz:0,H:6.2,tex:'paroi-roche-mine',rock:0xa8947a,floor:0x5a4a3a,jit:.55,wob:1.3,m:mm,tint:()=>MINE_ROCK,
     caps:[mc(280,990,700,800,55),mc(235,625,235,625,95),mc(830,800,1230,800,108),mc(870,310,870,310,150),mc(545,240,545,240,75),mc(1050,170,1750,170,150)],
     rects:[mr(40,880,340,1295),mr(330,525,1480,655),mr(590,850,1850,960),mr(1690,520,1850,960),mr(1480,525,1850,650),mr(690,950,960,1290),mr(830,430,915,535),mr(515,300,575,535),mr(1390,320,1480,530),mr(1440,390,1590,470)],
     exits:[{lx:0,lz:.2,r:1.9,out:'mine'}],mapAt:[1354,408],
@@ -327,7 +355,7 @@ function buildUnder(){
   for(let px=650;px<=1800;px+=170)frame(px,905,3.8,true);
   for(let py=420;py<=520;py+=100)frame(1422,py,2.0,false);
   for(const [x,y] of [[500,560],[700,620],[950,560],[1200,620],[1420,560],[700,880],[960,935],[1220,880],[1480,935],[1740,880],[470,820],[1640,870]])M.torch(...mm(x,y),0);
-  M.rails([mm(220,1130),mm(300,990),mm(640,700),mm(700,590),mm(1450,590)]);M.rails([mm(600,905),mm(1800,905)]);
+  mineRails(M,[[mm(220,1130),mm(300,990),mm(640,700),mm(700,590),mm(1450,590)],[mm(600,905),mm(1800,905)]]);mineFloor(M);
   M.P('wagonnet',1.5,...mm(960,905),{rot:Math.PI/2,r:.9});M.P('wagonnet',1.5,...mm(1500,590),{rot:Math.PI/2+.1,r:.9});M.P('wagonnet',1.5,...mm(1300,1e3-95),{rot:Math.PI/2});
   // porches de pierre éboulés entre les salles + éboulis (modèles de l’auteur)
   {const pw=(px,py,w,dx,dy)=>{const a=mm(px,py),b=mm(px+dx,py+dy);M.P('porche-mine',w*.46,...a,{rot:Math.atan2(b[0]-a[0],b[1]-a[1])})};
@@ -336,6 +364,10 @@ function buildUnder(){
   // salle d’arrivée : torches bleutées, statues et l’inscription « Lumos »
   for(const [x,y] of [[85,960],[300,940],[85,1200],[305,1210]])M.torch(...mm(x,y),0,0x6fb4ff,0x5aa2ff);
   M.P('village',2.4,...mm(110,1060),{name:'statue',rot:-Math.PI/2,r:.7});M.P('village',2.4,...mm(110,1130),{name:'statue',rot:-Math.PI/2,r:.7});
+  // torches murales (modèle de Jo) à flamme bleue : posées contre la paroi la plus proche dans la direction donnée
+  {const wt=(px,py,dx,dz)=>{const [x,z]=mm(px,py);let d=0;while(d<9&&M.cell(M.ox+x+dx*d,M.oz+z+dz*d))d+=.25;if(d>=9)return;
+    const o=M.P('torche',1.5,x+dx*(d-.5),z+dz*(d-.5),{rot:Math.atan2(dx,dz),y:.6}),X=x+dx*(d-1),Z=z+dz*(d-1),f=M.glow(X,1.75,Z,0x6fb4ff,2.6,.9);M.flames.push([f,Math.random()*6]);M.light(X,1.8,Z,0x5aa2ff,70)};
+   for(const [x,y,dx,dz] of [[100,930,1,0],[100,1100,1,0],[100,1250,1,0],[200,1285,0,-1],[300,1285,0,-1],[200,890,0,1],[320,1230,-1,0]])wt(x,y,dx,dz)}
   {const pl=textPlate('LUMOS',5,1.5,'#7cc4ff'),[x,z]=mm(46,1010);pl.position.set(x-.25,2.6,z);pl.rotation.y=-Math.PI/2;M.group.add(pl);M.light(x-1.2,2.4,z,0x66aaff,90)}
   M.glow(0,2.4,-1.6,0xfff1c4,9,.9);M.light(0,3,-1,0xfff1c4,70);
   // salle des vivres
@@ -416,8 +448,8 @@ function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity
 function setSpace(id){
   IN=id?INS[id]:null;const out=!IN;
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
-  sky.visible=out;sun.visible=out;hemi.intensity=out?1.7:id==='cave'?.95:.55;ren.toneMappingExposure=out?.94:1.25;
-  scene.fog=out?new T.Fog(HAZE,55,QS[Q].fog):new T.Fog(0x07060c,5,40);scene.background=out?null:new T.Color(0x040308);
+  sky.visible=out;sun.visible=out;hemi.intensity=out?1.7:id==='cave'?.95:1.2;ren.toneMappingExposure=out?.94:1.25;
+  scene.fog=out?new T.Fog(HAZE,55,QS[Q].fog):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=out?null:new T.Color(0x040308);
   hl.visible=!out;tl.forEach(l=>l.visible=!out);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
   for(const c of lifeObj.clouds)c.visible=out;lifeObj.birds?.forEach(m=>m.visible=out);
@@ -436,9 +468,10 @@ function triggers(h,dt){
   else for(const e of IN.exits){if(Math.hypot(IN.ox+e.lx-h.x,IN.oz+e.lz-h.z)<e.r){warp(()=>{setSpace('');outArrive(e.out)});return}}
 }
 function underTick(dt,h){
+  if(IN.tiles)IN.tiles.update(h.x,h.z);
   for(const k in INS){const U=INS[k];for(const a of U.actors){a.g.visible=U===IN;if(U===IN){if(Math.hypot(a.x-h.x,a.z-h.z)<9)a.face(h.x,h.z,dt);a.sync(dt)}}}
   if(IN.portal)IN.portal.material.opacity=.5+Math.sin(time*6)*.1+Math.sin(time*13)*.05;if(IN.orb)IN.orb.scale.setScalar(1+Math.sin(time*2)*.04);
-  hl.position.set(h.x,3.2,h.z);hl.intensity=(IN.id==='cave'?44:30)+Math.sin(time*7)*1.5;
+  hl.position.set(h.x,3.2,h.z);hl.intensity=(IN.id==='cave'?44:IN.id==='mine'?40:30)+Math.sin(time*7)*1.5;
   const L=IN.lights.map(l=>[Math.hypot(l.x-h.x,l.z-h.z),l]).sort((a,b)=>a[0]-b[0]);
   tl.forEach((q,i)=>{const e=L[i];if(e){q.position.set(e[1].x,e[1].y,e[1].z);q.color.setHex(e[1].c);q.intensity=e[1].i*(1+Math.sin(time*9+i*3)*.06);q.distance=17}else q.intensity=0});
   for(const [f,ph] of IN.flames){f.scale.setScalar(2.4+Math.sin(time*11+ph)*.25+Math.sin(time*17+ph)*.12)}
@@ -571,7 +604,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','roche-standard','arbres','arbres-loin'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','roche-standard','arbres','arbres-loin'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
