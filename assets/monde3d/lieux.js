@@ -1,7 +1,7 @@
 // Chapitre II — lieux de Dassom : taverne du Griffon doré (intérieur), quartiers des brumes et des myconides,
 // maison de la fée Pachié, maisons-tours du marché. Tout est ici ; monde.js ne fait qu'appeler lieux(C).
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
-export const FICHIERS=['taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','champignon-brumes-myconides','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides'];
+export const FICHIERS=['taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','champignon-brumes-myconides','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
 export const LIEUX_DISQUES=[[590,872,22],[862,935,22],[166,456,15]];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
@@ -91,6 +91,31 @@ export function lieux(C){
      for(let k=0;k<3;k++){const a=k/3*Math.PI*2+i,s='tabouret-'+'abcd'[(i+k)%4];PP(s,.55,x+Math.cos(a)*1.15,z+Math.sin(a)*1.15,{r:.3,rot:a})}});
    U.glow(-3.6,1.3,3.2,0xffc97a,1.1,.7);U.glow(-3.6,1.3,6.6,0xffc97a,1.1,.7);U.glow(2.9,1.3,3.2,0xffc97a,1.1,.7);U.glow(2.9,1.3,7.2,0xffc97a,1.1,.7);
    // L'entrée est dans la zone « dprimes » (monde.js) : porte du bâtiment au fond de la place
+   R.push(U)}
+
+
+  // ---------- Maison de la fée Pachié (intérieur) : un salon rond de bois noueux, trône de feuille, table, buffet-vitrine, lampe flottante ----------
+  {const W=9,D=8.5,H=3.6,ox=700,oz=960;
+   const plank=new T.Color(),base=new T.Color(0x7a6a3c);
+   const U=makeUnder({id:'pachie',name:'La maison de Pachié',ox,oz,H,flat:true,jit:0,wob:0,rock:0x6c8a4e,floor:0x7a6a3c,
+     tint:(x,z)=>{const k=.88+.16*Math.abs(Math.sin(Math.floor(x*1.3)*9.1+Math.floor(z*1.3)*5.3));return plank.copy(base).multiplyScalar(k)},
+     caps:[],rects:[[-W/2,0,W/2,D],[-1.4,-1.2,1.4,0]],
+     exits:[{lx:0,lz:-.1,r:1.6,out:'pachie'}],m:(x,y)=>[x,y],mapAt:[0,0]});
+   const g=U.group,P=U.P;
+   // porte et poutres
+   const dark=wood(0x3a2a18);
+   {const d=new T.Mesh(new T.BoxGeometry(1.9,2.6,.16),wood(0x5a4020));d.position.set(0,1.3,-1.15);g.add(d);const f=new T.Mesh(new T.BoxGeometry(2.3,2.9,.12),dark);f.position.set(0,1.45,-1.22);g.add(f)}
+   for(let z=1.4;z<D;z+=2.8){const b=new T.Mesh(new T.BoxGeometry(W,.3,.3),dark);b.position.set(0,H-.18,z);g.add(b)}
+   // mobilier des lots 9 à 11
+   P('siege-trone-fee-pachie',1.9,0,D-1.4,{rot:Math.PI,r:.8});
+   P('table-fee-pachie',1.2,0,4.9,{r:1.0});
+   P('meuble-salon-fee-pachie',2.5,W/2-.7,5.2,{rot:-Math.PI/2,r:1.3});
+   P('meuble-salon-fee-pachie',2.5,-W/2+.7,5.2,{rot:Math.PI/2,r:1.3});
+   P('fiole-poussiere-fee',.5,.45,4.9,{y:1.2});
+   const lamp=P('lampe-flottante-fee-pachie',1.1,0,4.9,{y:2.2});
+   {U.glow(0,1.4,4.9,0xb07cff,1.2,.45);U.glow(0,2.6,4.9,0xb07cff,1.4,.5);U.light(0,2.6,4.9,0xb88cff,60);U.light(0,2.6,D-2,0xffd890,55);U.light(0,2.6,1.5,0xffe2b0,40)}
+   tickers.push((h,IN)=>{if(IN===U)lamp.position.y=2.2+Math.sin(performance.now()/700)*.08});
+   TRIGS.push({k:'pachie',u:166,v:443.2,r:1.4,to:'pachie',lx:0,lz:1.8,dir:0,out:{u:166,v:443.2,dx:0,dz:3.4,dir:Math.PI}});
    R.push(U)}
 
   return {tick:(h,IN)=>tickers.forEach(f=>f(h,IN))};
