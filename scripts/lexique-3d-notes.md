@@ -128,6 +128,23 @@ Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-
 
 Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/rendu-champignon-brumes-myconides.png`.
 
+## Lot 13 — « Modèles 3D 13 » (archive « Nouveaux Modeles 3D.rar »)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `etagere-potions.glb` | Meuble étagère à potions | Grande étagère de bois brun à portes dorées : fioles, pots, livres, crâne d'oiseau, cristaux | Bois brun + couleurs vives | ≈ 2,5 m de large, 2,4 m de haut | **Pachié** (mur du fond), mais va aussi à la boutique magique des brumes. Mince (profondeur ≈ 1/9 de la hauteur) : à plaquer contre un mur. 4 500 triangles seulement, déjà léger. |
+| `plantes-lumineuses-brumes.glb` | Plantes lumineuses quartier des brumes | Tige courbe moussue portant des lanternes-fleurs orange et rose | Vert sombre + orange rosé lumineux | ≈ 2 m de haut | **Pachié** (coin ou plafond) et rues des brumes. Les fleurs peuvent recevoir une lueur chaude à l'exécution. 393 000 → 23 600 triangles. |
+| `lanterne-champignon.glb` | Lanterne champignon quartier brume et myconide | Réverbère : tronc vrillé de lierre, lanterne suspendue à chapeau violet à pois | Brun + violet + lueur crème | ≈ 3 m de haut | **Pachié** (une ou deux) et rues des brumes et des myconides. Lumière ponctuelle à poser dans la lanterne. 2,8 M → 22 600 triangles. |
+| `portail-caleizis.glb` | Portail pour passer et rencontrer Caleizis | Arche de pierre claire à cristaux violets et or, tourbillon violet, marches | Pierre claire + violet + or | ≈ 6 m de haut | Rencontre avec Caleizis (déjà dans `caleizis.glb`). Même palette violet et or que `structures-magiques`. Le tourbillon peut être animé (rotation de la texture). 1,25 M → 25 000 triangles. |
+| `carrefour-pave.glb` | Carrefour pavé | Carrefour en croix de pavés gris-vert, bords arrondis, plat | Pierre gris-vert | ≈ 8 m de côté | **Sol de marche** pour les rues de Dassom : se joint aux rues droites. Même gris que `entree-berdesa` et `entree-dassom`. 245 000 → 24 500 triangles. |
+| `coffre-classique.glb` | Coffre classique (donjons, rapporte 10 bubulles) | Coffre de bois brun cerclé de fer, serrure ronde | Bois brun + fer | ≈ 1,2 m de large | Coffre standard des donjons et grottes : 10 bubulles. 32 000 → 22 400 triangles. |
+| `beau-coffre.glb` | Beau coffre | Coffre sombre à ornements de bronze et gemmes bleues | Gris-bleu sombre + bronze | ≈ 1,3 m de large | Coffre rare (récompense de boss, salle du trésor). Se distingue du coffre classique. 5,3 M → 26 300 triangles. |
+| `etal-fruits-legumes.glb` | Étal plein air fruits et légumes | Étal de branches liées à toit de claies, quatre bacs de tomates, courges, herbes | Bois brut + rouge, vert, crème | ≈ 3 m de large | Quartier marchand de Dassom et marché de village. Plus rustique que `etal-epices-bazar`. 1,8 M → 26 500 triangles. |
+| `ressources-marchand.glb` | Ressources marchandes plein air quartier marchand | Tas de paniers de fruits et légumes, sacs, tissus roulés, paille, posés au sol | Brun + couleurs vives | ≈ 4 m de large, plat | À poser devant les étals. Le fichier est un seul maillage : à utiliser en bloc. 4,7 M → 44 000 triangles. |
+| `deco-salon-fee-pachie.glb` | Déco salon maison Pachié | Estrade ronde de pierre sous une arche de branches en cœur, feuilles, fleurs, champignons et lucioles | Vert + rose + bois noueux | ≈ 3 m de large, 2 m de haut | **Pachié** : coin salon. Va avec le trône, la table, le buffet et la lampe. 52 000 → 28 000 triangles. |
+| `maison-forfalla.glb` | Maison standard de Forfalla | Maison de pierre claire grise à toits ondulés, lucarnes, cheminée, buissons au pied | Pierre pâle + toits blanc-gris | ≈ 9 m de haut | Forfalla, ville des chapitres IX à XII (avec sa cathédrale, sur le temple d'Égide). Pâle, très différente des maisons de Dassom : ne pas les mélanger. 2,9 M → 63 300 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-4.png` et `planche-telephone-5.png` (même dossier). Ratios d'allègement : étagère 1 ; plantes 0,06 ; lanterne 0,008 ; portail 0,02 ; carrefour 0,1 ; coffre classique 0,7 ; beau coffre 0,005 ; étal fruits 0,015 ; ressources 0,007 ; déco salon 0,5 ; maison Forfalla 0,01.
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
