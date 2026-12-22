@@ -7,6 +7,9 @@ export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),smooth=(a,b,v)=>{v=clamp((
 export const WATER=.35;
 const ROADS=[[[722,765],[740,735],[715,690],[672,650],[668,610],[700,560],[770,535],[830,505],[802,466]],[[607,436],[680,450],[770,466],[930,466],[1060,472],[1150,462],[1240,452],[1335,424]],[[700,560],[640,548],[592,508],[618,472],[640,446]],[[607,436],[612,405]],[[772,262],[800,238],[860,228],[985,218]],[[725,800],[725,935]]];
 const RIVER=[[-250,690],[0,700],[80,745],[150,815],[300,890],[430,930],[520,972],[640,985],[800,985],[950,972],[1060,955],[1200,925],[1330,885],[1420,855],[1536,820],[1800,790]];
+// entrées : une falaise derrière chaque porte, sur une plate-forme plane (u,v : pixels de la carte ; o : direction vers l’extérieur)
+export const ENT=[{k:'mine',u:1354,v:408,ox:0,oz:1,w:11,d:13,h:12},{k:'caveS',u:612,v:399,ox:0,oz:1,w:13,d:13,h:13},{k:'caveN',u:778,v:230,ox:1,oz:0,w:10,d:10,h:11}];
+let skipE=false;
 const MESAS=[[1500,420,4],[1420,535,3.5],[1335,590,3],[1490,640,5],[1580,520,5],[1395,690,2.5],[1600,700,6]];
 const seg=l=>l.slice(1).map((b,i)=>{const a=l[i];return[toX(a[0]),toZ(a[1]),toX(b[0]),toZ(b[1])]});
 const RS=ROADS.flatMap(seg),VS=seg(RIVER);
@@ -35,8 +38,13 @@ function height(x,z,o){
   const r=ridge(x*.075,z*.075);
   h+=o.mount*(5+r*r*21); h+=o.north*(8+r*r*24);
   // rocher de la mine, à l'est de Berdésa
-  h+=9*(1-smooth(5.5,8.5,Math.hypot(x-toX(1364),(z-toZ(372))*1.2)))*smooth(1,4,o.road);
   for(const [a,b,k] of MESAS)h+=k*2.1*(1-smooth(k*.75,k*1.25,Math.hypot(x-toX(a),z-toZ(b))+noise(x*.6,z*.6)*1.4));
+  if(!skipE)for(const E of ENT){
+    if(E.h0===undefined){skipE=true;E.x=toX(E.u);E.z=toZ(E.v);E.h0=height(E.x,E.z,info(E.x,E.z));skipE=false}
+    const a=(x-E.x)*E.ox+(z-E.z)*E.oz,b=Math.abs(-(x-E.x)*E.oz+(z-E.z)*E.ox);
+    const flat=(1-smooth(E.w,E.w+5,b))*(a>0?1-smooth(6,11,a):1)*(a<0?1-smooth(E.d,E.d+4,-a):1);
+    h=mix(h,E.h0,flat);
+    h+=E.h*(1-smooth(E.w*.55,E.w,b))*(1-smooth(E.d*.6,E.d,-a))*smooth(1.4,3.4,-a)*(.85+noise(x*.35,z*.35)*.3)}
   h=mix(-1.6,h,smooth(1.4,4.4,o.river));
   if(o.lake<1.5)h=mix(mix(-1.5,1,smooth(.82,1.06,o.lake)),h,smooth(1.12,1.5,o.lake));
   return h;

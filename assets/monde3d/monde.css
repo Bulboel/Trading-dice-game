@@ -51,3 +51,9 @@ body.m3-open{overflow:hidden}
 #m3 #pop[hidden]{display:none}
 #m3 #pop button{padding:10px 16px;border-radius:12px;border:2px solid #7a5414;background:#f3e2bb;color:#2b1c10;font-weight:800;font-size:16px;text-align:left}
 #m3 #pop button.on{background:var(--gold)}
+#m3 #mini.in{width:122px;border-radius:14px;background-color:#10131c}
+#m3 #mini.in::after{display:none}
+#m3 #mdot{display:none;position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff;border:3px solid #e0559a;box-shadow:0 0 6px #e0559a;pointer-events:none}
+#m3 #mini.in #mdot{display:block}
+#m3 #img.plan button{display:none}
+#m3 #img.plan{width:100%}
