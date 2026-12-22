@@ -45,7 +45,7 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
   c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0.2,10.2],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
   c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[15.7,21.7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
-  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[166,456]}
+  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[590,812]}
 };
 const SPEED=8.5,NEAR=4.2;
 // ---------- Qualité : quatre paliers, le jeu descend tout seul si l’appareil peine ----------
@@ -591,7 +591,7 @@ function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity
 function setSpace(id){
   IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
-  sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:1.2;ren.toneMappingExposure=out?.94:day?.95:id==='taverne'?1.05:1.25;
+  sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:id==='pachie'?2.1:1.2;ren.toneMappingExposure=out?.94:day?.95:id==='taverne'?1.05:1.25;
   scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=sk?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
   hl.visible=!out&&!day;tl.forEach(l=>l.visible=!out&&!day);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
@@ -624,8 +624,7 @@ const TRIGS=[ // entrées et sorties à ciel ouvert
 const PASSAGES=[
   {k:'pbrumes',nom:'Les brumes féeriques',zone:'dnoble',lx:-30,lz:47.5,al:-30,az:43,adir:Math.PI,u:590,v:872,wd:[-5,0]},
   {k:'pmyco',nom:'Les myconides',zone:'dnoble',lx:30,lz:47.5,al:30,az:43,adir:Math.PI,u:862,v:935,wd:[-5,0]},
-  {k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:44,lz:-8.8,al:41.5,az:-8.8,adir:-Math.PI/2,u:640,v:332,wd:[-5,0]},
-  {k:'pfee',nom:'La maison de Pachié',zone:'dnoble',lx:-43.3,lz:20.2,al:-39.5,az:20.2,adir:Math.PI/2,u:166,v:456,wd:[-5,0]}];
+  {k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:44,lz:-8.8,al:41.5,az:-8.8,adir:-Math.PI/2,u:640,v:332,wd:[-5,0]}];
 const trigXZ=t=>[toX(t.u),toZ(t.v)];
 for(const q of PASSAGES){DASSOM[q.zone].exits.push({lx:q.lx,lz:q.lz,r:2.2,out:q.k,nom:q.nom});
   TRIGS.push({k:q.k,u:q.u+q.wd[0]/.124,v:q.v+q.wd[1]/.166,r:2.2,to:q.zone,lx:q.al,lz:q.az,dir:q.adir,lazy:1,city:1,out:{u:q.u,v:q.v,dx:-q.wd[0],dz:-q.wd[1],dir:Math.PI/2}})}
@@ -677,7 +676,7 @@ function beacon(p){ // bumper arc-en-ciel posé au sol (voir bumper.js)
 const shown=p=>p.ch===curCh;
 // Chapitre II : taverne, quartiers et maisons de Dassom, chargés seulement quand on y arrive
 let LIEUX=null,lieuxP=null;
-function lieuxInit(){if(!lieuxP)lieuxP=Promise.all(LIEUX_F.map(load)).then(()=>{LIEUX=lieux({T,scene,cityGroup,fit,node,toX,toZ,ground,makeUnder,TRIGS,solids,tglow,WATER,Q:()=>Q});for(const k in INS)INS[k].group.visible=INS[k]===IN}).catch(e=>console.error(e));return lieuxP}
+function lieuxInit(){if(!lieuxP)lieuxP=Promise.all(LIEUX_F.map(load)).then(()=>{LIEUX=lieux({T,scene,cityGroup,fit,node,toX,toZ,toU,toV,ground,makeUnder,TRIGS,solids,tglow,WATER,Q:()=>Q});for(const k in INS)INS[k].group.visible=INS[k]===IN}).catch(e=>console.error(e));return lieuxP}
 function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures();if(ch>=2&&ready)lieuxInit()}
 const chapterStart=ch=>parts.find(p=>p.ch===ch&&!p.bonus&&!isDone(p))||parts.find(p=>p.ch===ch&&!p.bonus);
 function goChapter(ch){const f=chapterStart(ch);if(!f)return;if(ch>=2){setWorld(ch);refresh();enterDassom('dentree',0,26,Math.PI);return}warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}
