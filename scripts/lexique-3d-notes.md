@@ -145,6 +145,27 @@ Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9
 
 Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-4.png` et `planche-telephone-5.png` (même dossier). Ratios d'allègement : étagère 1 ; plantes 0,06 ; lanterne 0,008 ; portail 0,02 ; carrefour 0,1 ; coffre classique 0,7 ; beau coffre 0,005 ; étal fruits 0,015 ; ressources 0,007 ; déco salon 0,5 ; maison Forfalla 0,01.
 
+## Refonte qualité (priorité à l'esthétique)
+Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont été refaits depuis leurs originaux avec `scripts/optimize-monde3d-qualite.sh` (textures WebP 2048 px, erreur de simplification faible, 100 000 à 280 000 triangles). L'ancienne version légère est conservée sous `<nom>-lod.glb` pour le lointain. Mêmes noms, échelle et orientation : les scènes n'ont rien à changer, mais **peu d'exemplaires** par zone (un modèle de 150 000 triangles ne se répète pas vingt fois).
+
+| Modèle refait | Triangles avant → après | Remarque |
+|---|---|---|
+| `beau-coffre` | 26 000 → 158 000 | gemmes et bois nets |
+| `etal-epices-bazar` | 38 600 → 160 000 | bols et sacs ronds, plus de facettes |
+| `forgeron-marchand` | 26 000 → 125 000 | l'original est lui-même un peu mou, c'est sa texture |
+| `maison-champignon-myconides-b` | 75 700 → 278 000 | **lourd** (6 Mo) : 1 ou 2 exemplaires, avec son `-lod` au loin |
+| `maison-forfalla` | 63 000 → 115 000 | |
+| `maison-simple-brumes` | 27 700 → 99 800 | |
+| `maison-tour-campagne` | 42 800 → 129 600 | |
+| `meuble-salon-fee-pachie` | 27 000 → 112 000 | étiquettes des tiroirs lisibles |
+| `ressources-marchand` | 44 000 → 140 000 | |
+| `etal-fruits-legumes` | 26 500 → 124 000 | |
+
+Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
+
+**À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
+**Première série, originaux absents, rendus abîmés de près :** `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides` (déchiquetés), `cheminee-taverne` (pierres en éclats), `salle1-grotte-jumeaux` (sol bosselé), `quartier-primes-griffon` (mou). Il faut les originaux.
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
