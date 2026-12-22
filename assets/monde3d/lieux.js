@@ -1,7 +1,7 @@
 // Chapitre II — lieux de Dassom : taverne du Griffon doré (intérieur), quartiers des brumes et des myconides,
 // maison de la fée Pachié, maisons-tours du marché. Tout est ici ; monde.js ne fait qu'appeler lieux(C).
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
-export const FICHIERS=['deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','champignon-brumes-myconides','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
+export const FICHIERS=['deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','paroi-taverne','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
 export const LIEUX_DISQUES=[[590,845,30],[862,935,22]];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
@@ -46,8 +46,9 @@ export function lieux(C){
    if(fee){const dz=3.9;// la porte est au pied de la façade
      const X=cx,Z=cz-16+dz;PACHIE_PORTE=[X,Z]}
    const at=(a,r,f,h,o={})=>{const [X,Z]=dEn(cx,cz,a,r);return maison(f,h,X,Z,vers(X,Z,cx,cz),{sink:.2,ctr,...o})};
-   at(Math.PI*1.05,11,'maison-arbre-brumes',9,{tint:vert,r:2.2});          // ouest
-   at(Math.PI*1.95,11,'maison-arbre-brumes-b',10,{r:2.2});                  // est
+   // Emplacements réservés aux maisons-arbres des brumes (en attente des modèles d'origine) : ouest (π·1,05 ; 11 m) et est (π·1,95 ; 11 m)
+   at(Math.PI*1.05,11,'maison-simple-brumes',6,{r:2.4});                    // ouest
+   at(Math.PI*1.95,11,'maison-champignon-myconides-b',8,{r:2.6});           // est
    at(Math.PI*.35,12,'boutique-magique-brumes',8,{r:2.6});                  // sud-est
    maison('tour-astronomie-brumes',17,cx-14,cz-10,vers(cx-14,cz-10,cx,cz),{r:2.8,sink:.2,far:110,ctr});
    for(const [dx,dz] of [[-5.5,-7],[5.5,-7],[0,6.5]])lueur('lanterne-champignon',3.2,cx+dx,cz+dz,0,0xffe9b0,.72);
@@ -88,8 +89,8 @@ export function lieux(C){
    teinte(P('paroi-taverne',PW,4.7,D-.12,{rot:Math.PI}),0xd2b8aa);                         // fond, à droite de la cheminée
    for(const z of [2,5.9,9.8]){P('paroi-taverne',PW,-W/2+.12,z,{rot:Math.PI/2});P('paroi-taverne',PW,W/2-.12,z,{rot:-Math.PI/2})}
    // grande cheminée au fond, feu animé
-   teinte(P('cheminee-taverne',3.4,0,D-1.55,{rot:Math.PI,r:1.7}),0xb4a698);
-   {const f=U.glow(0,.8,D-2.2,0xff8a2c,2.6,.9);U.flames.push([f,0]);U.light(0,1.2,D-2.6,0xff8a3c,80);U.light(-4.5,2.3,3,0xffb870,70);U.light(4.5,2.3,3,0xffb870,70)}
+   PP('cheminee',3.2,0,D-.95,{rot:Math.PI,r:1.5});
+   {const f=U.glow(0,.7,D-1.5,0xff8a2c,2.2,.9);U.flames.push([f,0]);U.light(0,1.2,D-2.2,0xff8a3c,80);U.light(-4.5,2.3,3,0xffb870,70);U.light(4.5,2.3,3,0xffb870,70)}
    // le bar, le long du mur est : comptoir face à la salle, étagère, fourneau et tonneaux dos au mur
    PP('comptoir',1.25,4.9,4.9,{rot:-Math.PI/2,r:1.9});
    PP('etagere',2.3,W/2-.45,4.9,{rot:-Math.PI/2});
