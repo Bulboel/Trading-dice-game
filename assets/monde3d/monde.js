@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
-import {initDassom,entreeCompose,primesCompose} from './dassom.js';
+import {initDassom,entreeCompose,primesCompose,nobleCompose} from './dassom.js';
 import {MeshoptDecoder} from '../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone} from '../vendor/three/examples/jsm/utils/SkeletonUtils.js';
 import {build,ground,zone,toX,toZ,toU,toV,WATER,clamp,smooth,roadDist,ROAD_LINES} from './terrain.js';
@@ -43,8 +43,8 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   c1p9:{at:[985,218],who:[['gardienne','Gardienne du lac',2.1,-2,-2],['gardienne','Gardienne du lac',2.1,2,-2]]}, c1p10:{at:[905,226]},
   // Chapitre II — premier jet : les lieux de Dassom sont placés autour des bâtiments de la ville, les autres sur la carte.
   c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
-  c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0.16,8.16],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
-  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[12.56,17.36]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
+  c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0,8],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
+  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[9,9]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
   c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[166,456]}
 };
 const SPEED=8.5,NEAR=4.2;
@@ -591,7 +591,7 @@ function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity
 function setSpace(id){
   IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
-  sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:1.2;ren.toneMappingExposure=out?.94:day?.95:id==='taverne'?1.05:1.25;
+  sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.color.setHex(day&&IN.hemiC||0xe4f1ff);hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:1.2;ren.toneMappingExposure=out?.94:day?.95:id==='taverne'?1.05:1.25;
   scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=sk?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
   hl.visible=!out&&!day;tl.forEach(l=>l.visible=!out&&!day);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
@@ -602,12 +602,12 @@ function setSpace(id){
 const DZ=initDassom({T,scene,INS,lib,load});
 const DASSOM={
   dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],wall:7,hemiI:1.9,sunI:3,spawn:[0,16],
-    exits:[{lx:0,lz:2.2,r:2.2,nom:'Quartier noble',to:'dnoble',tx:-11.2,tz:32,dir:Math.PI},{lx:0,lz:42,r:2.6,nom:'Bois tendre',out:'dassom'}]},
-  dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,file:'quartier-noble-dassom',extra:['banc-quartier-noble'],props:[{file:'banc-quartier-noble',at:[-11.2,27.2],h:1.5,rot:Math.PI/2,r:1.1},{file:'banc-quartier-noble',at:[11.2,27.2],h:1.5,rot:-Math.PI/2,r:1.1}],size:80,white:.55,decor:7,wall:6,hemiI:1.6,sunI:1.7,spawn:[-11.2,32],
-    exits:[{lx:-11.2,lz:36.8,r:2.4,nom:'Portes de Dassom',to:'dentree',tx:0,tz:8,dir:0},{lx:-35.2,lz:30.4,r:2.4,nom:'Quartier des primes',to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-5.04,r:2.2,nom:'Palais des sages',to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:34.4,lz:-16.4,r:2.2,nom:'Temple',to:'dtemple',tx:0,tz:3,dir:Math.PI}]},
-  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['quartier-primes-griffon','griffon-dore','etal-epices-bazar','forgeron-marchand','carrefour-pave','etal-fruits-legumes','ressources-marchand'],wall:6,decor:11,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Quartier noble',to:'dnoble',tx:-32.8,tz:30.4,dir:1.57},{lx:-2,lz:-19.7,r:1.5,nom:'Taverne du Griffon doré',under:'taverne',ulx:0,ulz:3.4,udir:0}]},
-  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Quartier noble',to:'dnoble',tx:0,tz:-2.4,dir:0}]},
-  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:33.6,tz:-13.6,dir:3.14}]}};
+    exits:[{lx:0,lz:2.2,r:2.2,nom:'Quartier noble',to:'dnoble',tx:0,tz:14,dir:Math.PI},{lx:0,lz:42,r:2.6,nom:'Bois tendre',out:'dassom'}]},
+  dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,compose:nobleCompose,files:['sol-quartier-teintable','manoir','maison-tour-campagne','auberge','fontaine-majestueuse','banc-quartier-noble','arbres'],wall:6,hemiI:1.5,sunI:1.9,hemiC:0xfff0d6,spawn:[0,14],
+    exits:[{lx:0,lz:24,r:2.4,nom:'Portes de Dassom',to:'dentree',tx:0,tz:8,dir:0},{lx:-24,lz:0,r:2.4,nom:'Quartier des primes',to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-24,r:2.2,nom:'Palais des sages',to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:24,lz:0,r:2.2,nom:'Temple',to:'dtemple',tx:0,tz:3,dir:Math.PI}]},
+  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['quartier-primes-griffon','griffon-dore','etal-epices-bazar','forgeron-marchand','carrefour-pave','etal-fruits-legumes','ressources-marchand','sol-quartier-teintable'],wall:6,decor:11,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Quartier noble',to:'dnoble',tx:-14,tz:0,dir:1.57},{lx:-2,lz:-19.7,r:1.5,nom:'Taverne du Griffon doré',under:'taverne',ulx:0,ulz:3.4,udir:0}]},
+  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Quartier noble',to:'dnoble',tx:0,tz:-14,dir:0}]},
+  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:14,tz:0,dir:-1.57}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){
   if(dzBusy||warping)return;dzBusy=true;
@@ -622,9 +622,9 @@ const TRIGS=[ // entrées et sorties à ciel ouvert
 // Passages : des portes de la cité mènent aux lieux du chapitre II restés dans le bois tendre (brumes, myconides, caverne, fée Pachié).
 // Chaque passage a sa sortie dans une zone de Dassom (lx, lz, arrivée al/az) et son anneau de retour dans le bois tendre (au point de l'étape, décalé de 5 m).
 const PASSAGES=[
-  {k:'pbrumes',nom:'Les brumes féeriques',zone:'dnoble',lx:-24,lz:38,al:-24,az:34.4,adir:Math.PI,u:590,v:872,wd:[-5,0]},
-  {k:'pmyco',nom:'Les myconides',zone:'dnoble',lx:24,lz:38,al:24,az:34.4,adir:Math.PI,u:862,v:935,wd:[-5,0]},
-  {k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:35.2,lz:-7.04,al:33.2,az:-7.04,adir:-Math.PI/2,u:640,v:332,wd:[-5,0]}];
+  {k:'pbrumes',nom:'Les brumes féeriques',zone:'dnoble',lx:-9,lz:14.8,al:-9,az:12,adir:Math.PI,u:590,v:872,wd:[-5,0]},
+  {k:'pmyco',nom:'Les myconides',zone:'dnoble',lx:9,lz:14.8,al:9,az:12,adir:Math.PI,u:862,v:935,wd:[-5,0]},
+  {k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:14.8,lz:-9,al:12,az:-9,adir:-Math.PI/2,u:640,v:332,wd:[-5,0]}];
 const trigXZ=t=>[toX(t.u),toZ(t.v)];
 for(const q of PASSAGES){DASSOM[q.zone].exits.push({lx:q.lx,lz:q.lz,r:2.2,out:q.k,nom:q.nom});
   TRIGS.push({k:q.k,u:q.u+q.wd[0]/.124,v:q.v+q.wd[1]/.166,r:2.2,to:q.zone,lx:q.al,lz:q.az,dir:q.adir,lazy:1,city:1,out:{u:q.u,v:q.v,dx:-q.wd[0],dz:-q.wd[1],dir:Math.PI/2}})}
