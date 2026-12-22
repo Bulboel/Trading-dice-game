@@ -6,5 +6,7 @@ for(const f of ['tour-astronomie-brumes','boutique-magique-brumes','maison-simpl
 assert(d.includes('etal-epices-bazar')&&d.includes('forgeron-marchand'),'place des primes animée');
 assert((l.match(/'champignon-myconides'/g)||[]).length<=2,'champignons lourds limités');
 assert(m.includes('openGate(')&&m.includes('BRIDGES.push')&&l.includes("id:'pachie'"),'porte, ponton, maison de Pachié');
-assert(m.includes("k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:44,")&&m.includes("to:'dtemple',tx:0,tz:3"),'sortie caverne atteignable, arrivée au temple hors du rayon de sortie');
+// chaque passage : l'arrivée dans la place noble est à au-delà du rayon (2,2 m) de la sortie du même passage ; arrivée au temple hors du rayon de sortie
+for(const q of m.matchAll(/\{k:'(p\w+)',nom:'[^']*',zone:'dnoble',lx:(-?[\d.]+),lz:(-?[\d.]+),al:(-?[\d.]+),az:(-?[\d.]+)/g))assert(Math.hypot(q[2]-q[4],q[3]-q[5])>2.2,'arrivée trop près de la sortie : '+q[1]);
+assert(m.includes("to:'dtemple',tx:0,tz:3"),'arrivée au temple hors du rayon de sortie');
 console.log('assemblage chapitres I et II ok');
