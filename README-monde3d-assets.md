@@ -62,13 +62,22 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 
 **Plusieurs pièces de la même mine :** l'entrée (gris moussu), le porche (gris froid), le sol (gris sombre) et la paroi (noir charbon) vont ensemble si on réchauffe légèrement la paroi et si on garde le sol à l'ombre.
 
+## Lot 6 — « Modèles 3D 6 » (5 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `structures-magiques.glb` | Magic structures 3D | Collection de 8 structures magiques sur socles : portails dorés à cadre bleu, anneau, autels, piliers | Or + bleu lumineux | ≈ 3 m par pièce | Un seul fichier à séparer en 8 pièces. Se marie avec le portail de la grotte et la zone du cristal. |
+| `quartier-primes-griffon.glb` | Quartier des primes avec griffon doré | **Zone complète** : quartier des primes de Dassom, château à tours, maisons, ruelles, barques | Brun-bois sombre | ≈ 120 m de côté | Décimation brutale (3,9 M → 88 000 triangles). Des barques isolées flottent autour : à regarder en jeu. Le griffon doré n'est pas lisible à cette échelle. |
+| `quartier-noble-dassom.glb` | Quartier noble de Dassom | **Zone complète** : maisons à colombages autour d'une place dallée avec fontaine | Brun-bois sombre, place crème | ≈ 100 m de côté | **À éclaircir en teintes blanches** (demande de l'auteur) : teinte claire à l'exécution sur les murs ; la place est déjà crème. Même famille de bois sombre que le quartier des primes : les deux quartiers sont assortis. |
+| `source-bubulle-a.glb` | Source bubulle (à adapter, rétrécir, lueur bleutée) | Disque de pierre à eau bleue luminescente + deux lanternes de pierre | Bleu + pierre sombre | disque ≈ 2 m | Variante rune/disque de la source. À rétrécir et à rehausser d'une lueur bleutée au centre du cercle (consigne de l'auteur) : lueur ajoutée à l'exécution. Les lanternes sont séparables. |
+| `stalagmite-bleue.glb` | Stalagmite bleu magie grotte jumeau | Groupe de 5 stalagmites bleu-vert sombre | Bleu-vert sombre | ≈ 1,5 à 3 m | Grotte des jumeaux. Les pièces sont groupées : se pose en bosquet. |
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
 
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 67 fichiers
+### Monde 3D (assets/monde3d/m) — 72 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -129,13 +138,18 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `porche-mine.glb` | 642 | 5144 | 0 |  |
 | `poule.glb` | 220 | 9645 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
+| `quartier-noble-dassom.glb` | 2212 | 79960 | 0 |  |
+| `quartier-primes-griffon.glb` | 2339 | 87672 | 0 |  |
 | `rails-pieces.glb` | 295 | 10837 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
 | `salle1-grotte-jumeaux.glb` | 983 | 56381 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
 | `sol-mine.glb` | 1954 | 16244 | 0 |  |
+| `source-bubulle-a.glb` | 378 | 20000 | 0 |  |
 | `source-elementaire-b.glb` | 279 | 16526 | 0 |  |
+| `stalagmite-bleue.glb` | 229 | 12000 | 0 |  |
+| `structures-magiques.glb` | 1620 | 37888 | 0 |  |
 | `tour.glb` | 185 | 4836 | 0 |  |
 | `ven.glb` | 593 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
 | `wagonnet.glb` | 147 | 3992 | 0 |  |
