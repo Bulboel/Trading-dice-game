@@ -24,4 +24,13 @@ Partie manuelle : `scripts/lexique-3d-notes.md`. Partie automatique (poids, tria
 
 Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du village. Les garder petits, à distance, et ne pas les mettre au premier plan d'une scène.
 
+## Lot 2 — « Modèles 3D 2 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `entree-dassom.glb` | Entrée ville de Dassom | Porte fortifiée : deux tours rondes, donjon central, bannière | Pierre grise sombre | ≈ 40 m de large | Façade fine (profondeur ≈ 1/4 de la largeur) : se pose comme un mur d'enceinte. Pierre grise, assortie à l'entrée de la mine ; plus froide que le palais. |
+| `herbe-standard.glb` | Herbe standard (remplace nos brins d'herbe) | Touffe d'herbe détaillée avec pierres et feuilles, fond transparent | Vert vif | ≈ 1,2 m de large | 43 700 triangles : à instancier en grand nombre seulement à courte distance, sinon garder l'herbe actuelle. À tester sur téléphone avant adoption. |
+| `palais-des-sages.glb` | Le palais des sages | **Zone complète** : palais blanc et bleu sur rocher, escaliers, terrasses, cour | Pierre claire + toits bleus | ≈ 90 m de large | Modèle-zone à parcourir à pied (cour, escaliers). Textures conservées à 2048 px. Teinte chaude et claire, très différente de l'entrée de Dassom (gris sombre) : si les deux se voient ensemble, réchauffer légèrement l'entrée. |
+
+**Modèles-zones :** certains modèles sont des zones entières (le palais des sages, bientôt des quartiers de Dassom), où l'on circule à pied. Ils demandent un plan de collision et un sol de marche propres à chacun, comme une grotte.
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.

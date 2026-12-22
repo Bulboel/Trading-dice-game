@@ -24,13 +24,22 @@ Partie manuelle : `scripts/lexique-3d-notes.md`. Partie automatique (poids, tria
 
 Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du village. Les garder petits, à distance, et ne pas les mettre au premier plan d'une scène.
 
+## Lot 2 — « Modèles 3D 2 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `entree-dassom.glb` | Entrée ville de Dassom | Porte fortifiée : deux tours rondes, donjon central, bannière | Pierre grise sombre | ≈ 40 m de large | Façade fine (profondeur ≈ 1/4 de la largeur) : se pose comme un mur d'enceinte. Pierre grise, assortie à l'entrée de la mine ; plus froide que le palais. |
+| `herbe-standard.glb` | Herbe standard (remplace nos brins d'herbe) | Touffe d'herbe détaillée avec pierres et feuilles, fond transparent | Vert vif | ≈ 1,2 m de large | 43 700 triangles : à instancier en grand nombre seulement à courte distance, sinon garder l'herbe actuelle. À tester sur téléphone avant adoption. |
+| `palais-des-sages.glb` | Le palais des sages | **Zone complète** : palais blanc et bleu sur rocher, escaliers, terrasses, cour | Pierre claire + toits bleus | ≈ 90 m de large | Modèle-zone à parcourir à pied (cour, escaliers). Textures conservées à 2048 px. Teinte chaude et claire, très différente de l'entrée de Dassom (gris sombre) : si les deux se voient ensemble, réchauffer légèrement l'entrée. |
+
+**Modèles-zones :** certains modèles sont des zones entières (le palais des sages, bientôt des quartiers de Dassom), où l'on circule à pied. Ils demandent un plan de collision et un sol de marche propres à chacun, comme une grotte.
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
 
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 49 fichiers
+### Monde 3D (assets/monde3d/m) — 52 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -57,12 +66,14 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `eberien-walk.glb` | 76 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `eberien.glb` | 587 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
+| `entree-dassom.glb` | 1151 | 22758 | 0 |  |
 | `entree-mine.glb` | 539 | 30130 | 0 |  |
 | `fantome.glb` | 300 | 10430 | 0 |  |
 | `fontaine-majestueuse.glb` | 197 | 7141 | 0 |  |
 | `gardienne.glb` | 540 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `grimgors-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `grimgors.glb` | 437 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `herbe-standard.glb` | 861 | 43700 | 0 |  |
 | `herboriste.glb` | 219 | 6830 | 0 |  |
 | `hilam.glb` | 484 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `jhimm-walk.glb` | 58 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
@@ -76,6 +87,7 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `manoir.glb` | 297 | 8882 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
+| `palais-des-sages.glb` | 2501 | 37728 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
