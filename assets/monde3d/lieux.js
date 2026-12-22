@@ -50,7 +50,7 @@ export function lieux(C){
   maison('maison-fee-pachie',14,toX(166),toZ(456)-6,0,{r:3.3,sink:.5,far:90});
 
   // Maisons-tours : le long du marché de Dassom, entre l'herboriste et les remparts.
-  for(const [x,z,rot] of [[10.4,-.4,Math.PI/2],[-10.6,-.6,-Math.PI/2],[9.2,7.6,2.2]])maison('maison-tour',8.6,CX+x,CZ+z,rot,{r:2,sink:.3,far:70});
+  // (les maisons-tours du marché sont dans les zones de Dassom : l'ancienne ville du bois tendre n'existe plus)
 
   tickers.push((h,IN)=>{const lim=Q()>=3?.6:1;for(const m of maisons)m.o.visible=!IN&&Math.hypot(m.X-h.x,m.Z-h.z)<m.far*lim});
 
