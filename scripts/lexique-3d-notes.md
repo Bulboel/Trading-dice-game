@@ -78,4 +78,20 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 | `stalagmite-glace.glb` | Stalagmite glace | Deux pointes de glace bleu pâle | Glace | ≈ 3 m | Modélisées **pointe vers le bas** (stalactites) : à retourner pour faire des stalagmites. |
 | `temple-standard.glb` | Temple standard | Temple en pierre claire à bannières bleues et ornements dorés, grand escalier, toit à étages | Pierre claire + bleu + or | ≈ 25 m de large | Même palette que le palais des sages (pierre claire, bleu, or) : les deux se marient. |
 
+## Lot 8 — « Modèles 3D 8 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `paroi-taverne.glb` | Mur paroi taverne | Panneau de mur de taverne : lambris bordeaux, arcatures ogivales, filets dorés | Bordeaux + or | ≈ 4 m de long, 2,3 m de haut | Vide au centre (zone claire) : se pose devant un mur ou une fenêtre. |
+| `cheminee-taverne.glb` | Cheminée de taverne | Grande cheminée de pierres avec foyer garni de braises, dalles au sol | Gris pierre + braises orange | ≈ 4 m de haut | Décimation brutale (930 000 → 44 000 triangles) ; le rendu reste net. Les braises peuvent recevoir une lumière orange animée. |
+| `taverne-assets.glb` | Taverne assets | Collection de mobilier de taverne : comptoir, tonneaux, escalier, tables, tabourets, étagère, cheminée, nappe | Bois brun chaud | pièces de 0,5 à 3 m | Un seul fichier à séparer en pièces. Se marie avec `paroi-taverne.glb` (bois bordeaux) et la cheminée. |
+
+## Pièces séparables d'un même fichier
+Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
+`roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
+
+## Pistes d'emploi par chapitre
+- **Chapitre I — Berdésa / mine :** `entree-mine`, `porche-mine`, `sol-mine`, `paroi-roche-mine`, `rails-pieces`, `mur-pierre-ruine`, `roche-standard`, `couloir-pierre` (teinté), `cheval`, `chat`, `poule`, `cerf`.
+- **Chapitre I — grotte des jumeaux et lac rose :** `salle1-grotte-jumeaux`, `paroi-grotte-jumeaux`, `sol-grotte-jumeaux` (teinté), `stalagmite-bleue`, `stalagmite-glace`, `structures-magiques`, `emplacement-boss-ver-geant`, `barque`, `source-elementaire-b`, `source-bubulle-a`.
+- **Chapitre II — Dassom :** `entree-dassom`, `quartier-noble-dassom` (éclairci), `quartier-primes-griffon`, `palais-des-sages`, `temple-standard`, `maison-tour`, `maison-arbre-brumes` et `-b`, `maison-fee-pachie` (quartier des brumes), `maison-arbre-myconides` et `paroi-caverne-myconides` (quartier myconide), taverne (`taverne-assets`, `cheminee-taverne`, `paroi-taverne`, `sol-collection`).
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
