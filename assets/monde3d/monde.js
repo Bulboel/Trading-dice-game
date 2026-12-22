@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
-import {initDassom,entreeCompose} from './dassom.js';
+import {initDassom,entreeCompose,primesCompose} from './dassom.js';
 import {MeshoptDecoder} from '../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone} from '../vendor/three/examples/jsm/utils/SkeletonUtils.js';
 import {build,ground,zone,toX,toZ,toU,toV,WATER,clamp,smooth,roadDist,ROAD_LINES} from './terrain.js';
@@ -42,8 +42,8 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   // Chapitre II — premier jet : les lieux de Dassom sont placés autour des bâtiments de la ville, les autres sur la carte.
   c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
   c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0.2,10.2],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
-  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[15.7,21.7]}, c2p5:{at:[590,872],in:'dprimes',px:[-34,54.7]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
-  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-34,54.7],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[166,456]}
+  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[15.7,21.7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
+  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[166,456]}
 };
 const SPEED=8.5,NEAR=4.2;
 // ---------- Qualité : quatre paliers, le jeu descend tout seul si l’appareil peine ----------
@@ -462,8 +462,8 @@ const DASSOM={
   dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],wall:7,hemiI:1.9,sunI:3,spawn:[0,16],
     exits:[{lx:0,lz:2.2,r:2.2,to:'dnoble',tx:-14,tz:40,dir:Math.PI},{lx:0,lz:42,r:2.6,out:'dassom'}]},
   dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,file:'quartier-noble-dassom',size:100,white:.78,wall:6,hemiI:1.6,sunI:1.7,spawn:[-14,40],
-    exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,to:'dprimes',tx:-38,tz:48,dir:.8},{lx:0,lz:-6.3,r:2.2,to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,to:'dtemple',tx:0,tz:6,dir:Math.PI}]},
-  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,file:'quartier-primes-griffon',size:120,up:6,wall:6,hemiI:1.6,sunI:1.7,spawn:[-38,48],extra:['griffon-dore'],props:[{file:'griffon-dore',h:14,at:[-28,48],rot:0,r:6}],exits:[{lx:-38,lz:55,r:2.4,to:'dnoble',tx:-41,tz:38,dir:1.57}]},
+    exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-6.3,r:2.2,to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,to:'dtemple',tx:0,tz:6,dir:Math.PI}]},
+  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['quartier-primes-griffon','griffon-dore'],wall:6,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,to:'dnoble',tx:-41,tz:38,dir:1.57}]},
   dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,to:'dnoble',tx:0,tz:-3,dir:0}]},
   dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
 let dzBusy=false;

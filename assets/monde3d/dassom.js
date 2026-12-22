@@ -95,6 +95,9 @@ export function initDassom(ctx){
 }
 
 // ---- l'entrée de Dassom : porte fortifiée de Jo, prolongée par des remparts, sur une route de terre ----
+const noise=(T,w,base,amp,seed)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  for(let i=0;i<2600;i++){const v=Math.floor(rnd()*amp*2-amp);g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?220:0},${Math.abs(v)/255*2.2})`;const s=1+rnd()*4;g.fillRect(rnd()*256,rnd()*256,s,s)}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(w,w*.4);return t};
 export function entreeCompose(T,lib){
   const root=new T.Group(),gate=lib['entree-dassom'].scene.clone(true),GS=40/1.903;
   gate.scale.setScalar(GS);gate.updateMatrixWorld(true);let b=new T.Box3().setFromObject(gate);gate.position.set(0,-b.min.y,-b.max.z);root.add(gate); // base à 0, façade à z = 0
@@ -102,10 +105,21 @@ export function entreeCompose(T,lib){
   const wall=lib['rempart'].scene;wall.updateMatrixWorld(true);const wb=new T.Box3().setFromObject(wall),WS=8.4/(wb.max.y-wb.min.y),ww=(wb.max.x-wb.min.x)*WS;
   for(const sd of [-1,1])for(let i=0;i<6;i++){const w=wall.clone(true);w.scale.setScalar(WS);w.position.set(sd*(20.6+ww*(i+.5)),-wb.min.y*WS-.3,zc);root.add(w)}
   // route de terre battue, pavée devant la porte
-  const noise=(w,base,amp,seed)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
-    for(let i=0;i<2600;i++){const v=Math.floor(rnd()*amp*2-amp);g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?220:0},${Math.abs(v)/255*2.2})`;const s=1+rnd()*4;g.fillRect(rnd()*256,rnd()*256,s,s)}
-    const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(w,w*.4);return t};
-  const ground=new T.Mesh(new T.PlaneGeometry(142,52),new T.MeshStandardMaterial({map:noise(45,'#8a7c63',60,7),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,19);root.add(ground);
-  const road=new T.Mesh(new T.PlaneGeometry(11,52),new T.MeshStandardMaterial({map:noise(5,'#a8a091',45,11),roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.04,19);root.add(road);
+  const ground=new T.Mesh(new T.PlaneGeometry(142,52),new T.MeshStandardMaterial({map:noise(T,45,'#8a7c63',60,7),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,19);root.add(ground);
+  const road=new T.Mesh(new T.PlaneGeometry(11,52),new T.MeshStandardMaterial({map:noise(T,5,'#a8a091',45,11),roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.04,19);root.add(road);
+  return root;
+}
+
+// ---- le quartier des primes : deux rangées de façades de Jo face à face autour d'une place pavée, la taverne du Griffon doré au fond ----
+// (le modèle d'origine ne sert qu'en morceaux : une rangée de façades du quai, posée deux fois)
+export const PRIMES_TAVERNE={x:-2.7,z:-19.7}; // porte de la taverne, en mètres depuis le centre de la zone
+export function primesCompose(T,lib){
+  const root=new T.Group(),S=120/1.899,Q=.512; // échelle d'origine du quartier, niveau du quai
+  const row=(rot,tx,tz)=>{const g=lib['quartier-primes-griffon'].scene.clone(true),w=new T.Group();w.add(g);g.scale.setScalar(S);w.rotation.y=rot;w.position.set(tx,Q*S,tz);root.add(w)};
+  row(0,.375*S-16,-.59*S);                  // rangée ouest, façades tournées vers l'est
+  row(Math.PI,16-.375*S,.59*S*1+4-0);      // rangée est : la même, tournée d'un demi-tour
+  const gd=lib['griffon-dore'].scene.clone(true);gd.updateMatrixWorld(true);const b=new T.Box3().setFromObject(gd),h=14,sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
+  gd.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(gd);w.position.set(0,0,-24);root.add(w);
+  const ground=new T.Mesh(new T.PlaneGeometry(48,60),new T.MeshStandardMaterial({map:noise(T,14,'#cdbf9f',55,23),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,4);root.add(ground);
   return root;
 }
