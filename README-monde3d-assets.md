@@ -85,6 +85,18 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 | `cheminee-taverne.glb` | Cheminée de taverne | Grande cheminée de pierres avec foyer garni de braises, dalles au sol | Gris pierre + braises orange | ≈ 4 m de haut | Décimation brutale (930 000 → 44 000 triangles) ; le rendu reste net. Les braises peuvent recevoir une lumière orange animée. |
 | `taverne-assets.glb` | Taverne assets | Collection de mobilier de taverne : comptoir, tonneaux, escalier, tables, tabourets, étagère, cheminée, nappe | Bois brun chaud | pièces de 0,5 à 3 m | Un seul fichier à séparer en pièces. Se marie avec `paroi-taverne.glb` (bois bordeaux) et la cheminée. |
 
+## Lot 9 — « Modèles 3D 9 » (6 modèles, archive « Modeles 3D 1.rar » du 22/12)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `etal-epices-bazar.glb` | Meshy AI Spice Bazaar Stall | Étal d'épices : comptoir de bois, sacs et bols d'épices, tapis tendu en auvent, lanternes | Bois sombre + rouge, orange, vert | ≈ 3 m de large, 3 m de haut | Quartier marchand de Dassom. Source de 4,6 M de triangles, ramenée à 38 600 (le simplificateur ne descend pas plus bas sans abîmer les sacs). Lourd à répéter : 3 ou 4 étals au plus dans une rue. Le tapis rouge est le seul point vif : il va avec la taverne bordeaux. |
+| `pont-traversee-eau.glb` | Pont de traversée pour passer au-dessus de l'eau | Pont de bois voûté à garde-corps de branches, feuilles, lanternes aux extrémités | Bois chaud + feuillage doré | ≈ 6 m de long, 2 m de large | **Pont à parcourir à pied** : le plan de marche (planches) est à poser en collision au branchement, et non la voûte vue de côté. Se marie avec les maisons-arbres des brumes ; trop féerique pour la mine. 3,1 M → 21 700 triangles. |
+| `siege-trone-fee-pachie.glb` | Siège trône de fée Pachié dans sa maison | Trône de feuille : dossier en feuille, ailes de fée translucides, coussin vert | Vert + bois noueux | ≈ 1,6 m de haut | Intérieur de `maison-fee-pachie.glb`. Même style et même vert que la table. 20 700 triangles. |
+| `table-fee-pachie.glb` | Table dans maison fée Pachié | Table ronde sur pied de racines, fleurs, champignons, cristal rose | Bois noueux + vert + rose | ≈ 1,2 m de haut, 1,6 m de large | Intérieur de la maison de Pachié, avec le trône. 17 800 triangles. |
+| `sol-quartier-teintable.glb` | Sol parfait pour quartier noble, brumes, marchand ou primes (teintable) | Dalle carrée de pavés de pierre, jointoyée (sans trou) | Gris-brun sombre, neutre | ≈ 8 m de côté, épaisseur ≈ 0,3 m | Sol de marche des quartiers de Dassom : on le teinte à l'exécution pour chaque quartier (crème pour les nobles, chaud pour les marchands, sombre pour les primes). Dalles jointives : à tuiler sans couture. Garde de vraies arêtes : 378 000 → 22 700 triangles sans effacer les joints. |
+| `tour-astronomie-brumes.glb` | Tour d'astronomie pour le quartier des brumes | Tour de pierre étroite à toits d'ardoise, tourelles, coupole avec lunette | Pierre claire + ardoise sombre | ≈ 18 m de haut | Quartier des brumes de Dassom. Plus froide et plus sobre que les maisons-arbres : en faire un repère visuel, pas un voisin direct. 2,4 M → 24 300 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone.png`. Le brut reste dans l'archive « Modeles 3D 1.rar » ; l'allègement se refait avec `scripts/optimize-monde3d.sh "<source>" <nom> <ratio>` (ratios utilisés : étal 0,004 ; pont 0,007 ; trône et table 0,5 ; sol 0,06 ; tour 0,01).
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
@@ -96,11 +108,18 @@ Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage,
 
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
 
+## Salle d'arrivée de la mine (v587)
+
+- `sol-mine.glb` : seules les 10 / 6 / 4 dalles les plus proches du héros existent (selon le palier de qualité, aucune au plus bas), posées sur un fond de roche sombre. Elles se déplacent avec le héros (`mineFloor`).
+- `rails-pieces.glb` : le fichier est un seul maillage ; le tronçon droit est isolé par zone (`mineRails`), posé en instances, et les traverses orange sont teintées en brun bois sur une copie de la texture. La courbe et le tronçon court ne sont pas utilisés.
+- `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
+- Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
+
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 78 fichiers
+### Monde 3D (assets/monde3d/m) — 84 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -130,6 +149,7 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
 | `entree-dassom.glb` | 1151 | 22758 | 0 |  |
 | `entree-mine.glb` | 539 | 30130 | 0 |  |
+| `etal-epices-bazar.glb` | 876 | 38628 | 0 |  |
 | `fantome.glb` | 300 | 10430 | 0 |  |
 | `fontaine-majestueuse.glb` | 197 | 7141 | 0 |  |
 | `gardienne.glb` | 540 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
@@ -160,6 +180,7 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
 | `paroi-taverne.glb` | 277 | 14200 | 0 |  |
+| `pont-traversee-eau.glb` | 547 | 21674 | 0 |  |
 | `porche-mine.glb` | 642 | 5144 | 0 |  |
 | `poule.glb` | 220 | 9645 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
@@ -169,16 +190,20 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `rempart.glb` | 159 | 5316 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
 | `salle1-grotte-jumeaux.glb` | 983 | 56381 | 0 |  |
+| `siege-trone-fee-pachie.glb` | 1019 | 20666 | 0 |  |
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
 | `sol-mine.glb` | 1954 | 16244 | 0 |  |
+| `sol-quartier-teintable.glb` | 320 | 22660 | 0 |  |
 | `source-bubulle-a.glb` | 378 | 20000 | 0 |  |
 | `source-elementaire-b.glb` | 279 | 16526 | 0 |  |
 | `stalagmite-bleue.glb` | 229 | 12000 | 0 |  |
 | `stalagmite-glace.glb` | 345 | 14000 | 0 |  |
 | `structures-magiques.glb` | 1620 | 37888 | 0 |  |
+| `table-fee-pachie.glb` | 945 | 17785 | 0 |  |
 | `taverne-assets.glb` | 1592 | 25000 | 0 |  |
 | `temple-standard.glb` | 1592 | 39999 | 0 |  |
+| `tour-astronomie-brumes.glb` | 568 | 24324 | 0 |  |
 | `tour.glb` | 185 | 4836 | 0 |  |
 | `ven.glb` | 593 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
 | `wagonnet.glb` | 147 | 3992 | 0 |  |
@@ -564,10 +589,3 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `ogre.glb` | 15039 | 15638 | 0 |  |
 | `paladin femme animation.glb` | 15680 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
 | `ver géant.glb` | 15070 | 15412 | 0 |  |
-
-## Salle d'arrivée de la mine (v587)
-
-- `sol-mine.glb` : seules les 10 / 6 / 4 dalles les plus proches du héros existent (selon le palier de qualité, aucune au plus bas), posées sur un fond de roche sombre. Elles se déplacent avec le héros (`mineFloor`).
-- `rails-pieces.glb` : le fichier est un seul maillage ; le tronçon droit est isolé par zone (`mineRails`), posé en instances, et les traverses orange sont teintées en brun bois sur une copie de la texture. La courbe et le tronçon court ne sont pas utilisés.
-- `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
-- Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
