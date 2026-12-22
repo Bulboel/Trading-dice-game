@@ -8,3 +8,5 @@ assert(m.includes('ZW=6')&&m.includes('row*2.8')&&m.includes('couronne d’arbre
 console.log('bois tendre ok');
 assert(m.includes('function onRoad(')&&m.includes('onRoad(...outXZ(q))')&&m.includes('team.forEach(t=>collide(t))')&&m.includes('trois passes'),'apparition sur le chemin et collisions à trois passes');
 console.log('apparition ok');
+assert(m.includes('const TRUNK=')&&m.includes('cx:x+ox*c')&&m.includes('road2Dist')&&m.includes('ROADS2')&&m.includes('un arbre ne pousse jamais hors de la zone'),'obstacle au vrai tronc, zone du chapitre II');
+console.log('arbres et zone ok');
