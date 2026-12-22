@@ -31,7 +31,7 @@ ROOT.innerHTML=`<canvas id="m3c" aria-label="Le monde de Hackénia en 3D"></canv
 {const w=document.createTreeWalker(ROOT,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const t=n.nodeValue.trim();if(t)n.nodeValue=n.nodeValue.replace(t,tr(t))}ROOT.querySelectorAll('[aria-label],[alt]').forEach(e=>{for(const k of ['aria-label','alt'])if(e.hasAttribute(k))e.setAttribute(k,tr(e.getAttribute(k)))})}
 const $=s=>ROOT.querySelector(s),R=Math.random,TAU=Math.PI*2;
 // ---------- Contenu : à modifier pour les autres chapitres ----------
-const TEAM=[['bolduc','Bolduc',1.95],['grimgors','Grimgors',1.6],['jhimm','Jhimm',1.9],['kala','Kala',1.85],['eberien','Ébérien',1.85]];
+const TEAM=[['bolduc','Bolduc',1.2],['grimgors','Grimgors',1.6],['jhimm','Jhimm',1.9],['kala','Kala',1.85],['eberien','Ébérien',1.85]];
 const dm=(x,z)=>[Math.round(725+x/.124),Math.round(870+z/.166)]; // (x, z) en mètres depuis la fontaine de Dassom → pixels de la carte peinte
 const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui y attendent
   c1p1:{at:[722,770],who:[['kayla','Kayla',1.8,-2,-1],['hilam','Hilam',1.85,2,-1]]}, c1p2:{at:[690,640]},
