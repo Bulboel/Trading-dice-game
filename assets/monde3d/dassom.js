@@ -147,7 +147,7 @@ const fitObj=(T,src,{w,h,d},rot,flat)=>{const o=src.clone(true);o.updateMatrixWo
 const paveLight=(T,lib,gain,add,rgb)=>{const src=lib['sol-quartier-teintable'].scene;const key='_pl'+gain+add+rgb;if(src.userData[key])return;src.userData[key]=1;const done=new Set;
   src.traverse(o=>{if(!o.isMesh||!o.material?.map?.image||done.has(o.material))return;done.add(o.material);const img=o.material.map.image,cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,cv.width,cv.height),D=id.data;
     for(let i=0;i<D.length;i+=4){for(let c=0;c<3;c++)D[i+c]=Math.min(255,D[i+c]*gain*rgb[c]+add)}g.putImageData(id,0,0);const t=new T.CanvasTexture(cv),m=o.material.map;t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.color.setRGB(1,1,1)})};
-const paveTiles=(T,lib,root,cells)=>{{const u=new T.Mesh(new T.PlaneGeometry(90,90),new T.MeshBasicMaterial({color:0x4a3a28}));u.rotation.x=-Math.PI/2;u.position.set(cells[0][0]>0||cells[0][0]<0?0:0,-.08,0);root.add(u)}for(const [x,z] of cells){const f=fitObj(T,lib['sol-quartier-teintable'].scene,{w:8.02},0,true);f.g.position.set(x,0,z);root.add(f.g)}};
+const paveTiles=(T,lib,root,cells)=>{for(const [x,z] of cells){const f=fitObj(T,lib['sol-quartier-teintable'].scene,{w:8.2},0,true);f.g.position.set(x,0,z);root.add(f.g)}};
 export const NOBLE_L=16; // demi-côté de la place
 export function nobleCompose(T,lib){
   const root=new T.Group(),L=NOBLE_L;
