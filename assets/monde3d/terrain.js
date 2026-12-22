@@ -19,8 +19,8 @@ const ridge=(x,y)=>{const r=(a,b)=>1-Math.abs(noise(a,b)*2-1);return r(x,y)*.6+r
 const lakeE=(u,v)=>Math.hypot((u-835)/235,(v-140)/75);
 function info(x,z){
   const u=toU(x),v=toV(z),o={u,v,road:dist(RS,x,z),river:dist(VS,x,z),lake:lakeE(u,v)};
-  const inner=Math.hypot((u-835)/300,(v-140)/(v>140?108:100)),outer=Math.hypot((u-835)/545,(v-140)/(v>140?258:190));
-  o.gorge=smooth(2.6,6.5,dist(GORGE,x,z));
+  const inner=Math.hypot((u-835)/300,(v-140)/(v>140?130:100)),outer=Math.hypot((u-835)/545,(v-140)/(v>140?258:190));
+  o.gorge=smooth(1.5,3.6,dist(GORGE,x,z));/* v579 — défilé étroit : seul passage vers le lac rose */
   o.mount=smooth(1.02,1.3,inner)*(1-smooth(.8,1,outer))*o.gorge;
   o.north=1-smooth(-150,20,v+noise(x*.1,0)*60);
   o.desert=smooth(1290,1360,u+(noise(x*.13,z*.13)-.5)*90)*smooth(150,260,v);
