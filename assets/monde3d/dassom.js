@@ -5,7 +5,7 @@ const CELL=.5,BIN=.25,STEP=.2;
 // ---- échantillonnage : chaque triangle est semé de points tous les 20 cm, classés dessus / mur / dessous ----
 function sampleTris(root,S,cb){
   root.updateMatrixWorld(true);const a=[0,0,0],b=[0,0,0],c=[0,0,0];
-  root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,P=g.attributes.position,I=g.index?g.index.array:null,n=I?I.length:P.count,e=o.matrixWorld.elements;
+  root.traverse(o=>{if(!o.isMesh||o.userData.skipScan)return;const g=o.geometry,P=g.attributes.position,I=g.index?g.index.array:null,n=I?I.length:P.count,e=o.matrixWorld.elements;
     const W=(i,o2)=>{const x=P.getX(i),y=P.getY(i),z=P.getZ(i);o2[0]=(e[0]*x+e[4]*y+e[8]*z+e[12])*S;o2[1]=(e[1]*x+e[5]*y+e[9]*z+e[13])*S;o2[2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*S};
     for(let t=0;t<n;t+=3){W(I?I[t]:t,a);W(I?I[t+1]:t+1,b);W(I?I[t+2]:t+2,c);
       const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<1e-9)continue;
@@ -78,6 +78,9 @@ export function initDassom(ctx){
       // la caméra reste dehors des bâtiments : un point est libre s'il n'y a aucune matière du modèle à cette hauteur
       camFree(x,z,y){x-=ox;z-=oz;const i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;if(i<0||j<0||i>=A.nx||j>=A.nz)return false;const b=Math.floor((y+A.ground-A.y0)/BIN)+1;if(b<0||b>=A.nb)return true;const o=(j*A.nx+i)*A.nb;return !(A.F[o+b]|A.F[o+Math.min(A.nb-1,b+1)])},
       spawn:def.spawn,hemiI:def.hemiI??1.4,sunI:def.sunI??1.8,A};
+    // niveaux de détail : le modèle refait n'est montré que près du héros, sa version légère (-lod) au-delà (hystérésis de 3 m)
+    {const LL=m.userData.lods;if(LL)U.lod=(wx,wz)=>{const lx=wx-ox,lz=wz-oz,k=[1.2,1,.75,.55][getQ?.()??1]; // les rayons rétrécissent quand l'appareil peine (paliers de qualité)
+      for(const q of LL){const d=Math.hypot(q.x-lx,q.z-lz),R=q.R*k,on=q.on?d<R+1.5:d<R-1.5;if(on!==q.on){q.on=on;q.hi.visible=on;q.lo.visible=!on}}}}
     // plan pour la mini-carte
     {let i0=A.nx,i1=0,j0=A.nz,j1=0;for(let j=0;j<A.nz;j++)for(let i=0;i<A.nx;i++)if(A.lvl[j*A.nx+i]>=0){i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j)}
       i0-=2;j0-=2;i1+=2;j1+=2;const w=i1-i0+1,h=j1-j0+1,k=3,cv=document.createElement('canvas');cv.width=w*k;cv.height=h*k;const g2=cv.getContext('2d');g2.fillStyle='#0d1018';g2.fillRect(0,0,cv.width,cv.height);
@@ -101,6 +104,12 @@ export function initDassom(ctx){
   return {build,drop,get:id=>U_all[id]};
 }
 
+// ---- niveaux de détail : chaque exemplaire lourd est doublé de sa version légère ; `lodReg` les enregistre, U.lod() (voir build) bascule ----
+// R : rayon (m) en deçà duquel le modèle refait est montré. La collision se calcule sur la version légère (même emprise), pas sur le modèle lourd.
+const lodReg=(root,hi,lo,x,z,R)=>{hi.traverse(o=>{if(o.isMesh)o.userData.skipScan=true});lo.visible=false;(root.userData.lods||(root.userData.lods=[])).push({hi,lo,x,z,R,on:true});root.add(hi);root.add(lo)};
+// accessoire (lanterne, plante, banc) : le modèle détaillé près du héros, sa version simplifiée sans texture au-delà, qui emprunte la même matière
+const litePair=(T,lib,root,file,opts,rot,place,R)=>{const f=fitObj(T,lib[file].scene,opts,rot),l=fitObj(T,lib[file+'-lod'].scene,opts,rot);let M=null;lib[file].scene.traverse(o=>{if(o.isMesh&&!M)M=o.material});l.g.traverse(o=>{if(o.isMesh)o.material=M});
+  place(f.g);place(l.g);lodReg(root,f.g,l.g,f.g.position.x,f.g.position.z,R)};
 // ---- l'entrée de Dassom : porte fortifiée de Jo, prolongée par des remparts, sur une route de terre ----
 const noise=(T,w,base,amp,seed)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
   for(let i=0;i<2600;i++){const v=Math.floor(rnd()*amp*2-amp);g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?220:0},${Math.abs(v)/255*2.2})`;const s=1+rnd()*4;g.fillRect(rnd()*256,rnd()*256,s,s)}
@@ -125,19 +134,22 @@ export function primesCompose(T,lib){
   const row=(rot,tx,tz)=>{const g=lib['quartier-primes-griffon'].scene.clone(true),w=new T.Group();w.add(g);g.scale.setScalar(S);w.rotation.y=rot;w.position.set(tx,Q*S,tz);root.add(w)};
   // façades : maisons refaites alignées de chaque côté, façade à 9 m de l'axe, tournées vers la place
   {const W=[['auberge',11],['maison-tour-campagne-lod',10.5],['maison-simple-brumes',10],['auberge',11]],E=[['maison-simple-brumes',10],['auberge',11],['maison-tour-campagne-lod',10.5],['maison-simple-brumes',10]],ZS=[-9,2.3,13.6,25.2];
-   [[W,-1],[E,1]].forEach(([L,sg])=>L.forEach(([file,w],k)=>{const f=fitObj(T,lib[file].scene,{w},-sg*Math.PI/2);f.g.position.set(sg*(9+f.sz/2),0,ZS[k]);root.add(f.g)}))}
+   [[W,-1],[E,1]].forEach(([L,sg])=>L.forEach(([file,w],k)=>{const f=fitObj(T,lib[file].scene,{w},-sg*Math.PI/2),X=sg*(9+f.sz/2);f.g.position.set(X,0,ZS[k]);
+     if(file==='maison-simple-brumes'){const l=fitObj(T,lib['maison-simple-brumes-lod'].scene,{w},-sg*Math.PI/2);l.g.position.set(X,0,ZS[k]);lodReg(root,f.g,l.g,X,ZS[k],16)}else root.add(f.g)}))}
   const gd=lib['griffon-dore'].scene.clone(true);gd.updateMatrixWorld(true);const b=new T.Box3().setFromObject(gd),h=14,sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
   gd.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(gd);w.position.set(0,0,-24);root.add(w);
   paveLight(T,lib,1.6,30,[1.05,.97,.86]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
   // la place s'anime : deux étals d'épices et une forge (lots 9 et 11) : 3 modèles lourds au plus, pour le téléphone, posés sur le sol, hors du passage vers la taverne
-  const put=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
-    o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);root.add(w)};
+  const put1=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
+    o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);return w};
+  const put=(file,h,x,z,rot)=>lodReg(root,put1(file,h,x,z,rot),put1(file+'-lod',h,x,z,rot),x,z,9); // étals : refaits à moins de 9 m, version légère au-delà
   put('etal-epices-bazar',3.2,-6.8,5,Math.PI/2);put('etal-epices-bazar',3.2,6.8,5,-Math.PI/2);
   put('forgeron-marchand',3.6,6.8,-3,-Math.PI/2);
   // étal de fruits et légumes en face de la forge, et le tas de paniers de Jo posé devant l'étal d'épices ouest (un seul exemplaire : 44 000 triangles). Le centre de la place reste libre vers la taverne et la sortie.
   put('etal-fruits-legumes',3.2,-6.8,-3,Math.PI/2);
-  {const o=lib['ressources-marchand'].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=4.2/(b.max.x-b.min.x),g=new T.Group();
-   o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);g.rotation.y=Math.PI/2;g.position.set(-5.5,0,10.5);root.add(g)}
+  {const mk=f=>{const o=lib[f].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=4.2/(b.max.x-b.min.x),g=new T.Group();
+   o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);g.rotation.y=Math.PI/2;g.position.set(-5.5,0,10.5);return g};
+   lodReg(root,mk('ressources-marchand'),mk('ressources-marchand-lod'),-5.5,10.5,9)}
   return root;
 }
 
@@ -149,7 +161,8 @@ const fitObj=(T,src,{w,h,d},rot,flat)=>{const o=src.clone(true);o.updateMatrixWo
 const paveLight=(T,lib,gain,add,rgb)=>{const src=lib['sol-quartier-teintable'].scene;const key='_pl'+gain+add+rgb;if(src.userData[key])return;src.userData[key]=1;const done=new Set;
   src.traverse(o=>{if(!o.isMesh||!o.material?.map?.image||done.has(o.material))return;done.add(o.material);const img=o.material.map.image,cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,cv.width,cv.height),D=id.data;
     for(let i=0;i<D.length;i+=4){for(let c=0;c<3;c++)D[i+c]=Math.min(255,D[i+c]*gain*rgb[c]+add)}g.putImageData(id,0,0);const t=new T.CanvasTexture(cv),m=o.material.map;t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.color.setRGB(1,1,1)})};
-const paveTiles=(T,lib,root,cells)=>{for(const [x,z] of cells){const f=fitObj(T,lib['sol-quartier-teintable'].scene,{w:8.2},0,true);f.g.position.set(x,0,z);root.add(f.g)}};
+const paveTiles=(T,lib,root,cells)=>{let M=null;lib['sol-quartier-teintable'].scene.traverse(o=>{if(o.isMesh)M=o.material}); // la dalle légère (2 700 triangles, sans texture) emprunte la matière éclaircie de la dalle détaillée
+  for(const [x,z] of cells){const f=fitObj(T,lib['sol-quartier-teintable'].scene,{w:8.2},0,true),l=fitObj(T,lib['sol-quartier-teintable-lod'].scene,{w:8.2},0,true);f.g.position.set(x,0,z);l.g.position.set(x,0,z);l.g.traverse(o=>{if(o.isMesh)o.material=M});lodReg(root,f.g,l.g,x,z,7)}};
 export const NOBLE_L=13; // demi-côté de la place
 export function nobleCompose(T,lib){
   const root=new T.Group(),L=NOBLE_L;
@@ -169,7 +182,8 @@ export function nobleCompose(T,lib){
   sides.forEach((sd,k)=>B[k].forEach(([file,w],n)=>{
     const f=fitObj(T,lib[file].scene,{w},sd.rot);
     const t=(n?1:-1)*(2.6+w/2);
-    const dep=f.sz;const [px,pz]=sd.at(t,dep);f.g.position.set(px,0,pz);f.g.userData.bat={n:[[0,1],[0,-1],[-1,0],[1,0]][k],axis:(k<2?'x':'z'),edge:[-L,L,L,-L][k]};root.add(f.g);fronts.push({k,n,w,file,sy:f.sy})}));
+    const dep=f.sz;const [px,pz]=sd.at(t,dep);f.g.position.set(px,0,pz);f.g.userData.bat={n:[[0,1],[0,-1],[-1,0],[1,0]][k],axis:(k<2?'x':'z'),edge:[-L,L,L,-L][k]};
+    if(file==='maison-tour-campagne'){const l=fitObj(T,lib['maison-tour-campagne-lod'].scene,{w},sd.rot);l.g.position.set(px,0,pz);lodReg(root,f.g,l.g,px,pz,16)}else root.add(f.g);fronts.push({k,n,w,file,sy:f.sy})}));
   // tours de pierre aux quatre coins : elles ferment les angles entre les façades
   for(const [x,z] of [[-12.6,-12.6],[12.6,-12.6],[-12.6,12.6],[12.6,12.6]]){const a=fitObj(T,lib['tour'].scene,{w:5.6},0);a.g.position.set(x,0,z);root.add(a.g)}
   // bannières accrochées aux façades : un rayon horizontal trouve le mur, l'étoffe est posée dessus, orientée selon sa normale
@@ -185,12 +199,12 @@ export function nobleCompose(T,lib){
   // lanternes chaudes accrochées aux façades de part et d'autre de chaque ruelle, avec un halo
   {const gl=document.createElement('canvas');gl.width=gl.height=64;const g=gl.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,130,.95)');gr.addColorStop(.35,'rgba(255,170,70,.45)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
    const gt=new T.CanvasTexture(gl),gm=new T.SpriteMaterial({map:gt,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
-   for(const [x,z,r] of [[-2.9,12.6,0],[2.9,12.6,0],[-2.9,-12.6,0],[2.9,-12.6,0],[12.6,-2.9,0],[12.6,2.9,0],[-12.6,-2.9,0],[-12.6,2.9,0]]){const l=fitObj(T,lib['lanterne-champignon'].scene,{h:.7},r);l.g.position.set(x,2.9,z);root.add(l.g);const sp=new T.Sprite(gm);sp.scale.set(2.2,2.2,1);sp.position.set(x,3.1,z);root.add(sp)}}
+   for(const [x,z,r] of [[-2.9,12.6,0],[2.9,12.6,0],[-2.9,-12.6,0],[2.9,-12.6,0],[12.6,-2.9,0],[12.6,2.9,0],[-12.6,-2.9,0],[-12.6,2.9,0]]){litePair(T,lib,root,'lanterne-champignon',{h:.7},r,g=>g.position.set(x,2.9,z),9);const sp=new T.Sprite(gm);sp.scale.set(2.2,2.2,1);sp.position.set(x,3.1,z);root.add(sp)}}
   // plantes lumineuses (dépôt, déjà chez Pachié) au pied des façades et aux angles
-  for(const [x,z] of [[-3.5,12.4],[3.5,12.4],[-3.5,-12.4],[3.5,-12.4],[12.4,-3.5],[12.4,3.5],[-12.4,-3.5],[-12.4,3.5]]){const a=fitObj(T,lib['plantes-lumineuses-brumes'].scene,{h:2.2},(x*7+z*3)%6);a.g.position.set(x,0,z);root.add(a.g)}
+  for(const [x,z] of [[-3.5,12.4],[3.5,12.4],[-3.5,-12.4],[3.5,-12.4],[12.4,-3.5],[12.4,3.5],[-12.4,-3.5],[-12.4,3.5]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.2},(x*7+z*3)%6,g=>g.position.set(x,0,z),9)
   // fontaine au centre
   const fo=fitObj(T,lib['fontaine-majestueuse'].scene,{w:6.6},0);fo.g.position.set(0,0,0);root.add(fo.g);
   // bancs tournés vers la fontaine
-  for(let a=0;a<4;a++){const t=Math.PI/4+a*Math.PI/2,R=6,b=fitObj(T,lib['banc-quartier-noble'].scene,{w:1.9},0);b.g.position.set(Math.sin(t)*R,0,Math.cos(t)*R);b.g.rotation.y=t+Math.PI;root.add(b.g)}
+  for(let a=0;a<4;a++){const t=Math.PI/4+a*Math.PI/2,R=6;litePair(T,lib,root,'banc-quartier-noble',{w:1.9},0,g=>{g.position.set(Math.sin(t)*R,0,Math.cos(t)*R);g.rotation.y=t+Math.PI},9)}
   root.userData.fronts=fronts;
   return root}
