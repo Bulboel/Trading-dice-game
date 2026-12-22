@@ -3,7 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v584',d:'2026-12-22',label:'v576 – v584',title:'Explorer l’Histoire en 3D',items:['Nouveau : parcourez les chapitres I et II à pied, en 3D, depuis l’écran Histoire (bouton « Explorer en 3D »).','Des trésors sont cachés dans le monde : à vous de les trouver.']},
+ {id:'v585',d:'2026-12-22',label:'v576 – v585',title:'Explorer l’Histoire en 3D',items:['Nouveau : parcourez les chapitres I et II à pied, en 3D, depuis l’écran Histoire (bouton « Explorer en 3D »).','Des trésors sont cachés dans le monde : à vous de les trouver.']},
  {id:'v574',d:'2026-12-19',title:'Des livres volants',items:['Des livres volent désormais dans l’Académie de Vox.']},
  {id:'v572',d:'2026-12-19',title:'Chapitre XV',items:['Le chapitre XV de l’Histoire commence : « Retrouvailles et Marais de Filandrin ».']},
  {id:'v571',d:'2026-12-19',title:'Des terrains à gagner',items:['Le paradis perdu et le désert d’Alisk ne sont plus ouverts d’emblée : on les gagne en jouant (10 victoires, 20 créatures battues).','Le marais de Filandrin arrivera avec la suite de l’Histoire.']},
