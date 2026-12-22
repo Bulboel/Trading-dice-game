@@ -37,7 +37,7 @@ export function lieux(C){
 
   // Quartier des myconides : au bord du lac, au sud-est (partie 7), quatre habitations basses de racines.
   {const [u,v]=[862,935],cx=toX(u),cz=toZ(v);
-   rondeau(cx,cz,6,9,-.2).forEach(([X,Z,a],i)=>maison('maison-arbre-myconides',7.2+(i%2)*.8,X,Z,-a+Math.PI/2,{r:2.8,sink:1.5,ctr:[cx,cz]}));
+   rondeau(cx,cz,6,9,-.2).forEach(([X,Z,a],i)=>maison('maison-arbre-myconides',7.2+(i%2)*.8,X,Z,-a+Math.PI/2,{r:2.8,sink:3.2,ctr:[cx,cz]}));
    brume(cx,cz,5,7,0xbfe0c8)}
 
   // Maison de la fée Pachié : seule, très colorée, au fond d'une clairière isolée (partie 12).
