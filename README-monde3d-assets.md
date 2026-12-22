@@ -564,3 +564,10 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `ogre.glb` | 15039 | 15638 | 0 |  |
 | `paladin femme animation.glb` | 15680 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
 | `ver géant.glb` | 15070 | 15412 | 0 |  |
+
+## Salle d'arrivée de la mine (v587)
+
+- `sol-mine.glb` : seules les 10 / 6 / 4 dalles les plus proches du héros existent (selon le palier de qualité, aucune au plus bas), posées sur un fond de roche sombre. Elles se déplacent avec le héros (`mineFloor`).
+- `rails-pieces.glb` : le fichier est un seul maillage ; le tronçon droit est isolé par zone (`mineRails`), posé en instances, et les traverses orange sont teintées en brun bois sur une copie de la texture. La courbe et le tronçon court ne sont pas utilisés.
+- `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
+- Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
