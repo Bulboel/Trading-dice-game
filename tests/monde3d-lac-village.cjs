@@ -6,3 +6,7 @@ for(const f of ['source-elementaire-b','barque','cerf','cheval','chat','poule'])
 console.log('lac et village ok');
 assert(m.includes('ZW=6')&&m.includes('row*2.8')&&m.includes('couronne d’arbres autour de chaque clairière'),'Bois tendre : chemin étroit entouré de deux rangées d’arbres');
 console.log('bois tendre ok');
+assert(m.includes('function onRoad(')&&m.includes('onRoad(...outXZ(q))')&&m.includes('team.forEach(t=>collide(t))')&&m.includes('trois passes'),'apparition sur le chemin et collisions à trois passes');
+console.log('apparition ok');
+assert(m.includes('TRUNK=[[')&&m.includes('cx:x+ox*c')&&m.includes('road2Dist')&&m.includes('ROADS2')&&m.includes('un arbre ne pousse jamais hors de la zone'),'obstacle au vrai tronc, zone du chapitre II');
+console.log('arbres et zone ok');

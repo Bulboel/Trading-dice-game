@@ -47,10 +47,10 @@ export function lieux(C){
    brume(cx,cz,5,7,0xbfe0c8)}
 
   // Maison de la fée Pachié : seule, très colorée, au fond d'une clairière isolée (partie 12).
-  maison('maison-fee-pachie',14,toX(166),toZ(456)-6,0,{r:4.2,sink:.5,far:90});
+  maison('maison-fee-pachie',14,toX(166),toZ(456)-6,0,{r:3.3,sink:.5,far:90});
 
   // Maisons-tours : le long du marché de Dassom, entre l'herboriste et les remparts.
-  for(const [x,z,rot] of [[10.4,-.4,Math.PI/2],[-10.6,-.6,-Math.PI/2],[9.2,7.6,2.2]])maison('maison-tour',8.6,CX+x,CZ+z,rot,{r:2,sink:.3,far:70});
+  // (les maisons-tours du marché sont dans les zones de Dassom : l'ancienne ville du bois tendre n'existe plus)
 
   tickers.push((h,IN)=>{const lim=Q()>=3?.6:1;for(const m of maisons)m.o.visible=!IN&&Math.hypot(m.X-h.x,m.Z-h.z)<m.far*lim});
 
@@ -94,27 +94,49 @@ export function lieux(C){
    R.push(U)}
 
 
-  // ---------- Maison de la fée Pachié (intérieur) : un salon rond de bois noueux, trône de feuille, table, buffet-vitrine, lampe flottante ----------
-  {const W=9,D=8.5,H=3.6,ox=700,oz=960;
-   const plank=new T.Color(),base=new T.Color(0x7a6a3c);
-   const U=makeUnder({id:'pachie',name:'La maison de Pachié',ox,oz,H,flat:true,jit:0,wob:0,rock:0x6c8a4e,floor:0x7a6a3c,
-     tint:(x,z)=>{const k=.88+.16*Math.abs(Math.sin(Math.floor(x*1.3)*9.1+Math.floor(z*1.3)*5.3));return plank.copy(base).multiplyScalar(k)},
+  // ---------- Maison de la fée Pachié (intérieur) : grande salle-jardin, haute de plafond, trône sur une estrade au fond ----------
+  {const W=22,D=24,H=9,ox=700,oz=960;
+   const base=new T.Color(0x6d7a3a),mus=new T.Color(0x4f7a3a),tmp=new T.Color();
+   const U=makeUnder({id:'pachie',name:'La maison de Pachié',ox,oz,H,flat:true,jit:0,wob:0,rock:0x7c9a58,floor:0x7a6a3c,
+     tint:(x,z)=>{const k=.9+.14*Math.abs(Math.sin(Math.floor(x*.9)*9.1+Math.floor(z*.9)*5.3)),m=Math.max(0,Math.sin(x*.35)*Math.cos(z*.3));return tmp.copy(base).lerp(mus,m*.6).multiplyScalar(k)},
      caps:[],rects:[[-W/2,0,W/2,D],[-1.4,-1.2,1.4,0]],
      exits:[{lx:0,lz:-.1,r:1.6,out:'pachie'}],m:(x,y)=>[x,y],mapAt:[0,0]});
-   const g=U.group,P=U.P;
-   // porte et poutres
-   const dark=wood(0x3a2a18);
+   const g=U.group,P=U.P,dark=wood(0x4a3418);
+   // porte
    {const d=new T.Mesh(new T.BoxGeometry(1.9,2.6,.16),wood(0x5a4020));d.position.set(0,1.3,-1.15);g.add(d);const f=new T.Mesh(new T.BoxGeometry(2.3,2.9,.12),dark);f.position.set(0,1.45,-1.22);g.add(f)}
-   for(let z=1.4;z<D;z+=2.8){const b=new T.Mesh(new T.BoxGeometry(W,.3,.3),dark);b.position.set(0,H-.18,z);g.add(b)}
-   // mobilier des lots 9 à 11
-   P('siege-trone-fee-pachie',1.9,0,D-1.4,{rot:Math.PI,r:.8});
-   P('table-fee-pachie',1.2,0,4.9,{r:1.0});
-   P('meuble-salon-fee-pachie',2.5,W/2-.7,5.2,{rot:-Math.PI/2,r:1.3});
-   P('meuble-salon-fee-pachie',2.5,-W/2+.7,5.2,{rot:Math.PI/2,r:1.3});
-   P('fiole-poussiere-fee',.5,.45,4.9,{y:1.2});
-   const lamp=P('lampe-flottante-fee-pachie',1.1,0,4.9,{y:2.2});
-   {U.glow(0,1.4,4.9,0xb07cff,1.2,.45);U.glow(0,2.6,4.9,0xb07cff,1.4,.5);U.light(0,2.6,4.9,0xb88cff,60);U.light(0,2.6,D-2,0xffd890,55);U.light(0,2.6,1.5,0xffe2b0,40)}
-   tickers.push((h,IN)=>{if(IN===U)lamp.position.y=2.2+Math.sin(performance.now()/700)*.08});
+   // colonnes-racines, de part et d'autre de la nef, et grandes poutres courbes
+   for(const z of [5,10,15])for(const sd of [-1,1]){const x=sd*6.2,c=new T.Mesh(new T.CylinderGeometry(.55,.95,H,10),dark);c.position.set(x,H/2,z);g.add(c);U.solids.push([ox+x,oz+z,.9]);
+     const cap=new T.Mesh(new T.ConeGeometry(2.1,2.2,10,1,true),wood(0x5b7a38));cap.position.set(x,H-1.1,z);cap.rotation.x=Math.PI;g.add(cap)}
+   for(const z of [5,10,15]){const b=new T.Mesh(new T.BoxGeometry(12.4,.36,.36),dark);b.position.set(0,H-.4,z);g.add(b)}
+   // estrade à trois marches et trône mis en valeur
+   const dais=[[4.6,.32],[3.7,.64],[2.8,.96]],mt=new T.MeshStandardMaterial({color:0xcdbf8a,roughness:.8}),tz=D-4.2;
+   dais.forEach(([r,y])=>{const c=new T.Mesh(new T.CylinderGeometry(r,r+.12,.34,28),mt);c.position.set(0,y-.17,tz);g.add(c)});
+   U.solids.push([ox,oz+tz,2.5]);
+   P('siege-trone-fee-pachie',3,0,tz,{rot:Math.PI,y:.96});
+   {const halo=U.glow(0,4.2,D-1.2,0xffd6f0,12,.35);halo.material.depthWrite=false;U.glow(0,2.4,tz+1.2,0xfff0c0,3.2,.35)}
+   // salon : table, lampe et fiole au centre, buffets le long des parois
+   P('table-fee-pachie',1.3,0,8.8,{r:1.1});P('fiole-poussiere-fee',.5,.45,8.8,{y:1.3});
+   const lamp=P('lampe-flottante-fee-pachie',1.1,0,8.8,{y:2.6});
+   P('meuble-salon-fee-pachie',2.6,W/2-.8,9,{rot:-Math.PI/2,r:1.3});P('meuble-salon-fee-pachie',2.6,-W/2+.8,9,{rot:Math.PI/2,r:1.3});
+   // verdure : fougères, feuillages, lierre et lianes tombant du plafond
+   let sd0=3;const rnd=()=>(sd0=sd0*16807%2147483647)/2147483647;
+   for(let i=0;i<26;i++){const side=i%2?1:-1,z=2.5+rnd()*(D-4),x=side*(W/2-.9-rnd()*1.2);P('sousbois',1+rnd()*.8,x,z,{name:rnd()<.5?'fougere':'feuilles-vertes',rot:rnd()*6})}
+   for(let i=0;i<10;i++){const side=i%2?1:-1;P('sousbois',H*.75,side*(W/2-.5),2+i*2.1,{name:'liane',y:H*.25,rot:side>0?-Math.PI/2:Math.PI/2})}
+   for(const [x,z] of [[-2.2,2.6],[2.2,2.6],[-8,12],[8,12],[-3.4,D-1.5],[3.4,D-1.5]])P('village',1.5,x,z,{name:'buis-pot',r:.5});
+   // fleurs : massifs roses, blancs et violets (trois maillages instanciés, quelques centaines de corolles)
+   {const col=[0xff7ab8,0xfff1f4,0xb78cff],N=420,st=new T.InstancedMesh(new T.CylinderGeometry(.018,.025,1,5),new T.MeshStandardMaterial({color:0x3f7a35}),N),
+     fl=col.map(c=>new T.InstancedMesh(new T.SphereGeometry(.16,8,6),new T.MeshStandardMaterial({color:c,roughness:.6,emissive:c,emissiveIntensity:.18}),N/3|0)),M4=new T.Matrix4,q=new T.Quaternion,v=new T.Vector3,sc=new T.Vector3,cnt=[0,0,0];let n=0;
+     const bed=(cx,cz,rx,rz,k)=>{for(let i=0;i<k&&n<N;i++){const a=rnd()*6.283,r=Math.sqrt(rnd()),x=cx+Math.cos(a)*rx*r,z=cz+Math.sin(a)*rz*r,h=.35+rnd()*.5,t=n%3;
+        if(!U.cell(ox+x,oz+z)||Math.hypot(x,z-8.8)<1.6)continue;
+        st.setMatrixAt(n,M4.compose(v.set(x,h/2,z),q.identity(),sc.set(1,h,1)));
+        if(cnt[t]<fl[t].count)fl[t].setMatrixAt(cnt[t]++,M4.compose(v.set(x,h+.04,z),q.identity(),sc.set(1,.7,1)));n++}};
+     for(let z=3;z<D-2;z+=3.2)for(const sd of [-1,1])bed(sd*(W/2-2.2),z,1.1,1.4,9);
+     for(let z=4;z<16;z+=3.4)for(const sd of [-1,1])bed(sd*3.3,z,.8,1.1,5);
+     for(const a of [-.9,-.45,.45,.9])bed(Math.sin(a)*5.2,tz-Math.cos(a)*5.2+.4,1.1,1,10);
+     st.count=n;g.add(st);fl.forEach((m,i)=>{m.count=cnt[i];g.add(m)})}
+   // lumières douces : la lampe ne domine plus, le trône est éclairé chaudement
+   {U.glow(0,1.6,8.8,0xb07cff,1.1,.22);U.light(0,3,8.8,0xcdb0ff,26);U.light(0,4.5,D-3,0xffe0a0,80);U.light(0,4,3,0xfff0d0,42);U.light(-7,3,14,0xffd8f0,30);U.light(7,3,14,0xffd8f0,30)}
+   tickers.push((h,IN)=>{if(IN===U)lamp.position.y=2.6+Math.sin(performance.now()/700)*.08});
    TRIGS.push({k:'pachie',u:166,v:443.2,r:1.4,to:'pachie',lx:0,lz:1.8,dir:0,out:{u:166,v:443.2,dx:0,dz:3.4,dir:Math.PI}});
    R.push(U)}
 
