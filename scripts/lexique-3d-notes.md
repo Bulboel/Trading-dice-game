@@ -51,4 +51,15 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 | `porche-mine.glb` | Porche mine entre deux salles | Arche de pierre éboulée entre deux salles | Gris froid | ≈ 6 m de large | Passage entre deux salles de la mine ; même pierre que l'entrée de la mine. |
 | `poule.glb` | Poule | Poule cartoon (statique, sans animation) | Cartoon coloré | ≈ 0,6 m | Village de Berdésa. Style cartoon, plus proche des décors que le cerf et le cheval. |
 
+## Lot 5 — « Modèles 3D 5 » (5 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-fee-pachie.glb` | Maison féé Pachié | Château-fleur de fée : tour de lotus rose, tourelles, escalier de bois, cascade | Rose vif + bois + vert | ≈ 14 m de haut | Maison de Pachié, seul bâtiment très coloré : à isoler visuellement du reste. 54 000 triangles. |
+| `salle1-grotte-jumeaux.glb` | Première salle grotte des jumeaux | **Zone complète** : salle sombre en pierre noir-violet, estrade avec cristal bleu-violet au centre, torches, murs sur trois côtés | Noir violacé + bleu | ≈ 40 m de côté | Première salle de la grotte (T2/T3). Décimation brutale (4 M → 56 000 triangles) : à vérifier qu'aucun trou n'apparaît dans le sol. Va avec `paroi-grotte-jumeaux.glb`. |
+| `sol-grotte-jumeaux.glb` | Sol grotte des jumeaux | Dalle de sol : grandes dalles de pierre | **Gris clair, presque blanc** | ≈ 10 m de côté | Beaucoup trop clair pour la grotte sombre : à teinter fortement en gris-bleu sombre. |
+| `sol-mine.glb` | Sol mine | Dalle de sol : pavés de pierre sombres, quelques pavés manquants, pointes dessous | Gris sombre | ≈ 8 m de côté | Pavés non jointifs : à poser sur un sol de roche sombre pour cacher les trous. |
+| `paroi-roche-mine.glb` | Paroi de roche mine | Bloc de paroi rocheuse | **Noir charbon** | ≈ 6 m de large, 4 m de haut | Plus sombre que l'entrée de la mine (gris moussu) : on teinte vers le gris moussu ou on les sépare par la porte. |
+
+**Plusieurs pièces de la même mine :** l'entrée (gris moussu), le porche (gris froid), le sol (gris sombre) et la paroi (noir charbon) vont ensemble si on réchauffe légèrement la paroi et si on garde le sol à l'ombre.
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
