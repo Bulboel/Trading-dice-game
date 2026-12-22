@@ -1,7 +1,7 @@
 // Chapitre II — lieux de Dassom : taverne du Griffon doré (intérieur), quartiers des brumes et des myconides,
 // maison de la fée Pachié, maisons-tours du marché. Tout est ici ; monde.js ne fait qu'appeler lieux(C).
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
-export const FICHIERS=['taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','champignon-brumes-myconides','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
+export const FICHIERS=['deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','champignon-brumes-myconides','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
 export const LIEUX_DISQUES=[[590,872,22],[862,935,22],[166,456,15]];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
@@ -24,6 +24,12 @@ export function lieux(C){
     if(r){const q=[X,Z,r];q.city=true;solids.push(q)}
     maisons.push({o,X,Z,far});return o;
   }
+  // lanternes-champignons et plantes lumineuses : lueur douce (sprite additif), masquées avec les maisons
+  function lueur(file,h,X,Z,rot,col,gy,{far=48}={}){
+    const o=maison(file,h,X,Z,rot,{r:.35,sink:.1,far});if(!o)return;
+    const gl=new T.Sprite(new T.SpriteMaterial({map:tglow,color:col,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending,fog:false}));
+    gl.scale.setScalar(h*.9);gl.position.set(X,ground(X,Z)+h*gy,Z);cityGroup.add(gl);maisons.push({o:gl,X,Z,far});
+  }
   const rondeau=(cx,cz,n,rad,a0)=>Array.from({length:n},(_,i)=>{const a=a0+i/n*Math.PI*2;return[cx+Math.cos(a)*rad,cz+Math.sin(a)*rad,a]});
   const brume=(cx,cz,n,rad,col)=>{ // voile de brume au ras du sol, sans coût : quelques sprites translucides
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2+.6,X=cx+Math.cos(a)*rad*(.5+.5*((i*7)%5)/4),Z=cz+Math.sin(a)*rad*(.5+.5*((i*3)%4)/3);
@@ -38,12 +44,16 @@ export function lieux(C){
    maison('boutique-magique-brumes',8,cx+12,cz-7.5,-.5,{r:2.6,sink:.2,ctr:[cx,cz]});
    maison('maison-simple-brumes',6,cx+2,cz+13.5,Math.PI,{r:2.4,sink:.2,ctr:[cx,cz]});
    maison('champignon-brumes-myconides',4.6,cx-4.4,cz+4.4,1,{r:1.2,sink:.3,ctr:[cx,cz]});
+   for(const [dx,dz] of [[-6.5,-1.2],[5.8,5.5],[1.5,-9]])lueur('lanterne-champignon',3.2,cx+dx,cz+dz,dx,0xffe9b0,.72);
+   for(const [dx,dz] of [[-3,-4.5],[4.2,-3.2],[-5.2,2.4]])lueur('plantes-lumineuses-brumes',2.2,cx+dx,cz+dz,dz,0xff9a6a,.8);
    brume(cx,cz,7,8,0xd9efe6)}
 
   // Quartier des myconides : au bord du lac, au sud-est (partie 7), quatre habitations basses de racines.
   {const [u,v]=[862,935],cx=toX(u),cz=toZ(v);
    rondeau(cx,cz,6,9,-.2).forEach(([X,Z,a],i)=>i===1||i===4?maison(i===1?'maison-champignon-myconides-a':'maison-champignon-myconides-b',i===1?7:9,X,Z,-a+Math.PI/2,{r:2.8,sink:.2,ctr:[cx,cz]}):maison('maison-arbre-myconides',7.2+(i%2)*.8,X,Z,-a+Math.PI/2,{r:2.8,sink:3.2,ctr:[cx,cz]}));
    for(const [dx,dz,f,h] of [[-13,-6,'champignon-myconides',8],[-3,14.5,'champignon-brumes-myconides',4.6]])maison(f,h,cx+dx,cz+dz,dx,{r:1.4,sink:.3,ctr:[cx,cz]});
+   for(const [dx,dz] of [[-5.5,2.5],[5.6,-3.4],[0,7]])lueur('lanterne-champignon',3.2,cx+dx,cz+dz,dx,0xffe9b0,.72);
+   for(const [dx,dz] of [[3,4.5],[-3.4,-4.4]])lueur('plantes-lumineuses-brumes',2.2,cx+dx,cz+dz,dz,0xff9a6a,.8);
    brume(cx,cz,5,7,0xbfe0c8)}
 
   // Maison de la fée Pachié : seule, très colorée, au fond d'une clairière isolée (partie 12).
@@ -118,11 +128,17 @@ export function lieux(C){
    P('table-fee-pachie',1.3,0,8.8,{r:1.1});P('fiole-poussiere-fee',.5,.45,8.8,{y:1.3});
    const lamp=P('lampe-flottante-fee-pachie',1.1,0,8.8,{y:2.6});
    P('meuble-salon-fee-pachie',2.6,W/2-.8,9,{rot:-Math.PI/2,r:1.3});P('meuble-salon-fee-pachie',2.6,-W/2+.8,9,{rot:Math.PI/2,r:1.3});
+   // étagères à potions contre les parois, lanternes-champignons aux pieds de l'estrade, plantes lumineuses dans les angles
+   for(const sd of [-1,1])P('etagere-potions',3.4,sd*(W/2-.35),17,{rot:sd>0?-Math.PI/2:Math.PI/2,r:.9});
+   for(const sd of [-1,1]){const L=P('lanterne-champignon',3.6,sd*6.6,tz-2.2,{r:.4});U.glow(sd*6.6,2.7,tz-2.2,0xffe6b0,2.6,.5);U.light(sd*6.6,2.8,tz-2.2,0xffe0a0,28);
+     const Pl=P('plantes-lumineuses-brumes',2.6,sd*(W/2-1.1),2.6,{rot:sd*.8});U.glow(sd*(W/2-1.1),2.1,2.6,0xff9a6a,2,.45)}
+   // coin salon : estrade ronde sous l'arche de branches, dans l'angle ouest, hors de la nef
+   P('deco-salon-fee-pachie',2.8,-W/2+2.6,12.5,{rot:Math.PI/2,r:1.5});U.glow(-W/2+2.6,1.5,12.5,0xffd6f0,3,.3);U.light(-W/2+3.2,2.6,12.5,0xffd8f0,40);
    // verdure : fougères, feuillages, lierre et lianes tombant du plafond
    let sd0=3;const rnd=()=>(sd0=sd0*16807%2147483647)/2147483647;
    for(let i=0;i<26;i++){const side=i%2?1:-1,z=2.5+rnd()*(D-4),x=side*(W/2-.9-rnd()*1.2);P('sousbois',1+rnd()*.8,x,z,{name:rnd()<.5?'fougere':'feuilles-vertes',rot:rnd()*6})}
    for(let i=0;i<10;i++){const side=i%2?1:-1;P('sousbois',H*.75,side*(W/2-.5),2+i*2.1,{name:'liane',y:H*.25,rot:side>0?-Math.PI/2:Math.PI/2})}
-   for(const [x,z] of [[-2.2,2.6],[2.2,2.6],[-8,12],[8,12],[-3.4,D-1.5],[3.4,D-1.5]])P('village',1.5,x,z,{name:'buis-pot',r:.5});
+   for(const [x,z] of [[-2.2,2.6],[2.2,2.6],[-8.4,7.5],[8,12],[-3.4,D-1.5],[3.4,D-1.5]])P('village',1.5,x,z,{name:'buis-pot',r:.5});
    // fleurs : massifs roses, blancs et violets (trois maillages instanciés, quelques centaines de corolles)
    {const col=[0xff7ab8,0xfff1f4,0xb78cff],N=420,st=new T.InstancedMesh(new T.CylinderGeometry(.018,.025,1,5),new T.MeshStandardMaterial({color:0x3f7a35}),N),
      fl=col.map(c=>new T.InstancedMesh(new T.SphereGeometry(.16,8,6),new T.MeshStandardMaterial({color:c,roughness:.6,emissive:c,emissiveIntensity:.18}),N/3|0)),M4=new T.Matrix4,q=new T.Quaternion,v=new T.Vector3,sc=new T.Vector3,cnt=[0,0,0];let n=0;
