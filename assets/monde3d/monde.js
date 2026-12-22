@@ -40,10 +40,10 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   c1p8:{at:[612,399],in:'cave',px:[1430,790],who:[['caleizis','Caleïzis',2.1,0,3.4]]}, c1p8bis:{at:[612,399],in:'cave',px:[1455,150],who:[['balai','Messire Balai',1.5,1.8,-1.5]]},
   c1p9:{at:[985,218],who:[['gardienne','Gardienne du lac',2.1,-2,-2],['gardienne','Gardienne du lac',2.1,2,-2]]}, c1p10:{at:[905,226]},
   // Chapitre II — premier jet : les lieux de Dassom sont placés autour des bâtiments de la ville, les autres sur la carte.
-  c2p1:{at:dm(3.4,-1.8),who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9)},
-  c2p3:{at:dm(-4.6,3.3),who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
-  c2p4bis:{at:dm(4.8,3.1)}, c2p5:{at:[590,872]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
-  c2p8:{at:dm(-3,6.2),who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8)}, c2p10:{at:dm(5.4,-8)}, c2p11:{at:[166,456]}
+  c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
+  c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0.2,10.2],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
+  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[15.7,21.7]}, c2p5:{at:[590,872],in:'dprimes',px:[-34,54.7]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
+  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-34,54.7],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[166,456]}
 };
 const SPEED=8.5,NEAR=4.2;
 // ---------- Qualité : quatre paliers, le jeu descend tout seul si l’appareil peine ----------
@@ -447,7 +447,7 @@ const hl=new T.PointLight(0xffd9a8,28,15,2),tl=[0,1,2].map(()=>new T.PointLight(
 const fadeEl=()=>$('#fade');let warping=false,warpLock=0;
 function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity=1;setTimeout(()=>{fn();fadeEl().style.opacity=0;setTimeout(()=>{warping=false;on=true;warpLock=1.4},380)},420)}
 function setSpace(id){
-  IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;
+  IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
   sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:1.2;ren.toneMappingExposure=out?.94:day?.95:1.25;
   scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=sk?null:new T.Color(0x040308);
@@ -465,7 +465,7 @@ const DASSOM={
     exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,to:'dprimes',tx:-38,tz:48,dir:.8},{lx:0,lz:-6.3,r:2.2,to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,to:'dtemple',tx:0,tz:7,dir:Math.PI}]},
   dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,file:'quartier-primes-griffon',size:120,up:6,hemiI:1.6,sunI:1.7,spawn:[-38,48],extra:['griffon-dore'],props:[{file:'griffon-dore',h:14,at:[-28,48],rot:0,r:6}],exits:[{lx:-38,lz:55,r:2.4,to:'dnoble',tx:-41,tz:38,dir:1.57}]},
   dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:37,r:2.4,to:'dnoble',tx:0,tz:-3,dir:0}]},
-  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2,to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
+  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){
   if(dzBusy||warping)return;dzBusy=true;
@@ -501,11 +501,16 @@ const isDone=p=>!!doneMap()[p.id];
 const nextPart=()=>parts.find(p=>!p.bonus&&!isDone(p)&&p.ch===worldCh);
 const anyNext=()=>parts.find(p=>!p.bonus&&!isDone(p));
 const open=p=>isDone(p)||!!GS()?.unlocked?.(p.id);
-const pos=p=>{const S=SPOTS[p.id],U=S.in&&INS[S.in];if(S.in){if(!U)return[0,0];const l=U.m(...S.px);return[U.ox+l[0],U.oz+l[1]]}return[toX(S.at[0]),toZ(S.at[1])]};
+const pos=p=>{const S=SPOTS[p.id],U=S.in&&INS[S.in],D=S.in&&DASSOM[S.in];if(D)return[D.ox+S.px[0],D.oz+S.px[1]];if(S.in){if(!U)return[0,0];const l=U.m(...S.px);return[U.ox+l[0],U.oz+l[1]]}return[toX(S.at[0]),toZ(S.at[1])]};
 const spaceOf=p=>SPOTS[p.id].in||'';
-const outXZ=p=>{const S=SPOTS[p.id];if(!S.in)return pos(p);const t=TRIGS.find(a=>a.to===S.in),[x,z]=trigXZ(t);return[x+t.out.dx,z+t.out.dz]};
+const outXZ=p=>{const S=SPOTS[p.id];if(!S.in)return pos(p);const t=DASSOM[S.in]?TRIGS.find(a=>a.k==='dassom'):TRIGS.find(a=>a.to===S.in),[x,z]=trigXZ(t);return[x+t.out.dx,z+t.out.dz]};
 // objectif affiché : le point lui-même, sinon la porte qui y mène
-function goal(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur)return pos(p);const h=team[lead];let c;
+// Dassom : prochaine porte à prendre pour aller d'une zone à l'autre (parcours en largeur)
+function dzDoor(cur,dst){
+  const adj=id=>id===''?[['dentree',()=>trigXZ(TRIGS.find(t=>t.k==='dassom'))]]:DASSOM[id]?DASSOM[id].exits.map(e=>[e.to||'',()=>[DASSOM[id].ox+e.lx,DASSOM[id].oz+e.lz]]):[];
+  const seen=new Set([cur]),q=[[cur,null]];
+  while(q.length){const [id,first]=q.shift();if(id===dst)return first;for(const [nx,at] of adj(id)){if(seen.has(nx))continue;seen.add(nx);q.push([nx,first||at()])}}return null}
+function goal(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur)return pos(p);if(DASSOM[sp]||DASSOM[cur]){const d=dzDoor(cur,DASSOM[sp]?sp:'');if(d)return d}const h=team[lead];let c;
   if(IN)c=IN.exits.map(e=>[IN.ox+e.lx,IN.oz+e.lz]);else c=TRIGS.filter(t=>t.to===sp).map(trigXZ);
   return c.sort((a,b)=>Math.hypot(a[0]-h.x,a[1]-h.z)-Math.hypot(b[0]-h.x,b[1]-h.z))[0]}
 const num=p=>p.bonus?'★':parts.filter(q=>!q.bonus).indexOf(p)+1;
@@ -544,7 +549,7 @@ let bt;function banner(t){t=tr(t);const e=$('#place');e.textContent=t;e.style.fo
 // Carte
 let miniIn='';
 function drawMap(){const box=$('#img');box.querySelectorAll('button').forEach(b=>b.remove());for(const p of parts.filter(shown)){const b=document.createElement('button'),[u,v]=SPOTS[p.id].at;b.style.left=u/15.36+'%';b.style.top=v/10.24+'%';b.textContent=num(p);b.setAttribute('aria-label',p.titre);b.className=isDone(p)?'done':open(p)?'now':'';b.disabled=!isDone(p);b.onclick=()=>{closeMap();goTo(p)};box.append(b)}}
-function goTo(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur&&!sp){teleport(...pos(p));return}warp(()=>{setSpace(sp);if(sp){const [x,z]=pos(p);arrive(x,z-3,0)}else{const [x,z]=outXZ(p);teleport(x,z)}})}
+function goTo(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(DASSOM[sp]){const [x,z]=pos(p),D=DASSOM[sp];enterDassom(sp,x-D.ox,z-D.oz+3,Math.PI);return}if(sp===cur&&!sp){teleport(...pos(p));return}warp(()=>{setSpace(sp);if(sp){const [x,z]=pos(p);arrive(x,z-3,0)}else{const [x,z]=outXZ(p);teleport(x,z)}})}
 const closeMap=()=>{$('#bigmap').hidden=true;$('#hud').hidden=false;on=true};$('#closemap').onclick=closeMap;
 $('#mini').onclick=()=>{on=false;$('#hud').hidden=true;const h=team[lead],e=$('#me');let fx,fy;
   $('#img').classList.toggle('plan',!!IN);$('#img img').src=IN?IN.planUrl:URLX('carte.webp');
@@ -627,7 +632,7 @@ async function boot(){
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
     team=TEAM.map(t=>new Actor(...t,true));parts.forEach(beacon);const prev=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();
-    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();if(q)teleport(...outXZ(q));else if(f&&worldCh>=2){teleport(...outXZ(f));dzStart=true}else teleport(toX(722),toZ(795))}
+    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();if(q){teleport(...outXZ(q));if(DASSOM[spaceOf(q)])dzStart=true}else if(f&&worldCh>=2){teleport(...outXZ(f));dzStart=true}else teleport(toX(722),toZ(795))}
     refresh();tick(0);
     $('#go').disabled=false;$('#go').textContent=tr(prev?'Reprendre le voyage':'Partir à l’aventure');requestAnimationFrame(loop);
     // les autres personnages arrivent pendant que l'on joue

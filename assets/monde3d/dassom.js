@@ -50,7 +50,7 @@ export function initDassom(ctx){
     const cell=(x,z)=>{const i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;return i>=0&&j>=0&&i<A.nx&&j<A.nz&&A.lvl[j*A.nx+i]>=0};
     const gy=(x,z)=>{const i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;if(i<0||j<0||i>=A.nx||j>=A.nz)return 0;let h=A.hs[j*A.nx+i];if(A.lvl[j*A.nx+i]<0){for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=(j+b)*A.nx+i+a;if(A.lvl[c]>=0){h=A.hs[c];break}}}return h-A.ground};
     const ox=def.ox,oz=def.oz;
-    const U={id:def.id,name:def.name,ox,oz,y:0,H:80,day:true,group,solids:[],lights:[],flames:[],exits:def.exits||[],mapAt:def.mapAt,actors:[],amb:[],m:()=>[0,0],
+    const U={id:def.id,name:def.name,ox,oz,y:0,H:80,day:true,group,solids:[],lights:[],flames:[],exits:def.exits||[],mapAt:def.mapAt,actors:[],amb:[],m:(x,z)=>[x,z],
       cell:(x,z)=>cell(x-ox,z-oz),ch:()=>80,gy:(x,z)=>gy(x-ox,z-oz),
       free(x,z){x-=ox;z-=oz;return cell(x,z)&&cell(x+.4,z)&&cell(x-.4,z)&&cell(x,z+.4)&&cell(x,z-.4)},
       // la caméra reste dehors des bâtiments : un point est libre s'il n'y a aucune matière du modèle à cette hauteur
