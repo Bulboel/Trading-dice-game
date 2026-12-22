@@ -85,6 +85,49 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 | `cheminee-taverne.glb` | Cheminée de taverne | Grande cheminée de pierres avec foyer garni de braises, dalles au sol | Gris pierre + braises orange | ≈ 4 m de haut | Décimation brutale (930 000 → 44 000 triangles) ; le rendu reste net. Les braises peuvent recevoir une lumière orange animée. |
 | `taverne-assets.glb` | Taverne assets | Collection de mobilier de taverne : comptoir, tonneaux, escalier, tables, tabourets, étagère, cheminée, nappe | Bois brun chaud | pièces de 0,5 à 3 m | Un seul fichier à séparer en pièces. Se marie avec `paroi-taverne.glb` (bois bordeaux) et la cheminée. |
 
+## Lot 9 — « Modèles 3D 9 » (6 modèles, archive « Modeles 3D 1.rar » du 22/12)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `etal-epices-bazar.glb` | Meshy AI Spice Bazaar Stall | Étal d'épices : comptoir de bois, sacs et bols d'épices, tapis tendu en auvent, lanternes | Bois sombre + rouge, orange, vert | ≈ 3 m de large, 3 m de haut | Quartier marchand de Dassom. Source de 4,6 M de triangles, ramenée à 38 600 (le simplificateur ne descend pas plus bas sans abîmer les sacs). Lourd à répéter : 3 ou 4 étals au plus dans une rue. Le tapis rouge est le seul point vif : il va avec la taverne bordeaux. |
+| `pont-traversee-eau.glb` | Pont de traversée pour passer au-dessus de l'eau | Pont de bois voûté à garde-corps de branches, feuilles, lanternes aux extrémités | Bois chaud + feuillage doré | ≈ 6 m de long, 2 m de large | **Pont à parcourir à pied** : le plan de marche (planches) est à poser en collision au branchement, et non la voûte vue de côté. Se marie avec les maisons-arbres des brumes ; trop féerique pour la mine. 3,1 M → 21 700 triangles. |
+| `siege-trone-fee-pachie.glb` | Siège trône de fée Pachié dans sa maison | Trône de feuille : dossier en feuille, ailes de fée translucides, coussin vert | Vert + bois noueux | ≈ 1,6 m de haut | Intérieur de `maison-fee-pachie.glb`. Même style et même vert que la table. 20 700 triangles. |
+| `table-fee-pachie.glb` | Table dans maison fée Pachié | Table ronde sur pied de racines, fleurs, champignons, cristal rose | Bois noueux + vert + rose | ≈ 1,2 m de haut, 1,6 m de large | Intérieur de la maison de Pachié, avec le trône. 17 800 triangles. |
+| `sol-quartier-teintable.glb` | Sol parfait pour quartier noble, brumes, marchand ou primes (teintable) | Dalle carrée de pavés de pierre, jointoyée (sans trou) | Gris-brun sombre, neutre | ≈ 8 m de côté, épaisseur ≈ 0,3 m | Sol de marche des quartiers de Dassom : on le teinte à l'exécution pour chaque quartier (crème pour les nobles, chaud pour les marchands, sombre pour les primes). Dalles jointives : à tuiler sans couture. Garde de vraies arêtes : 378 000 → 22 700 triangles sans effacer les joints. |
+| `tour-astronomie-brumes.glb` | Tour d'astronomie pour le quartier des brumes | Tour de pierre étroite à toits d'ardoise, tourelles, coupole avec lunette | Pierre claire + ardoise sombre | ≈ 18 m de haut | Quartier des brumes de Dassom. Plus froide et plus sobre que les maisons-arbres : en faire un repère visuel, pas un voisin direct. 2,4 M → 24 300 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone.png`. Le brut reste dans l'archive « Modeles 3D 1.rar » ; l'allègement se refait avec `scripts/optimize-monde3d.sh "<source>" <nom> <ratio>` (ratios utilisés : étal 0,004 ; pont 0,007 ; trône et table 0,5 ; sol 0,06 ; tour 0,01).
+
+## Lot 10 — « Modèles 3D 10 » (5 modèles, archives « Modeles 3D 2.rar » et « 2 bis.rar », identiques)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-champignon-myconides-a.glb` | Maison champignon quartier des myconides | Maison-champignon à chapeau brun-violet, taches rose lumineux, fenêtres chaudes, cheminée de pierre | Brun + violet lumineux | ≈ 7 m de haut | Quartier myconide : va avec `maison-arbre-myconides`. 3,5 M → 27 900 triangles, rendu net. |
+| `maison-champignon-myconides-b.glb` | Maison champignon quartier myconides | Maison-champignon à chapeau rouge à pois, base de racines et champignons, porte et escalier | Rouge + brun-vert | ≈ 9 m de haut | Seconde variante myconide, plus colorée que la première : les alterner dans le quartier. 1,7 M → 75 700 triangles (décimation brutale `scripts/decimer-sloppy.mjs` à 5 %, car le simplificateur normal ne descendait pas sous 277 000). **Lourde** : 2 ou 3 exemplaires au plus par zone. |
+| `maison-simple-brumes.glb` | Maison simple quartier des brumes (aussi déco marchand ou primes) | Petite maison à toit de bardeaux moussu qui retombe en vague, cheminée de pierre, perron | Bois, mousse, pierre | ≈ 6 m de large | Passe-partout : brumes, marchand ou primes. Plus rustique que `maison-tour`. 111 000 → 27 700 triangles. |
+| `maison-tour-campagne.glb` | Maison tour de campagne | Maison-tour de pierre claire à colombages orange, lucarnes, oriel, lierre | Pierre claire + orange + ardoise brune | ≈ 12 m de haut | Dassom ou campagne. Plus claire et chaleureuse que `maison-tour` (brique brune). 3,7 M → 42 800 triangles. |
+| `lampe-flottante-fee-pachie.glb` | Lampe flottante dans la maison fée Pachié | Lanterne noire à vitres violettes translucides, pendentif de cristal | Noir + violet lumineux | ≈ 1,5 m de haut | Intérieur de Pachié. Se pose en suspension ; une lueur violette ajoutée à l'exécution la mettra en valeur. 1,56 M → 23 400 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-2.png`. Ratios d'allègement : champignon a 0,008 ; champignon b sloppy 0,05 puis 0,9 ; maison simple 0,25 ; tour de campagne 0,006 ; lampe 0,015. Aucun remblai ni rempart dans ce lot : pour fermer Dassom, les murs utiles restent `entree-dassom` (porte fortifiée) et `mur-pierre-ruine` (trop bas, 1,2 m).
+
+## Lot 11 — « Modèles 3D 11 » (7 modèles, archive « Modeles 3D 3 bis.rar »)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `banc-quartier-noble.glb` | Banc quartier des nobles | Banc de bois noueux au dossier en arbre, coussin vert | Bois + vert | ≈ 1,8 m de large | À poser par deux ou trois près d'un buisson (consigne de l'auteur). 2,6 M → 20 800 triangles. |
+| `boutique-magique-brumes.glb` | Boutique magique quartier des brumes | Petite boutique de pierre à coupole bleue et or, toit d'ardoise bleue, auvent violet, fiole en enseigne | Pierre + bleu + violet | ≈ 8 m de haut | Quartier des brumes. Colorée : repère visuel, pas à répéter. 29 800 → 25 500 triangles. |
+| `champignon-myconides.glb` | Champignon quartier des myconides | Arbre-champignon géant à chapeaux bleu-vert luminescents, cristaux | Bleu-vert luminescent | ≈ 8 m de haut | Décor du quartier myconide. 2,6 M → 74 200 triangles : lourd, 2 ou 3 au plus par zone. |
+| `meuble-salon-fee-pachie.glb` | Petit coin salon de la maison fée Pachié | Grand buffet-vitrine de bois sombre à fioles violettes | Bois sombre + violet | ≈ 2,5 m de haut | Intérieur de Pachié. Mince (profondeur ≈ 1/3 de la largeur) : à plaquer contre un mur. 1,9 M → 27 200 triangles. |
+| `fiole-poussiere-fee.glb` | Fiole de poussière de fée donnée par les myconides | Grande fiole de verre à poussière d'étoiles bleu-violet, socle et bouchon sculptés | Violet + bleu lumineux | ≈ 0,3 m (objet) | Objet de quête ou décor : à agrandir pour un décor, lueur ajoutée à l'exécution. 2,2 M → 17 300 triangles. |
+| `forgeron-marchand.glb` | Forgeron marchand extérieur quartier marchand | Forge en plein air : auvent de toile sur poteaux, foyer de braises, chaudron, établi | Bois + braises orange | ≈ 5 m de large | Quartier marchand de Dassom. 1,0 M → 26 100 triangles. Braises à éclairer en orange animé. |
+| `entree-berdesa.glb` | Entrée Berdésa | **Remparts** : porte double en bois ferré entre deux piliers de pierre à braseros, murs de pierre de part et d'autre | Pierre grise + bois sombre | ≈ 12 m de large, 5 m de haut | Entrée du village de Berdésa. Mur fin (profondeur ≈ 1/5 de la largeur) : utilisable aussi comme pan de rempart ou comme porte secondaire pour fermer Dassom et délimiter les zones (porte close, sans passage). Gris, assorti à `entree-dassom`. 570 000 → 22 800 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-3.png`. Ratios d'allègement : banc 0,008 ; boutique 0,6 ; champignon 0,008 ; meuble 0,012 ; fiole 0,008 ; forgeron 0,025 ; entrée 0,04.
+
+## Lot 12 — « Modèles 3D 12 » (1 modèle, archive « Champignon quartier des brumes et myconides.rar »)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `champignon-brumes-myconides.glb` | Champignon quartier des brumes et myconides | Grand champignon à chapeau rose-violet sur un socle de terre, racines, petits champignons colorés et herbes | Rose, violet, terre brune | ≈ 5 m de haut | Commun aux brumes et aux myconides. Source de 4,4 M de triangles dont la texture est éclatée en ilots minuscules : toute décimation normale la déchirait. Allégé par `scripts/decimer-couleurs-sommets.mjs` : 60 000 triangles, **sans texture**, couleurs portées par les sommets (360 Ko). Rendu un peu lissé et facetté de près, correct de loin. Moins lourd que le champignon bleu-vert. |
+
+Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/rendu-champignon-brumes-myconides.png`.
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
@@ -94,13 +137,23 @@ Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage,
 - **Chapitre I — grotte des jumeaux et lac rose :** `salle1-grotte-jumeaux`, `paroi-grotte-jumeaux`, `sol-grotte-jumeaux` (teinté), `stalagmite-bleue`, `stalagmite-glace`, `structures-magiques`, `emplacement-boss-ver-geant`, `barque`, `source-elementaire-b`, `source-bubulle-a`.
 - **Chapitre II — Dassom :** `entree-dassom`, `quartier-noble-dassom` (éclairci), `quartier-primes-griffon`, `palais-des-sages`, `temple-standard`, `maison-tour`, `maison-arbre-brumes` et `-b`, `maison-fee-pachie` (quartier des brumes), `maison-arbre-myconides` et `paroi-caverne-myconides` (quartier myconide), taverne (`taverne-assets`, `cheminee-taverne`, `paroi-taverne`, `sol-collection`).
 
-Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
+Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, `maison-simple-brumes`, `champignon-brumes-myconides`), myconides (`maison-champignon-myconides-a`/`-b`, un `champignon-myconides`, un `champignon-brumes-myconides`), place des primes (2 × `etal-epices-bazar`, `forgeron-marchand`), quartier noble (2 × `banc-quartier-noble`). Aussi branchés : `entree-berdesa` (battants retirés à l'exécution par `openGate`, passage libre, remplace les barrières du sud du village), `pont-traversee-eau` (ponton du lac rose, sol de marche `BRIDGES` dans monde.js), et l'intérieur de Pachié (`lieux.js` : trône, table, deux buffets, lampe, fiole). Pas encore branché : `sol-quartier-teintable`.
+
+## Bumpers d'étapes (procéduraux, aucun modèle)
+`assets/monde3d/bumper.js` remplace les points jaunes numérotés : socle bas, anneau doré, dôme et aura arc-en-ciel (un seul maillage additif, une seule ligne de shader). Trois états : **prochaine** étape (arc-en-ciel vif + fin rayon de lumière visible de loin), **gagnée** (lueur dorée douce), **à venir** (éteint, gris). Réglages dans `CFG` en tête du fichier. Le bouton « Lancer la partie » flotte au-dessus du bumper quand on s'approche.
+
+## Salle d'arrivée de la mine (v587)
+
+- `sol-mine.glb` : seules les 10 / 6 / 4 dalles les plus proches du héros existent (selon le palier de qualité, aucune au plus bas), posées sur un fond de roche sombre. Elles se déplacent avec le héros (`mineFloor`).
+- `rails-pieces.glb` : le fichier est un seul maillage ; le tronçon droit est isolé par zone (`mineRails`), posé en instances, et les traverses orange sont teintées en brun bois sur une copie de la texture. La courbe et le tronçon court ne sont pas utilisés.
+- `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
+- Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
 
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 78 fichiers
+### Monde 3D (assets/monde3d/m) — 99 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -110,12 +163,16 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `arche-glace.glb` | 144 | 5000 | 0 |  |
 | `auberge.glb` | 201 | 6992 | 0 |  |
 | `balai.glb` | 377 | 9940 | 0 |  |
+| `banc-quartier-noble.glb` | 695 | 20780 | 0 |  |
 | `barque.glb` | 202 | 4988 | 0 |  |
 | `bolduc-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `bolduc.glb` | 730 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `boutique-magique-brumes.glb` | 1212 | 25524 | 0 |  |
 | `caleizis.glb` | 726 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
 | `cathedrale.glb` | 349 | 13956 | 0 |  |
 | `cerf.glb` | 270 | 12352 | 0 |  |
+| `champignon-brumes-myconides.glb` | 354 | 59807 | 0 |  |
+| `champignon-myconides.glb` | 1021 | 74201 | 0 |  |
 | `chat.glb` | 216 | 15972 | 0 |  |
 | `chaumiere-bois.glb` | 185 | 5962 | 0 |  |
 | `chaumiere-mixte.glb` | 120 | 4000 | 0 |  |
@@ -128,11 +185,16 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `eberien-walk.glb` | 76 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `eberien.glb` | 587 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
+| `entree-berdesa.glb` | 645 | 22772 | 0 |  |
 | `entree-dassom.glb` | 1151 | 22758 | 0 |  |
 | `entree-mine.glb` | 539 | 30130 | 0 |  |
+| `etal-epices-bazar.glb` | 876 | 38628 | 0 |  |
 | `fantome.glb` | 300 | 10430 | 0 |  |
+| `fiole-poussiere-fee.glb` | 705 | 17284 | 0 |  |
 | `fontaine-majestueuse.glb` | 197 | 7141 | 0 |  |
+| `forgeron-marchand.glb` | 691 | 26134 | 0 |  |
 | `gardienne.glb` | 540 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `griffon-dore.glb` | 841 | 48240 | 0 |  |
 | `grimgors-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `grimgors.glb` | 437 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `herbe-standard.glb` | 861 | 43700 | 0 |  |
@@ -144,14 +206,20 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `kala-walk.glb` | 73 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `lampe-flottante-fee-pachie.glb` | 728 | 23364 | 0 |  |
 | `loup.glb` | 194 | 10426 | 0 |  |
 | `maison-arbre-brumes-b.glb` | 837 | 38477 | 0 |  |
 | `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
 | `maison-arbre-myconides.glb` | 1484 | 40847 | 0 |  |
+| `maison-champignon-myconides-a.glb` | 427 | 27937 | 0 |  |
+| `maison-champignon-myconides-b.glb` | 957 | 75658 | 0 |  |
 | `maison-fee-pachie.glb` | 2668 | 54224 | 0 |  |
 | `maison-hacko.glb` | 279 | 7898 | 0 |  |
+| `maison-simple-brumes.glb` | 890 | 27731 | 0 |  |
+| `maison-tour-campagne.glb` | 940 | 42788 | 0 |  |
 | `maison-tour.glb` | 668 | 17940 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
+| `meuble-salon-fee-pachie.glb` | 891 | 27180 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
 | `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
@@ -160,25 +228,31 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
 | `paroi-taverne.glb` | 277 | 14200 | 0 |  |
+| `pont-traversee-eau.glb` | 547 | 21674 | 0 |  |
 | `porche-mine.glb` | 642 | 5144 | 0 |  |
 | `poule.glb` | 220 | 9645 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
 | `quartier-noble-dassom.glb` | 2212 | 79960 | 0 |  |
-| `quartier-primes-griffon.glb` | 2339 | 87672 | 0 |  |
+| `quartier-primes-griffon.glb` | 685 | 27042 | 0 |  |
 | `rails-pieces.glb` | 295 | 10837 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
 | `salle1-grotte-jumeaux.glb` | 983 | 56381 | 0 |  |
+| `siege-trone-fee-pachie.glb` | 1019 | 20666 | 0 |  |
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
 | `sol-mine.glb` | 1954 | 16244 | 0 |  |
+| `sol-quartier-teintable.glb` | 320 | 22660 | 0 |  |
 | `source-bubulle-a.glb` | 378 | 20000 | 0 |  |
 | `source-elementaire-b.glb` | 279 | 16526 | 0 |  |
 | `stalagmite-bleue.glb` | 229 | 12000 | 0 |  |
 | `stalagmite-glace.glb` | 345 | 14000 | 0 |  |
 | `structures-magiques.glb` | 1620 | 37888 | 0 |  |
+| `table-fee-pachie.glb` | 945 | 17785 | 0 |  |
 | `taverne-assets.glb` | 1592 | 25000 | 0 |  |
+| `taverne-pieces.glb` | 1746 | 24998 | 0 | cheminee, fourneau, comptoir, table-longue, tonneaux, etagere, escalier, table-haute, tabouret-a, tabouret-b, tabouret-c, tabouret-d |
 | `temple-standard.glb` | 1592 | 39999 | 0 |  |
+| `tour-astronomie-brumes.glb` | 568 | 24324 | 0 |  |
 | `tour.glb` | 185 | 4836 | 0 |  |
 | `ven.glb` | 593 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
 | `wagonnet.glb` | 147 | 3992 | 0 |  |
@@ -564,10 +638,3 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `ogre.glb` | 15039 | 15638 | 0 |  |
 | `paladin femme animation.glb` | 15680 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
 | `ver géant.glb` | 15070 | 15412 | 0 |  |
-
-## Salle d'arrivée de la mine (v587)
-
-- `sol-mine.glb` : seules les 10 / 6 / 4 dalles les plus proches du héros existent (selon le palier de qualité, aucune au plus bas), posées sur un fond de roche sombre. Elles se déplacent avec le héros (`mineFloor`).
-- `rails-pieces.glb` : le fichier est un seul maillage ; le tronçon droit est isolé par zone (`mineRails`), posé en instances, et les traverses orange sont teintées en brun bois sur une copie de la texture. La courbe et le tronçon court ne sont pas utilisés.
-- `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
-- Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
