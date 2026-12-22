@@ -122,20 +122,21 @@ export const PRIMES_TAVERNE={x:-2,z:-19.7}; // porte de la taverne, en mètres d
 export function primesCompose(T,lib){
   const root=new T.Group(),S=120/1.899,Q=.512; // échelle d'origine du quartier, niveau du quai
   const row=(rot,tx,tz)=>{const g=lib['quartier-primes-griffon'].scene.clone(true),w=new T.Group();w.add(g);g.scale.setScalar(S);w.rotation.y=rot;w.position.set(tx,Q*S,tz);root.add(w)};
-  row(0,.375*S-12,-.59*S);                  // rangée ouest, façades tournées vers l'est
-  row(Math.PI,12-.375*S,.59*S*1+4-0);      // rangée est : la même, tournée d'un demi-tour
+  // façades : maisons refaites alignées de chaque côté, façade à 9 m de l'axe, tournées vers la place
+  {const W=[['auberge',11],['maison-tour-campagne-lod',10.5],['maison-simple-brumes',10],['auberge',11]],E=[['maison-simple-brumes',10],['auberge',11],['maison-tour-campagne-lod',10.5],['maison-simple-brumes',10]],ZS=[-9,2.3,13.6,25.2];
+   [[W,-1],[E,1]].forEach(([L,sg])=>L.forEach(([file,w],k)=>{const f=fitObj(T,lib[file].scene,{w},-sg*Math.PI/2);f.g.position.set(sg*(9+f.sz/2),0,ZS[k]);root.add(f.g)}))}
   const gd=lib['griffon-dore'].scene.clone(true);gd.updateMatrixWorld(true);const b=new T.Box3().setFromObject(gd),h=14,sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
   gd.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(gd);w.position.set(0,0,-24);root.add(w);
-  paveLight(T,lib,1.55,28,[1.06,.99,.88]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
+  paveLight(T,lib,1.6,30,[1.05,.97,.86]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
   // la place s'anime : deux étals d'épices et une forge (lots 9 et 11) : 3 modèles lourds au plus, pour le téléphone, posés sur le sol, hors du passage vers la taverne
   const put=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
     o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);root.add(w)};
-  put('etal-epices-bazar',3.2,-10,4,Math.PI/2);put('etal-epices-bazar',3.2,10,4,-Math.PI/2);
-  put('forgeron-marchand',3.6,10.5,-8,-Math.PI/2);
+  put('etal-epices-bazar',3.2,-6.8,5,Math.PI/2);put('etal-epices-bazar',3.2,6.8,5,-Math.PI/2);
+  put('forgeron-marchand',3.6,6.8,-3,-Math.PI/2);
   // étal de fruits et légumes en face de la forge, et le tas de paniers de Jo posé devant l'étal d'épices ouest (un seul exemplaire : 44 000 triangles). Le centre de la place reste libre vers la taverne et la sortie.
-  put('etal-fruits-legumes',3.2,-10.5,-8,Math.PI/2);
+  put('etal-fruits-legumes',3.2,-6.8,-3,Math.PI/2);
   {const o=lib['ressources-marchand'].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=4.2/(b.max.x-b.min.x),g=new T.Group();
-   o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);g.rotation.y=Math.PI/2;g.position.set(-8,0,13);root.add(g)}
+   o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);g.rotation.y=Math.PI/2;g.position.set(-5.5,0,10.5);root.add(g)}
   return root;
 }
 
@@ -148,31 +149,43 @@ const paveLight=(T,lib,gain,add,rgb)=>{const src=lib['sol-quartier-teintable'].s
   src.traverse(o=>{if(!o.isMesh||!o.material?.map?.image||done.has(o.material))return;done.add(o.material);const img=o.material.map.image,cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,cv.width,cv.height),D=id.data;
     for(let i=0;i<D.length;i+=4){for(let c=0;c<3;c++)D[i+c]=Math.min(255,D[i+c]*gain*rgb[c]+add)}g.putImageData(id,0,0);const t=new T.CanvasTexture(cv),m=o.material.map;t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.color.setRGB(1,1,1)})};
 const paveTiles=(T,lib,root,cells)=>{for(const [x,z] of cells){const f=fitObj(T,lib['sol-quartier-teintable'].scene,{w:8.2},0,true);f.g.position.set(x,0,z);root.add(f.g)}};
-export const NOBLE_L=16; // demi-côté de la place
+export const NOBLE_L=13; // demi-côté de la place
 export function nobleCompose(T,lib){
   const root=new T.Group(),L=NOBLE_L;
-  paveLight(T,lib,1.6,38,[1.08,1,.86]);const cl=[];
-  for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){if(!((Math.abs(i)<=2&&Math.abs(j)<=2)||i===0||j===0))continue;cl.push([i*8,j*8])}
+  paveLight(T,lib,1.3,14,[1.08,.95,.8]);const cl=[];
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){if(Math.abs(i)>2||Math.abs(j)>2)continue;cl.push([i*8,j*8])}
   paveTiles(T,lib,root,cl);
   // façades : de chaque côté, deux bâtiments de part et d'autre d'une ruelle de 6 m ; façade alignée sur le bord de la place
   const sides=[ // [normale vers la place (rot), axe]
     {rot:0,at:(t,dep)=>[t,-L-dep/2]},{rot:Math.PI,at:(t,dep)=>[t,L+dep/2]},
     {rot:-Math.PI/2,at:(t,dep)=>[L+dep/2,t]},{rot:Math.PI/2,at:(t,dep)=>[-L-dep/2,t]}];
-  const B=[ // côté, [fichier, largeur de façade] à gauche et à droite de la ruelle
-    [['manoir',13],['maison-tour-campagne',9.5]],            // le seul exemplaire lourd est au nord, face au joueur
-    [['maison-tour-campagne-lod',9.5],['auberge',12]],
-    [['auberge',12],['maison-tour-campagne-lod',9.5]],
-    [['maison-tour-campagne-lod',9.5],['manoir',13]]];
+  const B=[ // côté, [fichier, largeur de façade] à gauche et à droite de la ruelle (5 m)
+    [['manoir',11.5],['maison-tour-campagne',10]],            // exemplaires lourds : nord, et sud-est près de l'entrée
+    [['maison-tour-campagne-lod',10],['auberge',11]],
+    [['auberge',11],['maison-tour-campagne',10]],
+    [['maison-tour-campagne-lod',10],['manoir',11.5]]];
   const fronts=[];
   sides.forEach((sd,k)=>B[k].forEach(([file,w],n)=>{
     const f=fitObj(T,lib[file].scene,{w},sd.rot);
-    const t=(n?1:-1)*(3+w/2+.2);
-    const dep=f.sz;const [px,pz]=sd.at(t,dep);f.g.position.set(px,0,pz);root.add(f.g);fronts.push({k,n,w,file,sy:f.sy})}));
+    const t=(n?1:-1)*(2.6+w/2);
+    const dep=f.sz;const [px,pz]=sd.at(t,dep);f.g.position.set(px,0,pz);f.g.userData.bat={n:[[0,1],[0,-1],[-1,0],[1,0]][k],axis:(k<2?'x':'z'),edge:[-L,L,L,-L][k]};root.add(f.g);fronts.push({k,n,w,file,sy:f.sy})}));
   // tours de pierre aux quatre coins : elles ferment les angles entre les façades
-  for(const [x,z] of [[-15.6,-15.6],[15.6,-15.6],[-15.6,15.6],[15.6,15.6]]){const a=fitObj(T,lib['tour'].scene,{w:6},0);a.g.position.set(x,0,z);root.add(a.g)}
+  for(const [x,z] of [[-12.6,-12.6],[12.6,-12.6],[-12.6,12.6],[12.6,12.6]]){const a=fitObj(T,lib['tour'].scene,{w:5.6},0);a.g.position.set(x,0,z);root.add(a.g)}
+  // bannières accrochées aux façades : un rayon horizontal trouve le mur, l'étoffe est posée dessus, orientée selon sa normale
+  {const RC=new T.Raycaster(),targets=[],COL=[0xb3202e,0x2a4f9a,0xc79a2a];root.updateMatrixWorld(true);root.children.forEach(c=>{if(c.userData.bat)targets.push(c)});let ci=0;
+   for(const c of targets){const bb=new T.Box3().setFromObject(c),mid=(bb.min.x+bb.max.x)/2,mz=(bb.min.z+bb.max.z)/2,sd=c.userData.bat,nrm=sd.n;
+     for(const off of [-.3,.3]){const span=(sd.axis==='x'?bb.max.x-bb.min.x:bb.max.z-bb.min.z)*off,
+       o=new T.Vector3(sd.axis==='x'?mid+span:mz*0+sd.edge,4.6,sd.axis==='x'?sd.edge:mz+span).addScaledVector(new T.Vector3(nrm[0],0,nrm[1]),3);
+       RC.set(o,new T.Vector3(-nrm[0],0,-nrm[1]));const h=RC.intersectObject(c,true)[0];if(!h||h.distance>9)continue;
+       const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);if(Math.abs(n.y)>.25||n.x*nrm[0]+n.z*nrm[1]<.6)continue;
+       const m=new T.Mesh(new T.PlaneGeometry(1.1,2.8),new T.MeshLambertMaterial({color:COL[ci++%3],side:T.DoubleSide}));
+       m.position.copy(h.point).addScaledVector(n,.06);m.position.y=5.4;m.lookAt(m.position.clone().add(n));root.add(m);
+       const t=new T.Mesh(new T.PlaneGeometry(1.1,.16),new T.MeshLambertMaterial({color:0xe8c96a,side:T.DoubleSide}));t.position.copy(m.position);t.position.y+=1.3;t.quaternion.copy(m.quaternion);t.translateZ(.01);root.add(t)}}}
+  // plantes lumineuses (dépôt, déjà chez Pachié) au pied des façades et aux angles
+  for(const [x,z] of [[-1.9,11.8],[1.9,11.8],[-1.9,-11.8],[1.9,-11.8],[11.8,-1.9],[11.8,1.9],[-11.8,-1.9],[-11.8,1.9]]){const a=fitObj(T,lib['plantes-lumineuses-brumes'].scene,{h:2.2},(x*7+z*3)%6);a.g.position.set(x,0,z);root.add(a.g)}
   // fontaine au centre
-  const fo=fitObj(T,lib['fontaine-majestueuse'].scene,{w:7.5},0);fo.g.position.set(0,0,0);root.add(fo.g);
+  const fo=fitObj(T,lib['fontaine-majestueuse'].scene,{w:6.6},0);fo.g.position.set(0,0,0);root.add(fo.g);
   // bancs tournés vers la fontaine
-  for(let a=0;a<4;a++){const t=Math.PI/4+a*Math.PI/2,R=7.6,b=fitObj(T,lib['banc-quartier-noble'].scene,{w:1.9},0);b.g.position.set(Math.sin(t)*R,0,Math.cos(t)*R);b.g.rotation.y=t+Math.PI;root.add(b.g)}
+  for(let a=0;a<4;a++){const t=Math.PI/4+a*Math.PI/2,R=6,b=fitObj(T,lib['banc-quartier-noble'].scene,{w:1.9},0);b.g.position.set(Math.sin(t)*R,0,Math.cos(t)*R);b.g.rotation.y=t+Math.PI;root.add(b.g)}
   root.userData.fronts=fronts;
   return root}
