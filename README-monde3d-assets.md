@@ -160,12 +160,15 @@ Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont �
 | `meuble-salon-fee-pachie` | 27 000 → 112 000 | étiquettes des tiroirs lisibles |
 | `ressources-marchand` | 44 000 → 140 000 | |
 | `etal-fruits-legumes` | 26 500 → 124 000 | |
+| `cheminee-taverne` | 44 000 → 130 600 | refaite depuis « ancien 8 » : pierres, braises et bûches nettes (l'ancienne était écrasée) |
+| `entree-mine` | 25 000 → 125 500 | refaite depuis « ancien 1 » : roche et poutres plus nettes de près |
+| `paroi-taverne` | 14 200 → 13 900 | refaite depuis « ancien 8 » (texture 2048) ; plaque centrale parasite supprimée : arcade ouverte |
 
+Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
 Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
 
-**Réparé sans l'original :** `paroi-taverne` — la plaque claire du centre (texture cuite avec des polygones gris, triangles sombres parasites) est supprimée : le panneau est maintenant une arcade ouverte, à poser devant un mur ou une fenêtre. L'original (première série) manque : si on le retrouve, le refaire.
 **À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
-**Première série, originaux absents, rendus abîmés de près :** `arbres` et `arbres-loin` (arbres du bois, anguleux de près), `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides` (déchiquetés), `cheminee-taverne` (pierres en éclats), `salle1-grotte-jumeaux` (sol bosselé), `quartier-primes-griffon` (mou). Il faut les originaux.
+**Première série, originaux encore absents** (archives « ancien 1 » et « ancien 8 » reçues, les autres à renvoyer) : `arbres` et `arbres-loin` (arbres du bois, anguleux de près), `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides` (déchiquetés), `cheminee-taverne` (pierres en éclats), `salle1-grotte-jumeaux` (sol bosselé), `quartier-primes-griffon` (mou). Il faut les originaux.
 
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
@@ -201,7 +204,7 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 124 fichiers
+### Monde 3D (assets/monde3d/m) — 126 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -229,7 +232,8 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `chaumiere-bois.glb` | 185 | 5962 | 0 |  |
 | `chaumiere-mixte.glb` | 120 | 4000 | 0 |  |
 | `chaumiere-pierre.glb` | 171 | 5852 | 0 |  |
-| `cheminee-taverne.glb` | 1497 | 44317 | 0 |  |
+| `cheminee-taverne-lod.glb` | 1497 | 44317 | 0 |  |
+| `cheminee-taverne.glb` | 2789 | 130565 | 0 |  |
 | `cheval.glb` | 299 | 12060 | 0 |  |
 | `coffre-classique.glb` | 270 | 22410 | 0 |  |
 | `couloir-pierre.glb` | 448 | 16078 | 0 |  |
@@ -241,7 +245,8 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
 | `entree-berdesa.glb` | 645 | 22772 | 0 |  |
 | `entree-dassom.glb` | 1151 | 22758 | 0 |  |
-| `entree-mine.glb` | 539 | 30130 | 0 |  |
+| `entree-mine-lod.glb` | 539 | 30130 | 0 |  |
+| `entree-mine.glb` | 1974 | 125546 | 0 |  |
 | `etagere-potions.glb` | 273 | 4547 | 0 |  |
 | `etal-epices-bazar-lod.glb` | 876 | 38628 | 0 |  |
 | `etal-epices-bazar.glb` | 2796 | 160514 | 0 |  |
@@ -294,7 +299,7 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
-| `paroi-taverne.glb` | 276 | 14043 | 0 |  |
+| `paroi-taverne.glb` | 462 | 13910 | 0 |  |
 | `plantes-lumineuses-brumes-lod.glb` | 16 | 3563 | 0 |  |
 | `plantes-lumineuses-brumes.glb` | 368 | 23592 | 0 |  |
 | `pont-traversee-eau.glb` | 547 | 21674 | 0 |  |
