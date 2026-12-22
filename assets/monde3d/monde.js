@@ -143,6 +143,24 @@ function decorate(){
   const bl=new T.ConeGeometry(.07,.6,3).translate(0,.28,0),N=2600,im=new T.InstancedMesh(bl,new T.MeshStandardMaterial({roughness:1}),N),o=new T.Object3D(),c=new T.Color();let k=0;
   for(let i=0;i<9000&&k<N;i++){const u=350+rnd()*930,v=415+rnd()*380,x=toX(u),z=toZ(v),y=ground(x,z);if(y>5)continue;for(let j=0;j<4&&k<N;j++){const X=x+(rnd()-.5)*1.1,Z=z+(rnd()-.5)*1.1;o.position.set(X,ground(X,Z),Z);o.rotation.set((rnd()-.5)*.7,rnd()*3,(rnd()-.5)*.7);o.scale.setScalar(.6+rnd()*.8);o.updateMatrix();im.setMatrixAt(k,o.matrix);im.setColorAt(k++,c.set(rnd()<.07?[0xffffff,0xffcf3d,0xe98bd0][rnd()*3|0]:[0x5f8a22,0x7da22f,0xa3ae3e][rnd()*3|0]))}}
   im.count=k;grassIm=im;grassN=k;im.receiveShadow=true;scene.add(im);
+  decorVivant();
+}
+const boats=[];
+function decorVivant(){
+  putTo=scene;putCity=false;
+  const an=(f,h,u,v,rot,r=0)=>put(f,h,u,v,{rot,r,sink:.03});
+  // Lac rose : la source cartoon sur la rive sud, deux barques sur l’eau, une tirée sur la berge
+  put('source-elementaire-b',2.3,945,208,{rot:.4,r:1.2,sink:.12});
+  for(const [u,v,rot,h] of [[880,176,.7,3],[760,150,-.4,3]]){const o=fit(node('barque'),h),X=toX(u),Z=toZ(v);o.position.set(X,WATER-.18,Z);o.rotation.y=rot;scene.add(o);boats.push({o,y:WATER-.18,ph:u})}
+  put('barque',3,838,211,{rot:2.2,sink:.35,r:1.2});
+  // Berdésa : volailles, chat, chevaux, et quelques accessoires
+  for(const [u,v,rot] of [[1209,463,.5],[1216,470,2.4],[1236,467,4],[1203,482,1.2]])an('poule',.7,u,v,rot);
+  an('chat',.4,1246,428,-.6);
+  an('cheval',1.7,1292,468,2.4,.9);an('cheval',1.7,1165,478,-.7,.9);
+  for(const [u,v,n,h,rot] of [[1262,438,'tonneau',1,0],[1176,450,'caisse-a',.9,.4],[1182,455,'sac-a',.8,1.2],[1250,505,'barriere-bois',.9,0],[1258,505,'barriere-bois',.9,0],[1290,505,'barriere-bois',.9,0]])put('village',h,u,v,{name:n,rot,r:.45});
+  // Bois tendre : cerfs à bonne distance du chemin ; cabane du fermier : un cheval derrière la barrière
+  an('cerf',2,610,590,1,.9);an('cerf',2,790,610,-2,.9);an('cerf',2,860,575,2.6,.9);
+  an('cheval',1.7,748,452,.8,.9);an('poule',.7,812,448,1);an('poule',.7,806,454,3);
 }
 
 
@@ -165,6 +183,7 @@ function lifeInit(){
 let seed2=99;const rnd2=()=>(seed2=seed2*16807%2147483647)/2147483647;
 const lo=new T.Object3D(),oq=new T.Quaternion();
 function lifeTick(dt,h){
+  for(const b of boats){b.o.position.y=b.y+Math.sin(time*.9+b.ph)*.05;b.o.rotation.z=Math.sin(time*.7+b.ph)*.025;b.o.rotation.x=Math.cos(time*.6+b.ph)*.02}
   if(!lifeObj.birds)return;const q=QS[Q],nb=Math.min(24,q.birds);
   for(const m of lifeObj.birds)m.count=nb;
   for(let i=0;i<nb;i++){const b=lifeObj.bird[i];b.a+=b.sp*dt;const x=h.x+Math.cos(b.a)*b.r,z=h.z+Math.sin(b.a)*b.r,y=Math.max(ground(x,z),0)+b.y+Math.sin(time*.5+b.ph)*1.5,hd=-b.a+(b.sp>0?-Math.PI/2:Math.PI/2),fl=Math.sin(time*7+b.ph)*.7;
@@ -616,7 +635,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','roche-standard','arbres','arbres-loin'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
