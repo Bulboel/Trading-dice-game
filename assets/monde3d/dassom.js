@@ -39,8 +39,28 @@ export function initDassom(ctx){
     const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,cv.width,cv.height),D=id.data;
     for(let i=0;i<D.length;i+=4){const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11),t=Math.max(0,Math.min(255,165+(l-70)*1.7)),w=[t,t*.97,t*.9];D[i]=D[i]+(w[0]-D[i])*k;D[i+1]=D[i+1]+(w[1]-D[i+1])*k;D[i+2]=D[i+2]+(w[2]-D[i+2])*k}
     g.putImageData(id,0,0);const t=new T.CanvasTexture(cv);t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.needsUpdate=true})}
+
+  // ---- enceinte : des remparts ferment tout bord ouvert (vide, falaise) du plan de marche ; une brèche reste devant chaque sortie ----
+  function ramparts(U,A,group,H,gaps){
+    const src=lib.rempart?.scene;if(!src)return 0;src.updateMatrixWorld(true);const wb=new T.Box3().setFromObject(src),sc=H/(wb.max.y-wb.min.y),W=(wb.max.x-wb.min.x)*sc,cx=(wb.min.x+wb.max.x)/2,cz=(wb.min.z+wb.max.z)/2;
+    const pts=[];
+    for(let j=1;j<A.nz-1;j++)for(let i=1;i<A.nx-1;i++){const c=j*A.nx+i,L=A.lvl[c];if(L<0)continue;
+      for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const n=c+dj*A.nx+di;if(A.lvl[n]>=0)continue;const o=n*A.nb;let blocked=false;for(let k=Math.max(0,L-2);k<=Math.min(A.nb-1,L+9);k++)if(A.F[o+k]){blocked=true;break}
+        if(!blocked)pts.push([A.x0+(i-1)*CELL+CELL/2+di*CELL/2,A.z0+(j-1)*CELL+CELL/2+dj*CELL/2,di,dj,A.hs[c]])}}
+    const placed=[],sp=W*.97;
+    pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    for(const p of pts){if(gaps.some(g=>Math.hypot(g[0]-p[0],g[1]-p[1])<g[2]))continue;if(placed.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<sp))continue;
+      let nx=0,nz=0;for(const q of pts)if(Math.abs(q[0]-p[0])<3&&Math.abs(q[1]-p[1])<3){nx+=q[2];nz+=q[3]}const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;
+      placed.push([p[0]+nx*1.3,p[1]+nz*1.3,Math.atan2(nx,nz)+Math.PI,p[4]])}
+    if(!placed.length)return 0;
+    const d=new T.Object3D;src.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);g.translate(-cx,-wb.min.y,-cz);
+      const im=new T.InstancedMesh(g,o.material,placed.length);im.frustumCulled=false;
+      placed.forEach((q,k)=>{d.position.set(q[0],q[3]-.5,q[1]);d.rotation.set(0,q[2],0);d.scale.setScalar(sc);d.updateMatrix();im.setMatrixAt(k,d.matrix)});group.add(im)});
+    // la caméra ne traverse pas non plus l'enceinte
+    for(const q of placed)for(let t=-W/2;t<=W/2;t+=.25){const x=q[0]+Math.cos(q[2])*t,z=q[1]-Math.sin(q[2])*t,i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;if(i<0||j<0||i>=A.nx||j>=A.nz)continue;const b0=Math.floor((q[3]-A.y0)/BIN);for(let b=Math.max(0,b0-1);b<Math.min(A.nb,b0+Math.ceil(H/BIN));b++)A.F[(j*A.nx+i)*A.nb+b]|=2}
+    return placed.length}
   async function build(def){
-    await Promise.all((def.extra||[]).map(load));
+    await Promise.all([...(def.extra||[]),...(def.wall?['rempart']:[])].map(load));
     let model,S;
     if(def.compose){await Promise.all(def.files.map(load));model=def.compose(T,lib);S=1}
     else{const g=await load(def.file);model=g.scene.clone(true);if(def.white)whiten(model,def.white);S=def.size/(()=>{const b=new T.Box3().setFromObject(model);return b.max.x-b.min.x})()}
@@ -66,6 +86,7 @@ export function initDassom(ctx){
       let [px,pz]=pr.at;if(!cell(px,pz)){let best=1e9;for(let dz=-12;dz<=12;dz+=.5)for(let dx=-12;dx<=12;dx+=.5)if(cell(px+dx,pz+dz)&&Math.hypot(dx,dz)<best){best=Math.hypot(dx,dz);var bx=px+dx,bz=pz+dz}if(best<1e9){px=bx;pz=bz}}
       const o=lib[pr.file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=pr.h/(b.max.y-b.min.y),w=new T.Group(),c=b.getCenter(new T.Vector3());o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=pr.rot||0;w.position.set(px,gy(px,pz)+A.ground,pz);group.add(w);
       U.solids.push([ox+px,oz+pz,pr.r||(b.max.x-b.min.x)*sc*.4])}
+    if(def.wall)ramparts(U,A,group,def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,5]));
     INS[def.id]=U;U_all[def.id]=U;return U;
   }
   // libère une zone quittée : la mémoire du téléphone ne garde qu'une carte de Dassom à la fois
@@ -84,7 +105,7 @@ export function entreeCompose(T,lib){
   const noise=(w,base,amp,seed)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
     for(let i=0;i<2600;i++){const v=Math.floor(rnd()*amp*2-amp);g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?220:0},${Math.abs(v)/255*2.2})`;const s=1+rnd()*4;g.fillRect(rnd()*256,rnd()*256,s,s)}
     const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(w,w*.4);return t};
-  const ground=new T.Mesh(new T.PlaneGeometry(190,70),new T.MeshStandardMaterial({map:noise(45,'#8a7c63',60,7),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,22);root.add(ground);
-  const road=new T.Mesh(new T.PlaneGeometry(11,70),new T.MeshStandardMaterial({map:noise(5,'#a8a091',45,11),roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.04,22);root.add(road);
+  const ground=new T.Mesh(new T.PlaneGeometry(142,52),new T.MeshStandardMaterial({map:noise(45,'#8a7c63',60,7),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,19);root.add(ground);
+  const road=new T.Mesh(new T.PlaneGeometry(11,52),new T.MeshStandardMaterial({map:noise(5,'#a8a091',45,11),roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.04,19);root.add(road);
   return root;
 }

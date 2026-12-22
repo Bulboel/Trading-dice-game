@@ -459,13 +459,13 @@ function setSpace(id){
 // ---------- Dassom (chapitre II) : une zone par modèle, chargée seule ----------
 const DZ=initDassom({T,scene,INS,lib,load});
 const DASSOM={
-  dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],hemiI:1.9,sunI:3,spawn:[0,16],
-    exits:[{lx:0,lz:2.2,r:2.2,to:'dnoble',tx:-14,tz:40,dir:Math.PI},{lx:0,lz:40,r:2.6,out:'dassom'}]},
-  dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,file:'quartier-noble-dassom',size:100,white:.78,hemiI:1.6,sunI:1.7,spawn:[-14,40],
-    exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,to:'dprimes',tx:-38,tz:48,dir:.8},{lx:0,lz:-6.3,r:2.2,to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,to:'dtemple',tx:0,tz:7,dir:Math.PI}]},
-  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,file:'quartier-primes-griffon',size:120,up:6,hemiI:1.6,sunI:1.7,spawn:[-38,48],extra:['griffon-dore'],props:[{file:'griffon-dore',h:14,at:[-28,48],rot:0,r:6}],exits:[{lx:-38,lz:55,r:2.4,to:'dnoble',tx:-41,tz:38,dir:1.57}]},
-  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:37,r:2.4,to:'dnoble',tx:0,tz:-3,dir:0}]},
-  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
+  dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],wall:7,hemiI:1.9,sunI:3,spawn:[0,16],
+    exits:[{lx:0,lz:2.2,r:2.2,to:'dnoble',tx:-14,tz:40,dir:Math.PI},{lx:0,lz:42,r:2.6,out:'dassom'}]},
+  dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,file:'quartier-noble-dassom',size:100,white:.78,wall:6,hemiI:1.6,sunI:1.7,spawn:[-14,40],
+    exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,to:'dprimes',tx:-38,tz:48,dir:.8},{lx:0,lz:-6.3,r:2.2,to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,to:'dtemple',tx:0,tz:6,dir:Math.PI}]},
+  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,file:'quartier-primes-griffon',size:120,up:6,wall:6,hemiI:1.6,sunI:1.7,spawn:[-38,48],extra:['griffon-dore'],props:[{file:'griffon-dore',h:14,at:[-28,48],rot:0,r:6}],exits:[{lx:-38,lz:55,r:2.4,to:'dnoble',tx:-41,tz:38,dir:1.57}]},
+  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,to:'dnoble',tx:0,tz:-3,dir:0}]},
+  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){
   if(dzBusy||warping)return;dzBusy=true;
