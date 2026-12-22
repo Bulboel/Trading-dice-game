@@ -15,7 +15,7 @@ function sampleTris(root,S,cb){
 export function initDassom(ctx){
   const {T,scene,INS,lib,load,getQ,fogOf}=ctx;
   const U_all={};
-  function analyse(model,S,spawn){
+  function analyse(model,S,spawn,UP=2){
     const box=new T.Box3().setFromObject(model);const x0=box.min.x*S,z0=box.min.z*S,y0=box.min.y*S,nx=Math.ceil((box.max.x-box.min.x)*S/CELL)+2,nz=Math.ceil((box.max.z-box.min.z)*S/CELL)+2,nb=Math.ceil((box.max.y-box.min.y)*S/BIN)+3;
     const F=new Uint8Array(nx*nz*nb);const ci=(x,z)=>(Math.floor((z-z0)/CELL)+1)*nx+Math.floor((x-x0)/CELL)+1;
     sampleTris(model,S,(x,y,z,cls)=>{const i=Math.floor((x-x0)/CELL)+1,j=Math.floor((z-z0)/CELL)+1,b=Math.floor((y-y0)/BIN)+1;if(i<0||j<0||i>=nx||j>=nz||b<0||b>=nb)return;F[(j*nx+i)*nb+b]|=cls});
@@ -24,10 +24,10 @@ export function initDassom(ctx){
     for(let r=0;r<40&&sb<0;r++)for(let dj=-r;dj<=r&&sb<0;dj++)for(let di=-r;di<=r&&sb<0;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const c=(sj+dj)*nx+si+di;for(let b=0;b<nb;b++)if(F[c*nb+b]&1){sb=b;si+=di;sj+=dj;break}}
     if(sb<0)throw new Error('dassom : aucun sol près du point d’arrivée')
     const lvl=new Int16Array(nx*nz).fill(-1),q=[si+sj*nx];lvl[q[0]]=sb;
-    const clear=(cell,b)=>{const o=cell*nb;for(let k=b+3;k<=b+7&&k<nb;k++)if(F[o+k])return false;return true};
+    const clear=(cell,b)=>{const o=cell*nb;for(let k=b+UP+1;k<=b+UP+5&&k<nb;k++)if(F[o+k])return false;return true};
     for(let h=0;h<q.length;h++){const cur=q[h],L=lvl[cur],ci2=cur%nx,cj=(cur-ci2)/nx;
       for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=ci2+di,nj=cj+dj;if(ni<1||nj<1||ni>=nx-1||nj>=nz-1)continue;const nc=nj*nx+ni;if(lvl[nc]>=0)continue;
-        for(let b=Math.min(nb-1,L+2);b>=Math.max(0,L-3);b--)if(F[nc*nb+b]&1&&clear(nc,b)){lvl[nc]=b;q.push(nc);break}}}
+        for(let b=Math.min(nb-1,L+UP);b>=Math.max(0,L-3);b--)if(F[nc*nb+b]&1&&clear(nc,b)){lvl[nc]=b;q.push(nc);break}}}
     // hauteur exacte : moyenne des points « dessus » de la couche retenue
     const hs=new Float32Array(nx*nz),hn=new Uint16Array(nx*nz);
     sampleTris(model,S,(x,y,z,cls)=>{if(cls!==1)return;const c=ci(x,z);const b=lvl[c];if(b<0)return;const bb=Math.floor((y-y0)/BIN)+1;if(Math.abs(bb-b)<=1){hs[c]+=y;hn[c]++}});
@@ -40,10 +40,11 @@ export function initDassom(ctx){
     for(let i=0;i<D.length;i+=4){const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11),t=Math.max(0,Math.min(255,165+(l-70)*1.7)),w=[t,t*.97,t*.9];D[i]=D[i]+(w[0]-D[i])*k;D[i+1]=D[i+1]+(w[1]-D[i+1])*k;D[i+2]=D[i+2]+(w[2]-D[i+2])*k}
     g.putImageData(id,0,0);const t=new T.CanvasTexture(cv);t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.needsUpdate=true})}
   async function build(def){
+    await Promise.all((def.extra||[]).map(load));
     let model,S;
     if(def.compose){await Promise.all(def.files.map(load));model=def.compose(T,lib);S=1}
     else{const g=await load(def.file);model=g.scene.clone(true);if(def.white)whiten(model,def.white);S=def.size/(()=>{const b=new T.Box3().setFromObject(model);return b.max.x-b.min.x})()}
-    const A=analyse(model,S,def.spawn);
+    const A=analyse(model,S,def.spawn,def.up);
     const group=new T.Group();group.position.set(def.ox,-A.ground,def.oz);group.visible=false;scene.add(group);
     const m=model;m.scale.setScalar(S);m.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true}});group.add(m);
     const cell=(x,z)=>{const i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;return i>=0&&j>=0&&i<A.nx&&j<A.nz&&A.lvl[j*A.nx+i]>=0};
@@ -61,7 +62,10 @@ export function initDassom(ctx){
       for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(A.lvl[j*A.nx+i]>=0){g2.fillStyle='#d9cdb0';g2.fillRect((i-i0)*k,(j-j0)*k,k,k)}
       U.planUrl=cv.toDataURL();U.frac=(lx,lz)=>[(lx-(A.x0+(i0-1)*CELL))/(w*CELL),(lz-(A.z0+(j0-1)*CELL))/(h*CELL)];U.asp=h/w}
     // arche et murs d'enceinte autour : rien ne doit laisser voir le vide derrière le décor
-    if(def.decor)def.decor(U,{T,lib,group});
+    for(const pr of def.props||[]){ // objets posés sur le sol de marche (statue du griffon…)
+      let [px,pz]=pr.at;if(!cell(px,pz)){let best=1e9;for(let dz=-12;dz<=12;dz+=.5)for(let dx=-12;dx<=12;dx+=.5)if(cell(px+dx,pz+dz)&&Math.hypot(dx,dz)<best){best=Math.hypot(dx,dz);var bx=px+dx,bz=pz+dz}if(best<1e9){px=bx;pz=bz}}
+      const o=lib[pr.file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=pr.h/(b.max.y-b.min.y),w=new T.Group(),c=b.getCenter(new T.Vector3());o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=pr.rot||0;w.position.set(px,gy(px,pz)+A.ground,pz);group.add(w);
+      U.solids.push([ox+px,oz+pz,pr.r||(b.max.x-b.min.x)*sc*.4])}
     INS[def.id]=U;U_all[def.id]=U;return U;
   }
   // libère une zone quittée : la mémoire du téléphone ne garde qu'une carte de Dassom à la fois

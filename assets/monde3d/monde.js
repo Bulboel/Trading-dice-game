@@ -462,23 +462,27 @@ const DASSOM={
   dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],hemiI:1.9,sunI:3,spawn:[0,16],
     exits:[{lx:0,lz:2.2,r:2.2,to:'dnoble',tx:-14,tz:40,dir:Math.PI},{lx:0,lz:40,r:2.6,out:'dassom'}]},
   dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,file:'quartier-noble-dassom',size:100,white:.78,hemiI:1.6,sunI:1.7,spawn:[-14,40],
-    exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0}]}};
+    exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,to:'dprimes',tx:-38,tz:48,dir:.8},{lx:0,lz:-6.3,r:2.2,to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,to:'dtemple',tx:0,tz:7,dir:Math.PI}]},
+  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,file:'quartier-primes-griffon',size:120,up:6,hemiI:1.6,sunI:1.7,spawn:[-38,48],extra:['griffon-dore'],props:[{file:'griffon-dore',h:14,at:[-28,48],rot:0,r:6}],exits:[{lx:-38,lz:55,r:2.4,to:'dnoble',tx:-41,tz:38,dir:1.57}]},
+  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:37,r:2.4,to:'dnoble',tx:0,tz:-3,dir:0}]},
+  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2,to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){
   if(dzBusy||warping)return;dzBusy=true;
-  try{if(!INS[id]){on=false;fadeEl().style.opacity=1;await DZ.build(DASSOM[id]);fadeEl().style.opacity=0;on=true}}catch(e){console.error(e);fadeEl().style.opacity=0;on=true;dzBusy=false;return}
+  try{if(!INS[id]){fadeEl().style.opacity=1;await DZ.build(DASSOM[id]);fadeEl().style.opacity=0}}catch(e){console.error(e);fadeEl().style.opacity=0;dzBusy=false;return}
   dzBusy=false;warp(()=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir);for(const k of Object.keys(INS))if(INS[k].day&&k!==id)DZ.drop(k)});
 }
 const TRIGS=[ // entrées et sorties à ciel ouvert
   {k:'mine',u:1354,v:408,r:2.1,to:'mine',lx:0,lz:3.6,dir:0,out:{u:1354,v:408,dx:0,dz:5,dir:0}},
   {k:'caveS',u:612,v:399,r:2.1,to:'cave',lx:0,lz:3.6,dir:0,out:{u:612,v:399,dx:0,dz:5,dir:0}},
+  {k:'dassom',u:725,v:794,r:2.4,to:'dentree',lx:0,lz:26,dir:Math.PI,lazy:1,city:1,out:{u:725,v:794,dx:0,dz:-6,dir:Math.PI}}, // porte nord de Dassom : mène à la zone des portes
   {k:'caveN',u:778,v:230,r:2.6,to:'cave',lx:-84.5,lz:20.7,dir:Math.PI/2,out:{u:778,v:230,dx:7,dz:-1.5,dir:Math.PI/2}}];
 const trigXZ=t=>[toX(t.u),toZ(t.v)];
 function arrive(x,z,dir){teleport(x,z);team.forEach(t=>t.dir=dir);yaw=dir+Math.PI}
 function outArrive(k){const t=TRIGS.find(a=>a.k===k),[x,z]=trigXZ(t);arrive(x+t.out.dx,z+t.out.dz,t.out.dir)}
 function triggers(h,dt){
   if(warpLock>0){warpLock-=dt;return}if(warping||!on||talk)return;
-  if(!IN){for(const t of TRIGS){const [x,z]=trigXZ(t);if(Math.hypot(x-h.x,z-h.z)<t.r){warp(()=>{setSpace(t.to);const U=IN;arrive(U.ox+t.lx,U.oz+t.lz,t.dir)});return}}}
+  if(!IN){for(const t of TRIGS){if(t.city&&!cityOn)continue;const [x,z]=trigXZ(t);if(Math.hypot(x-h.x,z-h.z)<t.r){if(t.lazy){enterDassom(t.to,t.lx,t.lz,t.dir);return}warp(()=>{setSpace(t.to);const U=IN;arrive(U.ox+t.lx,U.oz+t.lz,t.dir)});return}}}
   else for(const e of IN.exits){if(Math.hypot(IN.ox+e.lx-h.x,IN.oz+e.lz-h.z)<e.r){if(e.to){enterDassom(e.to,e.tx,e.tz,e.dir);return}warp(()=>{setSpace('');outArrive(e.out)});return}}
 }
 function underTick(dt,h){
@@ -514,7 +518,7 @@ function beacon(p){
 const shown=p=>p.ch===curCh;
 function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures()}
 const chapterStart=ch=>parts.find(p=>p.ch===ch&&!p.bonus&&!isDone(p))||parts.find(p=>p.ch===ch&&!p.bonus);
-function goChapter(ch){const f=chapterStart(ch);if(!f)return;warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}
+function goChapter(ch){const f=chapterStart(ch);if(!f)return;if(ch>=2){setWorld(ch);refresh();enterDassom('dentree',0,26,Math.PI);return}warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}
 function refresh(){parts.forEach(p=>beacons[p.id].paint());
   if(autoCh){const a=anyNext(),ch=a?a.ch:Math.max(1,...parts.map(p=>p.ch));if(ch!==worldCh){if(ready&&!warping)goChapter(ch);else setWorld(ch)}}
   target=nextPart()||null;$('#qt').textContent=target?target.titre:tr('Aventure 3D terminée');$('#lead').textContent=TEAM[lead][1];$('#chap').textContent=chapLabel();drawMap()}
@@ -623,7 +627,7 @@ async function boot(){
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
     team=TEAM.map(t=>new Actor(...t,true));parts.forEach(beacon);const prev=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();
-    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();if(q)teleport(...outXZ(q));else if(f&&worldCh>=2)teleport(...outXZ(f));else teleport(toX(722),toZ(795))}
+    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();if(q)teleport(...outXZ(q));else if(f&&worldCh>=2){teleport(...outXZ(f));dzStart=true}else teleport(toX(722),toZ(795))}
     refresh();tick(0);
     $('#go').disabled=false;$('#go').textContent=tr(prev?'Reprendre le voyage':'Partir à l’aventure');requestAnimationFrame(loop);
     // les autres personnages arrivent pendant que l'on joue
@@ -632,12 +636,12 @@ async function boot(){
     ready=true;
   }catch(e){console.error(e);$('#go').textContent=tr('Le chargement a échoué : recharge la page')}
 }
-let booted=null;
+let booted=null,dzStart=false;
 const music=new Audio(URLX('musique.mp3'));music.loop=true;music.volume=.35;
 const musicOn=()=>{try{return window.HackeniaSettings?.get?.().music!==false}catch{return true}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(on&&!ROOT.hidden&&musicOn())music.play().catch(()=>{})});
 function playMusic(){if(musicOn())music.play().catch(()=>{})}
-$('#go').onclick=()=>{$('#start').hidden=true;$('#hud').hidden=false;on=true;playMusic()};
+$('#go').onclick=()=>{$('#start').hidden=true;$('#hud').hidden=false;on=true;playMusic();if(dzStart&&!IN){dzStart=false;enterDassom('dentree',0,26,Math.PI)}};
 // ---------- Entrée et sortie du monde 3D ----------
 let pending=null;
 function post(id,kind){pending={id,kind};enter()}
