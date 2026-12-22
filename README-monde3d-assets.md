@@ -108,6 +108,19 @@ Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-
 
 Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-2.png`. Ratios d'allègement : champignon a 0,008 ; champignon b sloppy 0,05 puis 0,9 ; maison simple 0,25 ; tour de campagne 0,006 ; lampe 0,015. Aucun remblai ni rempart dans ce lot : pour fermer Dassom, les murs utiles restent `entree-dassom` (porte fortifiée) et `mur-pierre-ruine` (trop bas, 1,2 m).
 
+## Lot 11 — « Modèles 3D 11 » (7 modèles, archive « Modeles 3D 3 bis.rar »)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `banc-quartier-noble.glb` | Banc quartier des nobles | Banc de bois noueux au dossier en arbre, coussin vert | Bois + vert | ≈ 1,8 m de large | À poser par deux ou trois près d'un buisson (consigne de l'auteur). 2,6 M → 20 800 triangles. |
+| `boutique-magique-brumes.glb` | Boutique magique quartier des brumes | Petite boutique de pierre à coupole bleue et or, toit d'ardoise bleue, auvent violet, fiole en enseigne | Pierre + bleu + violet | ≈ 8 m de haut | Quartier des brumes. Colorée : repère visuel, pas à répéter. 29 800 → 25 500 triangles. |
+| `champignon-myconides.glb` | Champignon quartier des myconides | Arbre-champignon géant à chapeaux bleu-vert luminescents, cristaux | Bleu-vert luminescent | ≈ 8 m de haut | Décor du quartier myconide. 2,6 M → 74 200 triangles : lourd, 2 ou 3 au plus par zone. |
+| `meuble-salon-fee-pachie.glb` | Petit coin salon de la maison fée Pachié | Grand buffet-vitrine de bois sombre à fioles violettes | Bois sombre + violet | ≈ 2,5 m de haut | Intérieur de Pachié. Mince (profondeur ≈ 1/3 de la largeur) : à plaquer contre un mur. 1,9 M → 27 200 triangles. |
+| `fiole-poussiere-fee.glb` | Fiole de poussière de fée donnée par les myconides | Grande fiole de verre à poussière d'étoiles bleu-violet, socle et bouchon sculptés | Violet + bleu lumineux | ≈ 0,3 m (objet) | Objet de quête ou décor : à agrandir pour un décor, lueur ajoutée à l'exécution. 2,2 M → 17 300 triangles. |
+| `forgeron-marchand.glb` | Forgeron marchand extérieur quartier marchand | Forge en plein air : auvent de toile sur poteaux, foyer de braises, chaudron, établi | Bois + braises orange | ≈ 5 m de large | Quartier marchand de Dassom. 1,0 M → 26 100 triangles. Braises à éclairer en orange animé. |
+| `entree-berdesa.glb` | Entrée Berdésa | **Remparts** : porte double en bois ferré entre deux piliers de pierre à braseros, murs de pierre de part et d'autre | Pierre grise + bois sombre | ≈ 12 m de large, 5 m de haut | Entrée du village de Berdésa. Mur fin (profondeur ≈ 1/5 de la largeur) : utilisable aussi comme pan de rempart ou comme porte secondaire pour fermer Dassom et délimiter les zones (porte close, sans passage). Gris, assorti à `entree-dassom`. 570 000 → 22 800 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-3.png`. Ratios d'allègement : banc 0,008 ; boutique 0,6 ; champignon 0,008 ; meuble 0,012 ; fiole 0,008 ; forgeron 0,025 ; entrée 0,04.
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
@@ -130,7 +143,7 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 89 fichiers
+### Monde 3D (assets/monde3d/m) — 96 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -140,12 +153,15 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `arche-glace.glb` | 144 | 5000 | 0 |  |
 | `auberge.glb` | 201 | 6992 | 0 |  |
 | `balai.glb` | 377 | 9940 | 0 |  |
+| `banc-quartier-noble.glb` | 695 | 20780 | 0 |  |
 | `barque.glb` | 202 | 4988 | 0 |  |
 | `bolduc-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `bolduc.glb` | 730 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `boutique-magique-brumes.glb` | 1212 | 25524 | 0 |  |
 | `caleizis.glb` | 726 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
 | `cathedrale.glb` | 349 | 13956 | 0 |  |
 | `cerf.glb` | 270 | 12352 | 0 |  |
+| `champignon-myconides.glb` | 1021 | 74201 | 0 |  |
 | `chat.glb` | 216 | 15972 | 0 |  |
 | `chaumiere-bois.glb` | 185 | 5962 | 0 |  |
 | `chaumiere-mixte.glb` | 120 | 4000 | 0 |  |
@@ -158,11 +174,14 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `eberien-walk.glb` | 76 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `eberien.glb` | 587 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
+| `entree-berdesa.glb` | 645 | 22772 | 0 |  |
 | `entree-dassom.glb` | 1151 | 22758 | 0 |  |
 | `entree-mine.glb` | 539 | 30130 | 0 |  |
 | `etal-epices-bazar.glb` | 876 | 38628 | 0 |  |
 | `fantome.glb` | 300 | 10430 | 0 |  |
+| `fiole-poussiere-fee.glb` | 705 | 17284 | 0 |  |
 | `fontaine-majestueuse.glb` | 197 | 7141 | 0 |  |
+| `forgeron-marchand.glb` | 691 | 26134 | 0 |  |
 | `gardienne.glb` | 540 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `grimgors-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `grimgors.glb` | 437 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
@@ -188,6 +207,7 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `maison-tour-campagne.glb` | 940 | 42788 | 0 |  |
 | `maison-tour.glb` | 668 | 17940 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
+| `meuble-salon-fee-pachie.glb` | 891 | 27180 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
 | `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
