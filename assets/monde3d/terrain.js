@@ -10,6 +10,7 @@ const RIVER=[[-250,690],[0,700],[80,745],[150,815],[300,890],[430,930],[520,972]
 const MESAS=[[1500,420,4],[1420,535,3.5],[1335,590,3],[1490,640,5],[1580,520,5],[1395,690,2.5],[1600,700,6]];
 const seg=l=>l.slice(1).map((b,i)=>{const a=l[i];return[toX(a[0]),toZ(a[1]),toX(b[0]),toZ(b[1])]});
 const RS=ROADS.flatMap(seg),VS=seg(RIVER);
+export const ROAD_LINES=ROADS;export const roadDist=(x,z)=>dist(RS,x,z);
 function dist(S,x,z){let m=1e9;for(const [a,b,c,d] of S){const e=c-a,f=d-b,t=clamp(((x-a)*e+(z-b)*f)/(e*e+f*f),0,1),p=x-a-e*t,q=z-b-f*t,k=p*p+q*q;if(k<m)m=k}return Math.sqrt(m)}
 const GORGE=seg(ROADS[3]);
 const H=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
