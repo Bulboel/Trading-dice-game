@@ -3,6 +3,7 @@ import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from '../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone} from '../vendor/three/examples/jsm/utils/SkeletonUtils.js';
 import {build,ground,zone,toX,toZ,toU,toV,WATER,clamp,smooth,roadDist,ROAD_LINES} from './terrain.js';
+import {makeBumper} from './bumper.js';
 import {lieux,FICHIERS as LIEUX_F,LIEUX_DISQUES} from './lieux.js';
 
 const BASE_URL=new URL('./',import.meta.url),V=new URL(import.meta.url).search,URLX=f=>new URL(f,BASE_URL).href+V;
@@ -523,11 +524,11 @@ function goal(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur)return pos(p);c
   if(IN)c=IN.exits.map(e=>[IN.ox+e.lx,IN.oz+e.lz]);else c=TRIGS.filter(t=>t.to===sp).map(trigXZ);
   return c.sort((a,b)=>Math.hypot(a[0]-h.x,a[1]-h.z)-Math.hypot(b[0]-h.x,b[1]-h.z))[0]}
 const num=p=>p.bonus?'★':parts.filter(q=>!q.bonus).indexOf(p)+1;
-function beacon(p){
-  const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d'),tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
-  const s=new T.Sprite(new T.SpriteMaterial({map:tex,fog:false})),b=new T.Mesh(new T.CylinderGeometry(.55,.9,26,20,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{c:{value:new T.Color(0xffc34a)}},vertexShader:'varying float y;void main(){y=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;varying float y;void main(){gl_FragColor=vec4(c,pow(1.-y,1.8)*.2);}'}));
-  const [x,z]=pos(p),y=spaceOf(p)?0:ground(x,z);b.position.set(x,y+13,z);s.position.set(x,y+4,z);s.scale.setScalar(1.7);scene.add(s,b);
-  beacons[p.id]={s,b,y,paint(){const st=isDone(p)?'d':open(p)?'o':'l';if(st===this.st)return;this.st=st;g.clearRect(0,0,128,128);g.beginPath();g.arc(64,64,54,0,TAU);g.fillStyle={d:'#e9b949',o:'#e0559a',l:'#5c6470'}[st];g.fill();g.lineWidth=9;g.strokeStyle=st==='o'?'#fff':'#f3e2bb';g.stroke();g.fillStyle=st==='d'?'#2b1c10':'#fff';g.font='bold 62px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(num(p),64,69);tex.needsUpdate=true;b.visible=st==='o';s.material.opacity=st==='l'?.6:1}};
+const bumperClock={value:0},actPt=new T.Vector3();let actAt=null;
+function beacon(p){ // bumper arc-en-ciel posé au sol (voir bumper.js)
+  const [x,z]=pos(p);let y=0;if(!spaceOf(p)){y=-1e9;for(const [dx,dz] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]])y=Math.max(y,ground(x+dx,z+dz))}
+  const bu=makeBumper(T,bumperClock);bu.g.position.set(x,y+.03,z);bu.g.visible=false;scene.add(bu.g);
+  beacons[p.id]={bu,y,paint(){const st=isDone(p)?'d':open(p)?'o':'l';if(st!==this.st){this.st=st;bu.set(st)}}};
 }
 const shown=p=>p.ch===curCh;
 // Chapitre II : taverne, quartiers et maisons de Dassom, chargés seulement quand on y arrive
@@ -613,9 +614,9 @@ function tick(dt){
    for(let i=0;i<team.length;i++){if(i===lead)continue;const f=team[i],[sx,sz]=SL[n++%4],tx=h.x-cd*sx+sd*sz,tz=h.z+sd*sx+cd*sz,d=Math.hypot(tx-f.x,tz-f.z);
     if(d>.45){const sp=Math.min(d,SPEED*(d>3?1.6:1.05)*dt);f.face(tx,tz,dt);f.x+=(tx-f.x)/d*sp;f.z+=(tz-f.z)/d*sp;collide(f);f.a.walk.timeScale=1.4;f.play('walk')}else{f.play('idle');if(talk)f.face(...pos(talk.p),dt);else f.face(h.x+sd*5,h.z+cd*5,dt)}}}
   team.forEach(t=>t.sync(dt));
-  let near=null;for(const p of parts){const [x,z]=pos(p),d=Math.hypot(x-h.x,z-h.z),b=beacons[p.id];b.s.position.y=b.y+4+Math.sin(time*2+x)*.18;b.s.scale.setScalar(Math.min(1.7,Math.max(.8,cam.position.distanceTo(b.s.position)*.06)));const here=spaceOf(p)===(IN?IN.id:'');b.s.visible=here&&d<95&&!talk&&shown(p);b.b.visible=b.s.visible&&b.st==='o';if(here&&shown(p)&&d<NEAR&&open(p)&&(!near||p===target))near=p;
+  bumperClock.value=time;let near=null;for(const p of parts){const [x,z]=pos(p),d=Math.hypot(x-h.x,z-h.z),b=beacons[p.id];const here=spaceOf(p)===(IN?IN.id:'');b.bu.g.visible=here&&d<95&&!talk&&shown(p);if(b.bu.g.visible)b.bu.tick(time,d);if(here&&shown(p)&&d<NEAR&&open(p)&&(!near||p===target))near=p;
     for(const a of npc[p.id]||[]){a.g.visible=here&&d<70&&shown(p);if(a.g.visible){if(d<14)a.face(h.x,h.z,dt);a.sync(dt)}}}
-  if(!talk){const b=$('#act');if(near){b.hidden=false;const s=tr(isDone(near)?'Revoir : ':near.duel?'Duel : ':'Récit : ')+near.titre;if(b.textContent!==s)b.textContent=s;b.onclick=()=>start(near)}else b.hidden=true;
+  if(!talk){const b=$('#act');actAt=null;if(near){b.hidden=false;const lab=tr(isDone(near)?'Revoir la partie':'Lancer la partie'),k=lab+'|'+near.titre;if(b.dataset.k!==k){b.dataset.k=k;b.textContent='';const t1=document.createElement('b'),t2=document.createElement('small');t1.textContent=lab;t2.textContent=near.titre;b.append(t1,t2)}b.onclick=()=>start(near);const [ax,az]=pos(near);actAt=[ax,beacons[near.id].y+2.1,az]}else b.hidden=true;
     if(target){const [x,z]=goal(target),d=Math.hypot(x-h.x,z-h.z);$('#qd').textContent=d<NEAR&&spaceOf(target)===(IN?IN.id:'')?tr('Tu y es !'):Math.round(d)+' m';$('#arrow').style.transform=`rotate(${Math.atan2(x-h.x,-(z-h.z))+yaw}rad)`}else{$('#qd').textContent=tr('Explore librement');$('#arrow').style.opacity=.2}
     {const mi=$('#mini');if(IN){if(miniIn!==IN.id){miniIn=IN.id;mi.classList.add('in');mi.style.backgroundImage=`url(${IN.planUrl})`;mi.style.height=Math.round(122*IN.asp)+'px';mi.style.backgroundSize='100% 100%';mi.style.backgroundPosition='center'}
    const [a,b]=IN.frac(h.x-IN.ox,h.z-IN.oz),d=$('#mdot');d.style.left=clamp(a*100,0,100)+'%';d.style.top=clamp(b*100,0,100)+'%'}
@@ -627,6 +628,7 @@ function tick(dt){
   want.set(f.x+Math.sin(yaw)*Math.cos(p)*far,gy+(talk?.9:1.4)+Math.sin(p)*far,f.z+Math.cos(yaw)*Math.cos(p)*far);
   if(IN)want.y=Math.min(want.y,IN.ch(want.x,want.z)-.55);else for(let i=1;i<=4;i++){const q=i/4,x=f.x+(want.x-f.x)*q,z=f.z+(want.z-f.z)*q;want.y=Math.max(want.y,ground(x,z)+1.2)}
   look3.set(f.x,gy+(talk?0:1.7),f.z);const k=snap?1:1-Math.exp(-dt*(talk?4:15));cam.position.lerp(want,k);lookAt.lerp(look3,snap?1:1-Math.exp(-dt*(talk?5:22)));snap=false;cam.lookAt(lookAt);
+  {const b=$('#act');let ok=false;if(actAt&&!b.hidden){cam.updateMatrixWorld();actPt.set(...actAt).project(cam);if(actPt.z<1&&Math.abs(actPt.x)<1.1){const W=innerWidth,H=innerHeight,px=clamp((actPt.x+1)/2*W,110,W-110),py=clamp((1-actPt.y)/2*H,90,H-210);b.style.left=px+'px';b.style.top=py+'px';ok=true}}b.classList.toggle('anch',ok)} // le bouton flotte au-dessus du bumper
   sky.position.copy(cam.position);if(!IN){sun.position.set(h.x+28,ground(h.x,h.z)+42,h.z+20);sun.target.position.set(h.x,ground(h.x,h.z),h.z)}
   if(!IN&&(lodT-=dt)<=0){lodT=.12;updateForest()}
 }

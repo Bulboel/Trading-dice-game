@@ -571,3 +571,6 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 - `rails-pieces.glb` : le fichier est un seul maillage ; le tronçon droit est isolé par zone (`mineRails`), posé en instances, et les traverses orange sont teintées en brun bois sur une copie de la texture. La courbe et le tronçon court ne sont pas utilisés.
 - `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
 - Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
+
+## Bumpers d'étapes (procéduraux, aucun modèle)
+`assets/monde3d/bumper.js` remplace les points jaunes numérotés : socle bas, anneau doré, dôme et aura arc-en-ciel (un seul maillage additif, une seule ligne de shader). Trois états : **prochaine** étape (arc-en-ciel vif + fin rayon de lumière visible de loin), **gagnée** (lueur dorée douce), **à venir** (éteint, gris). Réglages dans `CFG` en tête du fichier. Le bouton « Lancer la partie » flotte au-dessus du bumper quand on s'approche.

@@ -95,3 +95,6 @@ Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage,
 - **Chapitre II — Dassom :** `entree-dassom`, `quartier-noble-dassom` (éclairci), `quartier-primes-griffon`, `palais-des-sages`, `temple-standard`, `maison-tour`, `maison-arbre-brumes` et `-b`, `maison-fee-pachie` (quartier des brumes), `maison-arbre-myconides` et `paroi-caverne-myconides` (quartier myconide), taverne (`taverne-assets`, `cheminee-taverne`, `paroi-taverne`, `sol-collection`).
 
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
+
+## Bumpers d'étapes (procéduraux, aucun modèle)
+`assets/monde3d/bumper.js` remplace les points jaunes numérotés : socle bas, anneau doré, dôme et aura arc-en-ciel (un seul maillage additif, une seule ligne de shader). Trois états : **prochaine** étape (arc-en-ciel vif + fin rayon de lumière visible de loin), **gagnée** (lueur dorée douce), **à venir** (éteint, gris). Réglages dans `CFG` en tête du fichier. Le bouton « Lancer la partie » flotte au-dessus du bumper quand on s'approche.
