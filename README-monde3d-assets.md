@@ -145,6 +145,27 @@ Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9
 
 Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-4.png` et `planche-telephone-5.png` (même dossier). Ratios d'allègement : étagère 1 ; plantes 0,06 ; lanterne 0,008 ; portail 0,02 ; carrefour 0,1 ; coffre classique 0,7 ; beau coffre 0,005 ; étal fruits 0,015 ; ressources 0,007 ; déco salon 0,5 ; maison Forfalla 0,01.
 
+## Refonte qualité (priorité à l'esthétique)
+Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont été refaits depuis leurs originaux avec `scripts/optimize-monde3d-qualite.sh` (textures WebP 2048 px, erreur de simplification faible, 100 000 à 280 000 triangles). L'ancienne version légère est conservée sous `<nom>-lod.glb` pour le lointain. Mêmes noms, échelle et orientation : les scènes n'ont rien à changer, mais **peu d'exemplaires** par zone (un modèle de 150 000 triangles ne se répète pas vingt fois).
+
+| Modèle refait | Triangles avant → après | Remarque |
+|---|---|---|
+| `beau-coffre` | 26 000 → 158 000 | gemmes et bois nets |
+| `etal-epices-bazar` | 38 600 → 160 000 | bols et sacs ronds, plus de facettes |
+| `forgeron-marchand` | 26 000 → 125 000 | l'original est lui-même un peu mou, c'est sa texture |
+| `maison-champignon-myconides-b` | 75 700 → 278 000 | **lourd** (6 Mo) : 1 ou 2 exemplaires, avec son `-lod` au loin |
+| `maison-forfalla` | 63 000 → 115 000 | |
+| `maison-simple-brumes` | 27 700 → 99 800 | |
+| `maison-tour-campagne` | 42 800 → 129 600 | |
+| `meuble-salon-fee-pachie` | 27 000 → 112 000 | étiquettes des tiroirs lisibles |
+| `ressources-marchand` | 44 000 → 140 000 | |
+| `etal-fruits-legumes` | 26 500 → 124 000 | |
+
+Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
+
+**À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
+**Première série, originaux absents, rendus abîmés de près :** `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides` (déchiquetés), `cheminee-taverne` (pierres en éclats), `salle1-grotte-jumeaux` (sol bosselé), `quartier-primes-griffon` (mou). Il faut les originaux.
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
@@ -170,7 +191,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 110 fichiers
+### Monde 3D (assets/monde3d/m) — 120 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -182,7 +203,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `balai.glb` | 377 | 9940 | 0 |  |
 | `banc-quartier-noble.glb` | 695 | 20780 | 0 |  |
 | `barque.glb` | 202 | 4988 | 0 |  |
-| `beau-coffre.glb` | 646 | 26310 | 0 |  |
+| `beau-coffre-lod.glb` | 646 | 26310 | 0 |  |
+| `beau-coffre.glb` | 2469 | 157854 | 0 |  |
 | `bolduc-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `bolduc.glb` | 730 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `boutique-magique-brumes.glb` | 1212 | 25524 | 0 |  |
@@ -210,12 +232,15 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `entree-dassom.glb` | 1151 | 22758 | 0 |  |
 | `entree-mine.glb` | 539 | 30130 | 0 |  |
 | `etagere-potions.glb` | 273 | 4547 | 0 |  |
-| `etal-epices-bazar.glb` | 876 | 38628 | 0 |  |
-| `etal-fruits-legumes.glb` | 801 | 26478 | 0 |  |
+| `etal-epices-bazar-lod.glb` | 876 | 38628 | 0 |  |
+| `etal-epices-bazar.glb` | 2796 | 160514 | 0 |  |
+| `etal-fruits-legumes-lod.glb` | 801 | 26478 | 0 |  |
+| `etal-fruits-legumes.glb` | 2579 | 123646 | 0 |  |
 | `fantome.glb` | 300 | 10430 | 0 |  |
 | `fiole-poussiere-fee.glb` | 705 | 17284 | 0 |  |
 | `fontaine-majestueuse.glb` | 197 | 7141 | 0 |  |
-| `forgeron-marchand.glb` | 691 | 26134 | 0 |  |
+| `forgeron-marchand-lod.glb` | 691 | 26134 | 0 |  |
+| `forgeron-marchand.glb` | 2447 | 125494 | 0 |  |
 | `gardienne.glb` | 540 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `griffon-dore.glb` | 841 | 48240 | 0 |  |
 | `grimgors-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
@@ -236,15 +261,20 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
 | `maison-arbre-myconides.glb` | 1484 | 40847 | 0 |  |
 | `maison-champignon-myconides-a.glb` | 427 | 27937 | 0 |  |
-| `maison-champignon-myconides-b.glb` | 957 | 75658 | 0 |  |
+| `maison-champignon-myconides-b-lod.glb` | 957 | 75658 | 0 |  |
+| `maison-champignon-myconides-b.glb` | 6020 | 278522 | 0 |  |
 | `maison-fee-pachie.glb` | 2668 | 54224 | 0 |  |
-| `maison-forfalla.glb` | 1126 | 63272 | 0 |  |
+| `maison-forfalla-lod.glb` | 1126 | 63272 | 0 |  |
+| `maison-forfalla.glb` | 2436 | 115270 | 0 |  |
 | `maison-hacko.glb` | 279 | 7898 | 0 |  |
-| `maison-simple-brumes.glb` | 890 | 27731 | 0 |  |
-| `maison-tour-campagne.glb` | 940 | 42788 | 0 |  |
+| `maison-simple-brumes-lod.glb` | 890 | 27731 | 0 |  |
+| `maison-simple-brumes.glb` | 2653 | 99836 | 0 |  |
+| `maison-tour-campagne-lod.glb` | 940 | 42788 | 0 |  |
+| `maison-tour-campagne.glb` | 2660 | 129614 | 0 |  |
 | `maison-tour.glb` | 668 | 17940 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
-| `meuble-salon-fee-pachie.glb` | 891 | 27180 | 0 |  |
+| `meuble-salon-fee-pachie-lod.glb` | 891 | 27180 | 0 |  |
+| `meuble-salon-fee-pachie.glb` | 2545 | 112388 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
 | `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
@@ -263,7 +293,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `quartier-primes-griffon.glb` | 685 | 27042 | 0 |  |
 | `rails-pieces.glb` | 295 | 10837 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
-| `ressources-marchand.glb` | 812 | 43956 | 0 |  |
+| `ressources-marchand-lod.glb` | 812 | 43956 | 0 |  |
+| `ressources-marchand.glb` | 2184 | 140454 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
 | `salle1-grotte-jumeaux.glb` | 983 | 56381 | 0 |  |
 | `siege-trone-fee-pachie.glb` | 1019 | 20666 | 0 |  |
