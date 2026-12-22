@@ -206,6 +206,7 @@ function decorVivant(){
   an('cheval',1.7,1292,468,2.4,.9);an('cheval',1.7,1165,478,-.7,.9);
   for(const [u,v,n,h,rot] of [[1262,438,'tonneau',1,0],[1176,450,'caisse-a',.9,.4],[1182,455,'sac-a',.8,1.2]])put('village',h,u,v,{name:n,rot,r:.45});
   openGate(lib['entree-berdesa'].scene);{put('entree-berdesa',5,1274,505,{rot:0,sink:.1});const X=toX(1274),Z=toZ(505);for(const dx of [-3.1,-4.5,3.1,4.5])solids.push([X+dx,Z,1.15])} // porte du village, passage libre
+  put('etal-fruits-legumes',2.4,1205,474,{rot:Math.PI,r:1.5,sink:.05}); // l’étal du marché de Berdésa, au bord de la rue
   // Bois tendre : cerfs à bonne distance du chemin ; cabane du fermier : un cheval derrière la barrière
   an('cerf',2,610,590,1,.9);an('cerf',2,790,610,-2,.9);an('cerf',2,860,575,2.6,.9);
   an('cheval',1.7,748,452,.8,.9);an('poule',.7,812,448,1);an('poule',.7,806,454,3);
@@ -282,6 +283,10 @@ function makePouch(){
   g.rotation.z=.12;
   return{g,glow,bubs,rings:[],kind:'pouch',gold:40,rad:1.4}
 }
+function chestOn(it){ // le trésor est un coffre : classique pour les sources (10 bubulles), beau coffre pour les bourses rares (40) ; récompenses et ramassage inchangés
+  const rare=it.kind==='pouch',o=fit(node(rare?'beau-coffre':'coffre-classique'),rare?1.15:1);
+  for(const c of it.g.children)if(!it.bubs.includes(c)&&c!==it.glow)c.visible=false;
+  it.g.rotation.z=0;it.g.add(o);it.chest=o;return it}
 function placeTreasures(){
   for(const it of TRES.items)scene.remove(it.g);TRES.items=[];
   TRES.found=new Set(window.HackeniaPortal?.profile?.()?.monde3d?.found||[]);
@@ -302,8 +307,13 @@ function placeTreasures(){
     for(const da of [0,.6,-.6,1.2,-1.2]){const a=base+da,x=c.x+Math.cos(a)*(c.r+1.9),z=c.z+Math.sin(a)*(c.r+1.9);if(ok(x,z,c)){spots.push({x,z});break}}}
   const far=s=>Math.hypot(s.x-toX(725),s.z-toZ(870))>35&&RARE.includes(zone(s.x,s.z));
   let np=0;for(const s of spots)if(np<6&&far(s)){s.pouch=true;np++}
-  for(const s of spots){const id='t'+Math.round(s.x)+'_'+Math.round(s.z),it=s.pouch?makePouch():makeSource();it.id=id;it.x=s.x;it.z=s.z;it.state=TRES.found.has(id)?'gone':'idle';it.ph=rd()*6;
-    it.g.position.set(s.x,ground(s.x,s.z)-(it.kind==='pouch'?.06:.02),s.z);it.g.rotation.y=rd()*TAU;if(it.state==='gone')continue;scene.add(it.g);TRES.items.push(it)}
+  for(const s of spots)s.id='t'+Math.round(s.x)+'_'+Math.round(s.z); // l’identifiant suit la place d’origine : la progression enregistrée reste valable
+  {const br=BRIDGES[0];if(br&&spots.length){ // le bout du ponton du lac rose : un beau coffre, pris parmi les trésors existants (le total ne change pas)
+    const ax=Math.sin(br.rot),az=Math.cos(br.rot),e1=[br.x+ax*(br.hl-1.3),br.z+az*(br.hl-1.3)],e2=[br.x-ax*(br.hl-1.3),br.z-az*(br.hl-1.3)],e=ground(...e1)<ground(...e2)?e1:e2;
+    const dist=q=>Math.hypot(q.x-e[0],q.z-e[1]),open=spots.filter(q=>!TRES.found.has(q.id)),pool=[open.filter(q=>q.pouch),open,spots].find(l=>l.length),m=pool.reduce((a,b)=>dist(b)<dist(a)?b:a);
+    m.pouch=true;m.x=e[0];m.z=e[1];m.deck=true}}
+  for(const s of spots){const id=s.id,it=chestOn(s.pouch?makePouch():makeSource());it.id=id;it.x=s.x;it.z=s.z;it.state=TRES.found.has(id)?'gone':'idle';it.ph=rd()*6;
+    it.g.position.set(s.x,s.deck?bridgeY(s.x,s.z):ground(s.x,s.z)-(it.kind==='pouch'?.06:.02),s.z);if(s.deck)it.g.rotation.y=Math.atan2(-Math.sin(BRIDGES[0].rot),-Math.cos(BRIDGES[0].rot));if(!s.deck)it.g.rotation.y=rd()*TAU;if(it.state==='gone')continue;scene.add(it.g);TRES.items.push(it)}
   TRES.total=spots.length;TRES.count=()=>TRES.total-TRES.items.filter(i=>i.state!=='gone').length;lootHud()
 }
 function lootHud(){const e=$('#loot');if(!e)return;const n=TRES.total-TRES.items.filter(i=>i.state!=='gone').length;e.textContent='💧 '+(TRES.total?n+' / '+TRES.total:'');e.hidden=!TRES.total}
@@ -316,10 +326,10 @@ function treasureTick(dt,h){
     for(const b of it.bubs){const u=b.userData;if(it.state==='idle'){if(u.rise){const f=(time*u.sp+u.ph)%1;b.position.set(Math.cos(u.a+time*.5)*u.r*(.6+f*.5),.12+f*1.7,Math.sin(u.a+time*.5)*u.r*(.6+f*.5));b.scale.setScalar(u.sz*(f<.12?f/.12:1-Math.max(0,f-.85)/.15))}else b.position.set(Math.cos(u.a+time*.3)*u.r,u.y+Math.sin(time*1.5+u.ph)*.07,Math.sin(u.a+time*.3)*u.r)}}
     if(it.kind==='source'&&it.state==='idle'){it.rings.forEach((r,k)=>{const f=((time*.5+k*.5)%1);r.scale.setScalar(.4+f*.65);r.material.opacity=.5*(1-f)});it.glow.material.opacity=.45+Math.sin(time*2+it.ph)*.12;it.beam.material.opacity=.12+Math.sin(time*1.6+it.ph)*.05;it.water.material.emissiveIntensity=.7+Math.sin(time*2.2+it.ph)*.15}
     if(it.kind==='pouch'&&it.state==='idle')it.glow.material.opacity=.4+Math.sin(time*2.4+it.ph)*.15;
-    if(it.state==='idle'&&d<it.rad&&on&&!talk){it.state='fly';it.t=0;if(pay(it)){TRES.found.add(it.id);const n=it.gold;banner(tr(it.kind==='pouch'?'Boubourse perdue retrouvée !':'Source trouvée !')+' +'+n+' '+tr('Bubulles'));try{navigator.vibrate?.(30)}catch{}}else{it.state='idle'}}
+    if(it.state==='idle'&&d<it.rad&&on&&!talk){it.state='fly';it.t=0;if(pay(it)){TRES.found.add(it.id);const n=it.gold;banner(tr(it.kind==='pouch'?'Beau coffre trouvé !':'Coffre trouvé !')+' +'+n+' '+tr('Bubulles'));try{navigator.vibrate?.(30)}catch{}}else{it.state='idle'}}
     if(it.state==='fly'){it.t+=dt;const k=Math.min(1,it.t/.9),hp=new T.Vector3(h.x,ground(h.x,h.z)+1.6,h.z);
       for(const b of it.bubs){const wp=b.getWorldPosition(new T.Vector3()),q=Math.min(1,k*1.4);b.position.copy(it.g.worldToLocal(wp.lerp(hp,q*.18+.05)));b.scale.setScalar(b.userData.sz*(1-k*.8))}
-      const s=Math.max(.001,1-k);if(it.water)it.water.scale.setScalar(s);if(it.rim)it.rim.scale.setScalar(s);it.rings.forEach(r=>r.visible=false);if(it.beam)it.beam.visible=false;if(it.kind==='pouch')it.g.scale.setScalar(s);it.glow.material.opacity*=.9;
+      const s=Math.max(.001,1-k);if(it.water)it.water.scale.setScalar(s);if(it.rim)it.rim.scale.setScalar(s);it.rings.forEach(r=>r.visible=false);if(it.beam)it.beam.visible=false;if(it.chest)it.g.scale.setScalar(s);it.glow.material.opacity*=.9;
       if(k>=1){scene.remove(it.g);it.state='gone';lootHud()}}}
 }
 // ---------- Souterrains : la mine de Berdésa et la grotte des jumeaux ----------
@@ -502,14 +512,11 @@ function buildUnder(){
   // T8-T9 : salle bleue, rochers et cristaux
   for(const [x,y] of [[870,700],[1120,690],[880,870],[1130,870],[990,780]])C.crystal(...cm(x,y),1.6+(x%3)*.4,0x7fd0ff,x%2===0);
   C.torch(...cm(940,640));C.torch(...cm(1040,640));
-  // T10 : le portail, pièce découpée dans structures-magiques
-  {const [x,z]=cm(1282,760),g=new T.Group();g.position.set(x,2.2,z);g.rotation.y=Math.PI/2;
-   {const {geo,map}=modelPiece('structures-magiques',MAGIC.portail,5.2),pm=new T.Mesh(geo,glowMat(map,.7));pm.position.y=-2.2;g.add(pm)}
-   const disc=new T.Mesh(new T.CircleGeometry(1.95,36),new T.MeshBasicMaterial({color:0x4a8cff,transparent:true,opacity:.32,blending:T.AdditiveBlending,side:T.DoubleSide,depthWrite:false,fog:false}));g.add(disc);C.group.add(g);C.portal=disc;
-   C.glow(x,2.2,z,0x6fa8ff,9,.8);C.light(x,2.2,z,0x5f98ff,95);C.light(x-2,2.2,z,0x5f98ff,70)}
+  // T10 : le portail de Caleïzis (modèle de Jo), contre le mur sud de la grande salle
+  caveGate(C,cm);
   // T1 : grande salle fissurée
   {const crack=new T.Mesh(new T.PlaneGeometry(14,1.2,1,1),new T.MeshBasicMaterial({color:0x05060a}));const [x,z]=cm(1450,790);crack.rotation.x=-Math.PI/2;crack.rotation.z=.75;crack.position.set(x,.03,z);C.group.add(crack);
-   for(const [px,py] of [[1330,600],[1580,600],[1330,950],[1580,950]])C.P('village',3.4,...cm(px,py),{name:'pilier-b',r:.7});
+   for(const [px,py] of [[1330,600],[1580,600],[1580,950]])C.P('village',3.4,...cm(px,py),{name:'pilier-b',r:.7});
    for(const [px,py] of [[1380,650],[1530,900],[1560,700]])C.P('divers',1,...cm(px,py),{name:'rochers-blancs-a',rot:px,r:.7});
    C.torch(...cm(1330,780));C.torch(...cm(1580,860));C.crystal(...cm(1500,660),1.3,0x7fd0ff,true)}
   C.P('divers',1.4,...cm(1440,1030),{name:'mur-ruine-a',r:1});
@@ -540,9 +547,22 @@ function modelPiece(file,box,h){
 }
 // les runes et les vitres bleues brillent : la texture elle-même éclaire, la pierre noire reste noire
 const glowMat=(map,k,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roughness:.85,emissive:0x7fa4ff,emissiveMap:map,emissiveIntensity:k});
-// les 8 pièces de structures-magiques (boîtes dans le repère du modèle) : portail à arche, anneau, piédestal, autel de cristal, etc.
-const MAGIC={portail:[-.95,-.47,.003,.47,-.33,.06],anneau:[-.43,-.03,.003,.46,-.3,.02]};
 const CAVE_ROOM={S:14,P:[-.4,37.5],z0:25,z1:51.5};
+// portail de Caleïzis : rouge tant que sa partie n'est pas terminée, bleu ensuite ; le tourbillon est découpé dans le modèle
+function caveGate(C,cm){
+  const S=2.74,[x,z0]=cm(1340,990);let wz=z0+3;for(let n=0;n<40&&C.cell(C.ox+x,C.oz+wz-.25);n++)wz-=.25; // mur sud mesuré
+  const VZ=[-.33,-.27],isV=(x,y,z)=>z>VZ[0]&&z<VZ[1]&&Math.abs(x)<.3&&y>-.62&&y<.5;
+  const gate=bakeTris('portail-caleizis',(x,y,z)=>!isV(x,y,z)),vort=bakeTris('portail-caleizis',isV),g=new T.Group();
+  for(const o of [gate,vort])o.geo.scale(S,S,S);
+  g.add(new T.Mesh(gate.geo,new T.MeshStandardMaterial({map:gate.map,roughness:.9,emissive:0x9a7cff,emissiveMap:gate.map,emissiveIntensity:.25})));
+  const vm=new T.MeshStandardMaterial({map:vort.map,roughness:.6,emissiveMap:vort.map}),v=new T.Mesh(vort.geo,vm);g.add(v);
+  g.position.set(x,.95*S,wz+.66*S);C.group.add(g);
+  const [gx,gz]=[C.ox+x,C.oz+wz+.66*S-.1*S],sp=C.glow(x,2.6,wz+1.4*S*.5,0xff6a40,8,.8),L={x:gx,y:2.6,z:gz,c:0xff6a40,i:110};C.lights.push(L);
+  for(const dx of [-1.95,1.95])C.solids.push([C.ox+x+dx,C.oz+wz+.5,.9]);C.solids.push([C.ox+x,C.oz+wz+.6,1.2]);
+  let st=-1;const part=()=>parts.find(q=>q.id==='c1p8'),paint=d=>{const c=d?0x6fa8ff:0xff5a3a,t=d?0xb8d4ff:0xff8a6a;vm.color.setHex(t);vm.emissive.setHex(c);sp.material.color.setHex(c);L.c=c;st=d};
+  C.gate=()=>{const q=part(),d=q?+isDone(q):0;if(d!==st)paint(d);vm.emissiveIntensity=1.1+Math.sin(time*3)*.25}
+  C.portal={material:{opacity:0}};
+}
 // murs de la grotte : la texture des parois runiques de Jo (trois dalles gravées), tuilée du sol au plafond sur tous les murs
 function runeWall(){
   let im;lib['paroi-grotte-jumeaux'].scene.traverse(o=>{if(!im&&o.isMesh)im=o.material.map.image});
@@ -562,7 +582,7 @@ function caveModels(C,cm){
   // bosquets de stalagmites bleues
   {const {geo,map}=modelPiece('stalagmite-bleue',null,1.7),mat=new T.MeshStandardMaterial({map,color:0xcfe0ff,roughness:.8,emissive:0x2a5a9a,emissiveMap:map,emissiveIntensity:.5});
    for(const [lz,d,k] of [[22.5,-1,2],[53,1,3],[60,-1,4]]){const x=wallX(lz,d),m=new T.Mesh(geo,mat);m.position.set(x-d*.9,0,lz);m.rotation.y=k*1.7;put(m,x,lz,26);C.solids.push([C.ox+x-d*.9,C.oz+lz,1.1])}}
-  C.lod=(x,z)=>{for(const [o,ox,oz,R] of deco)o.visible=Math.hypot(ox-x,oz-z)<R}
+  C.lod=(x,z)=>{C.gate?.();for(const [o,ox,oz,R] of deco)o.visible=Math.hypot(ox-x,oz-z)<R}
 }
 const CAVE_LAMPS=[[-.28,-.47],[.245,-.47],[-.72,-.157],[.765,-.157],[-.3,.81],[.29,.81]];
 const hl=new T.PointLight(0xffd9a8,28,15,2),tl=[0,1,2].map(()=>new T.PointLight(0xffaa55,0,16,2));scene.add(hl,...tl);hl.visible=false;tl.forEach(l=>l.visible=false);
@@ -585,7 +605,7 @@ const DASSOM={
     exits:[{lx:0,lz:2.2,r:2.2,nom:'Quartier noble',to:'dnoble',tx:-14,tz:40,dir:Math.PI},{lx:0,lz:42,r:2.6,nom:'Bois tendre',out:'dassom'}]},
   dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,file:'quartier-noble-dassom',extra:['banc-quartier-noble'],props:[{file:'banc-quartier-noble',at:[-14,34],h:1.5,rot:Math.PI/2,r:1.1},{file:'banc-quartier-noble',at:[14,34],h:1.5,rot:-Math.PI/2,r:1.1}],size:100,white:.78,wall:6,hemiI:1.6,sunI:1.7,spawn:[-14,40],
     exits:[{lx:-14,lz:46,r:2.4,nom:'Portes de Dassom',to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,nom:'Quartier des primes',to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-6.3,r:2.2,nom:'Palais des sages',to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,nom:'Temple',to:'dtemple',tx:0,tz:3,dir:Math.PI}]},
-  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['quartier-primes-griffon','griffon-dore','etal-epices-bazar','forgeron-marchand'],wall:6,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Quartier noble',to:'dnoble',tx:-41,tz:38,dir:1.57},{lx:-2,lz:-19.7,r:1.5,nom:'Taverne du Griffon doré',under:'taverne',ulx:0,ulz:3.4,udir:0}]},
+  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['quartier-primes-griffon','griffon-dore','etal-epices-bazar','forgeron-marchand','carrefour-pave','etal-fruits-legumes','ressources-marchand'],wall:6,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Quartier noble',to:'dnoble',tx:-41,tz:38,dir:1.57},{lx:-2,lz:-19.7,r:1.5,nom:'Taverne du Griffon doré',under:'taverne',ulx:0,ulz:3.4,udir:0}]},
   dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Quartier noble',to:'dnoble',tx:0,tz:-3,dir:0}]},
   dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
 let dzBusy=false;
@@ -771,7 +791,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','etal-fruits-legumes'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
@@ -810,5 +830,5 @@ function enter(){
 function leave(){on=false;ROOT.hidden=true;document.body.classList.remove('m3-open');music.pause()}
 function quit(){leave();try{localStorage.setItem('hackenia-story-view','map')}catch{}window.HackeniaPortal?.open('story')}
 $('#quit').onclick=quit;
-window.HackeniaMonde3D={treeList:()=>trees.map(t=>({k:t.k,h:t.h,x:t.x,z:t.z,cx:t.cx,cz:t.cz,r:t.r})),team:()=>team.map(a=>[a.x,a.z]),goXZ:(x,z,y=0)=>{if(IN)setSpace('');yaw=y;teleport(x,z)},walkTest:(x,z,dx,dz,n,d)=>{const a={x,z};for(let i=0;i<n;i++)step(a,dx,dz,d);return [a.x,a.z]},toXZ:(u,v)=>[toX(u),toZ(v)],pos:()=>{const h=team[lead];return[h.x,h.z]},walk:(id,x,z)=>{const U=INS[id];return !!U&&U.free(U.ox+x,U.oz+z)},treesXZ:()=>trees.map(t=>[t.cx,t.cz,t.r]),zoneAt:(x,z)=>inZone(x,z),enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{if(IN)setSpace('');yaw=y;teleport(toX(u),toZ(v))},dassom:(id,lx,lz,dir=0)=>enterDassom(id,lx,lz,dir),inside:(id,lx,lz,dir=0)=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir)},reachIn:(id,a,b)=>{const U=INS[id],A=U.m(...a),B=U.m(...b),R=.5,seen=new Set,Qu=[[U.ox+A[0],U.oz+A[1]]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(...Qu[0]));let n=0;while(Qu.length&&n++<200000){const [x,z]=Qu.shift();if(Math.hypot(x-U.ox-B[0],z-U.oz-B[1])<1.5)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(U.free(X,Z)&&!U.solids.some(q=>Math.hypot(q[0]-X,q[1]-Z)<q[2]+.35))Qu.push([X,Z])}}return -n},insidePx:(id,x,y,dir=0)=>{setSpace(id);const l=INS[id].m(x,y);arrive(INS[id].ox+l[0],INS[id].oz+l[1],dir)},trigs:()=>TRIGS.map(t=>[t.k,...trigXZ(t)]),goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},reach:(x0,z0,x1,z1)=>{const R=.5,free=(x,z)=>{if(!walkable(x,z,x,z))return false;for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+.35)return false;for(const t of trees)if(Math.abs(t.x-x)<t.r&&Math.abs(t.z-z)<t.r&&Math.hypot(t.x-x,t.z-z)<t.r*.95)return false;return true},seen=new Set,Q=[[x0,z0]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(x0,z0));let n=0;while(Q.length&&n++<400000){const [x,z]=Q.shift();if(Math.hypot(x-x1,z-z1)<2)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(free(X,Z)&&Math.abs(ground(X,Z)-ground(x,z))<.7)Q.push([X,Z])}}return -n},pos2:id=>pos(parts.find(p=>p.id===id)),gh:(u,v)=>ground(toX(u),toZ(v)),lodInfo:()=>lod[0].map(m=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const a=m.geometry.attributes.position;const R=[0,.1,.2,.3,.5,.8].map(f=>{let r=0;for(let i=0;i<a.count;i++){const y=a.getY(i);if(y>=f&&y<f+.1)r=Math.max(r,Math.hypot(a.getX(i),a.getZ(i)))}return r.toFixed(3)});return [b.max.x-b.min.x,b.max.y,R.join(',')]}),tr:()=>trees.map(t=>[t.x,t.z,t.r,t.h]),src:()=>TRES.items.map(i=>[i.x,i.z,i.kind]),planUrl:id=>INS[id].planUrl,view:()=>({wc:worldCh,nt:trees.length,inn:IN&&IN.id,tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
+window.HackeniaMonde3D={treasures:()=>TRES.items.map(i=>[i.id,i.kind,+i.x.toFixed(1),+i.z.toFixed(1),i.state,+i.g.position.y.toFixed(2),i.g.visible,i.chest?new T.Box3().setFromObject(i.chest).getSize(new T.Vector3()).toArray().map(v=>+v.toFixed(2)):null]),treeList:()=>trees.map(t=>({k:t.k,h:t.h,x:t.x,z:t.z,cx:t.cx,cz:t.cz,r:t.r})),team:()=>team.map(a=>[a.x,a.z]),goXZ:(x,z,y=0)=>{if(IN)setSpace('');yaw=y;teleport(x,z)},walkTest:(x,z,dx,dz,n,d)=>{const a={x,z};for(let i=0;i<n;i++)step(a,dx,dz,d);return [a.x,a.z]},toXZ:(u,v)=>[toX(u),toZ(v)],pos:()=>{const h=team[lead];return[h.x,h.z]},walk:(id,x,z)=>{const U=INS[id];return !!U&&U.free(U.ox+x,U.oz+z)},treesXZ:()=>trees.map(t=>[t.cx,t.cz,t.r]),zoneAt:(x,z)=>inZone(x,z),enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{if(IN)setSpace('');yaw=y;teleport(toX(u),toZ(v))},dassom:(id,lx,lz,dir=0)=>enterDassom(id,lx,lz,dir),inside:(id,lx,lz,dir=0)=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir)},reachIn:(id,a,b)=>{const U=INS[id],A=U.m(...a),B=U.m(...b),R=.5,seen=new Set,Qu=[[U.ox+A[0],U.oz+A[1]]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(...Qu[0]));let n=0;while(Qu.length&&n++<200000){const [x,z]=Qu.shift();if(Math.hypot(x-U.ox-B[0],z-U.oz-B[1])<1.5)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(U.free(X,Z)&&!U.solids.some(q=>Math.hypot(q[0]-X,q[1]-Z)<q[2]+.35))Qu.push([X,Z])}}return -n},insidePx:(id,x,y,dir=0)=>{setSpace(id);const l=INS[id].m(x,y);arrive(INS[id].ox+l[0],INS[id].oz+l[1],dir)},trigs:()=>TRIGS.map(t=>[t.k,...trigXZ(t)]),goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},reach:(x0,z0,x1,z1)=>{const R=.5,free=(x,z)=>{if(!walkable(x,z,x,z))return false;for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+.35)return false;for(const t of trees)if(Math.abs(t.x-x)<t.r&&Math.abs(t.z-z)<t.r&&Math.hypot(t.x-x,t.z-z)<t.r*.95)return false;return true},seen=new Set,Q=[[x0,z0]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(x0,z0));let n=0;while(Q.length&&n++<400000){const [x,z]=Q.shift();if(Math.hypot(x-x1,z-z1)<2)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(free(X,Z)&&Math.abs(ground(X,Z)-ground(x,z))<.7)Q.push([X,Z])}}return -n},pos2:id=>pos(parts.find(p=>p.id===id)),gh:(u,v)=>ground(toX(u),toZ(v)),lodInfo:()=>lod[0].map(m=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const a=m.geometry.attributes.position;const R=[0,.1,.2,.3,.5,.8].map(f=>{let r=0;for(let i=0;i<a.count;i++){const y=a.getY(i);if(y>=f&&y<f+.1)r=Math.max(r,Math.hypot(a.getX(i),a.getZ(i)))}return r.toFixed(3)});return [b.max.x-b.min.x,b.max.y,R.join(',')]}),tr:()=>trees.map(t=>[t.x,t.z,t.r,t.h]),src:()=>TRES.items.map(i=>[i.x,i.z,i.kind]),planUrl:id=>INS[id].planUrl,view:()=>({wc:worldCh,nt:trees.length,inn:IN&&IN.id,tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
 
