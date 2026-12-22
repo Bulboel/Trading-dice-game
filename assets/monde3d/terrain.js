@@ -5,7 +5,7 @@ export const SX=.124,SZ=.166;
 export const toX=u=>(u-768)*SX,toZ=v=>(v-512)*SZ,toU=x=>x/SX+768,toV=z=>z/SZ+512;
 export const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),smooth=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t;
 export const WATER=.35;
-const ROADS=[[[722,765],[740,735],[715,690],[672,650],[668,610],[700,560],[770,535],[830,505],[802,466]],[[607,436],[680,450],[770,466],[930,466],[1060,472],[1150,462],[1240,452],[1335,424]],[[700,560],[640,548],[592,508],[618,472],[640,446]],[[607,436],[622,390],[664,342],[705,298],[754,262],[800,238],[860,228],[985,218]],[[725,800],[725,935]]];
+const ROADS=[[[722,765],[740,735],[715,690],[672,650],[668,610],[700,560],[770,535],[830,505],[802,466]],[[607,436],[680,450],[770,466],[930,466],[1060,472],[1150,462],[1240,452],[1335,424]],[[700,560],[640,548],[592,508],[618,472],[640,446]],[[607,436],[612,405]],[[772,262],[800,238],[860,228],[985,218]],[[725,800],[725,935]]];
 const RIVER=[[-250,690],[0,700],[80,745],[150,815],[300,890],[430,930],[520,972],[640,985],[800,985],[950,972],[1060,955],[1200,925],[1330,885],[1420,855],[1536,820],[1800,790]];
 const MESAS=[[1500,420,4],[1420,535,3.5],[1335,590,3],[1490,640,5],[1580,520,5],[1395,690,2.5],[1600,700,6]];
 const seg=l=>l.slice(1).map((b,i)=>{const a=l[i];return[toX(a[0]),toZ(a[1]),toX(b[0]),toZ(b[1])]});
@@ -20,8 +20,8 @@ const lakeE=(u,v)=>Math.hypot((u-835)/235,(v-140)/75);
 function info(x,z){
   const u=toU(x),v=toV(z),o={u,v,road:dist(RS,x,z),river:dist(VS,x,z),lake:lakeE(u,v)};
   const inner=Math.hypot((u-835)/300,(v-140)/(v>140?130:100)),outer=Math.hypot((u-835)/545,(v-140)/(v>140?258:190));
-  o.gorge=smooth(1.5,3.6,dist(GORGE,x,z));/* v579 — défilé étroit : seul passage vers le lac rose */
-  o.mount=smooth(1.02,1.3,inner)*(1-smooth(.8,1,outer))*o.gorge;
+  o.gorge=1;/* v580 — plus de passage à ciel ouvert : on rejoint le lac rose par la grotte */
+  o.mount=Math.max(smooth(1.02,1.3,inner)*(1-smooth(.8,1,outer))*o.gorge,1-smooth(.85,1.1,Math.hypot((u-620)/180,(v-288)/95)));
   o.north=1-smooth(-150,20,v+noise(x*.1,0)*60);
   o.desert=smooth(1290,1360,u+(noise(x*.13,z*.13)-.5)*90)*smooth(150,260,v);
   o.brown=(1-smooth(300,390,u+(noise(x*.1,z*.1)-.5)*120))*(1-smooth(430,540,v));
@@ -34,7 +34,7 @@ function height(x,z,o){
   const r=ridge(x*.075,z*.075);
   h+=o.mount*(5+r*r*21); h+=o.north*(8+r*r*24);
   // rocher de la mine, à l'est de Berdésa
-  h+=7*(1-smooth(2,9,Math.hypot(x-toX(1372),(z-toZ(382))*1.2)))*smooth(1,4,o.road);
+  h+=9*(1-smooth(5.5,8.5,Math.hypot(x-toX(1364),(z-toZ(372))*1.2)))*smooth(1,4,o.road);
   for(const [a,b,k] of MESAS)h+=k*2.1*(1-smooth(k*.75,k*1.25,Math.hypot(x-toX(a),z-toZ(b))+noise(x*.6,z*.6)*1.4));
   h=mix(-1.6,h,smooth(1.4,4.4,o.river));
   if(o.lake<1.5)h=mix(mix(-1.5,1,smooth(.82,1.06,o.lake)),h,smooth(1.12,1.5,o.lake));

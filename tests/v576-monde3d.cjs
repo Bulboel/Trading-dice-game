@@ -13,4 +13,5 @@ console.log('v576 ok');
  const ids=window.HACKENIA_STORY.filter(p=>p.chapter===2&&!p.optional).map(p=>p.id);for(const id of ids)assert(m.includes(id+':{at:'),'chapitre II : '+id);
  console.log('v577 ok')}
 {const m=fs.readFileSync('assets/monde3d/monde.js','utf8');assert(m.includes('function placeTreasures')&&m.includes('makeSource')&&m.includes('makePouch')&&m.includes('monde3d')&&m.includes("gold:10")&&m.includes("gold:40"),'v578 — trésors cachés');console.log('v578 ok')}
-{const m=fs.readFileSync('assets/monde3d/monde.js','utf8');assert(m.includes('const shown=p=>p.ch===curCh')&&m.includes('function collide')&&m.includes('tunnel'),'v579 — chapitre courant, arbres solides, grotte');console.log('v579 ok')}
+{const m=fs.readFileSync('assets/monde3d/monde.js','utf8');assert(m.includes('const shown=p=>p.ch===curCh')&&m.includes('function collide'),'v579 — chapitre courant, arbres solides, grotte');console.log('v579 ok')}
+{const m=fs.readFileSync('assets/monde3d/monde.js','utf8');assert(m.includes('function makeUnder')&&m.includes("id:'mine'")&&m.includes("id:'cave'")&&m.includes('cityGroup')&&m.includes('const TRIGS'),'v580 — mine, grotte, ville cachée au chapitre I');console.log('v580 ok')}
