@@ -37,7 +37,7 @@ export function initDassom(ctx){
   // texture éclaircie : murs et toits passent en teintes blanches (demande de l'auteur)
   function whiten(model,k){const done=new Set;model.traverse(o=>{if(!o.isMesh||!o.material?.map||done.has(o.material))return;done.add(o.material);const m=o.material.map,img=m.image;if(!img)return;
     const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,cv.width,cv.height),D=id.data;
-    for(let i=0;i<D.length;i+=4){const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11),t=Math.max(0,Math.min(255,165+(l-70)*1.7)),w=[t,t*.97,t*.9];D[i]=D[i]+(w[0]-D[i])*k;D[i+1]=D[i+1]+(w[1]-D[i+1])*k;D[i+2]=D[i+2]+(w[2]-D[i+2])*k}
+    for(let i=0;i<D.length;i+=4){const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11),t=Math.max(0,Math.min(255,150+(l-70)*1.5)),w=[t*1.05,t*.95,t*.8];D[i]=D[i]+(w[0]-D[i])*k;D[i+1]=D[i+1]+(w[1]-D[i+1])*k;D[i+2]=D[i+2]+(w[2]-D[i+2])*k}
     g.putImageData(id,0,0);const t=new T.CanvasTexture(cv);t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.needsUpdate=true})}
 
   // ---- enceinte : des remparts ferment tout bord ouvert (vide, falaise) du plan de marche ; une brèche reste devant chaque sortie ----
@@ -59,6 +59,33 @@ export function initDassom(ctx){
     // la caméra ne traverse pas non plus l'enceinte
     for(const q of placed)for(let t=-W/2;t<=W/2;t+=.25){const x=q[0]+Math.cos(q[2])*t,z=q[1]-Math.sin(q[2])*t,i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;if(i<0||j<0||i>=A.nx||j>=A.nz)continue;const b0=Math.floor((q[3]-A.y0)/BIN);for(let b=Math.max(0,b0-1);b<Math.min(A.nb,b0+Math.ceil(H/BIN));b++)A.F[(j*A.nx+i)*A.nb+b]|=2}
     return placed.length}
+
+  // ---- décor vivant : massifs de fleurs, buissons, arbres en pots, bannières le long des murs (seulement où le sol est dégagé) ----
+  function decor(def,U,A,group,cell,gy){
+    let r=def.decor;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+    const ex=(def.exits||[]).map(e=>[e.lx,e.lz]).concat([def.spawn]);
+    const clear=(x,z,m)=>cell(x,z)&&cell(x+m,z)&&cell(x-m,z)&&cell(x,z+m)&&cell(x,z-m)&&U.camFree(x+U.ox,z+U.oz,.6)&&U.camFree(x+U.ox,z+U.oz,1.6)&&!ex.some(e=>Math.hypot(e[0]-x,e[1]-z)<6);
+    const edgeD=(x,z)=>{for(let d=1;d<=3;d+=.5)for(let a=0;a<8;a++)if(!cell(x+Math.cos(a*.785)*d,z+Math.sin(a*.785)*d))return d;return 9};
+    const wallDir=(x,z)=>{let best=9,ang=0;for(let a=0;a<16;a++){const q=a*Math.PI/8;for(let d=.5;d<best;d+=.5)if(!cell(x+Math.cos(q)*d,z+Math.sin(q)*d)){best=d;ang=q;break}}return [best,ang]};
+    const bush=new T.Mesh(new T.IcosahedronGeometry(.55,1),new T.MeshLambertMaterial({color:0x3f7a34,flatShading:true}));
+    const FL=[0xe8485a,0xffb83a,0xf070c0,0xf4f0e0,0x9a6ae8,0xff7a3a],fl=new T.Mesh(new T.IcosahedronGeometry(.13,0),new T.MeshLambertMaterial({color:0xffffff}));
+    const pts=[];for(let x=-60;x<=60;x+=1.5)for(let z=-60;z<=60;z+=1.5){const X=x+(rnd()-.5)*.8,Z=z+(rnd()-.5)*.8;if(clear(X,Z,.6)&&edgeD(X,Z)<=3&&rnd()<.34)pts.push([X,Z])}
+    const nB=pts.length,IB=new T.InstancedMesh(bush.geometry,bush.material,nB),IF=new T.InstancedMesh(fl.geometry,fl.material,nB*5),M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),Sc=new T.Vector3(),C=new T.Color();let k=0;
+    pts.forEach(([x,z],i)=>{const y=gy(x,z)+A.ground,s=1+rnd()*.9;M.compose(V.set(x,y+.3*s,z),Q,Sc.set(s*1.1,s*.7,s*1.1));IB.setMatrixAt(i,M);
+      for(let j=0;j<5;j++){const a=rnd()*6.28,d=rnd()*.5*s;M.compose(V.set(x+Math.cos(a)*d,y+.55*s+rnd()*.12,z+Math.sin(a)*d),Q,Sc.set(1,1,1));IF.setMatrixAt(k,M);IF.setColorAt(k,C.setHex(FL[(i+j)%FL.length]));k++}});
+    IF.count=k;group.add(IB,IF);
+    // pelouses : disques d'herbe au pied des murs
+    const lw=[];for(let x=-60;x<=60;x+=3)for(let z=-60;z<=60;z+=3){const X=x+(rnd()-.5)*1.6,Z=z+(rnd()-.5)*1.6;if(clear(X,Z,1.4)&&[[1,0],[-1,0],[0,1],[0,-1]].every(d=>Math.abs(gy(X+d[0]*1.2,Z+d[1]*1.2)-gy(X,Z))<.12)&&edgeD(X,Z)<=3&&rnd()<.5)lw.push([X,Z,1.6+rnd()*1.4])}
+    const IL=new T.InstancedMesh(new T.CircleGeometry(1,20),new T.MeshLambertMaterial({color:0x4a8a30}),lw.length);
+    lw.forEach(([x,z,rr],i)=>{M.compose(V.set(x,gy(x,z)+A.ground+.04,z),Q.setFromEuler(new T.Euler(-Math.PI/2,0,0)),Sc.set(rr,rr,1));IL.setMatrixAt(i,M)});Q.identity();group.add(IL);
+    // bannières : mât + étoffe, à 0,5 m des murs, étoffe parallèle au mur
+    const bw=[];for(let x=-60;x<=60;x+=2)for(let z=-60;z<=60;z+=2){if(!cell(x,z)||!U.camFree(x+U.ox,z+U.oz,1.6))continue;const [d,a]=wallDir(x,z);if(d<=1.5&&d>=.9&&bw.every(b=>Math.hypot(b[0]-x,b[1]-z)>9)&&!ex.some(e=>Math.hypot(e[0]-x,e[1]-z)<5))bw.push([x,z,a])}
+    const COL=[0xb3202e,0x2a4f9a,0xc79a2a],pole=new T.CylinderGeometry(.06,.06,4.6,6),pm=new T.MeshLambertMaterial({color:0x4a3a2a});
+    bw.forEach(([x,z,a],i)=>{const y=gy(x,z)+A.ground,g=new T.Group(),m=new T.Mesh(pole,pm);m.position.y=2.3;g.add(m);
+      const cl=new T.Mesh(new T.PlaneGeometry(1,2.6),new T.MeshLambertMaterial({color:COL[i%3],side:T.DoubleSide}));cl.position.set(0,3.2,0);g.add(cl);
+      const tr=new T.Mesh(new T.PlaneGeometry(1,.16),new T.MeshLambertMaterial({color:0xe8c96a,side:T.DoubleSide}));tr.position.set(0,1.95,.01);g.add(tr);
+      g.position.set(x,y,z);g.rotation.y=-a+Math.PI/2;group.add(g);U.solids.push([U.ox+x,U.oz+z,.25])});
+    return nB+bw.length}
   async function build(def){
     await Promise.all([...(def.extra||[]),...(def.wall?['rempart']:[])].map(load));
     let model,S;
@@ -91,6 +118,7 @@ export function initDassom(ctx){
       ring.rotation.x=-Math.PI/2;ring.position.set(e.lx,y,e.lz);group.add(ring);
       const c=document.createElement('canvas');c.width=512;c.height=96;const g2=c.getContext('2d');g2.textAlign='center';g2.font='bold 52px Georgia,serif';g2.shadowColor='#000';g2.shadowBlur=12;g2.fillStyle='#fff';g2.fillText(e.nom,256,64);
       const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(5,.95,1);sp.position.set(e.lx,y+3.6,e.lz);group.add(sp)}
+    if(def.decor)decor(def,U,A,group,cell,gy);
     if(def.wall)ramparts(U,A,group,def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,5]));
     INS[def.id]=U;U_all[def.id]=U;return U;
   }
