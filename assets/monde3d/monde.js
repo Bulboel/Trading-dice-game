@@ -99,10 +99,19 @@ const KINDS=['arbre-vert','sapin-vert','arbre-orange','arbre-violet'];let trees=
 // ---------- Zones : chaque chapitre a son territoire ----------
 let worldCh=1,autoCh=true,ALLT=[];
 const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],[778,230,12]],ZW=6; // clairières (u, v en pixels de la carte, rayon en mètres) et largeur du chemin
+const ROADS2=[[[725,870],[650,872],[590,872]],[[725,935],[800,938],[862,935]],[[607,436],[480,440],[330,452],[166,456]]], // chapitre II : les chemins qui mènent aux lieux, hors de Dassom
+  DISCS2=[...LIEUX_DISQUES,[725,870,16]];
+const R2=ROADS2.map(L=>L.map(([u,v])=>[toX(u),toZ(v)])),road2Dist=(x,z)=>{let m=1e9;for(const L of R2)for(let i=0;i<L.length-1;i++){const [a,b]=L[i],[e,f]=[L[i+1][0]-a,L[i+1][1]-b],t=clamp(((x-a)*e+(z-b)*f)/(e*e+f*f||1),0,1);m=Math.min(m,Math.hypot(x-a-e*t,z-b-f*t))}return m};
 const inBasin=(u,v)=>Math.hypot((u-835)/300,(v-140)/(v>140?130:100))<1;
-function zoneTest(x,z,m){const u=toU(x),v=toV(z);if(inBasin(u,v))return true;if(roadDist(x,z)<ZW+m)return true;for(const d of DISCS)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true;return false}
-const inZone=(x,z)=>worldCh>=2||!!IN||zoneTest(x,z,0);
-function setTrees(){trees=ALLT.filter(t=>(worldCh>=2?!t.b&&!LIEUX_DISQUES.some(d=>Math.hypot(t.x-toX(d[0]),t.z-toZ(d[1]))<d[2]):(t.b||zoneTest(t.x,t.z,16)))&&Math.hypot(t.x-toX(1274),t.z-toZ(510))>10)}
+function zoneTest(x,z,m){const u=toU(x),v=toV(z);if(inBasin(u,v))return true;if(roadDist(x,z)<ZW+m)return true;for(const d of DISCS)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true;if(worldCh>=2){if(road2Dist(x,z)<ZW+m)return true;for(const d of DISCS2)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true}return false}
+const inZone=(x,z)=>!!IN||zoneTest(x,z,0); // dans tous les états de partie : on ne marche que sur les chemins et dans les clairières
+const inCity2=t=>Math.hypot(t.x-toX(725),t.z-toZ(870))<18;
+function setTrees(){trees=ALLT.filter(t=>{if(Math.hypot(t.x-toX(1274),t.z-toZ(510))<=10)return false;
+  if(worldCh<2)return !t.b2&&(t.b||zoneTest(t.x,t.z,16));
+  if(LIEUX_DISQUES.some(d=>Math.hypot(t.x-toX(d[0]),t.z-toZ(d[1]))<d[2])||inCity2(t))return false;
+  if(t.b&&(road2Dist(t.x,t.z)<ZW+1||DISCS2.some(d=>Math.hypot(t.x-toX(d[0]),t.z-toZ(d[1]))<d[2]+1)))return false; // la haie du chapitre I s’ouvre sur les nouveaux chemins
+  if(!t.b&&!t.b2&&(road2Dist(t.x,t.z)<ZW+1.5||DISCS2.some(d=>Math.hypot(t.x-toX(d[0]),t.z-toZ(d[1]))<d[2]+.5)))return false; // pas d’arbre au milieu d’un chemin
+  return t.b||t.b2||zoneTest(t.x,t.z,16)})}
 function borderTrees(){ // une haie d’arbres le long des chemins du chapitre I : on voit où l’on peut aller
   const out=[];let s=31;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   for(const L of ROAD_LINES)for(let i=0;i<L.length-1;i++){const a=[toX(L[i][0]),toZ(L[i][1])],b=[toX(L[i+1][0]),toZ(L[i+1][1])],len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
@@ -112,9 +121,20 @@ function borderTrees(){ // une haie d’arbres le long des chemins du chapitre I
     for(let i=0;i<n;i++){const a=i/n*TAU+(rnd()-.5)*.1,x=toX(d[0])+Math.cos(a)*R,z=toZ(d[1])+Math.sin(a)*R,u=toU(x),v=toV(z);
       if(inBasin(u,v)||roadDist(x,z)<ZW+.6||DISCS.some(e=>e!==d&&Math.hypot(x-toX(e[0]),z-toZ(e[1]))<e[2]+1)||ground(x,z)<.4)continue;out.push([u,v])}}
   return out}
+function borderTrees2(){ // chapitre II : même haie le long des chemins vers les lieux, et couronne autour de leurs clairières
+  const out=[];let s=77;const rnd=()=>(s=s*16807%2147483647)/2147483647,near=(x,z)=>roadDist(x,z)<ZW-.4||road2Dist(x,z)<ZW-.4||DISCS.concat(DISCS2).some(d=>Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+1.5);
+  for(const L of R2)for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
+    for(let t=0;t<len;t+=2.2)for(const sd of [-1,1])for(const row of [0,1]){const o=ZW+.2+rnd()*1.1+row*2.8,x=a[0]+(b[0]-a[0])*t/len+nx*o*sd+(rnd()-.5)*.8,z=a[1]+(b[1]-a[1])*t/len+nz*o*sd+(rnd()-.5)*.8;
+      if(inBasin(toU(x),toV(z))||near(x,z)||ground(x,z)<.4)continue;out.push([toU(x),toV(z)])}}
+  for(const d of DISCS2){const R=d[2]+1,n=Math.ceil(TAU*R/2.4);
+    for(let i=0;i<n;i++){const a=i/n*TAU+(rnd()-.5)*.1,x=toX(d[0])+Math.cos(a)*R,z=toZ(d[1])+Math.sin(a)*R;
+      if(inBasin(toU(x),toV(z))||roadDist(x,z)<ZW+.6||road2Dist(x,z)<ZW+.6||DISCS.concat(DISCS2).some(e=>e!==d&&Math.hypot(x-toX(e[0]),z-toZ(e[1]))<e[2]+1)||ground(x,z)<.4)continue;out.push([toU(x),toV(z)])}}
+  return out}
 function forest(list){
   let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647,nb=list.length;
-  ALLT=list.concat(borderTrees()).map(([u,v],i)=>{const q=rnd(),k=q<.68?0:q<.9?1:q<.96?2:3,h=(k===1?7:6)*(.8+rnd()*.5),x=toX(u),z=toZ(v);return{x,z,k,h,r:Math.min(2.4,.3*h+.2),b:i>=nb,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.15,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rnd()*TAU),new T.Vector3(h,h,h))}}).filter(t=>ground(t.x,t.z)>.4);
+  const B1=borderTrees(),B2=borderTrees2(),TRUNK=[[-.066,.18],[.01,.012],[0,.077],[.075,.19]]; // où est vraiment le tronc par rapport au centre du modèle (en hauteurs d’arbre)
+  ALLT=list.concat(B1,B2).map(([u,v],i)=>{const q=rnd(),k=q<.68?0:q<.9?1:q<.96?2:3,h=(k===1?7:6)*(.8+rnd()*.5),yw=rnd()*TAU,x=toX(u),z=toZ(v),c=Math.cos(yw),sn=Math.sin(yw),ox=TRUNK[k][0]*h,oz=TRUNK[k][1]*h;
+    return{x,z,k,h,cx:x+ox*c+oz*sn,cz:z-ox*sn+oz*c,r:.2*h+.6,b:i>=nb&&i<nb+B1.length,b2:i>=nb+B1.length,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.15,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yw),new T.Vector3(h,h,h))}}).filter(t=>ground(t.x,t.z)>.4);
   setTrees();
   lod=['arbres','arbres-loin'].map((f,i)=>KINDS.map(n=>{const o=node(f,n);let mesh;o.updateMatrixWorld(true);o.traverse(q=>{if(q.isMesh)mesh=q});const g=mesh.geometry.clone(),src=mesh.geometry.attributes.position,p=new Float32Array(src.count*3),v=new T.Vector3();for(let j=0;j<src.count;j++)v.fromBufferAttribute(src,j).applyMatrix4(mesh.matrixWorld).toArray(p,j*3);g.setAttribute('position',new T.BufferAttribute(p,3));g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale(1/h,1/h,1/h);
     mesh.material.color.set(0xc4cbb4);const im=new T.InstancedMesh(g,mesh.material,i?ALLT.length:60);im.count=0;im.castShadow=true;im.receiveShadow=!i;im.frustumCulled=false;scene.add(im);return im}));
@@ -644,7 +664,7 @@ $('#mini').onclick=()=>{on=false;$('#hud').hidden=true;const h=team[lead],e=$('#
   if(IN){const [a,b]=IN.frac(h.x-IN.ox,h.z-IN.oz);fx=clamp(a,0,1);fy=clamp(b,0,1)}else{fx=toU(h.x)/1536;fy=toV(h.z)/1024}
   e.style.left=fx*100+'%';e.style.top=fy*100+'%';$('#bigmap').hidden=false;const p=$('#pan');p.scrollLeft=fx*p.scrollWidth-p.clientWidth/2;p.scrollTop=fy*p.scrollHeight-p.clientHeight/2};
 function onRoad(x,z){ // le point du chemin le plus proche : on n’apparaît jamais dans les collines ou dans un arbre
-  if(!IN&&zoneTest(x,z,-1.5))return[x,z];let best=[x,z],bd=1e9;
+  if(!IN&&(roadDist(x,z)<ZW-1.5||DISCS.some(d=>Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]-1.5)||Math.hypot(x-toX(725),z-toZ(870))<12))return[x,z];let best=[x,z],bd=1e9;
   for(const L of ROAD_LINES)for(let i=0;i<L.length-1;i++){const ax=toX(L[i][0]),az=toZ(L[i][1]),bx=toX(L[i+1][0]),bz=toZ(L[i+1][1]),e=bx-ax,f=bz-az,t=clamp(((x-ax)*e+(z-az)*f)/(e*e+f*f||1),0,1),px=ax+e*t,pz=az+f*t,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;best=[px,pz]}}
   return best}
 let trail=[];function teleport(x,z){team.forEach((t,i)=>{t.x=x+(i?Math.cos(i*1.5)*1.6:0);t.z=z+2+(i?Math.sin(i*1.5)*1.2:0)});team.forEach(t=>collide(t));trail=[];snap=true}
@@ -677,12 +697,12 @@ function walkable(x,z,fx,fz){if(IN)return IN.free(x,z);if(bridgeY(x,z)>-1e8)retu
 const TR=1.4;
 function step(a,dx,dz,d){ // glisse le long des obstacles
   const L=Math.hypot(dx,dz);dx=dx/L*d;dz=dz/L*d;
-  for(const [p,q] of [[dx,dz],[dx,0],[0,dz]])if((p||q)&&walkable(a.x+p,a.z+q,a.x,a.z)){a.x+=p;a.z+=q;break}
-  collide(a)}
+  const ox=a.x,oz=a.z;for(const [p,q] of [[dx,dz],[dx,0],[0,dz]])if((p||q)&&walkable(a.x+p,a.z+q,a.x,a.z)){a.x+=p;a.z+=q;break}
+  collide(a);if(!IN&&!inZone(a.x,a.z)){a.x=ox;a.z=oz}} // un arbre ne pousse jamais hors de la zone
 function collide(a){ // les arbres et les bâtiments sont des obstacles
   const push=(x,z,r)=>{const u=a.x-x,v=a.z-z,l=Math.hypot(u,v)||.01;if(l<r){a.x=x+u/l*r;a.z=z+v/l*r}};
   if(IN){for(const s of IN.solids)push(s[0],s[1],s[2]+.35);return}
-  for(let k=0;k<3;k++){for(const s of solids)if(!s.city||cityOn)push(s[0],s[1],s[2]+.35);for(const t of trees)if(Math.abs(t.x-a.x)<t.r&&Math.abs(t.z-a.z)<t.r)push(t.x,t.z,t.r*.95)} // trois passes : sortir d’un obstacle ne doit pas jeter dans un arbre voisin
+  for(let k=0;k<6;k++){for(const s of solids)if(!s.city||cityOn)push(s[0],s[1],s[2]+.35);for(const t of trees)if(Math.abs(t.cx-a.x)<t.r&&Math.abs(t.cz-a.z)<t.r)push(t.cx,t.cz,t.r*.95)} // trois passes : sortir d’un obstacle ne doit pas jeter dans un arbre voisin
 }
 const want=new T.Vector3(),look3=new T.Vector3();let snap=true;
 function tick(dt){
@@ -757,5 +777,5 @@ function enter(){
 function leave(){on=false;ROOT.hidden=true;document.body.classList.remove('m3-open');music.pause()}
 function quit(){leave();try{localStorage.setItem('hackenia-story-view','map')}catch{}window.HackeniaPortal?.open('story')}
 $('#quit').onclick=quit;
-window.HackeniaMonde3D={walkTest:(x,z,dx,dz,n,d)=>{const a={x,z};for(let i=0;i<n;i++)step(a,dx,dz,d);return [a.x,a.z]},toXZ:(u,v)=>[toX(u),toZ(v)],pos:()=>{const h=team[lead];return[h.x,h.z]},walk:(id,x,z)=>{const U=INS[id];return !!U&&U.free(U.ox+x,U.oz+z)},treesXZ:()=>trees.map(t=>[t.x,t.z,t.r]),zoneAt:(x,z)=>inZone(x,z),enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{if(IN)setSpace('');yaw=y;teleport(toX(u),toZ(v))},dassom:(id,lx,lz,dir=0)=>enterDassom(id,lx,lz,dir),inside:(id,lx,lz,dir=0)=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir)},reachIn:(id,a,b)=>{const U=INS[id],A=U.m(...a),B=U.m(...b),R=.5,seen=new Set,Qu=[[U.ox+A[0],U.oz+A[1]]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(...Qu[0]));let n=0;while(Qu.length&&n++<200000){const [x,z]=Qu.shift();if(Math.hypot(x-U.ox-B[0],z-U.oz-B[1])<1.5)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(U.free(X,Z)&&!U.solids.some(q=>Math.hypot(q[0]-X,q[1]-Z)<q[2]+.35))Qu.push([X,Z])}}return -n},insidePx:(id,x,y,dir=0)=>{setSpace(id);const l=INS[id].m(x,y);arrive(INS[id].ox+l[0],INS[id].oz+l[1],dir)},trigs:()=>TRIGS.map(t=>[t.k,...trigXZ(t)]),goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},reach:(x0,z0,x1,z1)=>{const R=.5,free=(x,z)=>{if(!walkable(x,z,x,z))return false;for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+.35)return false;for(const t of trees)if(Math.abs(t.x-x)<t.r&&Math.abs(t.z-z)<t.r&&Math.hypot(t.x-x,t.z-z)<t.r*.95)return false;return true},seen=new Set,Q=[[x0,z0]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(x0,z0));let n=0;while(Q.length&&n++<400000){const [x,z]=Q.shift();if(Math.hypot(x-x1,z-z1)<2)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(free(X,Z)&&Math.abs(ground(X,Z)-ground(x,z))<.7)Q.push([X,Z])}}return -n},pos2:id=>pos(parts.find(p=>p.id===id)),gh:(u,v)=>ground(toX(u),toZ(v)),lodInfo:()=>lod[0].map(m=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const a=m.geometry.attributes.position;const R=[0,.1,.2,.3,.5,.8].map(f=>{let r=0;for(let i=0;i<a.count;i++){const y=a.getY(i);if(y>=f&&y<f+.1)r=Math.max(r,Math.hypot(a.getX(i),a.getZ(i)))}return r.toFixed(3)});return [b.max.x-b.min.x,b.max.y,R.join(',')]}),tr:()=>trees.map(t=>[t.x,t.z,t.r,t.h]),src:()=>TRES.items.map(i=>[i.x,i.z,i.kind]),planUrl:id=>INS[id].planUrl,view:()=>({wc:worldCh,nt:trees.length,inn:IN&&IN.id,tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
+window.HackeniaMonde3D={walkTest:(x,z,dx,dz,n,d)=>{const a={x,z};for(let i=0;i<n;i++)step(a,dx,dz,d);return [a.x,a.z]},toXZ:(u,v)=>[toX(u),toZ(v)],pos:()=>{const h=team[lead];return[h.x,h.z]},walk:(id,x,z)=>{const U=INS[id];return !!U&&U.free(U.ox+x,U.oz+z)},treesXZ:()=>trees.map(t=>[t.cx,t.cz,t.r]),zoneAt:(x,z)=>inZone(x,z),enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{if(IN)setSpace('');yaw=y;teleport(toX(u),toZ(v))},dassom:(id,lx,lz,dir=0)=>enterDassom(id,lx,lz,dir),inside:(id,lx,lz,dir=0)=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir)},reachIn:(id,a,b)=>{const U=INS[id],A=U.m(...a),B=U.m(...b),R=.5,seen=new Set,Qu=[[U.ox+A[0],U.oz+A[1]]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(...Qu[0]));let n=0;while(Qu.length&&n++<200000){const [x,z]=Qu.shift();if(Math.hypot(x-U.ox-B[0],z-U.oz-B[1])<1.5)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(U.free(X,Z)&&!U.solids.some(q=>Math.hypot(q[0]-X,q[1]-Z)<q[2]+.35))Qu.push([X,Z])}}return -n},insidePx:(id,x,y,dir=0)=>{setSpace(id);const l=INS[id].m(x,y);arrive(INS[id].ox+l[0],INS[id].oz+l[1],dir)},trigs:()=>TRIGS.map(t=>[t.k,...trigXZ(t)]),goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},reach:(x0,z0,x1,z1)=>{const R=.5,free=(x,z)=>{if(!walkable(x,z,x,z))return false;for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+.35)return false;for(const t of trees)if(Math.abs(t.x-x)<t.r&&Math.abs(t.z-z)<t.r&&Math.hypot(t.x-x,t.z-z)<t.r*.95)return false;return true},seen=new Set,Q=[[x0,z0]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(x0,z0));let n=0;while(Q.length&&n++<400000){const [x,z]=Q.shift();if(Math.hypot(x-x1,z-z1)<2)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(free(X,Z)&&Math.abs(ground(X,Z)-ground(x,z))<.7)Q.push([X,Z])}}return -n},pos2:id=>pos(parts.find(p=>p.id===id)),gh:(u,v)=>ground(toX(u),toZ(v)),lodInfo:()=>lod[0].map(m=>{m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const a=m.geometry.attributes.position;const R=[0,.1,.2,.3,.5,.8].map(f=>{let r=0;for(let i=0;i<a.count;i++){const y=a.getY(i);if(y>=f&&y<f+.1)r=Math.max(r,Math.hypot(a.getX(i),a.getZ(i)))}return r.toFixed(3)});return [b.max.x-b.min.x,b.max.y,R.join(',')]}),tr:()=>trees.map(t=>[t.x,t.z,t.r,t.h]),src:()=>TRES.items.map(i=>[i.x,i.z,i.kind]),planUrl:id=>INS[id].planUrl,view:()=>({wc:worldCh,nt:trees.length,inn:IN&&IN.id,tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
 
