@@ -121,6 +121,13 @@ Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-
 
 Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-3.png`. Ratios d'allègement : banc 0,008 ; boutique 0,6 ; champignon 0,008 ; meuble 0,012 ; fiole 0,008 ; forgeron 0,025 ; entrée 0,04.
 
+## Lot 12 — « Modèles 3D 12 » (1 modèle, archive « Champignon quartier des brumes et myconides.rar »)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `champignon-brumes-myconides.glb` | Champignon quartier des brumes et myconides | Grand champignon à chapeau rose-violet sur un socle de terre, racines, petits champignons colorés et herbes | Rose, violet, terre brune | ≈ 5 m de haut | Commun aux brumes et aux myconides. Source de 4,4 M de triangles dont la texture est éclatée en ilots minuscules : toute décimation normale la déchirait. Allégé par `scripts/decimer-couleurs-sommets.mjs` : 60 000 triangles, **sans texture**, couleurs portées par les sommets (360 Ko). Rendu un peu lissé et facetté de près, correct de loin. Moins lourd que le champignon bleu-vert. |
+
+Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/rendu-champignon-brumes-myconides.png`.
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
@@ -143,7 +150,7 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 96 fichiers
+### Monde 3D (assets/monde3d/m) — 97 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -161,6 +168,7 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `caleizis.glb` | 726 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
 | `cathedrale.glb` | 349 | 13956 | 0 |  |
 | `cerf.glb` | 270 | 12352 | 0 |  |
+| `champignon-brumes-myconides.glb` | 354 | 59807 | 0 |  |
 | `champignon-myconides.glb` | 1021 | 74201 | 0 |  |
 | `chat.glb` | 216 | 15972 | 0 |  |
 | `chaumiere-bois.glb` | 185 | 5962 | 0 |  |
