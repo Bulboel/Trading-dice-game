@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from '../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone} from '../vendor/three/examples/jsm/utils/SkeletonUtils.js';
-import {build,ground,zone,toX,toZ,toU,toV,WATER,clamp,smooth} from './terrain.js';
+import {build,ground,zone,toX,toZ,toU,toV,WATER,clamp,smooth,roadDist,ROAD_LINES} from './terrain.js';
 
 const BASE_URL=new URL('./',import.meta.url),V=new URL(import.meta.url).search,URLX=f=>new URL(f,BASE_URL).href+V;
 const tr=x=>{try{return window.HackeniaI18n?.t?.(x)??x}catch{return x}};
@@ -16,13 +16,15 @@ ROOT.innerHTML=`<canvas id="m3c" aria-label="Le monde de Hackénia en 3D"></canv
  <div id="fade"></div>
  <button id="mini" type="button" aria-label="Ouvrir la carte"></button>
  <button id="lead" type="button" aria-label="Changer de personnage"></button>
+ <button id="chap" type="button" aria-label="Changer de chapitre"></button>
+ <div id="pop" hidden></div>
  <div id="place" class="t" role="status"></div>
  <div id="stick"><i></i></div>
  <button id="act" type="button" hidden></button>
 </div>
 <div id="talk" hidden><div id="tools"><button id="skip" type="button">Passer la scène</button><span id="count"></span></div><button id="box" type="button"><b class="t" id="who"></b><p id="line"></p></button></div>
 <div id="bigmap" class="full" hidden><div id="sheet"><div id="pan"><div id="img"><img src="CARTE" alt="Carte du royaume"><i id="me"></i></div></div><p>Touche une étape terminée pour y retourner.</p><button class="go" id="closemap" type="button">Fermer la carte</button></div></div>
-<div id="start" class="full"><div class="card"><h1 class="t">Hackénia</h1><p><b>Chapitres I et II, à pied.</b> Pars de Dassom avec la troupe et explore le royaume. Chaque partie de l’histoire t’attend à sa vraie place.</p><p>Pouce gauche pour marcher, glisse à droite pour tourner la vue. Au clavier : flèches ou ZQSD, et Entrée pour agir.</p><button class="go" id="go" type="button" disabled>Chargement du monde…</button></div></div>`.replace('CARTE',URLX('carte.webp'));document.body.append(ROOT);
+<div id="start" class="full"><div class="card"><h1 class="t">Hackénia</h1><p><b>Chapitres I et II, à pied.</b> Pars de Dassom avec la troupe et explore le royaume. Chaque partie de l’histoire t’attend à sa vraie place.</p><p>Joystick en bas à droite pour marcher, glisse ailleurs sur l’écran pour tourner la vue. Au clavier : flèches ou ZQSD, et Entrée pour agir.</p><button class="go" id="go" type="button" disabled>Chargement du monde…</button></div></div>`.replace('CARTE',URLX('carte.webp'));document.body.append(ROOT);
 {const w=document.createTreeWalker(ROOT,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const t=n.nodeValue.trim();if(t)n.nodeValue=n.nodeValue.replace(t,tr(t))}ROOT.querySelectorAll('[aria-label],[alt]').forEach(e=>{for(const k of ['aria-label','alt'])if(e.hasAttribute(k))e.setAttribute(k,tr(e.getAttribute(k)))})}
 const $=s=>ROOT.querySelector(s),R=Math.random,TAU=Math.PI*2;
 // ---------- Contenu : à modifier pour les autres chapitres ----------
@@ -81,11 +83,25 @@ class Actor{
 
 // ---------- Forêt : arbres détaillés tout près, légers au loin ----------
 const KINDS=['arbre-vert','sapin-vert','arbre-orange','arbre-violet'];let trees=[],lod=[],lodT=0;
+// ---------- Zones : chaque chapitre a son territoire ----------
+let worldCh=1,autoCh=true,ALLT=[];
+const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],[778,230,12]],ZW=8; // clairières (u, v en pixels de la carte, rayon en mètres) et largeur du chemin
+const inBasin=(u,v)=>Math.hypot((u-835)/300,(v-140)/(v>140?130:100))<1;
+function zoneTest(x,z,m){const u=toU(x),v=toV(z);if(inBasin(u,v))return true;if(roadDist(x,z)<ZW+m)return true;for(const d of DISCS)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true;return false}
+const inZone=(x,z)=>worldCh>=2||!!IN||zoneTest(x,z,0);
+function setTrees(){trees=ALLT.filter(t=>worldCh>=2?!t.b:(t.b||zoneTest(t.x,t.z,16)))}
+function borderTrees(){ // une haie d’arbres le long des chemins du chapitre I : on voit où l’on peut aller
+  const out=[];let s=31;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  for(const L of ROAD_LINES)for(let i=0;i<L.length-1;i++){const a=[toX(L[i][0]),toZ(L[i][1])],b=[toX(L[i+1][0]),toZ(L[i+1][1])],len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
+    for(let t=0;t<len;t+=2.7){for(const sd of [-1,1]){const o=ZW+.2+rnd()*1.1,x=a[0]+(b[0]-a[0])*t/len+nx*o*sd+(rnd()-.5)*.8,z=a[1]+(b[1]-a[1])*t/len+nz*o*sd+(rnd()-.5)*.8,u=toU(x),v=toV(z);
+      if(inBasin(u,v)||roadDist(x,z)<ZW-.4||DISCS.some(d=>Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+1.5)||ground(x,z)<.9)continue;out.push([u,v])}}}
+  return out}
 function forest(list){
-  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
-  trees=list.map(([u,v])=>{const q=rnd(),k=q<.68?0:q<.9?1:q<.96?2:3,h=(k===1?7:6)*(.8+rnd()*.5),x=toX(u),z=toZ(v);return{x,z,k,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.15,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rnd()*TAU),new T.Vector3(h,h,h))}}).filter(t=>ground(t.x,t.z)>.9);
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647,nb=list.length;
+  ALLT=list.concat(borderTrees()).map(([u,v],i)=>{const q=rnd(),k=q<.68?0:q<.9?1:q<.96?2:3,h=(k===1?7:6)*(.8+rnd()*.5),x=toX(u),z=toZ(v);return{x,z,k,h,r:1+.1*h,b:i>=nb,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.15,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rnd()*TAU),new T.Vector3(h,h,h))}}).filter(t=>ground(t.x,t.z)>.9);
+  setTrees();
   lod=['arbres','arbres-loin'].map((f,i)=>KINDS.map(n=>{const o=node(f,n);let mesh;o.updateMatrixWorld(true);o.traverse(q=>{if(q.isMesh)mesh=q});const g=mesh.geometry.clone(),src=mesh.geometry.attributes.position,p=new Float32Array(src.count*3),v=new T.Vector3();for(let j=0;j<src.count;j++)v.fromBufferAttribute(src,j).applyMatrix4(mesh.matrixWorld).toArray(p,j*3);g.setAttribute('position',new T.BufferAttribute(p,3));g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale(1/h,1/h,1/h);
-    mesh.material.color.set(0xc4cbb4);const im=new T.InstancedMesh(g,mesh.material,i?trees.length:60);im.count=0;im.castShadow=true;im.receiveShadow=!i;im.frustumCulled=false;scene.add(im);return im}));
+    mesh.material.color.set(0xc4cbb4);const im=new T.InstancedMesh(g,mesh.material,i?ALLT.length:60);im.count=0;im.castShadow=true;im.receiveShadow=!i;im.frustumCulled=false;scene.add(im);return im}));
 }
 const dirV=new T.Vector3();
 function updateForest(){
@@ -112,9 +128,9 @@ function decorate(){
   // grotte des jumeaux : porte, cristaux et braseros dans le défilé
   put('village',6.2,612,398,{name:'arche',rot:.15,sink:.2});for(const [u,v] of [[588,404],[640,402]])put('village',1.7,u,v,{name:'brasero',r:.4});
   [[590,372],[684,352],[640,310],[738,300],[694,262]].forEach(([u,v],i)=>put(i%2?'cristaux':'cristal-geant',i%2?2.2:3,u,v,{name:i%2?['cristal-a','cristal-f'][i>>1&1]:undefined,r:1,rot:i}));
-  put('arche-glace',7,772,254,{rot:-.75,sink:.2});
+  put('arche-glace',7,778,230,{rot:Math.PI/2,sink:.2});
   // campement du lac rose
-  put('divers',2.4,868,241,{name:'tente-a',rot:2.6,r:1.3});put('divers',2.2,822,241,{name:'tente-b',rot:.6,r:1.3});put('village',1.5,850,236,{name:'brasero',r:.4});
+  put('divers',2.4,910,246,{name:'tente-a',rot:2.6,r:1.3});put('divers',2.2,872,250,{name:'tente-b',rot:.6,r:1.3});put('village',1.5,890,240,{name:'brasero',r:.4});
   let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,bits=[['sousbois','fougere',.8],['sousbois','rochers-a',.9],['sousbois','champignons-rouges',.6],['divers','rocher-buissons',1.3],['divers','buisson-a',1.1],['sousbois','souche-couchee',.8],['divers','menhir',2.4]];
   for(let i=0,n=0;n<95&&i<900;i++){const u=330+rnd()*980,v=400+rnd()*400,x=toX(u),z=toZ(v);if(ground(x,z)>5||solids.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1)||Object.values(SPOTS).some(p=>Math.hypot(toX(p.at[0])-x,toZ(p.at[1])-z)<5))continue;const b=bits[n%bits.length];put(b[0],b[2]*(.8+rnd()*.5),u,v,{name:b[1],rot:rnd()*TAU,sink:.08});n++}
   // herbes hautes
@@ -185,12 +201,13 @@ function makePouch(){
   return{g,glow,bubs,rings:[],kind:'pouch',gold:40,rad:1.4}
 }
 function placeTreasures(){
+  for(const it of TRES.items)scene.remove(it.g);TRES.items=[];
   TRES.found=new Set(window.HackeniaPortal?.profile?.()?.monde3d?.found||[]);
   let seed=424242;const rd=()=>(seed=seed*16807%2147483647)/2147483647;
-  const cands=[...trees.map(t=>({x:t.x,z:t.z,r:1})),...solids.filter(q=>q[2]>=1.4).map(q=>({x:q[0],z:q[1],r:q[2]}))];
+  const cands=[...trees.filter(t=>!t.b).map(t=>({x:t.x,z:t.z,r:1})),...solids.filter(q=>q[2]>=1.4).map(q=>({x:q[0],z:q[1],r:q[2]}))];
   for(let i=cands.length-1;i>0;i--){const j=rd()*(i+1)|0;[cands[i],cands[j]]=[cands[j],cands[i]]}
   const beac=parts.map(p=>pos(p)),spots=[],RARE=['Bois tendre','Collines noires','Désert d’Alisk','La grotte des jumeaux','Berdésa'];
-  const ok=(x,z,c)=>{const g=ground(x,z);if(!(g>1&&g<4.6)||Math.abs(g-ground(c.x,c.z))>1.1||Math.abs(x)>85||z<-65||z>75)return false;
+  const ok=(x,z,c)=>{if(!inZone(x,z))return false;const g=ground(x,z);if(!(g>1&&g<4.6)||Math.abs(g-ground(c.x,c.z))>1.1||Math.abs(x)>85||z<-65||z>75)return false;
     for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+1.1)return false;
     for(const t of trees)if(Math.abs(t.x-x)<1.5&&Math.abs(t.z-z)<1.5)return false;
     for(const b of beac)if(Math.hypot(b[0]-x,b[1]-z)<8)return false;
@@ -383,7 +400,7 @@ function setSpace(id){
 const TRIGS=[ // entrées et sorties à ciel ouvert
   {k:'mine',u:1354,v:408,r:2.1,to:'mine',lx:0,lz:3.6,dir:0,out:{u:1354,v:408,dx:0,dz:5,dir:0}},
   {k:'caveS',u:612,v:399,r:2.1,to:'cave',lx:0,lz:3.6,dir:0,out:{u:612,v:399,dx:0,dz:5,dir:0}},
-  {k:'caveN',u:772,v:254,r:2.3,to:'cave',lx:-70.4,lz:17.25,dir:Math.PI/2,out:{u:772,v:254,dx:3.4,dz:-2,dir:2.1}}];
+  {k:'caveN',u:778,v:230,r:2.6,to:'cave',lx:-70.4,lz:17.25,dir:Math.PI/2,out:{u:778,v:230,dx:7,dz:-1.5,dir:Math.PI/2}}];
 const trigXZ=t=>[toX(t.u),toZ(t.v)];
 function arrive(x,z,dir){teleport(x,z);team.forEach(t=>t.dir=dir);yaw=dir+Math.PI}
 function outArrive(k){const t=TRIGS.find(a=>a.k===k),[x,z]=trigXZ(t);arrive(x+t.out.dx,z+t.out.dz,t.out.dir)}
@@ -401,10 +418,11 @@ function underTick(dt,h){
   for(const [f,ph] of IN.flames){f.scale.setScalar(2.4+Math.sin(time*11+ph)*.25+Math.sin(time*17+ph)*.12)}
 }
 // ---------- Histoire ----------
-let curCh=1,parts=[],team=[],npc={},beacons={},lead=0,on=false,talk=null,target=null,time=0,yaw=0,pitch=.42,place='',W;
+let curCh=1,ready=false,parts=[],team=[],npc={},beacons={},lead=0,on=false,talk=null,target=null,time=0,yaw=0,pitch=.42,place='',W;
 const GS=()=>window.HackeniaStory,doneMap=()=>window.HackeniaPortal?.profile?.()?.story?.done||{};
 const isDone=p=>!!doneMap()[p.id];
-const nextPart=()=>parts.find(p=>!p.bonus&&!isDone(p));
+const nextPart=()=>parts.find(p=>!p.bonus&&!isDone(p)&&p.ch===worldCh);
+const anyNext=()=>parts.find(p=>!p.bonus&&!isDone(p));
 const open=p=>isDone(p)||!!GS()?.unlocked?.(p.id);
 const pos=p=>{const S=SPOTS[p.id],U=S.in&&INS[S.in];if(S.in){if(!U)return[0,0];const l=U.m(...S.px);return[U.ox+l[0],U.oz+l[1]]}return[toX(S.at[0]),toZ(S.at[1])]};
 const spaceOf=p=>SPOTS[p.id].in||'';
@@ -421,7 +439,12 @@ function beacon(p){
   beacons[p.id]={s,b,y,paint(){const st=isDone(p)?'d':open(p)?'o':'l';if(st===this.st)return;this.st=st;g.clearRect(0,0,128,128);g.beginPath();g.arc(64,64,54,0,TAU);g.fillStyle={d:'#e9b949',o:'#e0559a',l:'#5c6470'}[st];g.fill();g.lineWidth=9;g.strokeStyle=st==='o'?'#fff':'#f3e2bb';g.stroke();g.fillStyle=st==='d'?'#2b1c10':'#fff';g.font='bold 62px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(num(p),64,69);tex.needsUpdate=true;b.visible=st==='o';s.material.opacity=st==='l'?.6:1}};
 }
 const shown=p=>p.ch===curCh;
-function refresh(){parts.forEach(p=>beacons[p.id].paint());target=nextPart()||null;curCh=target?target.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=curCh>=2;cityGroup.visible=cityOn;$('#qt').textContent=target?target.titre:tr('Aventure 3D terminée');$('#lead').textContent=TEAM[lead][1];drawMap()}
+function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures()}
+const chapterStart=ch=>parts.find(p=>p.ch===ch&&!p.bonus&&!isDone(p))||parts.find(p=>p.ch===ch&&!p.bonus);
+function goChapter(ch){const f=chapterStart(ch);if(!f)return;warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}
+function refresh(){parts.forEach(p=>beacons[p.id].paint());
+  if(autoCh){const a=anyNext(),ch=a?a.ch:Math.max(1,...parts.map(p=>p.ch));if(ch!==worldCh){if(ready&&!warping)goChapter(ch);else setWorld(ch)}}
+  target=nextPart()||null;$('#qt').textContent=target?target.titre:tr('Aventure 3D terminée');$('#lead').textContent=TEAM[lead][1];$('#chap').textContent=chapLabel();drawMap()}
 function start(p,lines=p.intro,post=false){
   $('#act').hidden=true;talk={p,lines,i:0,after:post?'post':p.duel?'duel':'end',ang:yaw};$('#hud').hidden=true;$('#talk').hidden=false;team.forEach(t=>t.play('idle'));say();
 }
@@ -447,22 +470,28 @@ function goTo(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur&&!sp){teleport(
 const closeMap=()=>{$('#bigmap').hidden=true;$('#hud').hidden=false;on=true};$('#closemap').onclick=closeMap;
 $('#mini').onclick=()=>{on=false;$('#hud').hidden=true;const h=team[lead],e=$('#me'),mu=IN?IN.mapAt[0]:toU(h.x),mv=IN?IN.mapAt[1]:toV(h.z);e.style.left=mu/15.36+'%';e.style.top=mv/10.24+'%';$('#bigmap').hidden=false;const p=$('#pan');p.scrollLeft=mu/1536*p.scrollWidth-p.clientWidth/2;p.scrollTop=mv/1024*p.scrollHeight-p.clientHeight/2};
 let trail=[];function teleport(x,z){team.forEach((t,i)=>{t.x=x+(i?Math.cos(i*1.5)*1.6:0);t.z=z+2+(i?Math.sin(i*1.5)*1.2:0)});trail=[];snap=true}
-$('#lead').onclick=()=>{const a=team[lead];lead=(lead+1)%team.length;const b=team[lead],x=a.x,z=a.z;a.x=b.x;a.z=b.z;b.x=x;b.z=z;$('#lead').textContent=TEAM[lead][1];trail=[]};
-$('#lead').setAttribute('aria-label','Changer de personnage');
+function popup(items){const e=$('#pop');if(!e.hidden){e.hidden=true;return}e.innerHTML='';for(const [label,fn,on] of items){const b=document.createElement('button');b.type='button';b.textContent=label;if(on)b.className='on';b.onclick=()=>{e.hidden=true;fn()};e.append(b)}e.hidden=false}
+function setLead(i){if(i===lead)return;const a=team[lead],b=team[i],x=a.x,z=a.z,d=a.dir;a.x=b.x;a.z=b.z;b.x=x;b.z=z;b.dir=d;lead=i;$('#lead').textContent=TEAM[lead][1];trail=[];snap=true}
+$('#lead').onclick=()=>popup(TEAM.map((t,i)=>[t[1],()=>setLead(i),i===lead]));
+$('#lead').setAttribute('aria-label','Choisir le personnage mis en avant');
+const ROMAN=['','I','II','III','IV','V'];
+function chapList(){const c=new Set();for(const p of parts)if(open(p))c.add(p.ch);return [...c].sort((a,b)=>a-b)}
+function chapLabel(){return tr('Chapitre')+' '+(ROMAN[worldCh]||worldCh)}
+$('#chap').onclick=()=>popup(chapList().map(c=>[tr('Chapitre')+' '+(ROMAN[c]||c),()=>{const a=anyNext();autoCh=!!a&&a.ch===c;if(c===worldCh){return}goChapter(c)},c===worldCh]));
 
 // ---------- Commandes ----------
-const keys=new Set(),kb={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'},joy={id:null,x:0,y:0},look={id:null};
+let lastLook=0;const keys=new Set(),kb={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'},joy={id:null,x:0,y:0},look={id:null};
 addEventListener('keydown',e=>{if(kb[e.code]&&on){keys.add(kb[e.code]);e.preventDefault()}if(e.code==='Enter'&&document.activeElement?.tagName!=='BUTTON'){if(talk&&!$('#talk').hidden)$('#box').click();else if(!$('#act').hidden)$('#act').click();e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(kb[e.code]));addEventListener('blur',()=>keys.clear());
 const cv=$('#m3c'),st=$('#stick'),knob=$('#stick i');let ox=0,oy=0;
 const inStick=e=>{const b=st.getBoundingClientRect();return b.width&&Math.hypot(e.clientX-b.x-58,e.clientY-b.y-58)<75};
 function stick(e){let x=(e.clientX-ox)/46,y=(e.clientY-oy)/46;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;knob.style.transform=`translate(${x*46}px,${y*46}px)`}
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const s=inStick(e);if(on&&!talk&&joy.id===null&&(s||e.pointerType!=='mouse'&&e.clientX<innerWidth/2)){joy.id=e.pointerId;const b=st.getBoundingClientRect();ox=s?b.x+58:e.clientX;oy=s?b.y+58:e.clientY;st.style.transform=`translate(${ox-b.x-58}px,${oy-b.y-58}px)`;stick(e)}else if(look.id===null)Object.assign(look,{id:e.pointerId,x:e.clientX,y:e.clientY})});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)stick(e);else if(e.pointerId===look.id){yaw-=(e.clientX-look.x)*.007;pitch=clamp(pitch+(e.clientY-look.y)*.004,.12,1.05);look.x=e.clientX;look.y=e.clientY}});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const s=inStick(e);if(on&&!talk&&joy.id===null&&s){joy.id=e.pointerId;const b=st.getBoundingClientRect();ox=b.x+58;oy=b.y+58;st.style.transform=`translate(${ox-b.x-58}px,${oy-b.y-58}px)`;stick(e)}else if(look.id===null)Object.assign(look,{id:e.pointerId,x:e.clientX,y:e.clientY})});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)stick(e);else if(e.pointerId===look.id){yaw-=(e.clientX-look.x)*.0085;pitch=clamp(pitch+(e.clientY-look.y)*.005,.12,1.05);look.x=e.clientX;look.y=e.clientY;lastLook=time}});
 const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;st.style.transform=knob.style.transform=''}if(e.pointerId===look.id)look.id=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 // ---------- Boucle ----------
-function walkable(x,z,fx,fz){if(IN)return IN.free(x,z);const h=ground(x,z);return h>WATER-.35&&h-ground(fx,fz)<Math.hypot(x-fx,z-fz)*1.25+.01&&Math.abs(x)<92&&z>-72&&z<82}
+function walkable(x,z,fx,fz){if(IN)return IN.free(x,z);if(!inZone(x,z))return false;const h=ground(x,z);return h>WATER-.35&&h-ground(fx,fz)<Math.hypot(x-fx,z-fz)*1.25+.01&&Math.abs(x)<92&&z>-72&&z<82}
 const TR=1.4;
 function step(a,dx,dz,d){ // glisse le long des obstacles
   const L=Math.hypot(dx,dz);dx=dx/L*d;dz=dz/L*d;
@@ -471,7 +500,7 @@ function step(a,dx,dz,d){ // glisse le long des obstacles
 function collide(a){ // les arbres et les bâtiments sont des obstacles
   const push=(x,z,r)=>{const u=a.x-x,v=a.z-z,l=Math.hypot(u,v)||.01;if(l<r){a.x=x+u/l*r;a.z=z+v/l*r}};
   if(IN){for(const s of IN.solids)push(s[0],s[1],s[2]+.35);return}
-  for(const s of solids)if(!s.city||cityOn)push(s[0],s[1],s[2]+.35);for(const t of trees)if(Math.abs(t.x-a.x)<TR&&Math.abs(t.z-a.z)<TR)push(t.x,t.z,TR*.9);
+  for(const s of solids)if(!s.city||cityOn)push(s[0],s[1],s[2]+.35);for(const t of trees)if(Math.abs(t.x-a.x)<t.r&&Math.abs(t.z-a.z)<t.r)push(t.x,t.z,t.r*.95);
 }
 const want=new T.Vector3(),look3=new T.Vector3();let snap=true;
 function tick(dt){
@@ -479,22 +508,23 @@ function tick(dt){
   if(!IN)treasureTick(dt,h);else underTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
   let ix=joy.x+(keys.has('r')-keys.has('l')),iy=joy.y+(keys.has('d')-keys.has('u'));const l=Math.min(1,Math.hypot(ix,iy));
   if(on&&!talk&&l>.12){const s=Math.sin(yaw),c=Math.cos(yaw),dx=ix*c+iy*s,dz=-ix*s+iy*c;h.face(h.x+dx,h.z+dz,dt);step(h,dx,dz,SPEED*l*dt);h.a.walk.timeScale=.8+l*.9;h.play('walk');
-    const t=trail[0];if(!t||Math.hypot(t[0]-h.x,t[1]-h.z)>.3){trail.unshift([h.x,h.z]);trail.length=Math.min(trail.length,60)}}else h.play('idle');
-  let n=0;for(let i=0;i<team.length;i++){if(i===lead)continue;const f=team[i],t=trail[Math.min(trail.length-1,++n*6)];
-    const d=t?Math.hypot(t[0]-f.x,t[1]-f.z):0;if(d>.5&&trail.length>n*6){const sp=Math.min(d,SPEED*(d>3?1.5:1.02)*dt);f.face(t[0],t[1],dt);f.x+=(t[0]-f.x)/d*sp;f.z+=(t[1]-f.z)/d*sp;collide(f);f.a.walk.timeScale=1.5;f.play('walk')}else{f.play('idle');if(talk)f.face(...pos(talk.p),dt)}}
+    if(iy<-.35&&look.id===null&&time-lastLook>1.1){let df=Math.atan2(Math.sin(h.dir+Math.PI-yaw),Math.cos(h.dir+Math.PI-yaw));yaw+=df*Math.min(1,dt*1.7)}}else h.play('idle');
+  {const SL=[[-1.5,-1.4],[1.5,-1.4],[-.75,-2.7],[.8,-2.8]],sd=Math.sin(h.dir),cd=Math.cos(h.dir);let n=0;
+   for(let i=0;i<team.length;i++){if(i===lead)continue;const f=team[i],[sx,sz]=SL[n++%4],tx=h.x-cd*sx+sd*sz,tz=h.z+sd*sx+cd*sz,d=Math.hypot(tx-f.x,tz-f.z);
+    if(d>.45){const sp=Math.min(d,SPEED*(d>3?1.6:1.05)*dt);f.face(tx,tz,dt);f.x+=(tx-f.x)/d*sp;f.z+=(tz-f.z)/d*sp;collide(f);f.a.walk.timeScale=1.4;f.play('walk')}else{f.play('idle');if(talk)f.face(...pos(talk.p),dt);else f.face(h.x+sd*5,h.z+cd*5,dt)}}}
   team.forEach(t=>t.sync(dt));
   let near=null;for(const p of parts){const [x,z]=pos(p),d=Math.hypot(x-h.x,z-h.z),b=beacons[p.id];b.s.position.y=b.y+4+Math.sin(time*2+x)*.18;b.s.scale.setScalar(Math.min(1.7,Math.max(.8,cam.position.distanceTo(b.s.position)*.06)));const here=spaceOf(p)===(IN?IN.id:'');b.s.visible=here&&d<95&&!talk&&shown(p);b.b.visible=b.s.visible&&b.st==='o';if(here&&shown(p)&&d<NEAR&&open(p)&&(!near||p===target))near=p;
     for(const a of npc[p.id]||[]){a.g.visible=here&&d<70&&shown(p);if(a.g.visible){if(d<14)a.face(h.x,h.z,dt);a.sync(dt)}}}
   if(!talk){const b=$('#act');if(near){b.hidden=false;const s=tr(isDone(near)?'Revoir : ':near.duel?'Duel : ':'Récit : ')+near.titre;if(b.textContent!==s)b.textContent=s;b.onclick=()=>start(near)}else b.hidden=true;
     if(target){const [x,z]=goal(target),d=Math.hypot(x-h.x,z-h.z);$('#qd').textContent=d<NEAR&&spaceOf(target)===(IN?IN.id:'')?tr('Tu y es !'):Math.round(d)+' m';$('#arrow').style.transform=`rotate(${Math.atan2(x-h.x,-(z-h.z))+yaw}rad)`}else{$('#qd').textContent=tr('Explore librement');$('#arrow').style.opacity=.2}
     {const mu=IN?IN.mapAt[0]:toU(h.x),mv=IN?IN.mapAt[1]:toV(h.z);$('#mini').style.backgroundPosition=`${52-mu*440/1536-3}px ${52-mv*440/1536-3}px`}
-    const z=IN?IN.name:zone(h.x,h.z);if(on&&z!==place){place=z;if(z)banner(z)}}
+    let z=IN?IN.name:zone(h.x,h.z);if(z==='Dassom'&&worldCh<2)z='Le Bois tendre';if(on&&z!==place){place=z;if(z)banner(z)}}
   // caméra
   let far=talk?6.4:cam.aspect<1?11:10;const p=talk?.46:pitch;let f=h;if(talk){const [a,b]=pos(talk.p);f=talk.who||{x:(h.x+a)/2,z:(h.z+b)/2,h:1.8}}
-  const gy=IN?0:Math.max(ground(f.x,f.z),WATER-.5);if(IN){for(let d=1.4;d<=far;d+=.5){const x=f.x+Math.sin(yaw)*Math.cos(p)*d,z=f.z+Math.cos(yaw)*Math.cos(p)*d;if(!IN.cell(x,z)||IN.ch(x,z)<1.4+Math.sin(p)*d+.6){far=Math.max(2.6,d-.9);break}}}else for(let d=2;d<=far;d+=.75){const x=f.x+Math.sin(yaw)*Math.cos(p)*d,z=f.z+Math.cos(yaw)*Math.cos(p)*d;if(ground(x,z)>gy+1.2+Math.sin(p)*d+2.2||1.4+Math.sin(p)*d<4.2&&solids.some(q=>q[2]>=1.9&&Math.hypot(q[0]-x,q[1]-z)<q[2]+.5)){far=Math.max(3.4,d-.75);break}} // la caméra se rapproche devant une falaise
+  const gy=IN?0:Math.max(ground(f.x,f.z),WATER-.5);if(IN){for(let d=1.4;d<=far;d+=.5){const x=f.x+Math.sin(yaw)*Math.cos(p)*d,z=f.z+Math.cos(yaw)*Math.cos(p)*d;if(!IN.cell(x,z)||IN.ch(x,z)<1.4+Math.sin(p)*d+.6){far=Math.max(2.6,d-.9);break}}}else for(let d=1.4;d<=far;d+=.4){const x=f.x+Math.sin(yaw)*Math.cos(p)*d,z=f.z+Math.cos(yaw)*Math.cos(p)*d;if(ground(x,z)+.8>gy+1.5+Math.sin(p)*d||1.4+Math.sin(p)*d<4.2&&solids.some(q=>q[2]>=1.9&&Math.hypot(q[0]-x,q[1]-z)<q[2]+.5)){far=Math.max(2.2,d-.8);break}} // la caméra se rapproche devant une falaise
   want.set(f.x+Math.sin(yaw)*Math.cos(p)*far,gy+(talk?.9:1.4)+Math.sin(p)*far,f.z+Math.cos(yaw)*Math.cos(p)*far);
   if(IN)want.y=Math.min(want.y,IN.ch(want.x,want.z)-.55);else for(let i=1;i<=4;i++){const q=i/4,x=f.x+(want.x-f.x)*q,z=f.z+(want.z-f.z)*q;want.y=Math.max(want.y,ground(x,z)+1.2)}
-  look3.set(f.x,gy+(talk?0:1.7),f.z);const k=snap?1:Math.min(1,dt*(talk?3.5:7));cam.position.lerp(want,k);lookAt.lerp(look3,snap?1:Math.min(1,dt*(talk?4:12)));snap=false;cam.lookAt(lookAt);
+  look3.set(f.x,gy+(talk?0:1.7),f.z);const k=snap?1:1-Math.exp(-dt*(talk?4:15));cam.position.lerp(want,k);lookAt.lerp(look3,snap?1:1-Math.exp(-dt*(talk?5:22)));snap=false;cam.lookAt(lookAt);
   sky.position.copy(cam.position);if(!IN){sun.position.set(h.x+28,ground(h.x,h.z)+42,h.z+20);sun.target.position.set(h.x,ground(h.x,h.z),h.z)}
   if(!IN&&(lodT-=dt)<=0){lodT=.12;updateForest()}
 }
@@ -510,9 +540,9 @@ async function boot(){
     const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','arbres','arbres-loin'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
-    parts=gameParts();W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
-    team=TEAM.map(t=>new Actor(...t,true));parts.forEach(beacon);const prev=parts.filter(p=>isDone(p)&&!p.bonus).pop();
-    if(prev)teleport(...outXZ(prev));else{teleport(toX(722),toZ(795));}
+    parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
+    team=TEAM.map(t=>new Actor(...t,true));parts.forEach(beacon);const prev=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();
+    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();if(q)teleport(...outXZ(q));else if(f&&worldCh>=2)teleport(...outXZ(f));else teleport(toX(722),toZ(795))}
     refresh();tick(0);
     $('#go').disabled=false;$('#go').textContent=tr(prev?'Reprendre le voyage':'Partir à l’aventure');requestAnimationFrame(loop);
     // les autres personnages arrivent pendant que l'on joue
@@ -521,7 +551,7 @@ async function boot(){
     ready=true;
   }catch(e){console.error(e);$('#go').textContent=tr('Le chargement a échoué : recharge la page')}
 }
-let ready=false,booted=null;
+let booted=null;
 const music=new Audio(URLX('musique.mp3'));music.loop=true;music.volume=.35;
 const musicOn=()=>{try{return window.HackeniaSettings?.get?.().music!==false}catch{return true}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(on&&!ROOT.hidden&&musicOn())music.play().catch(()=>{})});
@@ -542,5 +572,5 @@ function enter(){
 function leave(){on=false;ROOT.hidden=true;document.body.classList.remove('m3-open');music.pause()}
 function quit(){leave();try{localStorage.setItem('hackenia-story-view','map')}catch{}window.HackeniaPortal?.open('story')}
 $('#quit').onclick=quit;
-window.HackeniaMonde3D={enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{yaw=y;teleport(toX(u),toZ(v))},inside:(id,lx,lz,dir=0)=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir)},reachIn:(id,a,b)=>{const U=INS[id],A=U.m(...a),B=U.m(...b),R=.5,seen=new Set,Qu=[[U.ox+A[0],U.oz+A[1]]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(...Qu[0]));let n=0;while(Qu.length&&n++<200000){const [x,z]=Qu.shift();if(Math.hypot(x-U.ox-B[0],z-U.oz-B[1])<1.5)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(U.free(X,Z)&&!U.solids.some(q=>Math.hypot(q[0]-X,q[1]-Z)<q[2]+.35))Qu.push([X,Z])}}return -n},insidePx:(id,x,y,dir=0)=>{setSpace(id);const l=INS[id].m(x,y);arrive(INS[id].ox+l[0],INS[id].oz+l[1],dir)},trigs:()=>TRIGS.map(t=>[t.k,...trigXZ(t)]),goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},reach:(x0,z0,x1,z1)=>{const R=.5,free=(x,z)=>{if(!walkable(x,z,x,z))return false;for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+.35)return false;for(const t of trees)if(Math.abs(t.x-x)<TR&&Math.abs(t.z-z)<TR&&Math.hypot(t.x-x,t.z-z)<TR*.9)return false;return true},seen=new Set,Q=[[x0,z0]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(x0,z0));let n=0;while(Q.length&&n++<400000){const [x,z]=Q.shift();if(Math.hypot(x-x1,z-z1)<2)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(free(X,Z)&&Math.abs(ground(X,Z)-ground(x,z))<.7)Q.push([X,Z])}}return -n},pos2:id=>pos(parts.find(p=>p.id===id)),view:()=>({inn:IN&&IN.id,tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
+window.HackeniaMonde3D={enter,leave,quit,post,quality:n=>{Q=Math.min(3,Math.max(0,n|0));try{localStorage.setItem(QKEY,String(Q))}catch{}applyQ()},go:(u,v,y=0)=>{yaw=y;teleport(toX(u),toZ(v))},inside:(id,lx,lz,dir=0)=>{setSpace(id);arrive(INS[id].ox+lx,INS[id].oz+lz,dir)},reachIn:(id,a,b)=>{const U=INS[id],A=U.m(...a),B=U.m(...b),R=.5,seen=new Set,Qu=[[U.ox+A[0],U.oz+A[1]]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(...Qu[0]));let n=0;while(Qu.length&&n++<200000){const [x,z]=Qu.shift();if(Math.hypot(x-U.ox-B[0],z-U.oz-B[1])<1.5)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(U.free(X,Z)&&!U.solids.some(q=>Math.hypot(q[0]-X,q[1]-Z)<q[2]+.35))Qu.push([X,Z])}}return -n},insidePx:(id,x,y,dir=0)=>{setSpace(id);const l=INS[id].m(x,y);arrive(INS[id].ox+l[0],INS[id].oz+l[1],dir)},trigs:()=>TRIGS.map(t=>[t.k,...trigXZ(t)]),goM:(x,z,y=0)=>{yaw=y;teleport(x,z)},reach:(x0,z0,x1,z1)=>{const R=.5,free=(x,z)=>{if(!walkable(x,z,x,z))return false;for(const q of solids)if(Math.hypot(q[0]-x,q[1]-z)<q[2]+.35)return false;for(const t of trees)if(Math.abs(t.x-x)<t.r&&Math.abs(t.z-z)<t.r&&Math.hypot(t.x-x,t.z-z)<t.r*.95)return false;return true},seen=new Set,Q=[[x0,z0]],key=(x,z)=>Math.round(x/R)+','+Math.round(z/R);seen.add(key(x0,z0));let n=0;while(Q.length&&n++<400000){const [x,z]=Q.shift();if(Math.hypot(x-x1,z-z1)<2)return n;for(const [dx,dz] of [[R,0],[-R,0],[0,R],[0,-R]]){const X=x+dx,Z=z+dz,k=key(X,Z);if(seen.has(k))continue;seen.add(k);if(free(X,Z)&&Math.abs(ground(X,Z)-ground(x,z))<.7)Q.push([X,Z])}}return -n},pos2:id=>pos(parts.find(p=>p.id===id)),gh:(u,v)=>ground(toX(u),toZ(v)),view:()=>({wc:worldCh,nt:trees.length,inn:IN&&IN.id,tres:TRES.items.map(i=>[i.id,i.kind,i.state,Math.round(i.x),Math.round(i.z)]),total:TRES.total,q:Q,parts:parts.length,hero:team[lead]&&[team[lead].x,team[lead].z],talk:!!talk}),get active(){return !ROOT.hidden}};
 
