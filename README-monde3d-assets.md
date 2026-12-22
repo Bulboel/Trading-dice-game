@@ -198,7 +198,15 @@ Les modèles refaits (100 000 à 280 000 triangles) ne sont montrés qu'**près 
 - **Autres `-lod`** (étals, maisons, coffre) : les anciennes versions allégées, avec leur propre texture 1 024 px.
 - **Quartiers du monde** (`lieux.js`, `maison`) : maison champignon des myconides 10 m, autres maisons et accessoires 11 à 17 m.
 - **Beau coffre** (158 000 triangles) : refait à moins de 11 m, `beau-coffre-lod` (26 000) au-delà.
+- **Entrée de la mine** (125 000 triangles) : refaite à moins de 26 m, `entree-mine-lod` au-delà ; **étal de fruits de Berdésa** : refait à moins de 14 m (`putLod` dans `monde.js`).
 Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : primes 389 → 668, noble 264 → 555, brumes 656 → 787, myconides 654 → 718, bois tendre 559 → 605. Sans les niveaux de détail : primes 1 873, noble 1 056.
+
+## Dernier tour avant fusion (v592)
+- **Caverne** : l'entrée du monde est déplacée à la plate-forme plane devant la bouche sud de la grotte (disque de marche de 9 m en [612,424]), anneau de retour sur le chemin, arrivée face à la grotte ; plus de groupe posé sur un éperon de falaise.
+- **Porte de Dassom** : la route est refaite avec les dalles du quartier noble (`sol-quartier-teintable`, 6 colonnes × 6 rangées, versions légères au-delà de 7 m). Le sol de terre sombre (plan à -0,3 m) ne sert que de fond sous les joints ; l'exposition de la zone passe à 1,2.
+- **Palais des sages** : la « paroi verte isolée » était un morceau de rempart éclairé par les rayons des bumpers (blanc/cyan/rose, additifs). Les rayons s'effacent maintenant à moins de 6 m du joueur et sont pleins à partir de 15 m (`CFG.rayonFondu` dans `bumper.js`). Le ciel visible vers la sortie est normal : le palais est une terrasse au-dessus de la ville ; le modèle d'origine du palais est redemandé à Jo.
+- **Quartier des primes** : les deux étals d'épices (3 m de haut) sont collés aux façades (x = ±7,8) pour que leurs tentures ne passent plus devant la caméra.
+- **Flèche de quête** : vérifiée depuis les portes, le noble, les primes, le palais, le temple, l'intérieur de la taverne, les brumes, les myconides et l'intérieur de Pachié ; elle mène toujours à la bonne porte ou au bon point.
 
 
 ## Inventaire automatique

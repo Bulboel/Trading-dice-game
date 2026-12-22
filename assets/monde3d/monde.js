@@ -44,7 +44,7 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   // Chapitre II — premier jet : les lieux de Dassom sont placés autour des bâtiments de la ville, les autres sur la carte.
   c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
   c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0,6.5],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
-  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[7,7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,915]}, c2p7:{at:[640,332]},
+  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[7,7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,915]}, c2p7:{at:[612,424]},
   c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[590,832]}
 };
 const SPEED=8.5,NEAR=4.2;
@@ -85,6 +85,9 @@ function door(u,v,h,ox,oz,file='village'){ // arche posée dans la falaise, avec
   const w=h*.52,r=w/2,sh=new T.Shape();sh.moveTo(-r,0);sh.lineTo(r,0);sh.lineTo(r,h*.42);sh.absarc(0,h*.42,r,0,Math.PI,false);sh.lineTo(-r,0);
   const m=new T.Mesh(new T.ShapeGeometry(sh,16),new T.MeshBasicMaterial({color:0x04050a,fog:false}));
   m.position.set(toX(u)-ox*.15,ground(toX(u),toZ(v))-.1,toZ(v)-oz*.15);m.rotation.y=rot;putTo.add(m);return a}
+// niveaux de détail du décor du monde : le modèle refait (100 000 triangles et plus) près du héros, la version légère au-delà
+const WLOD=[];function wlod(h){const k=[1.2,1,.75,.55][Q];for(const q of WLOD){const d=Math.hypot(q.x-h.x,q.z-h.z),R=q.R*k,on=q.on?d<R+2:d<R-2;if(on!==q.on){q.on=on;q.hi.visible=on;q.lo.visible=!on}}}
+function putLod(file,lodFile,R,h,u,v,opt={}){const hi=put(file,h,u,v,opt),lo=put(lodFile,h,u,v,{...opt,r:0});lo.visible=false;WLOD.push({hi,lo,x:hi.position.x,z:hi.position.z,R,on:true});return hi}
 function put(file,h,u,v,{rot=0,r=0,name,sink=.1,x=0,z=0}={}){const o=fit(node(file,name),h),X=toX(u)+x,Z=toZ(v)+z;o.position.set(X,ground(X,Z)-sink,Z);o.rotation.y=rot;putTo.add(o);if(r){const q=[X,Z,r];q.city=putCity;solids.push(q)}o.updateMatrixWorld(true);o.traverse(q=>q.matrixAutoUpdate=false);return o}
 
 class Actor{
@@ -100,7 +103,7 @@ const KINDS=['arbre-vert','sapin-vert','arbre-orange','arbre-violet'];let trees=
 let worldCh=1,autoCh=true,ALLT=[];
 const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],[778,230,12]],ZW=6; // clairières (u, v en pixels de la carte, rayon en mètres) et largeur du chemin
 const ROADS2=[[[725,870],[650,872],[590,872]],[[725,935],[800,935],[862,915]]], // chapitre II : les chemins qui mènent aux lieux, hors de Dassom
-  DISCS2=[...LIEUX_DISQUES,[640,332,9],[725,870,16]] // + la clairière d’arrivée de la caverne, qu’on ne rejoint que par son passage;
+  DISCS2=[...LIEUX_DISQUES,[612,424,9],[725,870,16]] // + la plate-forme devant l’entrée sud de la caverne (terrain plat de ENT), qu’on ne rejoint que par son passage;
 const R2=ROADS2.map(L=>L.map(([u,v])=>[toX(u),toZ(v)])),road2Dist=(x,z)=>{let m=1e9;for(const L of R2)for(let i=0;i<L.length-1;i++){const [a,b]=L[i],[e,f]=[L[i+1][0]-a,L[i+1][1]-b],t=clamp(((x-a)*e+(z-b)*f)/(e*e+f*f||1),0,1);m=Math.min(m,Math.hypot(x-a-e*t,z-b-f*t))}return m};
 const inBasin=(u,v)=>Math.hypot((u-835)/300,(v-140)/(v>140?130:100))<1;
 function zoneTest(x,z,m){const u=toU(x),v=toV(z);if(inBasin(u,v))return true;if(roadDist(x,z)<ZW+m)return true;for(const d of DISCS)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true;if(worldCh>=2){if(road2Dist(x,z)<ZW+m)return true;for(const d of DISCS2)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true}return false}
@@ -173,7 +176,7 @@ function decorate(){
   put('chaumiere-bois',4.2,792,434,{rot:-.2,r:2.2});put('puits',2,832,444,{r:1});for(const x of [-3,-1,1])put('village',.9,740,432,{name:'barriere-bois',x});
   // Berdésa et la mine
   put('chaumiere-bois',4.4,1145,436,{rot:.5,r:2.1});put('chaumiere-mixte',4.2,1190,420,{rot:0,r:2});put('auberge',4.8,1236,412,{rot:0,r:2.2});put('chaumiere-pierre',4,1282,428,{rot:-.7,r:2});put('chaumiere-bois',4,1196,496,{rot:2.8,r:2});put('maison-hacko',4,1262,492,{rot:-2.8,r:1.9});put('moulin',7,1105,415,{rot:.3,r:2.2});put('puits',2.2,1222,452,{r:1});
-  {const o=put('entree-mine',9,1354,408,{rot:0,sink:.35,z:-5.4}),X=toX(1354),Z=toZ(408);for(const [dx,dz,r] of [[-4.2,-1.8,2.3],[4.2,-1.8,2.3],[-3.4,-6,2.6],[3.4,-6,2.6],[0,-9,3.4]])solids.push([X+dx,Z+dz,r])}put('wagonnet',1.3,1338,446,{rot:.6,r:.8});put('village',1.1,1352,440,{name:'tonneau',r:.5});put('village',1.6,1326,412,{name:'brasero',r:.4});
+  {const o=putLod('entree-mine','entree-mine-lod',26,9,1354,408,{rot:0,sink:.35,z:-5.4}),X=toX(1354),Z=toZ(408);for(const [dx,dz,r] of [[-4.2,-1.8,2.3],[4.2,-1.8,2.3],[-3.4,-6,2.6],[3.4,-6,2.6],[0,-9,3.4]])solids.push([X+dx,Z+dz,r])}put('wagonnet',1.3,1338,446,{rot:.6,r:.8});put('village',1.1,1352,440,{name:'tonneau',r:.5});put('village',1.6,1326,412,{name:'brasero',r:.4});
   // grotte des jumeaux : porte, cristaux et braseros dans le défilé
   door(612,399,6.2,0,1);for(const [u,v] of [[588,404],[640,402]])put('village',1.7,u,v,{name:'brasero',r:.4});
   [[590,372],[684,352],[640,310],[738,300],[694,262]].forEach(([u,v],i)=>put(i%2?'cristaux':'cristal-geant',i%2?2.2:3,u,v,{name:i%2?['cristal-a','cristal-f'][i>>1&1]:undefined,r:1,rot:i}));
@@ -206,7 +209,7 @@ function decorVivant(){
   an('cheval',1.7,1292,468,2.4,.9);an('cheval',1.7,1165,478,-.7,.9);
   for(const [u,v,n,h,rot] of [[1262,438,'tonneau',1,0],[1176,450,'caisse-a',.9,.4],[1182,455,'sac-a',.8,1.2]])put('village',h,u,v,{name:n,rot,r:.45});
   openGate(lib['entree-berdesa'].scene);{put('entree-berdesa',5,1274,505,{rot:0,sink:.1});const X=toX(1274),Z=toZ(505);for(const dx of [-3.1,-4.5,3.1,4.5])solids.push([X+dx,Z,1.15])} // porte du village, passage libre
-  put('etal-fruits-legumes',2.4,1205,474,{rot:Math.PI,r:1.5,sink:.05}); // l’étal du marché de Berdésa, au bord de la rue
+  putLod('etal-fruits-legumes','etal-fruits-legumes-lod',14,2.4,1205,474,{rot:Math.PI,r:1.5,sink:.05}); // l’étal du marché de Berdésa, au bord de la rue
   // Bois tendre : cerfs à bonne distance du chemin ; cabane du fermier : un cheval derrière la barrière
   an('cerf',2,610,590,1,.9);an('cerf',2,790,610,-2,.9);an('cerf',2,860,575,2.6,.9);
   an('cheval',1.7,748,452,.8,.9);an('poule',.7,812,448,1);an('poule',.7,806,454,3);
@@ -604,7 +607,7 @@ function setSpace(id){
 // ---------- Dassom (chapitre II) : une zone par modèle, chargée seule ----------
 const DZ=initDassom({T,scene,INS,lib,load,getQ:()=>Q});
 const DASSOM={
-  dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],wall:7,hemiI:1.9,sunI:3,spawn:[0,16],
+  dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart','sol-quartier-teintable','sol-quartier-teintable-lod'],wall:7,hemiI:1.9,sunI:3,expo:1.2,spawn:[0,16],
     exits:[{lx:0,lz:2.2,r:2.2,nom:'Quartier noble',to:'dnoble',tx:0,tz:7.8,dir:Math.PI},{lx:0,lz:42,r:2.6,nom:'Bois tendre',out:'dassom'}]},
   dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,compose:nobleCompose,files:['sol-quartier-teintable','sol-quartier-teintable-lod','manoir','maison-tour-campagne','maison-tour-campagne-lod','tour','plantes-lumineuses-brumes','plantes-lumineuses-brumes-lod','lanterne-champignon','lanterne-champignon-lod','auberge','fontaine-majestueuse','banc-quartier-noble','banc-quartier-noble-lod','arbres'],wall:6,hemiI:2.7,sunI:2.4,expo:1.3,hemiC:0xfff4dc,spawn:[0,7.8],
     exits:[{lx:0,lz:15.5,r:2.2,nom:'Portes de Dassom',to:'dentree',tx:0,tz:8,dir:0},{lx:-15.5,lz:0,r:2.2,nom:'Quartier des primes',to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-15.5,r:2.2,nom:'Palais des sages',to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:15.5,lz:0,r:2.2,nom:'Temple',to:'dtemple',tx:0,tz:3,dir:Math.PI}]},
@@ -627,10 +630,10 @@ const TRIGS=[ // entrées et sorties à ciel ouvert
 const PASSAGES=[
   {k:'pbrumes',nom:'Les brumes féeriques',zone:'dnoble',lx:-6,lz:11.6,al:-6,az:9.2,adir:Math.PI,u:590,v:872,wd:[-5,0]},
   {k:'pmyco',nom:'Les myconides',zone:'dnoble',lx:6,lz:11.6,al:6,az:9.2,adir:Math.PI,u:862,v:915,wd:[-5,0]},
-  {k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:11.6,lz:-6,al:9.2,az:-6,adir:-Math.PI/2,u:640,v:332,wd:[-5,0]}];
+  {k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:11.6,lz:-6,al:9.2,az:-6,adir:-Math.PI/2,u:612,v:424,wd:[-5,2],odir:Math.PI}];
 const trigXZ=t=>[toX(t.u),toZ(t.v)];
 for(const q of PASSAGES){DASSOM[q.zone].exits.push({lx:q.lx,lz:q.lz,r:2.2,out:q.k,nom:q.nom});
-  TRIGS.push({k:q.k,u:q.u+q.wd[0]/.124,v:q.v+q.wd[1]/.166,r:2.2,to:q.zone,lx:q.al,lz:q.az,dir:q.adir,lazy:1,city:1,out:{u:q.u,v:q.v,dx:-q.wd[0],dz:-q.wd[1],dir:Math.PI/2}})}
+  TRIGS.push({k:q.k,u:q.u+q.wd[0]/.124,v:q.v+q.wd[1]/.166,r:2.2,to:q.zone,lx:q.al,lz:q.az,dir:q.adir,lazy:1,city:1,out:{u:q.u,v:q.v,dx:-q.wd[0],dz:-q.wd[1],dir:q.odir??Math.PI/2}})}
 function arrive(x,z,dir){teleport(x,z);team.forEach(t=>t.dir=dir);yaw=dir+Math.PI}
 function outArrive(k){const t=TRIGS.find(a=>a.k===k),[x,z]=trigXZ(t);arrive(x+t.out.dx,z+t.out.dz,t.out.dir)}
 function triggers(h,dt){
@@ -758,7 +761,7 @@ function collide(a){ // les arbres et les bâtiments sont des obstacles
 const want=new T.Vector3(),look3=new T.Vector3();let snap=true;
 function tick(dt){
   time+=dt;for(const q of portals){q.ring.material.opacity=.6+.25*Math.sin(time*3);q.beam.material.opacity=.12+.06*Math.sin(time*2.2)}const h=team[lead];if(LIEUX)LIEUX.tick(h,IN);if(!IN)lifeTick(dt,h);triggers(h,dt);
-  if(!IN)treasureTick(dt,h);else underTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
+  if(!IN){treasureTick(dt,h);wlod(h)}else underTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
   let ix=joy.x+(keys.has('r')-keys.has('l')),iy=joy.y+(keys.has('d')-keys.has('u'));const l=Math.min(1,Math.hypot(ix,iy));
   if(on&&!talk&&l>.12){const s=Math.sin(yaw),c=Math.cos(yaw),dx=ix*c+iy*s,dz=-ix*s+iy*c;h.face(h.x+dx,h.z+dz,dt);step(h,dx,dz,SPEED*l*dt);h.a.walk.timeScale=.8+l*.9;h.play('walk');
     if(iy<-.35&&look.id===null&&time-lastLook>1.1){let df=Math.atan2(Math.sin(h.dir+Math.PI-yaw),Math.cos(h.dir+Math.PI-yaw));yaw+=df*Math.min(1,dt*1.7)}}else h.play('idle');
@@ -793,7 +796,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','beau-coffre-lod','etal-fruits-legumes'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','beau-coffre-lod','etal-fruits-legumes','etal-fruits-legumes-lod','entree-mine-lod'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();

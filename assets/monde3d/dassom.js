@@ -120,9 +120,9 @@ export function entreeCompose(T,lib){
   const zc=-(b.max.z-b.min.z)/2;
   const wall=lib['rempart'].scene;wall.updateMatrixWorld(true);const wb=new T.Box3().setFromObject(wall),WS=8.4/(wb.max.y-wb.min.y),ww=(wb.max.x-wb.min.x)*WS;
   for(const sd of [-1,1])for(let i=0;i<6;i++){const w=wall.clone(true);w.scale.setScalar(WS);w.position.set(sd*(20.6+ww*(i+.5)),-wb.min.y*WS-.3,zc);root.add(w)}
-  // route de terre battue, pavée devant la porte
-  const ground=new T.Mesh(new T.PlaneGeometry(142,52),new T.MeshStandardMaterial({map:noise(T,45,'#8a7c63',60,7),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,19);root.add(ground);
-  const road=new T.Mesh(new T.PlaneGeometry(11,52),new T.MeshStandardMaterial({map:noise(T,5,'#a8a091',45,11),roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.04,19);root.add(road);
+  // sol : terre battue sur les côtés, et devant la porte le même pavage net que sur la place (dalles de 8 m, version légère au loin)
+  const ground=new T.Mesh(new T.PlaneGeometry(142,52),new T.MeshStandardMaterial({map:noise(T,45,'#5a4c3a',50,7),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,-.3,19);root.add(ground);
+  paveLight(T,lib,1.3,14,[1.08,.95,.8]);{const cl=[];for(let i=-3;i<=2;i++)for(let k=0;k<6;k++){const x=i*8+4;if(Math.abs(x)>13&&k>2)continue;cl.push([x,4.1+k*8])}paveTiles(T,lib,root,cl)}
   return root;
 }
 
@@ -143,7 +143,7 @@ export function primesCompose(T,lib){
   const put1=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
     o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);return w};
   const put=(file,h,x,z,rot)=>lodReg(root,put1(file,h,x,z,rot),put1(file+'-lod',h,x,z,rot),x,z,9); // étals : refaits à moins de 9 m, version légère au-delà
-  put('etal-epices-bazar',3.2,-6.8,5,Math.PI/2);put('etal-epices-bazar',3.2,6.8,5,-Math.PI/2);
+  put('etal-epices-bazar',3,-7.8,5.5,Math.PI/2);put('etal-epices-bazar',3,7.8,5.5,-Math.PI/2); // plus petits et collés aux façades : leurs tentures ne passent plus devant la caméra
   put('forgeron-marchand',3.6,6.8,-3,-Math.PI/2);
   // étal de fruits et légumes en face de la forge, et le tas de paniers de Jo posé devant l'étal d'épices ouest (un seul exemplaire : 44 000 triangles). Le centre de la place reste libre vers la taverne et la sortie.
   put('etal-fruits-legumes',3.2,-6.8,-3,Math.PI/2);

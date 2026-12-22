@@ -7,6 +7,7 @@ export const CFG={
   aura:3.3,          // rayon extérieur de l'aura
   rayon:.12,         // épaisseur du rayon de lumière
   hauteurRayon:30,
+  rayonFondu:[6,15],   // distance du joueur (m) où le rayon est invisible, puis pleinement visible
   etats:{            // k = intensité de l'aura, gold = part de doré (0 = arc-en-ciel pur), dome/anneau = couleurs
     o:{k:1,  gold:0,  rayon:.3,dome:0xffffff,emi:0xff7ad9,anneau:0xffd36a},
     d:{k:.42,gold:.8, rayon:0,  dome:0xe9b949,emi:0x6b4a10,anneau:0xd9a93a},
@@ -55,7 +56,8 @@ export function makeBumper(T,clock){
     set(s){if(s===st)return;st=s;const e=CFG.etats[s];U.k.value=e.k;U.gold.value=e.gold;BU.op.value=e.rayon;rayon.visible=e.rayon>0;
       dome.material.color.setHex(e.dome);dome.material.emissive.setHex(e.emi);anneau.material.color.setHex(e.anneau);anneau.material.emissive.setHex(s==='l'?0:0x33280a);aura.visible=e.k>0},
     // dist : distance du joueur ; allume davantage l'aura quand on est dessus
-    tick(time,dist){const e=CFG.etats[st];if(!e)return;U.boost.value=Math.max(0,1-dist/3.8)*(st==='o'?1:.4);dome.scale.y=1+.06*Math.sin(time*3);
+    tick(time,dist){const e=CFG.etats[st];if(!e)return;{const f=Math.min(1,Math.max(0,(dist-CFG.rayonFondu[0])/(CFG.rayonFondu[1]-CFG.rayonFondu[0])));BU.op.value=e.rayon*f*f*(3-2*f);rayon.visible=BU.op.value>.004} // le rayon sert à repérer de loin : il s'efface à l'approche, sinon il voile l'écran
+      U.boost.value=Math.max(0,1-dist/3.8)*(st==='o'?1:.4);dome.scale.y=1+.06*Math.sin(time*3);
       if(st==='o')dome.material.emissiveIntensity=.7+.3*Math.sin(time*3)}
   };
 }
