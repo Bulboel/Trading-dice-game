@@ -71,4 +71,11 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 | `source-bubulle-a.glb` | Source bubulle (à adapter, rétrécir, lueur bleutée) | Disque de pierre à eau bleue luminescente + deux lanternes de pierre | Bleu + pierre sombre | disque ≈ 2 m | Variante rune/disque de la source. À rétrécir et à rehausser d'une lueur bleutée au centre du cercle (consigne de l'auteur) : lueur ajoutée à l'exécution. Les lanternes sont séparables. |
 | `stalagmite-bleue.glb` | Stalagmite bleu magie grotte jumeau | Groupe de 5 stalagmites bleu-vert sombre | Bleu-vert sombre | ≈ 1,5 à 3 m | Grotte des jumeaux. Les pièces sont groupées : se pose en bosquet. |
 
+## Lot 7 — « Modèles 3D 7 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `sol-collection.glb` | Sol collection utilisable | Collection de 6 disques de sol : parquet rouille en chevrons (×2), mosaïque blanche, planches de bois, pavés sombres, mosaïque turquoise | Mixte (6 matières) | ≈ 2 m de diamètre chacun | Un seul fichier à séparer en 6 pièces. Ce sont des disques, pas des dalles carrées : à poser comme des tapis ou des places rondes (puits, estrade). Chaque disque a sa place : parquet pour la taverne, mosaïque blanche pour le quartier noble, pavés pour la mine. |
+| `stalagmite-glace.glb` | Stalagmite glace | Deux pointes de glace bleu pâle | Glace | ≈ 3 m | Modélisées **pointe vers le bas** (stalactites) : à retourner pour faire des stalagmites. |
+| `temple-standard.glb` | Temple standard | Temple en pierre claire à bannières bleues et ornements dorés, grand escalier, toit à étages | Pierre claire + bleu + or | ≈ 25 m de large | Même palette que le palais des sages (pierre claire, bleu, or) : les deux se marient. |
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
