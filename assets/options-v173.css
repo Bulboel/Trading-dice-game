@@ -144,3 +144,7 @@ html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-chip 
 @media(min-width:701px){html body.portal-open[data-portal-view="options"] #portal .opt-bagset .opt-bag-inline.settings-bag-preview{height:150px!important}}
 /* le corps de page ne doit pas devenir un conteneur de défilement, sinon l’aperçu « collant » de la boubourse ne colle pas */
 html body.portal-open[data-portal-view="options"]{overflow:clip!important}
+/* Correctif : « overflow:clip » sur le body est traité comme « hidden » quand il est reporté sur la fenêtre (html reste « visible » sur PC),
+   ce qui bloquait la molette, la barre de défilement et le clavier dans Options dès que la page dépasse la hauteur de la fenêtre.
+   On donne donc le défilement à html : le body n’est plus reporté et reste un simple cadre rogné, l’aperçu collant fonctionne toujours. */
+html:has(body.portal-open[data-portal-view="options"]){overflow-y:auto!important}
