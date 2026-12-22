@@ -163,8 +163,9 @@ Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont �
 
 Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
 
+**Réparé sans l'original :** `paroi-taverne` — la plaque claire du centre (texture cuite avec des polygones gris, triangles sombres parasites) est supprimée : le panneau est maintenant une arcade ouverte, à poser devant un mur ou une fenêtre. L'original (première série) manque : si on le retrouve, le refaire.
 **À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
-**Première série, originaux absents, rendus abîmés de près :** `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides` (déchiquetés), `cheminee-taverne` (pierres en éclats), `salle1-grotte-jumeaux` (sol bosselé), `quartier-primes-griffon` (mou). Il faut les originaux.
+**Première série, originaux absents, rendus abîmés de près :** `arbres` et `arbres-loin` (arbres du bois, anguleux de près), `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides` (déchiquetés), `cheminee-taverne` (pierres en éclats), `salle1-grotte-jumeaux` (sol bosselé), `quartier-primes-griffon` (mou). Il faut les originaux.
 
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
