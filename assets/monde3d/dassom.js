@@ -131,6 +131,10 @@ export function primesCompose(T,lib){
     o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);root.add(w)};
   put('etal-epices-bazar',3.2,-14,4,Math.PI/2);put('etal-epices-bazar',3.2,14,4,-Math.PI/2);
   put('forgeron-marchand',3.6,15,-8,-Math.PI/2);
+  // étal de fruits et légumes en face de la forge, et le tas de paniers de Jo posé devant l'étal d'épices ouest (un seul exemplaire : 44 000 triangles). Le centre de la place reste libre vers la taverne et la sortie.
+  put('etal-fruits-legumes',3.2,-15,-8,Math.PI/2);
+  {const o=lib['ressources-marchand'].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=4.2/(b.max.x-b.min.x),g=new T.Group();
+   o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);g.rotation.y=Math.PI/2;g.position.set(-11,0,4);root.add(g)}
   // carrefours pavés de Jo : un grand au centre de la place, deux plus petits devant la taverne et vers la sortie (sol plat, même gris que l'entrée de Dassom)
   for(const [x,z,w,rot] of [[0,6,16,0],[0,-9,11,Math.PI/4],[0,21,11,0]]){const o=lib['carrefour-pave'].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=w/(b.max.x-b.min.x),g=new T.Group();
     o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);g.rotation.y=rot;g.position.set(x,.03,z);root.add(g)}
