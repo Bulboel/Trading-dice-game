@@ -41,13 +41,23 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 | `rails-pieces.glb` | Cartoon Railroad Track Pieces | Trois pièces de rail : tronçon droit, courbe, tronçon court | Cartoon, traverses orange vif | ≈ 2 m par pièce | Un seul fichier à séparer en 3 pièces. Les traverses orange vif jurent avec la mine sombre : à teinter en brun bois à l'exécution. |
 | `mur-pierre-ruine.glb` | Mur de pierre partiellement détruit | Pan de mur de pierre éboulé (fin) | Pierre vert-gris | ≈ 4 m de long, 1,2 m de haut | Enceintes en ruine, bord de mine. Proche de la pierre de l'entrée de la mine. |
 
+## Lot 4 — « Modèles 3D 4 » (6 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-arbre-myconides.glb` | Maison arbre quartier des myconides | Habitation myconide : masse de racines noueuses couverte de mousse | Brun sombre + mousse | ≈ 8 m | Quartier myconide souterrain. Décimation brutale (5,4 M → 41 000 triangles). |
+| `maison-arbre-brumes-b.glb` | Maison arbre, quartier des brumes | Tour-arbre étroite couverte de lierre, balcon et échelle | Vert sombre feuillu | ≈ 10 m | Seconde variante des brumes. Plus sombre que `maison-arbre-brumes.glb` (olive doré) : les mélanger en teintant la première vers le vert, ou les séparer par une placette. Décimation brutale (5,2 M → 38 000 triangles). |
+| `paroi-caverne-myconides.glb` | Mur paroi caverne myconides | Panneau de paroi à coulées et stalactites | Rose saumon (grès) | ≈ 6 m de haut, 3 m de large | Caverne myconide. Se pose en panneaux alignés ; ses couleurs ne vont ni avec la mine (grise) ni avec le palais. |
+| `paroi-grotte-jumeaux.glb` | Paroi grotte des jumeaux | Panneau de mur en pierre noire gravée de runes bleues lumineuses | Noir + bleu lumineux | ≈ 5 m de long, 2,7 m de haut | Grotte des jumeaux : va avec ses salles bleues (sphère, portail). Les runes brillent : l'éclairage de la grotte les met en valeur. |
+| `porche-mine.glb` | Porche mine entre deux salles | Arche de pierre éboulée entre deux salles | Gris froid | ≈ 6 m de large | Passage entre deux salles de la mine ; même pierre que l'entrée de la mine. |
+| `poule.glb` | Poule | Poule cartoon (statique, sans animation) | Cartoon coloré | ≈ 0,6 m | Village de Berdésa. Style cartoon, plus proche des décors que le cerf et le cheval. |
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
 
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 56 fichiers
+### Monde 3D (assets/monde3d/m) — 62 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -91,7 +101,9 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `loup.glb` | 194 | 10426 | 0 |  |
+| `maison-arbre-brumes-b.glb` | 837 | 38477 | 0 |  |
 | `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
+| `maison-arbre-myconides.glb` | 1484 | 40847 | 0 |  |
 | `maison-hacko.glb` | 279 | 7898 | 0 |  |
 | `maison-tour.glb` | 668 | 17940 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
@@ -99,6 +111,10 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `moulin.glb` | 232 | 8000 | 0 |  |
 | `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
 | `palais-des-sages.glb` | 2501 | 37728 | 0 |  |
+| `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
+| `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
+| `porche-mine.glb` | 642 | 5144 | 0 |  |
+| `poule.glb` | 220 | 9645 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
 | `rails-pieces.glb` | 295 | 10837 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
