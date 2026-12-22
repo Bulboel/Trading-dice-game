@@ -129,6 +129,17 @@ Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-
 
 Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/rendu-champignon-brumes-myconides.png`.
 
+## Lot 13 — « Modèles 3D 13 » (archive « Nouveaux Modeles 3D.rar »)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `etagere-potions.glb` | Meuble étagère à potions | Grande étagère de bois brun à portes dorées : fioles, pots, livres, crâne d'oiseau, cristaux | Bois brun + couleurs vives | ≈ 2,5 m de large, 2,4 m de haut | **Pachié** (mur du fond), mais va aussi à la boutique magique des brumes. Mince (profondeur ≈ 1/9 de la hauteur) : à plaquer contre un mur. 4 500 triangles seulement, déjà léger. |
+| `plantes-lumineuses-brumes.glb` | Plantes lumineuses quartier des brumes | Tige courbe moussue portant des lanternes-fleurs orange et rose | Vert sombre + orange rosé lumineux | ≈ 2 m de haut | **Pachié** (coin ou plafond) et rues des brumes. Les fleurs peuvent recevoir une lueur chaude à l'exécution. 393 000 → 23 600 triangles. |
+| `lanterne-champignon.glb` | Lanterne champignon quartier brume et myconide | Réverbère : tronc vrillé de lierre, lanterne suspendue à chapeau violet à pois | Brun + violet + lueur crème | ≈ 3 m de haut | **Pachié** (une ou deux) et rues des brumes et des myconides. Lumière ponctuelle à poser dans la lanterne. 2,8 M → 22 600 triangles. |
+| `portail-caleizis.glb` | Portail pour passer et rencontrer Caleizis | Arche de pierre claire à cristaux violets et or, tourbillon violet, marches | Pierre claire + violet + or | ≈ 6 m de haut | Rencontre avec Caleizis (déjà dans `caleizis.glb`). Même palette violet et or que `structures-magiques`. Le tourbillon peut être animé (rotation de la texture). 1,25 M → 25 000 triangles. |
+| `carrefour-pave.glb` | Carrefour pavé | Carrefour en croix de pavés gris-vert, bords arrondis, plat | Pierre gris-vert | ≈ 8 m de côté | **Sol de marche** pour les rues de Dassom : se joint aux rues droites. Même gris que `entree-berdesa` et `entree-dassom`. 245 000 → 24 500 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-4.png`. Ratios d'allègement : étagère 1 ; plantes 0,06 ; lanterne 0,008 ; portail 0,02 ; carrefour 0,1.
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
@@ -154,7 +165,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 99 fichiers
+### Monde 3D (assets/monde3d/m) — 104 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -170,6 +181,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `bolduc.glb` | 730 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `boutique-magique-brumes.glb` | 1212 | 25524 | 0 |  |
 | `caleizis.glb` | 726 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `carrefour-pave.glb` | 501 | 24452 | 0 |  |
 | `cathedrale.glb` | 349 | 13956 | 0 |  |
 | `cerf.glb` | 270 | 12352 | 0 |  |
 | `champignon-brumes-myconides.glb` | 354 | 59807 | 0 |  |
@@ -189,6 +201,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `entree-berdesa.glb` | 645 | 22772 | 0 |  |
 | `entree-dassom.glb` | 1151 | 22758 | 0 |  |
 | `entree-mine.glb` | 539 | 30130 | 0 |  |
+| `etagere-potions.glb` | 273 | 4547 | 0 |  |
 | `etal-epices-bazar.glb` | 876 | 38628 | 0 |  |
 | `fantome.glb` | 300 | 10430 | 0 |  |
 | `fiole-poussiere-fee.glb` | 705 | 17284 | 0 |  |
@@ -208,6 +221,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `lampe-flottante-fee-pachie.glb` | 728 | 23364 | 0 |  |
+| `lanterne-champignon.glb` | 593 | 22624 | 0 |  |
 | `loup.glb` | 194 | 10426 | 0 |  |
 | `maison-arbre-brumes-b.glb` | 837 | 38477 | 0 |  |
 | `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
@@ -229,8 +243,10 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
 | `paroi-taverne.glb` | 277 | 14200 | 0 |  |
+| `plantes-lumineuses-brumes.glb` | 368 | 23592 | 0 |  |
 | `pont-traversee-eau.glb` | 547 | 21674 | 0 |  |
 | `porche-mine.glb` | 642 | 5144 | 0 |  |
+| `portail-caleizis.glb` | 932 | 25028 | 0 |  |
 | `poule.glb` | 220 | 9645 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
 | `quartier-noble-dassom.glb` | 2212 | 79960 | 0 |  |
