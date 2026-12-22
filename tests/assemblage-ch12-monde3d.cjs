@@ -6,4 +6,5 @@ for(const f of ['tour-astronomie-brumes','boutique-magique-brumes','maison-simpl
 assert(d.includes('etal-epices-bazar')&&d.includes('forgeron-marchand'),'place des primes animée');
 assert((l.match(/'champignon-myconides'/g)||[]).length<=2,'champignons lourds limités');
 assert(m.includes('openGate(')&&m.includes('BRIDGES.push')&&l.includes("id:'pachie'"),'porte, ponton, maison de Pachié');
+assert(m.includes("k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:44,")&&m.includes("to:'dtemple',tx:0,tz:3"),'sortie caverne atteignable, arrivée au temple hors du rayon de sortie');
 console.log('assemblage chapitres I et II ok');
