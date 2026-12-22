@@ -1,0 +1,86 @@
+// Dassom, chapitre II : chaque zone est un modèle de Jo chargé seul, comme une grotte.
+// Le sol de marche et les collisions sont tirés du modèle (échantillonnage des triangles puis remplissage depuis le point d'arrivée).
+// monde.js ne fournit que son contexte : voir `initDassom(ctx)`.
+const CELL=.5,BIN=.25,STEP=.2;
+// ---- échantillonnage : chaque triangle est semé de points tous les 20 cm, classés dessus / mur / dessous ----
+function sampleTris(root,S,cb){
+  root.updateMatrixWorld(true);const a=[0,0,0],b=[0,0,0],c=[0,0,0];
+  root.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,P=g.attributes.position,I=g.index?g.index.array:null,n=I?I.length:P.count,e=o.matrixWorld.elements;
+    const W=(i,o2)=>{const x=P.getX(i),y=P.getY(i),z=P.getZ(i);o2[0]=(e[0]*x+e[4]*y+e[8]*z+e[12])*S;o2[1]=(e[1]*x+e[5]*y+e[9]*z+e[13])*S;o2[2]=(e[2]*x+e[6]*y+e[10]*z+e[14])*S};
+    for(let t=0;t<n;t+=3){W(I?I[t]:t,a);W(I?I[t+1]:t+1,b);W(I?I[t+2]:t+2,c);
+      const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,nl=Math.hypot(nx,ny,nz);if(nl<1e-9)continue;
+      const k=ny/nl,cls=k>.55?1:k<-.55?4:2,L=Math.max(Math.hypot(ux,uy,uz),Math.hypot(vx,vy,vz),Math.hypot(c[0]-b[0],c[1]-b[1],c[2]-b[2])),m=Math.max(1,Math.ceil(L/STEP));
+      for(let i=0;i<=m;i++)for(let j=0;j<=m-i;j++){const s=i/m,r=j/m;cb(a[0]+ux*s+vx*r,a[1]+uy*s+vy*r,a[2]+uz*s+vz*r,cls)}}});
+}
+export function initDassom(ctx){
+  const {T,scene,INS,lib,load,getQ,fogOf}=ctx;
+  const U_all={};
+  function analyse(model,S,spawn){
+    const box=new T.Box3().setFromObject(model);const x0=box.min.x*S,z0=box.min.z*S,y0=box.min.y*S,nx=Math.ceil((box.max.x-box.min.x)*S/CELL)+2,nz=Math.ceil((box.max.z-box.min.z)*S/CELL)+2,nb=Math.ceil((box.max.y-box.min.y)*S/BIN)+3;
+    const F=new Uint8Array(nx*nz*nb);const ci=(x,z)=>(Math.floor((z-z0)/CELL)+1)*nx+Math.floor((x-x0)/CELL)+1;
+    sampleTris(model,S,(x,y,z,cls)=>{const i=Math.floor((x-x0)/CELL)+1,j=Math.floor((z-z0)/CELL)+1,b=Math.floor((y-y0)/BIN)+1;if(i<0||j<0||i>=nx||j>=nz||b<0||b>=nb)return;F[(j*nx+i)*nb+b]|=cls});
+    // point de départ : la surface praticable la plus basse de la case d'arrivée
+    let si=Math.floor((spawn[0]-x0)/CELL)+1,sj=Math.floor((spawn[1]-z0)/CELL)+1,sb=-1;
+    for(let r=0;r<40&&sb<0;r++)for(let dj=-r;dj<=r&&sb<0;dj++)for(let di=-r;di<=r&&sb<0;di++){if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const c=(sj+dj)*nx+si+di;for(let b=0;b<nb;b++)if(F[c*nb+b]&1){sb=b;si+=di;sj+=dj;break}}
+    if(sb<0)throw new Error('dassom : aucun sol près du point d’arrivée')
+    const lvl=new Int16Array(nx*nz).fill(-1),q=[si+sj*nx];lvl[q[0]]=sb;
+    const clear=(cell,b)=>{const o=cell*nb;for(let k=b+3;k<=b+7&&k<nb;k++)if(F[o+k])return false;return true};
+    for(let h=0;h<q.length;h++){const cur=q[h],L=lvl[cur],ci2=cur%nx,cj=(cur-ci2)/nx;
+      for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=ci2+di,nj=cj+dj;if(ni<1||nj<1||ni>=nx-1||nj>=nz-1)continue;const nc=nj*nx+ni;if(lvl[nc]>=0)continue;
+        for(let b=Math.min(nb-1,L+2);b>=Math.max(0,L-3);b--)if(F[nc*nb+b]&1&&clear(nc,b)){lvl[nc]=b;q.push(nc);break}}}
+    // hauteur exacte : moyenne des points « dessus » de la couche retenue
+    const hs=new Float32Array(nx*nz),hn=new Uint16Array(nx*nz);
+    sampleTris(model,S,(x,y,z,cls)=>{if(cls!==1)return;const c=ci(x,z);const b=lvl[c];if(b<0)return;const bb=Math.floor((y-y0)/BIN)+1;if(Math.abs(bb-b)<=1){hs[c]+=y;hn[c]++}});
+    let ground=1e9;for(let c=0;c<nx*nz;c++){if(lvl[c]>=0){hs[c]=hn[c]?hs[c]/hn[c]:y0+(lvl[c]-1)*BIN+BIN/2;ground=Math.min(ground,hs[c])}}
+    return {x0,z0,nx,nz,nb,y0,F,lvl,hs,ground,count:q.length};
+  }
+  // texture éclaircie : murs et toits passent en teintes blanches (demande de l'auteur)
+  function whiten(model,k){const done=new Set;model.traverse(o=>{if(!o.isMesh||!o.material?.map||done.has(o.material))return;done.add(o.material);const m=o.material.map,img=m.image;if(!img)return;
+    const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,cv.width,cv.height),D=id.data;
+    for(let i=0;i<D.length;i+=4){const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11),t=Math.max(0,Math.min(255,165+(l-70)*1.7)),w=[t,t*.97,t*.9];D[i]=D[i]+(w[0]-D[i])*k;D[i+1]=D[i+1]+(w[1]-D[i+1])*k;D[i+2]=D[i+2]+(w[2]-D[i+2])*k}
+    g.putImageData(id,0,0);const t=new T.CanvasTexture(cv);t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.needsUpdate=true})}
+  async function build(def){
+    let model,S;
+    if(def.compose){await Promise.all(def.files.map(load));model=def.compose(T,lib);S=1}
+    else{const g=await load(def.file);model=g.scene.clone(true);if(def.white)whiten(model,def.white);S=def.size/(()=>{const b=new T.Box3().setFromObject(model);return b.max.x-b.min.x})()}
+    const A=analyse(model,S,def.spawn);
+    const group=new T.Group();group.position.set(def.ox,-A.ground,def.oz);group.visible=false;scene.add(group);
+    const m=model;m.scale.setScalar(S);m.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true}});group.add(m);
+    const cell=(x,z)=>{const i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;return i>=0&&j>=0&&i<A.nx&&j<A.nz&&A.lvl[j*A.nx+i]>=0};
+    const gy=(x,z)=>{const i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;if(i<0||j<0||i>=A.nx||j>=A.nz)return 0;let h=A.hs[j*A.nx+i];if(A.lvl[j*A.nx+i]<0){for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const c=(j+b)*A.nx+i+a;if(A.lvl[c]>=0){h=A.hs[c];break}}}return h-A.ground};
+    const ox=def.ox,oz=def.oz;
+    const U={id:def.id,name:def.name,ox,oz,y:0,H:80,day:true,group,solids:[],lights:[],flames:[],exits:def.exits||[],mapAt:def.mapAt,actors:[],amb:[],m:()=>[0,0],
+      cell:(x,z)=>cell(x-ox,z-oz),ch:()=>80,gy:(x,z)=>gy(x-ox,z-oz),
+      free(x,z){x-=ox;z-=oz;return cell(x,z)&&cell(x+.4,z)&&cell(x-.4,z)&&cell(x,z+.4)&&cell(x,z-.4)},
+      // la caméra reste dehors des bâtiments : un point est libre s'il n'y a aucune matière du modèle à cette hauteur
+      camFree(x,z,y){x-=ox;z-=oz;const i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;if(i<0||j<0||i>=A.nx||j>=A.nz)return false;const b=Math.floor((y+A.ground-A.y0)/BIN)+1;if(b<0||b>=A.nb)return true;const o=(j*A.nx+i)*A.nb;return !(A.F[o+b]|A.F[o+Math.min(A.nb-1,b+1)])},
+      spawn:def.spawn,hemiI:def.hemiI??1.4,sunI:def.sunI??1.8,A};
+    // plan pour la mini-carte
+    {let i0=A.nx,i1=0,j0=A.nz,j1=0;for(let j=0;j<A.nz;j++)for(let i=0;i<A.nx;i++)if(A.lvl[j*A.nx+i]>=0){i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j)}
+      i0-=2;j0-=2;i1+=2;j1+=2;const w=i1-i0+1,h=j1-j0+1,k=3,cv=document.createElement('canvas');cv.width=w*k;cv.height=h*k;const g2=cv.getContext('2d');g2.fillStyle='#0d1018';g2.fillRect(0,0,cv.width,cv.height);
+      for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(A.lvl[j*A.nx+i]>=0){g2.fillStyle='#d9cdb0';g2.fillRect((i-i0)*k,(j-j0)*k,k,k)}
+      U.planUrl=cv.toDataURL();U.frac=(lx,lz)=>[(lx-(A.x0+(i0-1)*CELL))/(w*CELL),(lz-(A.z0+(j0-1)*CELL))/(h*CELL)];U.asp=h/w}
+    // arche et murs d'enceinte autour : rien ne doit laisser voir le vide derrière le décor
+    if(def.decor)def.decor(U,{T,lib,group});
+    INS[def.id]=U;U_all[def.id]=U;return U;
+  }
+  // libère une zone quittée : la mémoire du téléphone ne garde qu'une carte de Dassom à la fois
+  function drop(id){const U=U_all[id];if(!U)return;U.group.traverse(o=>{if(o.isMesh){o.geometry?.dispose?.();const m=o.material;if(m){m.map?.dispose?.();m.dispose?.()}}});scene.remove(U.group);delete INS[id];delete U_all[id]}
+  return {build,drop,get:id=>U_all[id]};
+}
+
+// ---- l'entrée de Dassom : porte fortifiée de Jo, prolongée par des remparts, sur une route de terre ----
+export function entreeCompose(T,lib){
+  const root=new T.Group(),gate=lib['entree-dassom'].scene.clone(true),GS=40/1.903;
+  gate.scale.setScalar(GS);gate.updateMatrixWorld(true);let b=new T.Box3().setFromObject(gate);gate.position.set(0,-b.min.y,-b.max.z);root.add(gate); // base à 0, façade à z = 0
+  const zc=-(b.max.z-b.min.z)/2;
+  const wall=lib['rempart'].scene;wall.updateMatrixWorld(true);const wb=new T.Box3().setFromObject(wall),WS=8.4/(wb.max.y-wb.min.y),ww=(wb.max.x-wb.min.x)*WS;
+  for(const sd of [-1,1])for(let i=0;i<6;i++){const w=wall.clone(true);w.scale.setScalar(WS);w.position.set(sd*(20.6+ww*(i+.5)),-wb.min.y*WS-.3,zc);root.add(w)}
+  // route de terre battue, pavée devant la porte
+  const noise=(w,base,amp,seed)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+    for(let i=0;i<2600;i++){const v=Math.floor(rnd()*amp*2-amp);g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?220:0},${Math.abs(v)/255*2.2})`;const s=1+rnd()*4;g.fillRect(rnd()*256,rnd()*256,s,s)}
+    const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(w,w*.4);return t};
+  const ground=new T.Mesh(new T.PlaneGeometry(190,70),new T.MeshStandardMaterial({map:noise(45,'#8a7c63',60,7),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,22);root.add(ground);
+  const road=new T.Mesh(new T.PlaneGeometry(11,70),new T.MeshStandardMaterial({map:noise(5,'#a8a091',45,11),roughness:1}));road.rotation.x=-Math.PI/2;road.position.set(0,.04,22);root.add(road);
+  return root;
+}
