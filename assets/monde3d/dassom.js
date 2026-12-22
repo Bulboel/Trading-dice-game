@@ -90,7 +90,7 @@ export function initDassom(ctx){
       const y=gy(e.lx,e.lz)+A.ground+.1,col=e.out&&e.out!=='dassom'?0x9be7ff:0xffd27a,ring=new T.Mesh(new T.RingGeometry(e.r*.7,e.r,32),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));
       ring.rotation.x=-Math.PI/2;ring.position.set(e.lx,y,e.lz);group.add(ring);
       const c=document.createElement('canvas');c.width=512;c.height=96;const g2=c.getContext('2d');g2.textAlign='center';g2.font='bold 52px Georgia,serif';g2.shadowColor='#000';g2.shadowBlur=12;g2.fillStyle='#fff';g2.fillText(e.nom,256,64);
-      const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(8,1.5,1);sp.position.set(e.lx,y+3.3,e.lz);group.add(sp)}
+      const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(5,.95,1);sp.position.set(e.lx,y+3.6,e.lz);group.add(sp)}
     if(def.wall)ramparts(U,A,group,def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,5]));
     INS[def.id]=U;U_all[def.id]=U;return U;
   }
@@ -131,6 +131,9 @@ export function primesCompose(T,lib){
     o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);root.add(w)};
   put('etal-epices-bazar',3.2,-14,4,Math.PI/2);put('etal-epices-bazar',3.2,14,4,-Math.PI/2);
   put('forgeron-marchand',3.6,15,-8,-Math.PI/2);
+  // carrefours pavés de Jo : un grand au centre de la place, deux plus petits devant la taverne et vers la sortie (sol plat, même gris que l'entrée de Dassom)
+  for(const [x,z,w,rot] of [[0,6,16,0],[0,-9,11,Math.PI/4],[0,21,11,0]]){const o=lib['carrefour-pave'].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=w/(b.max.x-b.min.x),g=new T.Group();
+    o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);g.rotation.y=rot;g.position.set(x,.03,z);root.add(g)}
   
   return root;
 }
