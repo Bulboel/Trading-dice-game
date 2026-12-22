@@ -1,0 +1,97 @@
+# Lexique des assets 3D du monde de Hackénia
+
+Ce fichier est la référence unique des modèles 3D : ce que l'on possède, à quoi chacun sert, et comment les marier sans qu'ils jurent.
+Partie manuelle : `scripts/lexique-3d-notes.md`. Partie automatique (poids, triangles, nœuds) : `python3 scripts/lexique-3d.py` régénère ce fichier.
+
+## Règles d'harmonie
+- Les modèles bruts sont des sculptures très lourdes (1 à 2,5 millions de triangles, textures 4k–8k). Tous passent par `scripts/optimize-monde3d.sh` : 10 000 à 30 000 triangles, textures WebP 1024 px, quelques centaines de Ko.
+- Chaque modèle est normalisé dans un cube d'environ 1,9 unité : l'échelle réelle se règle à l'appel (`put(fichier, hauteur, …)`), jamais dans le fichier.
+- Deux modèles de la même famille (par exemple deux murs de mine) ne se posent côte à côte que s'ils sont de la même **famille de matière** ci-dessous. Sinon on les sépare par une pièce, ou on les teinte à l'exécution pour rapprocher la dominante.
+- Gris froid moussu = pierre de la mine et des entrées ; terracotta chaud = roche des collines de Berdésa ; brun boueux = terre des antres ; pierre claire + eau turquoise = sources.
+
+## Lot 1 — « Modèles 3D 1 » (9 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `entree-mine.glb` | Entrée mine | Entrée de la mine : masse rocheuse mousseuse, galerie étayée de bois, rails | Gris froid moussu | ≈ 12 m de large, 9 m de haut | Remplace l'arche + la falaise du terrain. Le tunnel s'ouvre sur un côté : orientation à régler. |
+| `couloir-pierre.glb` | Couloir en pierre standard | Tronçon de couloir (bloc de roche avec passage dallé) | **Terracotta chaud** | ≈ 6 m de long | Ne va pas avec l'entrée de la mine (gris) : à teinter en gris froid pour la mine, ou à réserver aux collines orangées. |
+| `roche-standard.glb` | Assets roche standard | Lot d'une quinzaine de rochers gris (à répartir) | Gris froid | rochers de 0,3 à 1,5 m | Un seul fichier : à séparer en pièces pour semer des rochers variés. |
+| `emplacement-boss-ver-geant.glb` | Emplacement boss ver géant | Fosse du ver géant : cratère boueux avec mare turquoise | Brun boueux + eau | ≈ 14 m de diamètre | Arène du boss, au fond d'une grotte. |
+| `source-elementaire-b.glb` | Autre possibilité source élémentaire | Source de bubulles : jaillissement d'eau stylisé avec grosses bulles, vasque de pierre | Pierre claire + eau turquoise | ≈ 2,2 m | Style dessin animé, plus lisible que la source actuelle. Candidat au remplacement. |
+| `barque.glb` | Barque | Barque en bois à rames | Bois peint | ≈ 3 m | Pour le lac rose. |
+| `cerf.glb` | Cerf | Animal décoratif (statique, sans animation) | Réaliste | ≈ 1,9 m au garrot-bois | Bois du Tendre. |
+| `cheval.glb` | Cheval | Animal décoratif, sellé (statique) | Réaliste | ≈ 1,6 m | Écurie, convoi. |
+| `chat.glb` | Chat | Chat roux couché, se lave la patte (statique) | Réaliste, scan | ≈ 0,4 m | Village. |
+
+Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du village. Les garder petits, à distance, et ne pas les mettre au premier plan d'une scène.
+
+## Lot 2 — « Modèles 3D 2 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `entree-dassom.glb` | Entrée ville de Dassom | Porte fortifiée : deux tours rondes, donjon central, bannière | Pierre grise sombre | ≈ 40 m de large | Façade fine (profondeur ≈ 1/4 de la largeur) : se pose comme un mur d'enceinte. Pierre grise, assortie à l'entrée de la mine ; plus froide que le palais. |
+| `herbe-standard.glb` | Herbe standard (remplace nos brins d'herbe) | Touffe d'herbe détaillée avec pierres et feuilles, fond transparent | Vert vif | ≈ 1,2 m de large | 43 700 triangles : à instancier en grand nombre seulement à courte distance, sinon garder l'herbe actuelle. À tester sur téléphone avant adoption. |
+| `palais-des-sages.glb` | Le palais des sages | **Zone complète** : palais blanc et bleu sur rocher, escaliers, terrasses, cour | Pierre claire + toits bleus | ≈ 90 m de large | Modèle-zone à parcourir à pied (cour, escaliers). Textures conservées à 2048 px. Teinte chaude et claire, très différente de l'entrée de Dassom (gris sombre) : si les deux se voient ensemble, réchauffer légèrement l'entrée. |
+
+**Modèles-zones :** certains modèles sont des zones entières (le palais des sages, bientôt des quartiers de Dassom), où l'on circule à pied. Ils demandent un plan de collision et un sol de marche propres à chacun, comme une grotte.
+
+## Lot 3 — « Modèles 3D 3 » (4 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-arbre-brumes.glb` | Maison arbre quartier des brumes | Maison-arbre féerique à étages : tronc, plateformes, feuillage doré | Vert doré, féerique | ≈ 9 m de haut | Quartier des brumes féeriques (Dassom). Source de 7 millions de triangles, ramenée à environ 45 000 par décimation brutale (`scripts/decimer-sloppy.mjs`) : les détails fins sont adoucis, à juger en jeu. Lourd à répéter : 4 ou 5 exemplaires au plus dans une zone. |
+| `maison-tour.glb` | Maison tour standard | Maison de ville haute et étroite en brique brune, toit d'ardoise, cheminée | Brique brune + ardoise | ≈ 11 m de haut | Quartier noble ou marchand de Dassom. Plus sombre et plus urbaine que les chaumières de Berdésa : ne pas les mélanger dans le même village. |
+| `rails-pieces.glb` | Cartoon Railroad Track Pieces | Trois pièces de rail : tronçon droit, courbe, tronçon court | Cartoon, traverses orange vif | ≈ 2 m par pièce | Un seul fichier à séparer en 3 pièces. Les traverses orange vif jurent avec la mine sombre : à teinter en brun bois à l'exécution. |
+| `mur-pierre-ruine.glb` | Mur de pierre partiellement détruit | Pan de mur de pierre éboulé (fin) | Pierre vert-gris | ≈ 4 m de long, 1,2 m de haut | Enceintes en ruine, bord de mine. Proche de la pierre de l'entrée de la mine. |
+
+## Lot 4 — « Modèles 3D 4 » (6 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-arbre-myconides.glb` | Maison arbre quartier des myconides | Habitation myconide : masse de racines noueuses couverte de mousse | Brun sombre + mousse | ≈ 8 m | Quartier myconide souterrain. Décimation brutale (5,4 M → 41 000 triangles). |
+| `maison-arbre-brumes-b.glb` | Maison arbre, quartier des brumes | Tour-arbre étroite couverte de lierre, balcon et échelle | Vert sombre feuillu | ≈ 10 m | Seconde variante des brumes. Plus sombre que `maison-arbre-brumes.glb` (olive doré) : les mélanger en teintant la première vers le vert, ou les séparer par une placette. Décimation brutale (5,2 M → 38 000 triangles). |
+| `paroi-caverne-myconides.glb` | Mur paroi caverne myconides | Panneau de paroi à coulées et stalactites | Rose saumon (grès) | ≈ 6 m de haut, 3 m de large | Caverne myconide. Se pose en panneaux alignés ; ses couleurs ne vont ni avec la mine (grise) ni avec le palais. |
+| `paroi-grotte-jumeaux.glb` | Paroi grotte des jumeaux | Panneau de mur en pierre noire gravée de runes bleues lumineuses | Noir + bleu lumineux | ≈ 5 m de long, 2,7 m de haut | Grotte des jumeaux : va avec ses salles bleues (sphère, portail). Les runes brillent : l'éclairage de la grotte les met en valeur. |
+| `porche-mine.glb` | Porche mine entre deux salles | Arche de pierre éboulée entre deux salles | Gris froid | ≈ 6 m de large | Passage entre deux salles de la mine ; même pierre que l'entrée de la mine. |
+| `poule.glb` | Poule | Poule cartoon (statique, sans animation) | Cartoon coloré | ≈ 0,6 m | Village de Berdésa. Style cartoon, plus proche des décors que le cerf et le cheval. |
+
+## Lot 5 — « Modèles 3D 5 » (5 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-fee-pachie.glb` | Maison féé Pachié | Château-fleur de fée : tour de lotus rose, tourelles, escalier de bois, cascade | Rose vif + bois + vert | ≈ 14 m de haut | Maison de Pachié, seul bâtiment très coloré : à isoler visuellement du reste. 54 000 triangles. |
+| `salle1-grotte-jumeaux.glb` | Première salle grotte des jumeaux | **Zone complète** : salle sombre en pierre noir-violet, estrade avec cristal bleu-violet au centre, torches, murs sur trois côtés | Noir violacé + bleu | ≈ 40 m de côté | Première salle de la grotte (T2/T3). Décimation brutale (4 M → 56 000 triangles) : à vérifier qu'aucun trou n'apparaît dans le sol. Va avec `paroi-grotte-jumeaux.glb`. |
+| `sol-grotte-jumeaux.glb` | Sol grotte des jumeaux | Dalle de sol : grandes dalles de pierre | **Gris clair, presque blanc** | ≈ 10 m de côté | Beaucoup trop clair pour la grotte sombre : à teinter fortement en gris-bleu sombre. |
+| `sol-mine.glb` | Sol mine | Dalle de sol : pavés de pierre sombres, quelques pavés manquants, pointes dessous | Gris sombre | ≈ 8 m de côté | Pavés non jointifs : à poser sur un sol de roche sombre pour cacher les trous. |
+| `paroi-roche-mine.glb` | Paroi de roche mine | Bloc de paroi rocheuse | **Noir charbon** | ≈ 6 m de large, 4 m de haut | Plus sombre que l'entrée de la mine (gris moussu) : on teinte vers le gris moussu ou on les sépare par la porte. |
+
+**Plusieurs pièces de la même mine :** l'entrée (gris moussu), le porche (gris froid), le sol (gris sombre) et la paroi (noir charbon) vont ensemble si on réchauffe légèrement la paroi et si on garde le sol à l'ombre.
+
+## Lot 6 — « Modèles 3D 6 » (5 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `structures-magiques.glb` | Magic structures 3D | Collection de 8 structures magiques sur socles : portails dorés à cadre bleu, anneau, autels, piliers | Or + bleu lumineux | ≈ 3 m par pièce | Un seul fichier à séparer en 8 pièces. Se marie avec le portail de la grotte et la zone du cristal. |
+| `quartier-primes-griffon.glb` | Quartier des primes avec griffon doré | **Zone complète** : quartier des primes de Dassom, château à tours, maisons, ruelles, barques | Brun-bois sombre | ≈ 120 m de côté | Décimation brutale (3,9 M → 88 000 triangles). Des barques isolées flottent autour : à regarder en jeu. Le griffon doré n'est pas lisible à cette échelle. |
+| `quartier-noble-dassom.glb` | Quartier noble de Dassom | **Zone complète** : maisons à colombages autour d'une place dallée avec fontaine | Brun-bois sombre, place crème | ≈ 100 m de côté | **À éclaircir en teintes blanches** (demande de l'auteur) : teinte claire à l'exécution sur les murs ; la place est déjà crème. Même famille de bois sombre que le quartier des primes : les deux quartiers sont assortis. |
+| `source-bubulle-a.glb` | Source bubulle (à adapter, rétrécir, lueur bleutée) | Disque de pierre à eau bleue luminescente + deux lanternes de pierre | Bleu + pierre sombre | disque ≈ 2 m | Variante rune/disque de la source. À rétrécir et à rehausser d'une lueur bleutée au centre du cercle (consigne de l'auteur) : lueur ajoutée à l'exécution. Les lanternes sont séparables. |
+| `stalagmite-bleue.glb` | Stalagmite bleu magie grotte jumeau | Groupe de 5 stalagmites bleu-vert sombre | Bleu-vert sombre | ≈ 1,5 à 3 m | Grotte des jumeaux. Les pièces sont groupées : se pose en bosquet. |
+
+## Lot 7 — « Modèles 3D 7 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `sol-collection.glb` | Sol collection utilisable | Collection de 6 disques de sol : parquet rouille en chevrons (×2), mosaïque blanche, planches de bois, pavés sombres, mosaïque turquoise | Mixte (6 matières) | ≈ 2 m de diamètre chacun | Un seul fichier à séparer en 6 pièces. Ce sont des disques, pas des dalles carrées : à poser comme des tapis ou des places rondes (puits, estrade). Chaque disque a sa place : parquet pour la taverne, mosaïque blanche pour le quartier noble, pavés pour la mine. |
+| `stalagmite-glace.glb` | Stalagmite glace | Deux pointes de glace bleu pâle | Glace | ≈ 3 m | Modélisées **pointe vers le bas** (stalactites) : à retourner pour faire des stalagmites. |
+| `temple-standard.glb` | Temple standard | Temple en pierre claire à bannières bleues et ornements dorés, grand escalier, toit à étages | Pierre claire + bleu + or | ≈ 25 m de large | Même palette que le palais des sages (pierre claire, bleu, or) : les deux se marient. |
+
+## Lot 8 — « Modèles 3D 8 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `paroi-taverne.glb` | Mur paroi taverne | Panneau de mur de taverne : lambris bordeaux, arcatures ogivales, filets dorés | Bordeaux + or | ≈ 4 m de long, 2,3 m de haut | Vide au centre (zone claire) : se pose devant un mur ou une fenêtre. |
+| `cheminee-taverne.glb` | Cheminée de taverne | Grande cheminée de pierres avec foyer garni de braises, dalles au sol | Gris pierre + braises orange | ≈ 4 m de haut | Décimation brutale (930 000 → 44 000 triangles) ; le rendu reste net. Les braises peuvent recevoir une lumière orange animée. |
+| `taverne-assets.glb` | Taverne assets | Collection de mobilier de taverne : comptoir, tonneaux, escalier, tables, tabourets, étagère, cheminée, nappe | Bois brun chaud | pièces de 0,5 à 3 m | Un seul fichier à séparer en pièces. Se marie avec `paroi-taverne.glb` (bois bordeaux) et la cheminée. |
+
+## Pièces séparables d'un même fichier
+Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
+`roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
+
+## Pistes d'emploi par chapitre
+- **Chapitre I — Berdésa / mine :** `entree-mine`, `porche-mine`, `sol-mine`, `paroi-roche-mine`, `rails-pieces`, `mur-pierre-ruine`, `roche-standard`, `couloir-pierre` (teinté), `cheval`, `chat`, `poule`, `cerf`.
+- **Chapitre I — grotte des jumeaux et lac rose :** `salle1-grotte-jumeaux`, `paroi-grotte-jumeaux`, `sol-grotte-jumeaux` (teinté), `stalagmite-bleue`, `stalagmite-glace`, `structures-magiques`, `emplacement-boss-ver-geant`, `barque`, `source-elementaire-b`, `source-bubulle-a`.
+- **Chapitre II — Dassom :** `entree-dassom`, `quartier-noble-dassom` (éclairci), `quartier-primes-griffon`, `palais-des-sages`, `temple-standard`, `maison-tour`, `maison-arbre-brumes` et `-b`, `maison-fee-pachie` (quartier des brumes), `maison-arbre-myconides` et `paroi-caverne-myconides` (quartier myconide), taverne (`taverne-assets`, `cheminee-taverne`, `paroi-taverne`, `sol-collection`).
+
+Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.

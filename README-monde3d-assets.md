@@ -1,0 +1,566 @@
+# Lexique des assets 3D du monde de Hackénia
+
+Ce fichier est la référence unique des modèles 3D : ce que l'on possède, à quoi chacun sert, et comment les marier sans qu'ils jurent.
+Partie manuelle : `scripts/lexique-3d-notes.md`. Partie automatique (poids, triangles, nœuds) : `python3 scripts/lexique-3d.py` régénère ce fichier.
+
+## Règles d'harmonie
+- Les modèles bruts sont des sculptures très lourdes (1 à 2,5 millions de triangles, textures 4k–8k). Tous passent par `scripts/optimize-monde3d.sh` : 10 000 à 30 000 triangles, textures WebP 1024 px, quelques centaines de Ko.
+- Chaque modèle est normalisé dans un cube d'environ 1,9 unité : l'échelle réelle se règle à l'appel (`put(fichier, hauteur, …)`), jamais dans le fichier.
+- Deux modèles de la même famille (par exemple deux murs de mine) ne se posent côte à côte que s'ils sont de la même **famille de matière** ci-dessous. Sinon on les sépare par une pièce, ou on les teinte à l'exécution pour rapprocher la dominante.
+- Gris froid moussu = pierre de la mine et des entrées ; terracotta chaud = roche des collines de Berdésa ; brun boueux = terre des antres ; pierre claire + eau turquoise = sources.
+
+## Lot 1 — « Modèles 3D 1 » (9 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `entree-mine.glb` | Entrée mine | Entrée de la mine : masse rocheuse mousseuse, galerie étayée de bois, rails | Gris froid moussu | ≈ 12 m de large, 9 m de haut | Remplace l'arche + la falaise du terrain. Le tunnel s'ouvre sur un côté : orientation à régler. |
+| `couloir-pierre.glb` | Couloir en pierre standard | Tronçon de couloir (bloc de roche avec passage dallé) | **Terracotta chaud** | ≈ 6 m de long | Ne va pas avec l'entrée de la mine (gris) : à teinter en gris froid pour la mine, ou à réserver aux collines orangées. |
+| `roche-standard.glb` | Assets roche standard | Lot d'une quinzaine de rochers gris (à répartir) | Gris froid | rochers de 0,3 à 1,5 m | Un seul fichier : à séparer en pièces pour semer des rochers variés. |
+| `emplacement-boss-ver-geant.glb` | Emplacement boss ver géant | Fosse du ver géant : cratère boueux avec mare turquoise | Brun boueux + eau | ≈ 14 m de diamètre | Arène du boss, au fond d'une grotte. |
+| `source-elementaire-b.glb` | Autre possibilité source élémentaire | Source de bubulles : jaillissement d'eau stylisé avec grosses bulles, vasque de pierre | Pierre claire + eau turquoise | ≈ 2,2 m | Style dessin animé, plus lisible que la source actuelle. Candidat au remplacement. |
+| `barque.glb` | Barque | Barque en bois à rames | Bois peint | ≈ 3 m | Pour le lac rose. |
+| `cerf.glb` | Cerf | Animal décoratif (statique, sans animation) | Réaliste | ≈ 1,9 m au garrot-bois | Bois du Tendre. |
+| `cheval.glb` | Cheval | Animal décoratif, sellé (statique) | Réaliste | ≈ 1,6 m | Écurie, convoi. |
+| `chat.glb` | Chat | Chat roux couché, se lave la patte (statique) | Réaliste, scan | ≈ 0,4 m | Village. |
+
+Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du village. Les garder petits, à distance, et ne pas les mettre au premier plan d'une scène.
+
+## Lot 2 — « Modèles 3D 2 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `entree-dassom.glb` | Entrée ville de Dassom | Porte fortifiée : deux tours rondes, donjon central, bannière | Pierre grise sombre | ≈ 40 m de large | Façade fine (profondeur ≈ 1/4 de la largeur) : se pose comme un mur d'enceinte. Pierre grise, assortie à l'entrée de la mine ; plus froide que le palais. |
+| `herbe-standard.glb` | Herbe standard (remplace nos brins d'herbe) | Touffe d'herbe détaillée avec pierres et feuilles, fond transparent | Vert vif | ≈ 1,2 m de large | 43 700 triangles : à instancier en grand nombre seulement à courte distance, sinon garder l'herbe actuelle. À tester sur téléphone avant adoption. |
+| `palais-des-sages.glb` | Le palais des sages | **Zone complète** : palais blanc et bleu sur rocher, escaliers, terrasses, cour | Pierre claire + toits bleus | ≈ 90 m de large | Modèle-zone à parcourir à pied (cour, escaliers). Textures conservées à 2048 px. Teinte chaude et claire, très différente de l'entrée de Dassom (gris sombre) : si les deux se voient ensemble, réchauffer légèrement l'entrée. |
+
+**Modèles-zones :** certains modèles sont des zones entières (le palais des sages, bientôt des quartiers de Dassom), où l'on circule à pied. Ils demandent un plan de collision et un sol de marche propres à chacun, comme une grotte.
+
+## Lot 3 — « Modèles 3D 3 » (4 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-arbre-brumes.glb` | Maison arbre quartier des brumes | Maison-arbre féerique à étages : tronc, plateformes, feuillage doré | Vert doré, féerique | ≈ 9 m de haut | Quartier des brumes féeriques (Dassom). Source de 7 millions de triangles, ramenée à environ 45 000 par décimation brutale (`scripts/decimer-sloppy.mjs`) : les détails fins sont adoucis, à juger en jeu. Lourd à répéter : 4 ou 5 exemplaires au plus dans une zone. |
+| `maison-tour.glb` | Maison tour standard | Maison de ville haute et étroite en brique brune, toit d'ardoise, cheminée | Brique brune + ardoise | ≈ 11 m de haut | Quartier noble ou marchand de Dassom. Plus sombre et plus urbaine que les chaumières de Berdésa : ne pas les mélanger dans le même village. |
+| `rails-pieces.glb` | Cartoon Railroad Track Pieces | Trois pièces de rail : tronçon droit, courbe, tronçon court | Cartoon, traverses orange vif | ≈ 2 m par pièce | Un seul fichier à séparer en 3 pièces. Les traverses orange vif jurent avec la mine sombre : à teinter en brun bois à l'exécution. |
+| `mur-pierre-ruine.glb` | Mur de pierre partiellement détruit | Pan de mur de pierre éboulé (fin) | Pierre vert-gris | ≈ 4 m de long, 1,2 m de haut | Enceintes en ruine, bord de mine. Proche de la pierre de l'entrée de la mine. |
+
+## Lot 4 — « Modèles 3D 4 » (6 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-arbre-myconides.glb` | Maison arbre quartier des myconides | Habitation myconide : masse de racines noueuses couverte de mousse | Brun sombre + mousse | ≈ 8 m | Quartier myconide souterrain. Décimation brutale (5,4 M → 41 000 triangles). |
+| `maison-arbre-brumes-b.glb` | Maison arbre, quartier des brumes | Tour-arbre étroite couverte de lierre, balcon et échelle | Vert sombre feuillu | ≈ 10 m | Seconde variante des brumes. Plus sombre que `maison-arbre-brumes.glb` (olive doré) : les mélanger en teintant la première vers le vert, ou les séparer par une placette. Décimation brutale (5,2 M → 38 000 triangles). |
+| `paroi-caverne-myconides.glb` | Mur paroi caverne myconides | Panneau de paroi à coulées et stalactites | Rose saumon (grès) | ≈ 6 m de haut, 3 m de large | Caverne myconide. Se pose en panneaux alignés ; ses couleurs ne vont ni avec la mine (grise) ni avec le palais. |
+| `paroi-grotte-jumeaux.glb` | Paroi grotte des jumeaux | Panneau de mur en pierre noire gravée de runes bleues lumineuses | Noir + bleu lumineux | ≈ 5 m de long, 2,7 m de haut | Grotte des jumeaux : va avec ses salles bleues (sphère, portail). Les runes brillent : l'éclairage de la grotte les met en valeur. |
+| `porche-mine.glb` | Porche mine entre deux salles | Arche de pierre éboulée entre deux salles | Gris froid | ≈ 6 m de large | Passage entre deux salles de la mine ; même pierre que l'entrée de la mine. |
+| `poule.glb` | Poule | Poule cartoon (statique, sans animation) | Cartoon coloré | ≈ 0,6 m | Village de Berdésa. Style cartoon, plus proche des décors que le cerf et le cheval. |
+
+## Lot 5 — « Modèles 3D 5 » (5 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-fee-pachie.glb` | Maison féé Pachié | Château-fleur de fée : tour de lotus rose, tourelles, escalier de bois, cascade | Rose vif + bois + vert | ≈ 14 m de haut | Maison de Pachié, seul bâtiment très coloré : à isoler visuellement du reste. 54 000 triangles. |
+| `salle1-grotte-jumeaux.glb` | Première salle grotte des jumeaux | **Zone complète** : salle sombre en pierre noir-violet, estrade avec cristal bleu-violet au centre, torches, murs sur trois côtés | Noir violacé + bleu | ≈ 40 m de côté | Première salle de la grotte (T2/T3). Décimation brutale (4 M → 56 000 triangles) : à vérifier qu'aucun trou n'apparaît dans le sol. Va avec `paroi-grotte-jumeaux.glb`. |
+| `sol-grotte-jumeaux.glb` | Sol grotte des jumeaux | Dalle de sol : grandes dalles de pierre | **Gris clair, presque blanc** | ≈ 10 m de côté | Beaucoup trop clair pour la grotte sombre : à teinter fortement en gris-bleu sombre. |
+| `sol-mine.glb` | Sol mine | Dalle de sol : pavés de pierre sombres, quelques pavés manquants, pointes dessous | Gris sombre | ≈ 8 m de côté | Pavés non jointifs : à poser sur un sol de roche sombre pour cacher les trous. |
+| `paroi-roche-mine.glb` | Paroi de roche mine | Bloc de paroi rocheuse | **Noir charbon** | ≈ 6 m de large, 4 m de haut | Plus sombre que l'entrée de la mine (gris moussu) : on teinte vers le gris moussu ou on les sépare par la porte. |
+
+**Plusieurs pièces de la même mine :** l'entrée (gris moussu), le porche (gris froid), le sol (gris sombre) et la paroi (noir charbon) vont ensemble si on réchauffe légèrement la paroi et si on garde le sol à l'ombre.
+
+## Lot 6 — « Modèles 3D 6 » (5 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `structures-magiques.glb` | Magic structures 3D | Collection de 8 structures magiques sur socles : portails dorés à cadre bleu, anneau, autels, piliers | Or + bleu lumineux | ≈ 3 m par pièce | Un seul fichier à séparer en 8 pièces. Se marie avec le portail de la grotte et la zone du cristal. |
+| `quartier-primes-griffon.glb` | Quartier des primes avec griffon doré | **Zone complète** : quartier des primes de Dassom, château à tours, maisons, ruelles, barques | Brun-bois sombre | ≈ 120 m de côté | Décimation brutale (3,9 M → 88 000 triangles). Des barques isolées flottent autour : à regarder en jeu. Le griffon doré n'est pas lisible à cette échelle. |
+| `quartier-noble-dassom.glb` | Quartier noble de Dassom | **Zone complète** : maisons à colombages autour d'une place dallée avec fontaine | Brun-bois sombre, place crème | ≈ 100 m de côté | **À éclaircir en teintes blanches** (demande de l'auteur) : teinte claire à l'exécution sur les murs ; la place est déjà crème. Même famille de bois sombre que le quartier des primes : les deux quartiers sont assortis. |
+| `source-bubulle-a.glb` | Source bubulle (à adapter, rétrécir, lueur bleutée) | Disque de pierre à eau bleue luminescente + deux lanternes de pierre | Bleu + pierre sombre | disque ≈ 2 m | Variante rune/disque de la source. À rétrécir et à rehausser d'une lueur bleutée au centre du cercle (consigne de l'auteur) : lueur ajoutée à l'exécution. Les lanternes sont séparables. |
+| `stalagmite-bleue.glb` | Stalagmite bleu magie grotte jumeau | Groupe de 5 stalagmites bleu-vert sombre | Bleu-vert sombre | ≈ 1,5 à 3 m | Grotte des jumeaux. Les pièces sont groupées : se pose en bosquet. |
+
+## Lot 7 — « Modèles 3D 7 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `sol-collection.glb` | Sol collection utilisable | Collection de 6 disques de sol : parquet rouille en chevrons (×2), mosaïque blanche, planches de bois, pavés sombres, mosaïque turquoise | Mixte (6 matières) | ≈ 2 m de diamètre chacun | Un seul fichier à séparer en 6 pièces. Ce sont des disques, pas des dalles carrées : à poser comme des tapis ou des places rondes (puits, estrade). Chaque disque a sa place : parquet pour la taverne, mosaïque blanche pour le quartier noble, pavés pour la mine. |
+| `stalagmite-glace.glb` | Stalagmite glace | Deux pointes de glace bleu pâle | Glace | ≈ 3 m | Modélisées **pointe vers le bas** (stalactites) : à retourner pour faire des stalagmites. |
+| `temple-standard.glb` | Temple standard | Temple en pierre claire à bannières bleues et ornements dorés, grand escalier, toit à étages | Pierre claire + bleu + or | ≈ 25 m de large | Même palette que le palais des sages (pierre claire, bleu, or) : les deux se marient. |
+
+## Lot 8 — « Modèles 3D 8 » (3 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `paroi-taverne.glb` | Mur paroi taverne | Panneau de mur de taverne : lambris bordeaux, arcatures ogivales, filets dorés | Bordeaux + or | ≈ 4 m de long, 2,3 m de haut | Vide au centre (zone claire) : se pose devant un mur ou une fenêtre. |
+| `cheminee-taverne.glb` | Cheminée de taverne | Grande cheminée de pierres avec foyer garni de braises, dalles au sol | Gris pierre + braises orange | ≈ 4 m de haut | Décimation brutale (930 000 → 44 000 triangles) ; le rendu reste net. Les braises peuvent recevoir une lumière orange animée. |
+| `taverne-assets.glb` | Taverne assets | Collection de mobilier de taverne : comptoir, tonneaux, escalier, tables, tabourets, étagère, cheminée, nappe | Bois brun chaud | pièces de 0,5 à 3 m | Un seul fichier à séparer en pièces. Se marie avec `paroi-taverne.glb` (bois bordeaux) et la cheminée. |
+
+## Pièces séparables d'un même fichier
+Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
+`roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
+
+## Pistes d'emploi par chapitre
+- **Chapitre I — Berdésa / mine :** `entree-mine`, `porche-mine`, `sol-mine`, `paroi-roche-mine`, `rails-pieces`, `mur-pierre-ruine`, `roche-standard`, `couloir-pierre` (teinté), `cheval`, `chat`, `poule`, `cerf`.
+- **Chapitre I — grotte des jumeaux et lac rose :** `salle1-grotte-jumeaux`, `paroi-grotte-jumeaux`, `sol-grotte-jumeaux` (teinté), `stalagmite-bleue`, `stalagmite-glace`, `structures-magiques`, `emplacement-boss-ver-geant`, `barque`, `source-elementaire-b`, `source-bubulle-a`.
+- **Chapitre II — Dassom :** `entree-dassom`, `quartier-noble-dassom` (éclairci), `quartier-primes-griffon`, `palais-des-sages`, `temple-standard`, `maison-tour`, `maison-arbre-brumes` et `-b`, `maison-fee-pachie` (quartier des brumes), `maison-arbre-myconides` et `paroi-caverne-myconides` (quartier myconide), taverne (`taverne-assets`, `cheminee-taverne`, `paroi-taverne`, `sol-collection`).
+
+Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
+
+
+## Inventaire automatique
+<!-- Partie automatique : python3 scripts/lexique-3d.py -->
+
+### Monde 3D (assets/monde3d/m) — 78 fichiers
+
+| Fichier | Ko | Triangles | Animations | Nœuds nommés |
+|---|---:|---:|---:|---|
+| `araignee.glb` | 366 | 8244 | 0 | Bone_074, Bone_075, Bone_076, Bone_077, Bone_078, Bone_079, Bone_002, Bone_003, Bone_004, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009 … (+68) |
+| `arbres-loin.glb` | 170 | 3108 | 0 | arbre-vert, sapin-vert, arbre-violet, arbre-orange |
+| `arbres.glb` | 417 | 7590 | 0 | arbre-vert, sapin-vert, arbre-violet, arbre-orange |
+| `arche-glace.glb` | 144 | 5000 | 0 |  |
+| `auberge.glb` | 201 | 6992 | 0 |  |
+| `balai.glb` | 377 | 9940 | 0 |  |
+| `barque.glb` | 202 | 4988 | 0 |  |
+| `bolduc-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `bolduc.glb` | 730 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `caleizis.glb` | 726 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `cathedrale.glb` | 349 | 13956 | 0 |  |
+| `cerf.glb` | 270 | 12352 | 0 |  |
+| `chat.glb` | 216 | 15972 | 0 |  |
+| `chaumiere-bois.glb` | 185 | 5962 | 0 |  |
+| `chaumiere-mixte.glb` | 120 | 4000 | 0 |  |
+| `chaumiere-pierre.glb` | 171 | 5852 | 0 |  |
+| `cheminee-taverne.glb` | 1497 | 44317 | 0 |  |
+| `cheval.glb` | 299 | 12060 | 0 |  |
+| `couloir-pierre.glb` | 448 | 16078 | 0 |  |
+| `cristal-geant.glb` | 157 | 3999 | 0 |  |
+| `cristaux.glb` | 157 | 2318 | 0 | stalactite-a, stalactite-c, cristal-a, cristal-c, cristal-f |
+| `eberien-walk.glb` | 76 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `eberien.glb` | 587 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
+| `entree-dassom.glb` | 1151 | 22758 | 0 |  |
+| `entree-mine.glb` | 539 | 30130 | 0 |  |
+| `fantome.glb` | 300 | 10430 | 0 |  |
+| `fontaine-majestueuse.glb` | 197 | 7141 | 0 |  |
+| `gardienne.glb` | 540 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `grimgors-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `grimgors.glb` | 437 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `herbe-standard.glb` | 861 | 43700 | 0 |  |
+| `herboriste.glb` | 219 | 6830 | 0 |  |
+| `hilam.glb` | 484 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `jhimm-walk.glb` | 58 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `jhimm.glb` | 581 | 11428 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `jordan.glb` | 263 | 11389 | 0 |  |
+| `kala-walk.glb` | 73 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `loup.glb` | 194 | 10426 | 0 |  |
+| `maison-arbre-brumes-b.glb` | 837 | 38477 | 0 |  |
+| `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
+| `maison-arbre-myconides.glb` | 1484 | 40847 | 0 |  |
+| `maison-fee-pachie.glb` | 2668 | 54224 | 0 |  |
+| `maison-hacko.glb` | 279 | 7898 | 0 |  |
+| `maison-tour.glb` | 668 | 17940 | 0 |  |
+| `manoir.glb` | 297 | 8882 | 0 |  |
+| `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
+| `moulin.glb` | 232 | 8000 | 0 |  |
+| `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
+| `palais-des-sages.glb` | 2501 | 37728 | 0 |  |
+| `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
+| `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
+| `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
+| `paroi-taverne.glb` | 277 | 14200 | 0 |  |
+| `porche-mine.glb` | 642 | 5144 | 0 |  |
+| `poule.glb` | 220 | 9645 | 0 |  |
+| `puits.glb` | 162 | 4948 | 0 |  |
+| `quartier-noble-dassom.glb` | 2212 | 79960 | 0 |  |
+| `quartier-primes-griffon.glb` | 2339 | 87672 | 0 |  |
+| `rails-pieces.glb` | 295 | 10837 | 0 |  |
+| `rempart.glb` | 159 | 5316 | 0 |  |
+| `roche-standard.glb` | 263 | 15218 | 0 |  |
+| `salle1-grotte-jumeaux.glb` | 983 | 56381 | 0 |  |
+| `sol-collection.glb` | 1346 | 11994 | 0 |  |
+| `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
+| `sol-mine.glb` | 1954 | 16244 | 0 |  |
+| `source-bubulle-a.glb` | 378 | 20000 | 0 |  |
+| `source-elementaire-b.glb` | 279 | 16526 | 0 |  |
+| `stalagmite-bleue.glb` | 229 | 12000 | 0 |  |
+| `stalagmite-glace.glb` | 345 | 14000 | 0 |  |
+| `structures-magiques.glb` | 1620 | 37888 | 0 |  |
+| `taverne-assets.glb` | 1592 | 25000 | 0 |  |
+| `temple-standard.glb` | 1592 | 39999 | 0 |  |
+| `tour.glb` | 185 | 4836 | 0 |  |
+| `ven.glb` | 593 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
+| `wagonnet.glb` | 147 | 3992 | 0 |  |
+
+### Décors et personnages du jeu (assets/models-web) — 150 fichiers
+
+| Fichier | Ko | Triangles | Animations | Nœuds nommés |
+|---|---:|---:|---:|---|
+| `Araignée blanche v.1.glb` | 738 | 9385 | 0 | Bone_030, Bone_031, Bone_032, Bone_033, Bone_034, Bone_035, Bone_036, Bone_037, Bone_038, Bone_039, Bone_002, Bone_003, Bone_046, Bone_047 … (+48) |
+| `Araignée idle.glb` | 603 | 8244 | 0 | Bone_074, Bone_075, Bone_076, Bone_077, Bone_078, Bone_079, Bone_002, Bone_003, Bone_004, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009 … (+68) |
+| `Bolduc idle.glb` | 1021 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Bolduc légendaire idle.glb` | 714 | 10350 | 1 | headfront, Bone_045, Bone_037, Bone_038, Bone_039, Bone_040, Bone_046, output_unwrapped, SmartRigArmature |
+| `Bosco légendaire idle.glb` | 1114 | 15606 | 1 | headfront, Bone_077, Bone_078, Bone_050, Bone_051, Bone_020, Bone_071, Bone_072, Bone_033, Bone_034, Bone_015, Bone_025, Bone_027, Bone_028 … (+5) |
+| `Bulbalina peu commune idle.glb` | 934 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire eau idle.glb` | 722 | 11481 | 1 | headfront, Bone_002, Bone_008, output_unwrapped, SmartRigArmature |
+| `Bébémentaire feu idle.glb` | 673 | 10448 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, output_unwrapped, SmartRigArmature |
+| `Bébémentaire foudre idle.glb` | 707 | 10263 | 1 | headfront, Bone_022, Bone_023, output_unwrapped, SmartRigArmature |
+| `Bébémentaire glace idle.glb` | 818 | 10173 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire terre idle.glb` | 806 | 10293 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire vent idle.glb` | 810 | 15461 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, Bone_003, Bone_004, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `Caleizis divine idle.glb` | 994 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Canours idle.glb` | 976 | 12480 | 1 | Bone_030, Bone_031, Bone_032, Bone_033, headfront, Bone_013, Bone_007, output_unwrapped, SmartRigArmature |
+| `Canourson.glb` | 962 | 11425 | 0 | Bone_002, Bone_003, Bone_004, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009, Bone_010, Bone_011, Bone_016, Bone_017, Bone_018, Bone_019 … (+19) |
+| `Dé Feu v.1.glb` | 411 | 7781 | 0 |  |
+| `Dé Feu v.2.glb` | 453 | 8802 | 0 |  |
+| `Dé eau v.1.glb` | 486 | 8693 | 0 |  |
+| `Dé eau v.2.glb` | 506 | 9206 | 0 |  |
+| `Dé foudre v.1.glb` | 471 | 8801 | 0 |  |
+| `Dé foudre v.2.glb` | 624 | 8656 | 0 |  |
+| `Dé glace V.2.glb` | 578 | 8876 | 0 |  |
+| `Dé glace v.1.glb` | 468 | 8967 | 0 |  |
+| `Dé terre v.1.glb` | 477 | 8922 | 0 |  |
+| `Dé terre v.2.glb` | 480 | 8996 | 0 |  |
+| `Dé vent v.1.glb` | 469 | 8011 | 0 |  |
+| `Dé vent v.2.glb` | 502 | 8696 | 0 |  |
+| `Eberien Idle.glb` | 856 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Eberien légendaire idle.glb` | 796 | 10416 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Florea idle.glb` | 1096 | 20592 | 1 | headfront, Bone_032, Bone_033, Bone_014, Bone_049, Bone_050, Bone_019, Bone_024, Bone_025, Bone_028, Bone_029, output_unwrapped, SmartRigArmature |
+| `Frolgor peu commun idle.glb` | 787 | 10354 | 1 | headfront, Bone_012, Bone_013, Bone_007, Bone_008, output_unwrapped, SmartRigArmature |
+| `Gardienne du lac idle.glb` | 791 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Gliska légendaire idle.glb` | 919 | 10145 | 1 | Bone_036, Bone_037, Bone_038, Bone_039, Bone_040, headfront, Bone_048, Bone_049, Bone_050, Bone_032, Bone_043, Bone_044, Bone_045, Bone_028 … (+11) |
+| `Gobelin idle.glb` | 728 | 15676 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Grimgors idle.glb` | 672 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Guerrier fantomatique idle.glb` | 485 | 10430 | 0 |  |
+| `Hilam légendaire idle.glb` | 700 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hydrelithe idle.glb` | 781 | 12540 | 1 | Bone_021, headfront, Bone_059, Bone_030, Bone_031, Bone_060, Bone_025, Bone_026, Bone_011, Bone_012, Bone_016, Bone_017, output_unwrapped, SmartRigArmature |
+| `Hydrelithe majeur de terre idle.glb` | 1137 | 12504 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Jhimm idle.glb` | 854 | 11428 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Jordan idle.glb` | 403 | 11389 | 0 |  |
+| `Kayla légendaire idle.glb` | 1014 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `La fée Pachié divine idle.glb` | 920 | 10369 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, Bone_013, Bone_008, output_unwrapped, SmartRigArmature |
+| `Larve idle.glb` | 307 | 10000 | 0 |  |
+| `Loup idle.glb` | 299 | 10426 | 0 |  |
+| `Lumerion idle.glb` | 972 | 10328 | 1 | headfront, Bone_025, Bone_026, Bone_027, Bone_006, Bone_031, Bone_032, Bone_033, Bone_009, output_unwrapped, SmartRigArmature |
+| `Maebril idle.glb` | 870 | 12429 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Max & Alastor idle.glb` | 726 | 10398 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Max idle.glb` | 648 | 10401 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Messire balai idle.glb` | 669 | 9940 | 0 |  |
+| `Mineur idle.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
+| `Myconide idle.glb` | 818 | 12276 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, output_unwrapped, SmartRigArmature |
+| `Orcus idle.glb` | 828 | 11271 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Orven idle.glb` | 716 | 12347 | 1 | headfront, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `Pennedra idle.glb` | 716 | 10354 | 1 | Bone_018, headfront, Bone_044, Bone_045, Bone_006, Bone_012, output_unwrapped, SmartRigArmature |
+| `Sameron idle.glb` | 752 | 10416 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Soryan idle.glb` | 839 | 10214 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Velmarys idle.glb` | 707 | 10304 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Ven idle.glb` | 836 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
+| `Yoris idle.glb` | 901 | 11392 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Zackarie idle.glb` | 810 | 11389 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `avatar-clerc-f.glb` | 477 | 12000 | 1 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `avatar-clerc-h.glb` | 450 | 12000 | 1 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `avatar-magicien-f.glb` | 468 | 12000 | 1 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `avatar-magicien-h.glb` | 455 | 12000 | 1 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `avatar-paladin-f.glb` | 521 | 12000 | 1 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `avatar-paladin-h.glb` | 505 | 12000 | 1 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `bague-chanceuse.glb` | 581 | 12287 | 0 |  |
+| `bague-de-sage.glb` | 514 | 14000 | 0 |  |
+| `clent-kart.glb` | 480 | 12000 | 1 | Mesh_0, SmartRigArmature |
+| `dague-sans-chiffres.glb` | 515 | 12000 | 0 |  |
+| `decor-arbre-braises.glb` | 232 | 4000 | 0 |  |
+| `decor-arbre-marais.glb` | 832 | 5838 | 0 |  |
+| `decor-arbres-neige.glb` | 407 | 11042 | 0 |  |
+| `decor-arbres.glb` | 1307 | 28016 | 0 | arbre-vert, sapin-vert, saule-bleu, arbre-violet, arbre-orange, arbre-givre, arbre-arc-en-ciel |
+| `decor-arcade-marche.glb` | 372 | 6932 | 0 |  |
+| `decor-arche-glace.glb` | 225 | 5000 | 0 |  |
+| `decor-auberge.glb` | 381 | 6992 | 0 |  |
+| `decor-buches.glb` | 165 | 3000 | 0 |  |
+| `decor-cabane-pilotis.glb` | 832 | 19533 | 0 |  |
+| `decor-cathedrale.glb` | 1422 | 13956 | 0 |  |
+| `decor-champignon-corail.glb` | 297 | 3986 | 0 |  |
+| `decor-champignon-geant.glb` | 381 | 5877 | 0 |  |
+| `decor-champignon-lumineux.glb` | 165 | 2999 | 0 |  |
+| `decor-champignons.glb` | 1257 | 25506 | 0 | cepes, amanites-duo, pleurotes, amanite-ronde, lepiotes, bolets-touffe, amanite-haute, champignon-brun, amanites-trio, amanites-couchees, champignons-rouges-duo, girolles, amanites-grappe, champignons-melange |
+| `decor-chaumiere-bois.glb` | 430 | 5962 | 0 |  |
+| `decor-chaumiere-mixte.glb` | 194 | 4000 | 0 |  |
+| `decor-chaumiere-pierre.glb` | 360 | 5852 | 0 |  |
+| `decor-coniferes.glb` | 1314 | 31843 | 0 | sapin-a, sapin-b, sapin-c, sapin-fin, sapin-d, sapin-large, sapin-e, sapin-f, sapin-neige, arbre-mort, sapin-g |
+| `decor-coulee-lave.glb` | 380 | 4980 | 0 |  |
+| `decor-cristal-geant.glb` | 326 | 3999 | 0 |  |
+| `decor-cristaux-bleus.glb` | 583 | 20866 | 0 | cb-00, cb-01, cb-02, cb-03, cb-04, cb-05, cb-06, cb-07, cb-08, cb-09, cb-10, cb-11, cb-12, cb-13 … (+7) |
+| `decor-cristaux.glb` | 419 | 6269 | 0 | stalactite-a, stalactite-b, stalactite-c, stalactite-d, cristal-a, cristal-b, cristal-c, cristal-pointe, stalactite-e, cristal-d, cristal-blanc, cristal-e, stalactite-f, stalactite-g … (+2) |
+| `decor-divers.glb` | 1050 | 36056 | 0 | arbre-sec-a, arbre-sec-b, arbre-sec-c, ruine-bois, planches-rocher, rochers-blancs-a, palissade-a, rocher-buissons, buisson-a, pieux, palissade-angle, palissade-caisse, buisson-b, bache … (+25) |
+| `decor-eau.glb` | 1163 | 35302 | 0 | mare-galets, remous-a, cascade-a, remous-b, cascade-b, ruisseau-ilot, jet-eau, cascade-rochers, ruisseau-a, mare-rochers, ruisseau-b, ruisseau-c, mare-nenuphars, ruisseau-d … (+8) |
+| `decor-feu-camp.glb` | 265 | 4000 | 0 |  |
+| `decor-feuillage-marais.glb` | 1106 | 17399 | 0 | feuillage-a, feuillage-b, herbe-marais-a, mousse-marais-a, herbe-marais-b, feuillage-c, mousse-marais-b, herbe-marais-c, herbe-marais-d, mousse-marais-c, herbe-marais-e, lentilles-eau, feuillage-d, herbe-marais-f … (+3) |
+| `decor-fleur-magique.glb` | 231 | 3972 | 0 |  |
+| `decor-fontaine-fleurie.glb` | 243 | 4843 | 0 |  |
+| `decor-fontaine-majestueuse.glb` | 330 | 7141 | 0 |  |
+| `decor-herboriste.glb` | 430 | 6830 | 0 |  |
+| `decor-lampadaires.glb` | 377 | 10669 | 0 |  |
+| `decor-lanterne-cosmique.glb` | 443 | 4980 | 0 |  |
+| `decor-maison-hacko.glb` | 544 | 7898 | 0 |  |
+| `decor-manoir.glb` | 598 | 8882 | 0 |  |
+| `decor-marais.glb` | 228 | 3338 | 0 | roseaux-dalle, roseaux-pierre, roseaux-a, pierre-a, pierre-b, pierres-double, roseaux-b, pierre-c, pierre-d, pierre-e, pierres-gue, pierres-pas, mare-ronde |
+| `decor-marche.glb` | 1211 | 27640 | 0 | etal-a, etal-b, etal-c, etal-d, etal-e, etal-f, etal-g, etal-h, etal-i, panier-grain, sechoir, etabli, ratelier, caisses-pile |
+| `decor-moulin.glb` | 471 | 8000 | 0 |  |
+| `decor-nenuphars.glb` | 110 | 4499 | 0 |  |
+| `decor-nuages.glb` | 223 | 16796 | 0 | nuage-00, nuage-01, nuage-02, nuage-03, nuage-04, nuage-05, nuage-06, nuage-07, nuage-08, nuage-09, nuage-10, nuage-11 |
+| `decor-obelisque.glb` | 166 | 3000 | 0 |  |
+| `decor-palmier.glb` | 376 | 10246 | 0 |  |
+| `decor-pierres-volcaniques.glb` | 243 | 4337 | 0 |  |
+| `decor-pioche.glb` | 167 | 2000 | 0 |  |
+| `decor-pont.glb` | 220 | 4999 | 0 |  |
+| `decor-puits.glb` | 812 | 4948 | 0 |  |
+| `decor-pyramide.glb` | 431 | 4211 | 0 |  |
+| `decor-rainette.glb` | 237 | 3000 | 0 |  |
+| `decor-reliques.glb` | 1142 | 41104 | 0 | pierre-grise, galets, mousse-boule, galet-blanc, champignon-brun, amanite-a, champignon-violet, champignons-roses, branche-a, branches, gland, pomme-pin, souche-mousse, buche … (+35) |
+| `decor-rempart.glb` | 294 | 5316 | 0 |  |
+| `decor-roche-neige.glb` | 127 | 2999 | 0 |  |
+| `decor-roches-sable.glb` | 199 | 8000 | 0 | roche-sable-a, dalle-sable, roche-sable-b, roche-sable-c |
+| `decor-sacs.glb` | 221 | 5999 | 0 | sac-a, sac-b, sac-c, sac-d |
+| `decor-sanctuaire.glb` | 1853 | 47815 | 0 | sanctuaire, puits-sacre, fontaine-sacree, colonne-lierre-b, colonne-a, colonne-b, colonne-brisee, tente-sanctuaire, lampadaire-a, lampadaire-b, lampadaire-c, lampadaire-d, corail-violet, pilier-banniere … (+15) |
+| `decor-sapin-enneige.glb` | 359 | 8440 | 0 |  |
+| `decor-sol-fusion.glb` | 291 | 3000 | 0 |  |
+| `decor-sol-lave-dalles.glb` | 291 | 2998 | 0 |  |
+| `decor-sol-marais.glb` | 306 | 10004 | 0 |  |
+| `decor-sol-volcanique.glb` | 221 | 3520 | 0 |  |
+| `decor-souches.glb` | 118 | 3000 | 0 |  |
+| `decor-sous-bois.glb` | 912 | 32984 | 0 | tas-feuilles, bois-fagot, racine, rochers-a, galets-a, feuilles-vertes, souche-couchee, branche, fougere, dalles, tapis-feuilles, couronne-lierre, rochers-b, liane … (+7) |
+| `decor-tableau-avis.glb` | 278 | 3972 | 0 |  |
+| `decor-tas-buches.glb` | 221 | 6000 | 0 |  |
+| `decor-tas-feuilles-automne.glb` | 406 | 9316 | 0 |  |
+| `decor-tas-sacs.glb` | 201 | 5000 | 0 |  |
+| `decor-taverne.glb` | 1206 | 25150 | 0 | comptoir, cheminee, etagere-bouteilles, tonneaux-chevalet, fourneau, tabouret-a, table-ronde, tabouret-b, escalier, tabouret-c, tabouret-d, table-repas |
+| `decor-torche-murale.glb` | 243 | 2500 | 0 |  |
+| `decor-tour.glb` | 358 | 4836 | 0 |  |
+| `decor-village.glb` | 2029 | 84129 | 0 | etagere, caisse-a, lit, coffre-fer, caisse-b, tonneau, commode, baquet, pierres-taillees, table-nappe, caisse-c, table, sac-a, tableau-avis … (+57) |
+| `decor-volcan-noir.glb` | 161 | 3500 | 0 |  |
+| `decor-volcan.glb` | 251 | 7602 | 0 |  |
+| `decor-wagonnet.glb` | 307 | 3992 | 0 |  |
+| `echarpe-de-kayla.glb` | 425 | 12000 | 0 |  |
+| `eon.glb` | 366 | 12000 | 1 | Bone_027, Bone_017, Bone_029, Bone_019, Bone_025, Bone_015, Bone_022, Bone_013, Mesh_0, SmartRigArmature |
+| `feuille-d-or.glb` | 510 | 14000 | 0 |  |
+| `kala idle.glb` | 944 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `medaille-du-colibri.glb` | 538 | 12000 | 0 |  |
+| `ogre.glb` | 632 | 15638 | 0 |  |
+| `sac-sans-fond.glb` | 335 | 10000 | 0 |  |
+| `ver géant.glb` | 594 | 15412 | 0 |  |
+
+### Personnages sources (assets/Models/Characters, non publiés) — 222 fichiers
+
+| Fichier | Ko | Triangles | Animations | Nœuds nommés |
+|---|---:|---:|---:|---|
+| `Araignée blanche v.1.glb` | 15054 | 9385 | 0 | Bone_030, Bone_031, Bone_032, Bone_033, Bone_034, Bone_035, Bone_036, Bone_037, Bone_038, Bone_039, Bone_002, Bone_003, Bone_046, Bone_047 … (+48) |
+| `Araignée idle.glb` | 14490 | 8244 | 0 | Bone_074, Bone_075, Bone_076, Bone_077, Bone_078, Bone_079, Bone_002, Bone_003, Bone_004, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009 … (+68) |
+| `Bague du sage.glb` | 16066 | 14000 | 0 |  |
+| `Barde femme animation.glb` | 15368 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `Barde homme animation.glb` | 14538 | 12419 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `Bolduc attaque.glb` | 16725 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Bolduc idle.glb` | 17039 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Bolduc légendaire attaque.glb` | 12732 | 10350 | 1 | headfront, Bone_045, Bone_037, Bone_038, Bone_039, Bone_040, Bone_046, output_unwrapped, SmartRigArmature |
+| `Bolduc légendaire idle.glb` | 13120 | 10350 | 1 | headfront, Bone_045, Bone_037, Bone_038, Bone_039, Bone_040, Bone_046, output_unwrapped, SmartRigArmature |
+| `Bolduc légendaire marche.glb` | 12683 | 10350 | 1 | headfront, Bone_045, Bone_037, Bone_038, Bone_039, Bone_040, Bone_046, output_unwrapped, SmartRigArmature |
+| `Bolduc légendaire victoire.glb` | 12949 | 10350 | 1 | headfront, Bone_045, Bone_037, Bone_038, Bone_039, Bone_040, Bone_046, output_unwrapped, SmartRigArmature |
+| `Bolduc marche.glb` | 16645 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Bolduc victoire.glb` | 17855 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Bosco légendaire attaque.glb` | 16724 | 15606 | 1 | headfront, Bone_077, Bone_078, Bone_050, Bone_051, Bone_020, Bone_071, Bone_072, Bone_033, Bone_034, Bone_015, Bone_025, Bone_027, Bone_028 … (+5) |
+| `Bosco légendaire idle.glb` | 16812 | 15606 | 1 | headfront, Bone_077, Bone_078, Bone_050, Bone_051, Bone_020, Bone_071, Bone_072, Bone_033, Bone_034, Bone_015, Bone_025, Bone_027, Bone_028 … (+5) |
+| `Bosco légendaire marche.glb` | 16496 | 15606 | 1 | headfront, Bone_077, Bone_078, Bone_050, Bone_051, Bone_020, Bone_071, Bone_072, Bone_033, Bone_034, Bone_015, Bone_025, Bone_027, Bone_028 … (+5) |
+| `Bosco légendaire victoire.glb` | 16987 | 15606 | 1 | headfront, Bone_077, Bone_078, Bone_050, Bone_051, Bone_020, Bone_071, Bone_072, Bone_033, Bone_034, Bone_015, Bone_025, Bone_027, Bone_028 … (+5) |
+| `Bulbalina peu commune attaque.glb` | 14227 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bulbalina peu commune idle.glb` | 14879 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bulbalina peu commune marche.glb` | 14205 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bulbalina peu commune victoire.glb` | 14768 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire eau attaque.glb` | 12359 | 11481 | 1 | headfront, Bone_002, Bone_008, output_unwrapped, SmartRigArmature |
+| `Bébémentaire eau idle.glb` | 12910 | 11481 | 1 | headfront, Bone_002, Bone_008, output_unwrapped, SmartRigArmature |
+| `Bébémentaire eau marche.glb` | 12427 | 11481 | 1 | headfront, Bone_002, Bone_008, output_unwrapped, SmartRigArmature |
+| `Bébémentaire eau victoire.glb` | 14436 | 11481 | 1 | headfront, Bone_002, Bone_008, output_unwrapped, SmartRigArmature |
+| `Bébémentaire feu attaque.glb` | 13564 | 10448 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, output_unwrapped, SmartRigArmature |
+| `Bébémentaire feu idle.glb` | 13801 | 10448 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, output_unwrapped, SmartRigArmature |
+| `Bébémentaire foudre attaque.glb` | 13590 | 10263 | 1 | headfront, Bone_022, Bone_023, output_unwrapped, SmartRigArmature |
+| `Bébémentaire foudre idle.glb` | 13827 | 10263 | 1 | headfront, Bone_022, Bone_023, output_unwrapped, SmartRigArmature |
+| `Bébémentaire glace attaque.glb` | 14471 | 10173 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire glace idle.glb` | 14942 | 10173 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire glace marche.glb` | 14529 | 10173 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire glace victoire.glb` | 16250 | 10173 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire terre idle.glb` | 15188 | 10293 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Bébémentaire vent idle.glb` | 15332 | 15461 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, Bone_003, Bone_004, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `Caleizis divine attaque.glb` | 16102 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Caleizis divine idle.glb` | 16321 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Caleizis divine marche.glb` | 16127 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Caleizis divine victoire.glb` | 16149 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Canours attaque.glb` | 16327 | 12480 | 1 | Bone_030, Bone_031, Bone_032, Bone_033, headfront, Bone_013, Bone_007, output_unwrapped, SmartRigArmature |
+| `Canours idle.glb` | 16656 | 12480 | 1 | Bone_030, Bone_031, Bone_032, Bone_033, headfront, Bone_013, Bone_007, output_unwrapped, SmartRigArmature |
+| `Canours marche.glb` | 16329 | 12480 | 1 | Bone_030, Bone_031, Bone_032, Bone_033, headfront, Bone_013, Bone_007, output_unwrapped, SmartRigArmature |
+| `Canours victoire.glb` | 16602 | 12480 | 1 | Bone_030, Bone_031, Bone_032, Bone_033, headfront, Bone_013, Bone_007, output_unwrapped, SmartRigArmature |
+| `Canourson.glb` | 17561 | 11425 | 0 | Bone_002, Bone_003, Bone_004, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009, Bone_010, Bone_011, Bone_016, Bone_017, Bone_018, Bone_019 … (+19) |
+| `Chapeau sorcier.glb` | 11692 | 266728 | 0 |  |
+| `Clerc homme animation.glb` | 13556 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `Coupe cheveux chignon.glb` | 11351 | 3084 | 0 |  |
+| `Dague sans chiffres.glb` | 16005 | 12000 | 0 |  |
+| `Dé Feu v.1.glb` | 10293 | 7781 | 0 |  |
+| `Dé Feu v.2.glb` | 12117 | 8802 | 0 |  |
+| `Dé eau v.1.glb` | 12018 | 8693 | 0 |  |
+| `Dé eau v.2.glb` | 13685 | 9206 | 0 |  |
+| `Dé foudre v.1.glb` | 11658 | 8801 | 0 |  |
+| `Dé foudre v.2.glb` | 15049 | 8656 | 0 |  |
+| `Dé glace V.2.glb` | 14279 | 8876 | 0 |  |
+| `Dé glace v.1.glb` | 4451 | 8967 | 0 |  |
+| `Dé terre v.1.glb` | 12476 | 8922 | 0 |  |
+| `Dé terre v.2.glb` | 13415 | 8996 | 0 |  |
+| `Dé vent v.1.glb` | 11116 | 8011 | 0 |  |
+| `Dé vent v.2.glb` | 13478 | 8696 | 0 |  |
+| `Eberien Idle.glb` | 15178 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Eberien Spell cast.glb` | 14953 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Eberien Victory.glb` | 15343 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Eberien chibi.glb` | 15835 | 10368 | 5 | headfront, output_unwrapped, SmartRigArmature |
+| `Eberien légendaire attaque.glb` | 14464 | 10416 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Eberien légendaire idle.glb` | 14648 | 10416 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Eberien légendaire marche.glb` | 14441 | 10416 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Eberien légendaire victoire.glb` | 14779 | 10416 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Echarpe de Kayla.glb` | 13653 | 12000 | 0 |  |
+| `Feuille dor.glb` | 15663 | 14000 | 0 |  |
+| `Florea attaque.glb` | 17400 | 20592 | 1 | headfront, Bone_032, Bone_033, Bone_014, Bone_049, Bone_050, Bone_019, Bone_024, Bone_025, Bone_028, Bone_029, output_unwrapped, SmartRigArmature |
+| `Florea idle.glb` | 20351 | 20592 | 1 | headfront, Bone_032, Bone_033, Bone_014, Bone_049, Bone_050, Bone_019, Bone_024, Bone_025, Bone_028, Bone_029, output_unwrapped, SmartRigArmature |
+| `Florea marche.glb` | 17247 | 20592 | 1 | headfront, Bone_032, Bone_033, Bone_014, Bone_049, Bone_050, Bone_019, Bone_024, Bone_025, Bone_028, Bone_029, output_unwrapped, SmartRigArmature |
+| `Florea victoire.glb` | 17913 | 20592 | 1 | headfront, Bone_032, Bone_033, Bone_014, Bone_049, Bone_050, Bone_019, Bone_024, Bone_025, Bone_028, Bone_029, output_unwrapped, SmartRigArmature |
+| `Frolgor peu commun attaque.glb` | 14339 | 10354 | 1 | headfront, Bone_012, Bone_013, Bone_007, Bone_008, output_unwrapped, SmartRigArmature |
+| `Frolgor peu commun idle.glb` | 14329 | 10354 | 1 | headfront, Bone_012, Bone_013, Bone_007, Bone_008, output_unwrapped, SmartRigArmature |
+| `Frolgor peu commun marche.glb` | 14543 | 10354 | 1 | headfront, Bone_012, Bone_013, Bone_007, Bone_008, output_unwrapped, SmartRigArmature |
+| `Frolgor peu commun victoire.glb` | 15003 | 10354 | 1 | headfront, Bone_012, Bone_013, Bone_007, Bone_008, output_unwrapped, SmartRigArmature |
+| `Gardienne du lac attaque.glb` | 15703 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Gardienne du lac idle.glb` | 15902 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Gardienne du lac victoire.glb` | 16578 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Gliska légendaire attaque.glb` | 16052 | 10145 | 1 | Bone_036, Bone_037, Bone_038, Bone_039, Bone_040, headfront, Bone_048, Bone_049, Bone_050, Bone_032, Bone_043, Bone_044, Bone_045, Bone_028 … (+11) |
+| `Gliska légendaire idle.glb` | 16146 | 10145 | 1 | Bone_036, Bone_037, Bone_038, Bone_039, Bone_040, headfront, Bone_048, Bone_049, Bone_050, Bone_032, Bone_043, Bone_044, Bone_045, Bone_028 … (+11) |
+| `Gliska légendaire marche.glb` | 16097 | 10145 | 1 | Bone_036, Bone_037, Bone_038, Bone_039, Bone_040, headfront, Bone_048, Bone_049, Bone_050, Bone_032, Bone_043, Bone_044, Bone_045, Bone_028 … (+11) |
+| `Gliska légendaire victoire.glb` | 16025 | 10145 | 1 | Bone_036, Bone_037, Bone_038, Bone_039, Bone_040, headfront, Bone_048, Bone_049, Bone_050, Bone_032, Bone_043, Bone_044, Bone_045, Bone_028 … (+11) |
+| `Gobelin attaque.glb` | 10500 | 15676 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Gobelin idle.glb` | 10710 | 15676 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Gobelin marche.glb` | 10535 | 15676 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Gobelin victoire.glb` | 11053 | 15676 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Grimgors attaque.glb` | 14142 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Grimgors idle.glb` | 14160 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Grimgors marche.glb` | 14129 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Grimgors victoire.glb` | 14165 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
+| `Guerrier fantomatique idle.glb` | 13268 | 10430 | 0 |  |
+| `Hilam légendaire attaque.glb` | 13687 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hilam légendaire idle.glb` | 13743 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hilam légendaire marche.glb` | 13619 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hilam légendaire victoire.glb` | 14041 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hydrelithe attaque.glb` | 13961 | 12540 | 1 | Bone_021, headfront, Bone_059, Bone_030, Bone_031, Bone_060, Bone_025, Bone_026, Bone_011, Bone_012, Bone_016, Bone_017, output_unwrapped, SmartRigArmature |
+| `Hydrelithe idle.glb` | 14060 | 12540 | 1 | Bone_021, headfront, Bone_059, Bone_030, Bone_031, Bone_060, Bone_025, Bone_026, Bone_011, Bone_012, Bone_016, Bone_017, output_unwrapped, SmartRigArmature |
+| `Hydrelithe majeur de terre idle.glb` | 17712 | 12504 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hydrelithe majeur de terre marche.glb` | 16808 | 12504 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hydrelithe majeure de terre attaque.glb` | 16961 | 12504 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hydrelithe majeure de terre victoire.glb` | 17339 | 12504 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Hydrelithe marche.glb` | 13961 | 12540 | 1 | Bone_021, headfront, Bone_059, Bone_030, Bone_031, Bone_060, Bone_025, Bone_026, Bone_011, Bone_012, Bone_016, Bone_017, output_unwrapped, SmartRigArmature |
+| `Hydrelithe victoire.glb` | 14008 | 12540 | 1 | Bone_021, headfront, Bone_059, Bone_030, Bone_031, Bone_060, Bone_025, Bone_026, Bone_011, Bone_012, Bone_016, Bone_017, output_unwrapped, SmartRigArmature |
+| `Jhimm attaque.glb` | 14963 | 11428 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Jhimm idle.glb` | 15227 | 11428 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Jhimm marche.glb` | 14871 | 11428 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Jhimm victoire.glb` | 14935 | 11428 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Jordan idle.glb` | 10836 | 11389 | 0 |  |
+| `Kala attaque.glb` | 18011 | 10238 | 6 | headfront, output_unwrapped, SmartRigArmature |
+| `Kayla légendaire attaque.glb` | 15085 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Kayla légendaire idle.glb` | 15611 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Kayla légendaire marche.glb` | 14937 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Kayla légendaire victoire.glb` | 15590 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `La bague de l'apprentie équipement.glb` | 15006 | 12287 | 0 |  |
+| `La fée Pachié divine idle.glb` | 16763 | 10369 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, Bone_013, Bone_008, output_unwrapped, SmartRigArmature |
+| `La fée pachié divine attaque.glb` | 16727 | 10369 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, Bone_013, Bone_008, output_unwrapped, SmartRigArmature |
+| `La fée pachié divine marche.glb` | 16794 | 10369 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, Bone_013, Bone_008, output_unwrapped, SmartRigArmature |
+| `La fée pachié divine victoire.glb` | 16872 | 10369 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, Bone_013, Bone_008, output_unwrapped, SmartRigArmature |
+| `Larve idle.glb` | 7331 | 10000 | 0 |  |
+| `Loup idle.glb` | 7178 | 10426 | 0 |  |
+| `Lumerion attaque.glb` | 14412 | 10328 | 1 | headfront, Bone_025, Bone_026, Bone_027, Bone_006, Bone_031, Bone_032, Bone_033, Bone_009, output_unwrapped, SmartRigArmature |
+| `Lumerion idle.glb` | 15096 | 10328 | 1 | headfront, Bone_025, Bone_026, Bone_027, Bone_006, Bone_031, Bone_032, Bone_033, Bone_009, output_unwrapped, SmartRigArmature |
+| `Lumerion marche.glb` | 14319 | 10328 | 1 | headfront, Bone_025, Bone_026, Bone_027, Bone_006, Bone_031, Bone_032, Bone_033, Bone_009, output_unwrapped, SmartRigArmature |
+| `Lumerion victoire.glb` | 14705 | 10328 | 1 | headfront, Bone_025, Bone_026, Bone_027, Bone_006, Bone_031, Bone_032, Bone_033, Bone_009, output_unwrapped, SmartRigArmature |
+| `Maebril attaque.glb` | 14588 | 12429 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Maebril idle.glb` | 14862 | 12429 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Maebril marche.glb` | 14599 | 12429 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Maebril victoire.glb` | 14554 | 12429 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Max & Alastor attaque.glb` | 13558 | 10398 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Max & Alastor idle.glb` | 13483 | 10398 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Max & Alastor marche.glb` | 13320 | 10398 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Max & Alastor victoire.glb` | 13473 | 10398 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Max attaque.glb` | 13532 | 10401 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Max idle.glb` | 13401 | 10401 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Max marche.glb` | 13343 | 10401 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Max victoire.glb` | 13689 | 10401 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `Medaille du colibri.glb` | 15601 | 12000 | 0 |  |
+| `Messire balai idle.glb` | 15470 | 9940 | 0 |  |
+| `Mineur attaque.glb` | 13481 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
+| `Mineur court.glb` | 13447 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
+| `Mineur idle.glb` | 13534 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
+| `Mineur victoire.glb` | 13599 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
+| `Modele neutre attaque 1.glb` | 8996 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele neutre attaque 2.glb` | 8863 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele neutre attaque 3.glb` | 8984 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele neutre idle 1.glb` | 9510 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele neutre idle 2.glb` | 9034 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele neutre marche course et rig.glb` | 8954 | 15664 | 2 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele neutre victoire 2.glb` | 9209 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele neutre victoire 3.glb` | 9360 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele neutre victoire.glb` | 9009 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Modele victoire 2.glb` | 9034 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `Myconide attaque.glb` | 14906 | 12276 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, output_unwrapped, SmartRigArmature |
+| `Myconide idle.glb` | 14957 | 12276 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, output_unwrapped, SmartRigArmature |
+| `Myconide marche.glb` | 14873 | 12276 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, output_unwrapped, SmartRigArmature |
+| `Myconide victoire.glb` | 14938 | 12276 | 1 | headfront, Bone_029, Bone_019, Bone_020, Bone_030, Bone_024, Bone_025, output_unwrapped, SmartRigArmature |
+| `Orcus attaque.glb` | 14737 | 11271 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Orcus idle.glb` | 14900 | 11271 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Orcus marche.glb` | 14702 | 11271 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Orcus victoire.glb` | 14835 | 11271 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Orven attaque.glb` | 13817 | 12347 | 1 | headfront, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `Orven idle.glb` | 13807 | 12347 | 1 | headfront, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `Orven marche.glb` | 13719 | 12347 | 1 | headfront, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `Orven victoire.glb` | 13830 | 12347 | 1 | headfront, Bone_005, Bone_006, Bone_007, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `Paladin homme animation.glb` | 15262 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `Pennedra Marche.glb` | 12976 | 10354 | 1 | Bone_018, headfront, Bone_044, Bone_045, Bone_006, Bone_012, output_unwrapped, SmartRigArmature |
+| `Pennedra attaque.glb` | 13221 | 10354 | 1 | Bone_018, headfront, Bone_044, Bone_045, Bone_006, Bone_012, output_unwrapped, SmartRigArmature |
+| `Pennedra idle.glb` | 13245 | 10354 | 1 | Bone_018, headfront, Bone_044, Bone_045, Bone_006, Bone_012, output_unwrapped, SmartRigArmature |
+| `Pennedra victoire.glb` | 13119 | 10354 | 1 | Bone_018, headfront, Bone_044, Bone_045, Bone_006, Bone_012, output_unwrapped, SmartRigArmature |
+| `Sac sans fond.glb` | 11607 | 10000 | 0 |  |
+| `Sameron Marche.glb` | 13185 | 10416 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Sameron attaque.glb` | 13263 | 10416 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Sameron idle.glb` | 13576 | 10416 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Sameron victoire.glb` | 13361 | 10416 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Soryan attaque.glb` | 13872 | 10214 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Soryan idle.glb` | 14248 | 10214 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Soryan marche.glb` | 13724 | 10214 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Soryan victoire.glb` | 14288 | 10214 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Tenue 1.glb` | 13641 | 7547 | 0 |  |
+| `Tenue 2.glb` | 15483 | 7921 | 0 |  |
+| `Tenue 4 haut seulement.glb` | 16851 | 8299 | 0 |  |
+| `Velmarys attaque.glb` | 14195 | 10304 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Velmarys idle.glb` | 14159 | 10304 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Velmarys marche.glb` | 14010 | 10304 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Velmarys victoire.glb` | 14065 | 10304 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Ven attaque.glb` | 14028 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
+| `Ven idle.glb` | 14454 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
+| `Ven marche.glb` | 13973 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
+| `Ven victoire.glb` | 13975 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
+| `Yoris attaque.glb` | 14821 | 11392 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Yoris idle.glb` | 15128 | 11392 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Yoris marche.glb` | 14782 | 11392 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Yoris victoire.glb` | 14881 | 11392 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Zackarie attaque.glb` | 14282 | 11389 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Zackarie idle.glb` | 14424 | 11389 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Zackarie marche.glb` | 14361 | 11389 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `Zackarie victoire.glb` | 14598 | 11389 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `bébémentaire feu marche.glb` | 13593 | 10448 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, output_unwrapped, SmartRigArmature |
+| `bébémentaire feu victoire.glb` | 14456 | 10448 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, output_unwrapped, SmartRigArmature |
+| `bébémentaire foudre marche.glb` | 13619 | 10263 | 1 | headfront, Bone_022, Bone_023, output_unwrapped, SmartRigArmature |
+| `bébémentaire foudre victoire.glb` | 14483 | 10263 | 1 | headfront, Bone_022, Bone_023, output_unwrapped, SmartRigArmature |
+| `bébémentaire terre attaque.glb` | 14638 | 10293 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `bébémentaire terre marche.glb` | 14706 | 10293 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `bébémentaire terre victoire.glb` | 16715 | 10293 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `bébémentaire vent attaque.glb` | 15095 | 15461 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, Bone_003, Bone_004, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `bébémentaire vent marche.glb` | 15125 | 15461 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, Bone_003, Bone_004, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `bébémentaire vent victoire.glb` | 15987 | 15461 | 1 | headfront, Bone_029, Bone_016, Bone_017, Bone_030, Bone_021, Bone_022, Bone_003, Bone_004, Bone_008, Bone_009, output_unwrapped, SmartRigArmature |
+| `clerc femme animation.glb` | 13499 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `coupe cheveux court.glb` | 3958 | 4230 | 0 |  |
+| `gardienne du lac marche.glb` | 15678 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `kala idle.glb` | 16596 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `kala victoire.glb` | 17050 | 10238 | 3 | headfront, output_unwrapped, SmartRigArmature |
+| `magicien homme animation.glb` | 14029 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `magicienne animation.glb` | 13962 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `modele neutre attaque 4.glb` | 8959 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `modele neutre marche 2.glb` | 8959 | 15664 | 1 | headfront, Bone_007, Bone_013, output_unwrapped, SmartRigArmature |
+| `ogre.glb` | 15039 | 15638 | 0 |  |
+| `paladin femme animation.glb` | 15680 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
+| `ver géant.glb` | 15070 | 15412 | 0 |  |
