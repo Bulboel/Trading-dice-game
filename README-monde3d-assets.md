@@ -33,13 +33,21 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 
 **Modèles-zones :** certains modèles sont des zones entières (le palais des sages, bientôt des quartiers de Dassom), où l'on circule à pied. Ils demandent un plan de collision et un sol de marche propres à chacun, comme une grotte.
 
+## Lot 3 — « Modèles 3D 3 » (4 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-arbre-brumes.glb` | Maison arbre quartier des brumes | Maison-arbre féerique à étages : tronc, plateformes, feuillage doré | Vert doré, féerique | ≈ 9 m de haut | Quartier des brumes féeriques (Dassom). Source de 7 millions de triangles, ramenée à environ 45 000 par décimation brutale (`scripts/decimer-sloppy.mjs`) : les détails fins sont adoucis, à juger en jeu. Lourd à répéter : 4 ou 5 exemplaires au plus dans une zone. |
+| `maison-tour.glb` | Maison tour standard | Maison de ville haute et étroite en brique brune, toit d'ardoise, cheminée | Brique brune + ardoise | ≈ 11 m de haut | Quartier noble ou marchand de Dassom. Plus sombre et plus urbaine que les chaumières de Berdésa : ne pas les mélanger dans le même village. |
+| `rails-pieces.glb` | Cartoon Railroad Track Pieces | Trois pièces de rail : tronçon droit, courbe, tronçon court | Cartoon, traverses orange vif | ≈ 2 m par pièce | Un seul fichier à séparer en 3 pièces. Les traverses orange vif jurent avec la mine sombre : à teinter en brun bois à l'exécution. |
+| `mur-pierre-ruine.glb` | Mur de pierre partiellement détruit | Pan de mur de pierre éboulé (fin) | Pierre vert-gris | ≈ 4 m de long, 1,2 m de haut | Enceintes en ruine, bord de mine. Proche de la pierre de l'entrée de la mine. |
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
 
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 52 fichiers
+### Monde 3D (assets/monde3d/m) — 56 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -83,12 +91,16 @@ Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des e
 | `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `loup.glb` | 194 | 10426 | 0 |  |
+| `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
 | `maison-hacko.glb` | 279 | 7898 | 0 |  |
+| `maison-tour.glb` | 668 | 17940 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
+| `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
 | `palais-des-sages.glb` | 2501 | 37728 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
+| `rails-pieces.glb` | 295 | 10837 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
 | `source-elementaire-b.glb` | 279 | 16526 | 0 |  |

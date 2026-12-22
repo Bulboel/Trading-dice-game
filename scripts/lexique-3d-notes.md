@@ -33,4 +33,12 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 
 **Modèles-zones :** certains modèles sont des zones entières (le palais des sages, bientôt des quartiers de Dassom), où l'on circule à pied. Ils demandent un plan de collision et un sol de marche propres à chacun, comme une grotte.
 
+## Lot 3 — « Modèles 3D 3 » (4 modèles)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-arbre-brumes.glb` | Maison arbre quartier des brumes | Maison-arbre féerique à étages : tronc, plateformes, feuillage doré | Vert doré, féerique | ≈ 9 m de haut | Quartier des brumes féeriques (Dassom). Source de 7 millions de triangles, ramenée à environ 45 000 par décimation brutale (`scripts/decimer-sloppy.mjs`) : les détails fins sont adoucis, à juger en jeu. Lourd à répéter : 4 ou 5 exemplaires au plus dans une zone. |
+| `maison-tour.glb` | Maison tour standard | Maison de ville haute et étroite en brique brune, toit d'ardoise, cheminée | Brique brune + ardoise | ≈ 11 m de haut | Quartier noble ou marchand de Dassom. Plus sombre et plus urbaine que les chaumières de Berdésa : ne pas les mélanger dans le même village. |
+| `rails-pieces.glb` | Cartoon Railroad Track Pieces | Trois pièces de rail : tronçon droit, courbe, tronçon court | Cartoon, traverses orange vif | ≈ 2 m par pièce | Un seul fichier à séparer en 3 pièces. Les traverses orange vif jurent avec la mine sombre : à teinter en brun bois à l'exécution. |
+| `mur-pierre-ruine.glb` | Mur de pierre partiellement détruit | Pan de mur de pierre éboulé (fin) | Pierre vert-gris | ≈ 4 m de long, 1,2 m de haut | Enceintes en ruine, bord de mine. Proche de la pierre de l'entrée de la mine. |
+
 Aucun de ces lots n'est encore branché dans le jeu : ils attendent la fin des envois.
