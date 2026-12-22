@@ -3,6 +3,7 @@ import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from '../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone} from '../vendor/three/examples/jsm/utils/SkeletonUtils.js';
 import {build,ground,zone,toX,toZ,toU,toV,WATER,clamp,smooth,roadDist,ROAD_LINES} from './terrain.js';
+import {lieux,FICHIERS as LIEUX_F,LIEUX_DISQUES} from './lieux.js';
 
 const BASE_URL=new URL('./',import.meta.url),V=new URL(import.meta.url).search,URLX=f=>new URL(f,BASE_URL).href+V;
 const tr=x=>{try{return window.HackeniaI18n?.t?.(x)??x}catch{return x}};
@@ -95,7 +96,7 @@ const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],
 const inBasin=(u,v)=>Math.hypot((u-835)/300,(v-140)/(v>140?130:100))<1;
 function zoneTest(x,z,m){const u=toU(x),v=toV(z);if(inBasin(u,v))return true;if(roadDist(x,z)<ZW+m)return true;for(const d of DISCS)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true;return false}
 const inZone=(x,z)=>worldCh>=2||!!IN||zoneTest(x,z,0);
-function setTrees(){trees=ALLT.filter(t=>worldCh>=2?!t.b:(t.b||zoneTest(t.x,t.z,16)))}
+function setTrees(){trees=ALLT.filter(t=>worldCh>=2?!t.b&&!LIEUX_DISQUES.some(d=>Math.hypot(t.x-toX(d[0]),t.z-toZ(d[1]))<d[2]):(t.b||zoneTest(t.x,t.z,16)))}
 function borderTrees(){ // une haie d’arbres le long des chemins du chapitre I : on voit où l’on peut aller
   const out=[];let s=31;const rnd=()=>(s=s*16807%2147483647)/2147483647;
   for(const L of ROAD_LINES)for(let i=0;i<L.length-1;i++){const a=[toX(L[i][0]),toZ(L[i][1])],b=[toX(L[i+1][0]),toZ(L[i+1][1])],len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,nz=(b[0]-a[0])/len;
@@ -287,7 +288,7 @@ function makeUnder(def){
   x0=Math.floor(x0);z0=Math.floor(z0);const nx=Math.ceil(x1-x0),nz=Math.ceil(z1-z0),ins=new Uint8Array(nx*nz);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i+.5,z=z0+j+.5;let ok=0;for(const c of caps)if(segD(x,z,c)<c[4]+(vn(x*.45,z*.45)-.5)*WOB){ok=1;break}if(!ok)for(const r of rects)if(x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]){ok=1;break}ins[j*nx+i]=ok}
   const cell=(x,z)=>{const i=Math.floor(x-x0),j=Math.floor(z-z0);return i>=0&&j>=0&&i<nx&&j<nz&&ins[j*nx+i]===1};
-  const jx=(x,z)=>x+(vn(x*.9+3,z*.9)-.5)*JIT,jz=(x,z)=>z+(vn(x*.9,z*.9+8)-.5)*JIT,ch=(x,z)=>H*(.8+.45*vn(x*.13+5,z*.13));
+  const jx=(x,z)=>x+(vn(x*.9+3,z*.9)-.5)*JIT,jz=(x,z)=>z+(vn(x*.9,z*.9+8)-.5)*JIT,ch=(x,z)=>def.flat?H:H*(.8+.45*vn(x*.13+5,z*.13));
   const pos=[],col=[],uv=[],UVK=.17,cr=new T.Color(rock),cf=new T.Color(floor),tc=new T.Color();
   const V=(x,y,z,c,sh,m)=>{pos.push(jx(x,z),y,jz(x,z));uv.push((m==='x'?z:x+(m==='y'?z*.37:0))*UVK,(m==='f'?z:y)*UVK);const k=sh*(.72+.55*vn(x*.5+y*.3,z*.5));col.push(c.r*k,c.g*k,c.b*k)};
   const Q4=(A,B,C,D,c,sh,m='f')=>{for(const p of [A,B,C,A,C,D])V(p[0],p[1],p[2],c,sh,m)};
@@ -479,8 +480,8 @@ function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity
 function setSpace(id){
   IN=id?INS[id]:null;const out=!IN;
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
-  sky.visible=out;sun.visible=out;hemi.intensity=out?1.7:id==='cave'?.95:1.2;ren.toneMappingExposure=out?.94:1.25;
-  scene.fog=out?new T.Fog(HAZE,55,QS[Q].fog):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=out?null:new T.Color(0x040308);
+  sky.visible=out;sun.visible=out;hemi.intensity=out?1.7:id==='cave'?.95:id==='taverne'?1.5:1.2;ren.toneMappingExposure=out?.94:id==='taverne'?1.05:1.25;
+  scene.fog=out?new T.Fog(HAZE,55,QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=out?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
   hl.visible=!out;tl.forEach(l=>l.visible=!out);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
   for(const c of lifeObj.clouds)c.visible=out;lifeObj.birds?.forEach(m=>m.visible=out);
@@ -529,7 +530,10 @@ function beacon(p){
   beacons[p.id]={s,b,y,paint(){const st=isDone(p)?'d':open(p)?'o':'l';if(st===this.st)return;this.st=st;g.clearRect(0,0,128,128);g.beginPath();g.arc(64,64,54,0,TAU);g.fillStyle={d:'#e9b949',o:'#e0559a',l:'#5c6470'}[st];g.fill();g.lineWidth=9;g.strokeStyle=st==='o'?'#fff':'#f3e2bb';g.stroke();g.fillStyle=st==='d'?'#2b1c10':'#fff';g.font='bold 62px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText(num(p),64,69);tex.needsUpdate=true;b.visible=st==='o';s.material.opacity=st==='l'?.6:1}};
 }
 const shown=p=>p.ch===curCh;
-function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures()}
+// Chapitre II : taverne, quartiers et maisons de Dassom, chargés seulement quand on y arrive
+let LIEUX=null,lieuxP=null;
+function lieuxInit(){if(!lieuxP)lieuxP=Promise.all(LIEUX_F.map(load)).then(()=>{LIEUX=lieux({T,scene,cityGroup,fit,node,toX,toZ,ground,makeUnder,TRIGS,solids,tglow,WATER,Q:()=>Q});for(const k in INS)INS[k].group.visible=INS[k]===IN}).catch(e=>console.error(e));return lieuxP}
+function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures();if(ch>=2&&ready)lieuxInit()}
 const chapterStart=ch=>parts.find(p=>p.ch===ch&&!p.bonus&&!isDone(p))||parts.find(p=>p.ch===ch&&!p.bonus);
 function goChapter(ch){const f=chapterStart(ch);if(!f)return;warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}
 function refresh(){parts.forEach(p=>beacons[p.id].paint());
@@ -600,7 +604,7 @@ function collide(a){ // les arbres et les bâtiments sont des obstacles
 }
 const want=new T.Vector3(),look3=new T.Vector3();let snap=true;
 function tick(dt){
-  time+=dt;const h=team[lead];if(!IN)lifeTick(dt,h);triggers(h,dt);
+  time+=dt;const h=team[lead];if(LIEUX)LIEUX.tick(h,IN);if(!IN)lifeTick(dt,h);triggers(h,dt);
   if(!IN)treasureTick(dt,h);else underTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
   let ix=joy.x+(keys.has('r')-keys.has('l')),iy=joy.y+(keys.has('d')-keys.has('u'));const l=Math.min(1,Math.hypot(ix,iy));
   if(on&&!talk&&l>.12){const s=Math.sin(yaw),c=Math.cos(yaw),dx=ix*c+iy*s,dz=-ix*s+iy*c;h.face(h.x+dx,h.z+dz,dt);step(h,dx,dz,SPEED*l*dt);h.a.walk.timeScale=.8+l*.9;h.play('walk');
@@ -646,7 +650,7 @@ async function boot(){
     // les autres personnages arrivent pendant que l'on joue
     for(const p of parts){npc[p.id]=[];for(const [id,name,h,dx,dz] of SPOTS[p.id].who||[]){await load(id);const a=new Actor(id,tr(name),h);const [x,z]=pos(p);a.x=x+dx;a.z=z+dz;a.sync(0);npc[p.id].push(a)}}
     for(const k in INS){const U=INS[k];for(const [id,name,h,px,py,dir] of U.amb||[]){await load(id);const a=new Actor(id,tr(name),h),l=U.m(px,py);a.x=U.ox+l[0];a.z=U.oz+l[1];a.dir=dir;a.g.visible=false;U.actors.push(a)}}
-    ready=true;
+    ready=true;if(worldCh>=2)lieuxInit();
   }catch(e){console.error(e);$('#go').textContent=tr('Le chargement a échoué : recharge la page')}
 }
 let booted=null;
