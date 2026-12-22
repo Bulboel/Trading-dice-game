@@ -303,20 +303,22 @@ function makeUnder(def){
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i+.5,z=z0+j+.5;let ok=0;for(const c of caps)if(segD(x,z,c)<c[4]+(vn(x*.45,z*.45)-.5)*WOB){ok=1;break}if(!ok)for(const r of rects)if(x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]){ok=1;break}ins[j*nx+i]=ok}
   const cell=(x,z)=>{const i=Math.floor(x-x0),j=Math.floor(z-z0);return i>=0&&j>=0&&i<nx&&j<nz&&ins[j*nx+i]===1};
   const jx=(x,z)=>x+(vn(x*.9+3,z*.9)-.5)*JIT,jz=(x,z)=>z+(vn(x*.9,z*.9+8)-.5)*JIT,ch=(x,z)=>def.flat?H:H*(.8+.45*vn(x*.13+5,z*.13));
-  const pos=[],col=[],uv=[],UVK=.17,cr=new T.Color(rock),cf=new T.Color(floor),tc=new T.Color();
-  const V=(x,y,z,c,sh,m)=>{pos.push(jx(x,z),y,jz(x,z));uv.push((m==='x'?z:x+(m==='y'?z*.37:0))*UVK,(m==='f'?z:y)*UVK);const k=sh*(.72+.55*vn(x*.5+y*.3,z*.5));col.push(c.r*k,c.g*k,c.b*k)};
+  // wallTex : murs et sol/plafond dans deux maillages, pour que les murs portent une texture tuilée (ex. parois runiques) et le reste non
+  const wt=def.wallTex,mkA=()=>({pos:[],col:[],uv:[]}),GA=mkA(),GB=wt?mkA():GA,UVK=.17,cr=new T.Color(rock),cf=new T.Color(floor),ccol=def.ceil?new T.Color(def.ceil):cr,tc=new T.Color();
+  const V=(x,y,z,c,sh,m)=>{const o=m==='f'?GA:GB;o.pos.push(jx(x,z),y,jz(x,z));if(wt&&m!=='f')o.uv.push((m==='x'?z:x)/wt.u,y/wt.v);else o.uv.push((m==='x'?z:x+(m==='y'?z*.37:0))*UVK,(m==='f'?z:y)*UVK);const k=sh*(.72+.55*vn(x*.5+y*.3,z*.5));o.col.push(c.r*k,c.g*k,c.b*k)};
   const Q4=(A,B,C,D,c,sh,m='f')=>{for(const p of [A,B,C,A,C,D])V(p[0],p[1],p[2],c,sh,m)};
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!ins[j*nx+i])continue;const x=x0+i,z=z0+j;
     Q4([x,0,z],[x,0,z+1],[x+1,0,z+1],[x+1,0,z],def.tint?def.tint(x+.5,z+.5,cf):cf,1);
-    Q4([x,ch(x,z),z],[x+1,ch(x+1,z),z],[x+1,ch(x+1,z+1),z+1],[x,ch(x,z+1),z+1],cr,.62);
+    Q4([x,ch(x,z),z],[x+1,ch(x+1,z),z],[x+1,ch(x+1,z+1),z+1],[x,ch(x,z+1),z+1],ccol,.62);
     const n=(dx,dz)=>!cell(x+dx+.5,z+dz+.5);
     if(n(-1,0))Q4([x,0,z],[x,ch(x,z),z],[x,ch(x,z+1),z+1],[x,0,z+1],cr,.9,'x');
     if(n(1,0))Q4([x+1,0,z],[x+1,0,z+1],[x+1,ch(x+1,z+1),z+1],[x+1,ch(x+1,z),z],cr,.8,'x');
     if(n(0,-1))Q4([x,0,z],[x+1,0,z],[x+1,ch(x+1,z),z],[x,ch(x,z),z],cr,.85,'z');
     if(n(0,1))Q4([x,0,z+1],[x,ch(x,z+1),z+1],[x+1,ch(x+1,z+1),z+1],[x+1,0,z+1],cr,.95,'z')}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const geoOf=o=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(o.col,3));g.setAttribute('uv',new T.Float32BufferAttribute(o.uv,2));g.computeVertexNormals();return g};
   const group=new T.Group();group.position.set(ox,0,oz);group.visible=false;scene.add(group);
-  const rmap=def.tex?rockMap(def.tex):null;group.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:rmap,roughness:1,flatShading:true,side:T.DoubleSide})));
+  const rmap=def.tex?rockMap(def.tex):null;group.add(new T.Mesh(geoOf(GA),new T.MeshStandardMaterial({vertexColors:true,map:wt?null:rmap,roughness:1,flatShading:true,side:T.DoubleSide})));
+  if(wt)group.add(new T.Mesh(geoOf(GB),new T.MeshStandardMaterial({vertexColors:true,map:wt.map,emissive:0x6f9bff,emissiveMap:wt.map,emissiveIntensity:wt.emi,roughness:1,flatShading:true,side:T.DoubleSide})));
   const U={id,name,ox,oz,y:0,H,group,solids:[],lights:[],flames:[],exits:def.exits,mapAt:def.mapAt,cell:(x,z)=>cell(x-ox,z-oz),ch:(x,z)=>ch(x-ox,z-oz),
     free(x,z){x-=ox;z-=oz;return cell(x,z)&&cell(x+.5,z)&&cell(x-.5,z)&&cell(x,z+.5)&&cell(x,z-.5)}};
   const P=(file,h,lx,lz,{name,rot=0,r=0,y=0}={})=>{const o=fit(node(file,name),h);o.position.set(lx,y,lz);o.rotation.y=rot;group.add(o);if(r)U.solids.push([ox+lx,oz+lz,r]);return o};
@@ -443,13 +445,13 @@ function buildUnder(){
   const CS=.06,cp=pxSpace(370,1105,CS),{cap:cc,rect:cr,m:cm}=cp;
   const blue=new T.Color(0x39598f),red=new T.Color(0x8a3a2c),ton=(c,k)=>c.clone().lerp(blue,k);
   const reg=(px,py,x0,y0,x1,y1)=>px>x0&&px<x1&&py>y0&&py<y1;
-  const C=makeUnder({id:'cave',name:'La grotte des jumeaux',ox:700,oz:300,H:7.4,rock:0x34364a,floor:0x303548,jit:.1,wob:0,m:cm,
+  const C=makeUnder({id:'cave',name:'La grotte des jumeaux',ox:700,oz:300,H:7.4,rock:0xd6dcff,ceil:0x22253a,floor:0x303548,wallTex:runeWall(),jit:.1,wob:0,m:cm,
     caps:[cc(1120,180,1120,180,100),cc(1790,180,1790,180,100)],
     rects:[cr(310,670,430,1112),cr(213,382,540,648),cr(342,640,412,705),cr(345,255,412,415),cr(335,140,410,270),cr(220,20,610,160),cr(590,40,660,110),cr(640,20,840,135),cr(690,100,840,625),cr(820,470,1030,575),cr(925,570,1030,700),cr(830,650,1160,900),cr(1140,700,1320,820),cr(1290,560,1620,990),cr(1600,690,1850,830),cr(1390,960,1530,1095),cr(1380,300,1530,600),cr(1150,0,1750,340)],
     exits:[{lx:0,lz:.2,r:1.9,out:'caveS'},{lx:-87.8,lz:20.7,r:1.9,out:'caveN'}],mapAt:[640,380],
-    tint:(x,z,cf)=>{const px=370-x/CS,py=1105-z/CS;if(reg(px,py,830,650,1160,900)||Math.hypot(px-400,py-540)<150)return ton(cf,.55);if(reg(px,py,1290,560,1620,990))return ton(cf,.4);if(reg(px,py,1380,0,1530,340))return cf.clone().lerp(red,.45);if(reg(px,py,1150,0,1750,340))return ton(cf,.35);return cf}});
+    tint:(x,z,cf)=>{const px=370-x/CS,py=1105-z/CS;if(reg(px,py,830,650,1160,900)||Math.hypot(px-400,py-540)<150)return ton(cf,.3);if(reg(px,py,1290,560,1620,990))return ton(cf,.25);if(reg(px,py,1380,0,1530,340))return cf.clone().lerp(red,.45);if(reg(px,py,1150,0,1750,340))return ton(cf,.2);return cf}});
   // entrée : deux visages de pierre
-  C.P('village',2.6,...cm(325,1060),{name:'statue',rot:-Math.PI/2*-1,r:.7});C.P('village',2.6,...cm(415,1060),{name:'statue',rot:Math.PI/2*-1,r:.7});
+  C.P('village',2.6,...cm(307,1060),{name:'statue',rot:-Math.PI/2*-1,r:.7});C.P('village',2.6,...cm(433,1060),{name:'statue',rot:Math.PI/2*-1,r:.7});
   C.glow(0,3,-1.8,0xfff1c4,9,.8);C.light(0,3,-1,0xfff1c4,70);
   C.torch(...cm(335,900));C.torch(...cm(405,820));
   // T3 : la première salle, modèles de Jo (voir caveModels)
@@ -508,6 +510,12 @@ const glowMat=(map,k,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roug
 // les 8 pièces de structures-magiques (boîtes dans le repère du modèle) : portail à arche, anneau, piédestal, autel de cristal, etc.
 const MAGIC={portail:[-.95,-.47,.003,.47,-.33,.06],anneau:[-.43,-.03,.003,.46,-.3,.02]};
 const CAVE_ROOM={S:14,P:[-.4,37.5],z0:25,z1:51.5};
+// murs de la grotte : la texture des parois runiques de Jo (trois dalles gravées), tuilée du sol au plafond sur tous les murs
+function runeWall(){
+  let im;lib['paroi-grotte-jumeaux'].scene.traverse(o=>{if(!im&&o.isMesh)im=o.material.map.image});
+  const cv=document.createElement('canvas');cv.width=432;cv.height=316;cv.getContext('2d').drawImage(im,556,796,432,316,0,0,432,316);
+  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;return {map,u:6,v:4.4,emi:1.6}
+}
 function caveModels(C,cm){
   const {S,P}=CAVE_ROOM,W=(x,z)=>[P[0]-x*S,P[1]-z*S],deco=[];
   const put=(o,x,z,R=32)=>{C.group.add(o);deco.push([o,C.ox+x,C.oz+z,R])};
@@ -517,14 +525,10 @@ function caveModels(C,cm){
    C.glow(ax,3.4,az,0x9a8cff,9,.7);C.light(ax,3.4,az,0x8f86ff,130);
    for(const [x,z] of CAVE_LAMPS){const [lx,lz]=W(x,z),f=C.glow(lx,1.5,lz,0xff9a3c,2.4,.9);C.flames.push([f,Math.random()*6]);C.light(lx,1.8,lz,0xffa955,45)}
    const [nx,nz]=W(0,-.62);C.light(nx,3,nz,0x6f9bff,90)}
-  // parois runiques le long du couloir d'entrée, collées aux murs (le mur est mesuré cellule par cellule)
   const wallX=(lz,d)=>{let x=0;while(C.cell(C.ox+x+d*.25,C.oz+lz)&&Math.abs(x)<12)x+=d*.25;return x};
-  {const {geo,map}=modelPiece('paroi-grotte-jumeaux',null,2.5),mat=glowMat(map,1.5,0xe8eaff),L=geo.boundingBox.max.x*2;
-   for(const lz of [8,13.5,19])for(const d of [1,-1]){const x=wallX(lz,d),m=new T.Mesh(geo,mat),t=geo.boundingBox.max.z;m.position.set(x-d*t*.9,0,lz);m.rotation.y=-d*Math.PI/2;put(m,x,lz,26);C.solids.push([C.ox+x-d*.6,C.oz+lz,.8],[C.ox+x-d*.6,C.oz+lz-1.6,.8],[C.ox+x-d*.6,C.oz+lz+1.6,.8])}
-   for(const d of [1,-1]){const lz=56,x=wallX(lz,d),m=new T.Mesh(geo,mat);m.position.set(x-d*geo.boundingBox.max.z*.9,0,lz);m.rotation.y=-d*Math.PI/2;put(m,x,lz,26)}}
   // bosquets de stalagmites bleues
-  {const {geo,map}=modelPiece('stalagmite-bleue',null,2.4),mat=new T.MeshStandardMaterial({map,color:0xcfe0ff,roughness:.8,emissive:0x2a5a9a,emissiveMap:map,emissiveIntensity:.5});
-   for(const [lz,d,k] of [[6,-1,0],[16,1,1],[22.5,-1,2],[53,1,3],[60,-1,4]]){const x=wallX(lz,d),m=new T.Mesh(geo,mat);m.position.set(x-d*1.1,0,lz);m.rotation.y=k*1.7;put(m,x,lz,26);C.solids.push([C.ox+x-d*1.1,C.oz+lz,1.3])}}
+  {const {geo,map}=modelPiece('stalagmite-bleue',null,1.7),mat=new T.MeshStandardMaterial({map,color:0xcfe0ff,roughness:.8,emissive:0x2a5a9a,emissiveMap:map,emissiveIntensity:.5});
+   for(const [lz,d,k] of [[22.5,-1,2],[53,1,3],[60,-1,4]]){const x=wallX(lz,d),m=new T.Mesh(geo,mat);m.position.set(x-d*.9,0,lz);m.rotation.y=k*1.7;put(m,x,lz,26);C.solids.push([C.ox+x-d*.9,C.oz+lz,1.1])}}
   C.lod=(x,z)=>{for(const [o,ox,oz,R] of deco)o.visible=Math.hypot(ox-x,oz-z)<R}
 }
 const CAVE_LAMPS=[[-.28,-.47],[.245,-.47],[-.72,-.157],[.765,-.157],[-.3,.81],[.29,.81]];
