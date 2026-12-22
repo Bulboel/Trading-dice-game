@@ -130,7 +130,7 @@ function decorate(){
   put('chaumiere-bois',4.2,792,434,{rot:-.2,r:2.2});put('puits',2,832,444,{r:1});for(const x of [-3,-1,1])put('village',.9,740,432,{name:'barriere-bois',x});
   // Berdésa et la mine
   put('chaumiere-bois',4.4,1145,436,{rot:.5,r:2.1});put('chaumiere-mixte',4.2,1190,420,{rot:0,r:2});put('auberge',4.8,1236,412,{rot:0,r:2.2});put('chaumiere-pierre',4,1282,428,{rot:-.7,r:2});put('chaumiere-bois',4,1196,496,{rot:2.8,r:2});put('maison-hacko',4,1262,492,{rot:-2.8,r:1.9});put('moulin',7,1105,415,{rot:.3,r:2.2});put('puits',2.2,1222,452,{r:1});
-  door(1354,408,5.6,0,1);put('wagonnet',1.3,1338,446,{rot:.6,r:.8});put('village',1.1,1352,440,{name:'tonneau',r:.5});put('village',1.6,1326,412,{name:'brasero',r:.4});
+  {const o=put('entree-mine',9,1354,408,{rot:0,sink:.35,z:-5.4}),X=toX(1354),Z=toZ(408);for(const [dx,dz,r] of [[-4.2,-1.8,2.3],[4.2,-1.8,2.3],[-3.4,-6,2.6],[3.4,-6,2.6],[0,-9,3.4]])solids.push([X+dx,Z+dz,r])}put('wagonnet',1.3,1338,446,{rot:.6,r:.8});put('village',1.1,1352,440,{name:'tonneau',r:.5});put('village',1.6,1326,412,{name:'brasero',r:.4});
   // grotte des jumeaux : porte, cristaux et braseros dans le défilé
   door(612,399,6.2,0,1);for(const [u,v] of [[588,404],[640,402]])put('village',1.7,u,v,{name:'brasero',r:.4});
   [[590,372],[684,352],[640,310],[738,300],[694,262]].forEach(([u,v],i)=>put(i%2?'cristaux':'cristal-geant',i%2?2.2:3,u,v,{name:i%2?['cristal-a','cristal-f'][i>>1&1]:undefined,r:1,rot:i}));
@@ -260,6 +260,7 @@ let IN=null;const INS={};
 const vn=(x,y)=>{const f=(a,b)=>{const q=Math.sin(a*127.1+b*311.7)*43758.5453;return q-Math.floor(q)},i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,p=a*a*(3-2*a),q=b*b*(3-2*b);return f(i,j)*(1-p)*(1-q)+f(i+1,j)*p*(1-q)+f(i,j+1)*(1-p)*q+f(i+1,j+1)*p*q};
 const segD=(x,z,c)=>{const e=c[2]-c[0],f=c[3]-c[1],t=clamp(((x-c[0])*e+(z-c[1])*f)/(e*e+f*f||1),0,1);return Math.hypot(x-c[0]-e*t,z-c[1]-f*t)};
 const woodMat=new T.MeshStandardMaterial({color:0x6b4a2a,roughness:1}),ironMat=new T.MeshStandardMaterial({color:0x4a4d55,roughness:.6,metalness:.5});
+const rockMap=f=>{let m=null;lib[f]?.scene.traverse(o=>{if(!m&&o.isMesh&&o.material?.map)m=o.material.map});if(!m)return null;m=m.clone();m.wrapS=m.wrapT=T.RepeatWrapping;m.colorSpace=T.SRGBColorSpace;m.anisotropy=4;m.needsUpdate=true;return m};
 function makeUnder(def){
   const {id,name,ox,oz,caps,H,rock,floor}=def,rects=def.rects||[],WOB=def.wob??1.6,JIT=def.jit??.7;let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;
   for(const [a,b,c,d,w] of caps){x0=Math.min(x0,a,c)-w-3;x1=Math.max(x1,a,c)+w+3;z0=Math.min(z0,b,d)-w-3;z1=Math.max(z1,b,d)+w+3}
@@ -268,20 +269,20 @@ function makeUnder(def){
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+i+.5,z=z0+j+.5;let ok=0;for(const c of caps)if(segD(x,z,c)<c[4]+(vn(x*.45,z*.45)-.5)*WOB){ok=1;break}if(!ok)for(const r of rects)if(x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]){ok=1;break}ins[j*nx+i]=ok}
   const cell=(x,z)=>{const i=Math.floor(x-x0),j=Math.floor(z-z0);return i>=0&&j>=0&&i<nx&&j<nz&&ins[j*nx+i]===1};
   const jx=(x,z)=>x+(vn(x*.9+3,z*.9)-.5)*JIT,jz=(x,z)=>z+(vn(x*.9,z*.9+8)-.5)*JIT,ch=(x,z)=>H*(.8+.45*vn(x*.13+5,z*.13));
-  const pos=[],col=[],cr=new T.Color(rock),cf=new T.Color(floor),tc=new T.Color();
-  const V=(x,y,z,c,sh)=>{pos.push(jx(x,z),y,jz(x,z));const k=sh*(.72+.55*vn(x*.5+y*.3,z*.5));col.push(c.r*k,c.g*k,c.b*k)};
-  const Q4=(A,B,C,D,c,sh)=>{for(const p of [A,B,C,A,C,D])V(p[0],p[1],p[2],c,sh)};
+  const pos=[],col=[],uv=[],UVK=.17,cr=new T.Color(rock),cf=new T.Color(floor),tc=new T.Color();
+  const V=(x,y,z,c,sh,m)=>{pos.push(jx(x,z),y,jz(x,z));uv.push((m==='x'?z:x+(m==='y'?z*.37:0))*UVK,(m==='f'?z:y)*UVK);const k=sh*(.72+.55*vn(x*.5+y*.3,z*.5));col.push(c.r*k,c.g*k,c.b*k)};
+  const Q4=(A,B,C,D,c,sh,m='f')=>{for(const p of [A,B,C,A,C,D])V(p[0],p[1],p[2],c,sh,m)};
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!ins[j*nx+i])continue;const x=x0+i,z=z0+j;
     Q4([x,0,z],[x,0,z+1],[x+1,0,z+1],[x+1,0,z],def.tint?def.tint(x+.5,z+.5,cf):cf,1);
     Q4([x,ch(x,z),z],[x+1,ch(x+1,z),z],[x+1,ch(x+1,z+1),z+1],[x,ch(x,z+1),z+1],cr,.62);
     const n=(dx,dz)=>!cell(x+dx+.5,z+dz+.5);
-    if(n(-1,0))Q4([x,0,z],[x,ch(x,z),z],[x,ch(x,z+1),z+1],[x,0,z+1],cr,.9);
-    if(n(1,0))Q4([x+1,0,z],[x+1,0,z+1],[x+1,ch(x+1,z+1),z+1],[x+1,ch(x+1,z),z],cr,.8);
-    if(n(0,-1))Q4([x,0,z],[x+1,0,z],[x+1,ch(x+1,z),z],[x,ch(x,z),z],cr,.85);
-    if(n(0,1))Q4([x,0,z+1],[x,ch(x,z+1),z+1],[x+1,ch(x+1,z+1),z+1],[x+1,0,z+1],cr,.95)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();
+    if(n(-1,0))Q4([x,0,z],[x,ch(x,z),z],[x,ch(x,z+1),z+1],[x,0,z+1],cr,.9,'x');
+    if(n(1,0))Q4([x+1,0,z],[x+1,0,z+1],[x+1,ch(x+1,z+1),z+1],[x+1,ch(x+1,z),z],cr,.8,'x');
+    if(n(0,-1))Q4([x,0,z],[x+1,0,z],[x+1,ch(x+1,z),z],[x,ch(x,z),z],cr,.85,'z');
+    if(n(0,1))Q4([x,0,z+1],[x,ch(x,z+1),z+1],[x+1,ch(x+1,z+1),z+1],[x+1,0,z+1],cr,.95,'z')}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();
   const group=new T.Group();group.position.set(ox,0,oz);group.visible=false;scene.add(group);
-  group.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true,side:T.DoubleSide})));
+  const rmap=def.tex?rockMap(def.tex):null;group.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,map:rmap,roughness:1,flatShading:true,side:T.DoubleSide})));
   const U={id,name,ox,oz,y:0,H,group,solids:[],lights:[],flames:[],exits:def.exits,mapAt:def.mapAt,cell:(x,z)=>cell(x-ox,z-oz),ch:(x,z)=>ch(x-ox,z-oz),
     free(x,z){x-=ox;z-=oz;return cell(x,z)&&cell(x+.5,z)&&cell(x-.5,z)&&cell(x,z+.5)&&cell(x,z-.5)}};
   const P=(file,h,lx,lz,{name,rot=0,r=0,y=0}={})=>{const o=fit(node(file,name),h);o.position.set(lx,y,lz);o.rotation.y=rot;group.add(o);if(r)U.solids.push([ox+lx,oz+lz,r]);return o};
@@ -314,7 +315,7 @@ const webTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256
 function buildUnder(){
   // ======== La mine de Berdésa — d’après le plan de l’auteur (arrivée en bas à gauche) ========
   const mp=pxSpace(150,1295,.072),{cap:mc,rect:mr,m:mm}=mp;
-  const M=makeUnder({id:'mine',name:'La mine de Berdésa',ox:700,oz:0,H:6.2,rock:0x6a5a48,floor:0x5a4a3a,jit:.55,wob:1.3,m:mm,
+  const M=makeUnder({id:'mine',name:'La mine de Berdésa',ox:700,oz:0,H:6.2,tex:'paroi-roche-mine',rock:0xa8947a,floor:0x5a4a3a,jit:.55,wob:1.3,m:mm,
     caps:[mc(280,990,700,800,55),mc(235,625,235,625,95),mc(830,800,1230,800,108),mc(870,310,870,310,150),mc(545,240,545,240,75),mc(1050,170,1750,170,150)],
     rects:[mr(40,880,340,1295),mr(330,525,1480,655),mr(590,850,1850,960),mr(1690,520,1850,960),mr(1480,525,1850,650),mr(690,950,960,1290),mr(830,430,915,535),mr(515,300,575,535),mr(1390,320,1480,530),mr(1440,390,1590,470)],
     exits:[{lx:0,lz:.2,r:1.9,out:'mine'}],mapAt:[1354,408],
@@ -328,6 +329,10 @@ function buildUnder(){
   for(const [x,y] of [[500,560],[700,620],[950,560],[1200,620],[1420,560],[700,880],[960,935],[1220,880],[1480,935],[1740,880],[470,820],[1640,870]])M.torch(...mm(x,y),0);
   M.rails([mm(220,1130),mm(300,990),mm(640,700),mm(700,590),mm(1450,590)]);M.rails([mm(600,905),mm(1800,905)]);
   M.P('wagonnet',1.5,...mm(960,905),{rot:Math.PI/2,r:.9});M.P('wagonnet',1.5,...mm(1500,590),{rot:Math.PI/2+.1,r:.9});M.P('wagonnet',1.5,...mm(1300,1e3-95),{rot:Math.PI/2});
+  // porches de pierre éboulés entre les salles + éboulis (modèles de l’auteur)
+  {const pw=(px,py,w,dx,dy)=>{const a=mm(px,py),b=mm(px+dx,py+dy);M.P('porche-mine',w*.46,...a,{rot:Math.atan2(b[0]-a[0],b[1]-a[1])})};
+   pw(330,960,7.4,420,-190);pw(690,805,7.4,420,-190);pw(545,445,4.4,0,-100);pw(1435,500,6,0,-100);pw(1500,430,5.6,100,0);
+   for(const [x,y,w,r] of [[90,1250,6,.4],[300,1270,5,2],[1300,560,5,0],[1650,920,6,2.5],[1740,250,6,1.2]])M.P('roche-standard',w*.13,...mm(x,y),{rot:r})}
   // salle d’arrivée : torches bleutées, statues et l’inscription « Lumos »
   for(const [x,y] of [[85,960],[300,940],[85,1200],[305,1210]])M.torch(...mm(x,y),0,0x6fb4ff,0x5aa2ff);
   M.P('village',2.4,...mm(110,1060),{name:'statue',rot:-Math.PI/2,r:.7});M.P('village',2.4,...mm(110,1130),{name:'statue',rot:-Math.PI/2,r:.7});
@@ -566,7 +571,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','arbres','arbres-loin'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','roche-standard','arbres','arbres-loin'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
