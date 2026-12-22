@@ -5,8 +5,8 @@
    et une sphère d'orage (Foudre). Neige qui tombe, feux d'artifice, traîneau qui traverse le ciel.
    Foudre, Glace et Feu y sont favorisés (règles : moteur du jeu). Coordonnées réelles des cases (root.scale.z = 1/ZS). */
 import * as THREE from 'three';
-import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v587';
-import { closeTerrain } from './terrain-box-v545.js?v=20270102-v587';
+import { addDecor, decorOr } from './decor-kit-v541.js?v=20270102-v588';
+import { closeTerrain } from './terrain-box-v545.js?v=20270102-v588';
 export function createNoel(world,software=false,rows=10,helpers={}){
 const root=new THREE.Group();world.add(root);root.visible=false;
 let seed=2512;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};

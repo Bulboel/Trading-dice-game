@@ -358,8 +358,17 @@ function buildUnder(){
   mineRails(M,[[mm(220,1130),mm(300,990),mm(640,700),mm(700,590),mm(1450,590)],[mm(600,905),mm(1800,905)]]);mineFloor(M);
   M.P('wagonnet',1.5,...mm(960,905),{rot:Math.PI/2,r:.9});M.P('wagonnet',1.5,...mm(1500,590),{rot:Math.PI/2+.1,r:.9});M.P('wagonnet',1.5,...mm(1300,1e3-95),{rot:Math.PI/2});
   // porches de pierre éboulés entre les salles + éboulis (modèles de l’auteur)
-  {const pw=(px,py,w,dx,dy)=>{const a=mm(px,py),b=mm(px+dx,py+dy);M.P('porche-mine',w*.46,...a,{rot:Math.atan2(b[0]-a[0],b[1]-a[1])})};
-   pw(330,960,7.4,420,-190);pw(690,805,7.4,420,-190);pw(545,445,4.4,0,-100);pw(1435,500,6,0,-100);pw(1500,430,5.6,100,0);
+  // deux seuils seulement : le porche est enchâssé dans un mur de roche qui va d'une paroi à l'autre et jusqu'au plafond (on ne voit plus la suite derrière)
+  {const gate=(px,py,dx,dy,ow)=>{const a=mm(px,py),b=mm(px+dx,py+dy),L=Math.hypot(b[0]-a[0],b[1]-a[1]),fx=(b[0]-a[0])/L,fz=(b[1]-a[1])/L,qx=fz,qz=-fx,rot=Math.atan2(fx,fz),W=(x,z)=>M.cell(M.ox+x,M.oz+z);
+     const reach=sg=>{let d=0;while(d<30&&W(a[0]+qx*sg*(d+.25),a[1]+qz*sg*(d+.25)))d+=.25;return d},dl=reach(-1),dr=reach(1),ph=Math.min(3.3,ow*.72);
+     M.P('porche-mine',ph,...a,{rot});
+     const hc=M.ch(M.ox+a[0],M.oz+a[1])+.8,pw=1.5*hc*.8;
+     for(const sg of [-1,1]){const from=ow/2,to=(sg<0?dl:dr)+.8;for(let t=from+pw*.4;t-pw*.4<to;t+=pw){const X=a[0]+qx*sg*t,Z=a[1]+qz*sg*t;M.P('paroi-roche-mine',hc,X,Z,{rot,y:-.1})}
+       for(let t=from;t<to;t+=1.4)M.solids.push([M.ox+a[0]+qx*sg*t,M.oz+a[1]+qz*sg*t,1])}
+     // linteau au-dessus de l'ouverture
+     M.P('paroi-roche-mine',Math.max(.8,hc-ph*.95),a[0],a[1],{rot,y:ph*.95})};
+   gate(330,960,420,-190,4.6);gate(690,805,420,-190,4.6)}
+  {
    for(const [x,y,w,r] of [[90,1250,6,.4],[300,1270,5,2],[1300,560,5,0],[1650,920,6,2.5],[1740,250,6,1.2]])M.P('roche-standard',w*.13,...mm(x,y),{rot:r})}
   // salle d’arrivée : torches bleutées, statues et l’inscription « Lumos »
   for(const [x,y] of [[85,960],[300,940],[85,1200],[305,1210]])M.torch(...mm(x,y),0,0x6fb4ff,0x5aa2ff);
