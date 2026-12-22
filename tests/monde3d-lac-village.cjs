@@ -10,3 +10,6 @@ assert(m.includes('function onRoad(')&&m.includes('onRoad(...outXZ(q))')&&m.incl
 console.log('apparition ok');
 assert(m.includes('TRUNK=[[')&&m.includes('cx:x+ox*c')&&m.includes('road2Dist')&&m.includes('ROADS2')&&m.includes('un arbre ne pousse jamais hors de la zone'),'obstacle au vrai tronc, zone du chapitre II');
 console.log('arbres et zone ok');
+assert(m.includes('function chestOn(')&&m.includes("'beau-coffre'")&&m.includes("'coffre-classique'")&&m.includes('m.deck=true')&&m.includes("put('etal-fruits-legumes'"),'coffres, ponton, étal');
+for(const f of ['coffre-classique','beau-coffre','etal-fruits-legumes'])assert(fs.existsSync('assets/monde3d/m/'+f+'.glb'),f);
+console.log('coffres ok');
