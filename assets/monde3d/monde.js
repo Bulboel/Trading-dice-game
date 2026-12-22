@@ -44,7 +44,7 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   // Chapitre II — premier jet : les lieux de Dassom sont placés autour des bâtiments de la ville, les autres sur la carte.
   c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
   c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0.2,10.2],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
-  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[15.7,21.7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,935]}, c2p7:{at:[640,332]},
+  c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[15.7,21.7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,915]}, c2p7:{at:[640,332]},
   c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[590,832]}
 };
 const SPEED=8.5,NEAR=4.2;
@@ -99,7 +99,7 @@ const KINDS=['arbre-vert','sapin-vert','arbre-orange','arbre-violet'];let trees=
 // ---------- Zones : chaque chapitre a son territoire ----------
 let worldCh=1,autoCh=true,ALLT=[];
 const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],[778,230,12]],ZW=6; // clairières (u, v en pixels de la carte, rayon en mètres) et largeur du chemin
-const ROADS2=[[[725,870],[650,872],[590,872]],[[725,935],[800,938],[862,935]],[[607,436],[480,440],[330,452],[166,456]]], // chapitre II : les chemins qui mènent aux lieux, hors de Dassom
+const ROADS2=[[[725,870],[650,872],[590,872]],[[725,935],[800,935],[862,915]]], // chapitre II : les chemins qui mènent aux lieux, hors de Dassom
   DISCS2=[...LIEUX_DISQUES,[640,332,9],[725,870,16]] // + la clairière d’arrivée de la caverne, qu’on ne rejoint que par son passage;
 const R2=ROADS2.map(L=>L.map(([u,v])=>[toX(u),toZ(v)])),road2Dist=(x,z)=>{let m=1e9;for(const L of R2)for(let i=0;i<L.length-1;i++){const [a,b]=L[i],[e,f]=[L[i+1][0]-a,L[i+1][1]-b],t=clamp(((x-a)*e+(z-b)*f)/(e*e+f*f||1),0,1);m=Math.min(m,Math.hypot(x-a-e*t,z-b-f*t))}return m};
 const inBasin=(u,v)=>Math.hypot((u-835)/300,(v-140)/(v>140?130:100))<1;
@@ -348,11 +348,11 @@ function makeUnder(def){
   const jx=(x,z)=>x+(vn(x*.9+3,z*.9)-.5)*JIT,jz=(x,z)=>z+(vn(x*.9,z*.9+8)-.5)*JIT,ch=(x,z)=>def.flat?H:H*(.8+.45*vn(x*.13+5,z*.13));
   // wallTex : murs et sol/plafond dans deux maillages, pour que les murs portent une texture tuilée (ex. parois runiques) et le reste non
   const wt=def.wallTex,mkA=()=>({pos:[],col:[],uv:[]}),GA=mkA(),GB=wt?mkA():GA,UVK=.17,cr=new T.Color(rock),cf=new T.Color(floor),ccol=def.ceil?new T.Color(def.ceil):cr,tc=new T.Color();
-  const V=(x,y,z,c,sh,m)=>{const o=m==='f'?GA:GB;o.pos.push(jx(x,z),y,jz(x,z));if(wt&&m!=='f')o.uv.push((m==='x'?z:x)/wt.u,y/wt.v);else o.uv.push((m==='x'?z:x+(m==='y'?z*.37:0))*UVK,(m==='f'?z:y)*UVK);const k=sh*(.72+.55*vn(x*.5+y*.3,z*.5));o.col.push(c.r*k,c.g*k,c.b*k)};
+  const V=(x,y,z,c,sh,m)=>{const o=m==='f'?GA:GB;o.pos.push(jx(x,z),y,jz(x,z));if(wt&&m==='c')o.uv.push(x/wt.u,z/wt.v);else if(wt&&m!=='f')o.uv.push((m==='x'?z:x)/wt.u,y/wt.v);else o.uv.push((m==='x'?z:x+(m==='y'?z*.37:0))*UVK,(m==='f'||m==='c'?z:y)*UVK);const k=sh*(.72+.55*vn(x*.5+y*.3,z*.5));o.col.push(c.r*k,c.g*k,c.b*k)};
   const Q4=(A,B,C,D,c,sh,m='f')=>{for(const p of [A,B,C,A,C,D])V(p[0],p[1],p[2],c,sh,m)};
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!ins[j*nx+i])continue;const x=x0+i,z=z0+j;
     Q4([x,0,z],[x,0,z+1],[x+1,0,z+1],[x+1,0,z],def.tint?def.tint(x+.5,z+.5,cf):cf,1);
-    Q4([x,ch(x,z),z],[x+1,ch(x+1,z),z],[x+1,ch(x+1,z+1),z+1],[x,ch(x,z+1),z+1],ccol,.62);
+    Q4([x,ch(x,z),z],[x+1,ch(x+1,z),z],[x+1,ch(x+1,z+1),z+1],[x,ch(x,z+1),z+1],ccol,.62,def.ceilWall?'c':'f');
     const n=(dx,dz)=>!cell(x+dx+.5,z+dz+.5);
     if(n(-1,0))Q4([x,0,z],[x,ch(x,z),z],[x,ch(x,z+1),z+1],[x,0,z+1],cr,.9,'x');
     if(n(1,0))Q4([x+1,0,z],[x+1,0,z+1],[x+1,ch(x+1,z+1),z+1],[x+1,ch(x+1,z),z],cr,.8,'x');
@@ -360,8 +360,8 @@ function makeUnder(def){
     if(n(0,1))Q4([x,0,z+1],[x,ch(x,z+1),z+1],[x+1,ch(x+1,z+1),z+1],[x+1,0,z+1],cr,.95,'z')}
   const geoOf=o=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(o.pos,3));g.setAttribute('color',new T.Float32BufferAttribute(o.col,3));g.setAttribute('uv',new T.Float32BufferAttribute(o.uv,2));g.computeVertexNormals();return g};
   const group=new T.Group();group.position.set(ox,0,oz);group.visible=false;scene.add(group);
-  const rmap=def.map||(def.tex?rockMap(def.tex):null);group.add(new T.Mesh(geoOf(GA),new T.MeshStandardMaterial({vertexColors:true,map:wt?null:rmap,roughness:1,flatShading:true,side:T.DoubleSide})));
-  if(wt)group.add(new T.Mesh(geoOf(GB),new T.MeshStandardMaterial({vertexColors:true,map:wt.map,emissive:0x6f9bff,emissiveMap:wt.map,emissiveIntensity:wt.emi,roughness:1,flatShading:true,side:T.DoubleSide})));
+  const rmap=def.map||(def.tex?rockMap(def.tex):null);group.add(new T.Mesh(geoOf(GA),new T.MeshStandardMaterial({vertexColors:true,map:wt?(def.map||null):rmap,roughness:1,flatShading:true,side:T.DoubleSide})));
+  if(wt)group.add(new T.Mesh(geoOf(GB),new T.MeshStandardMaterial({vertexColors:true,map:wt.map,emissive:wt.emi?0x6f9bff:0,emissiveMap:wt.emi?wt.map:null,emissiveIntensity:wt.emi||0,roughness:1,flatShading:true,side:T.DoubleSide})));
   const U={id,name,ox,oz,y:0,H,group,solids:[],lights:[],flames:[],exits:def.exits,mapAt:def.mapAt,cell:(x,z)=>cell(x-ox,z-oz),ch:(x,z)=>ch(x-ox,z-oz),
     free(x,z){x-=ox;z-=oz;return cell(x,z)&&cell(x+.5,z)&&cell(x-.5,z)&&cell(x,z+.5)&&cell(x,z-.5)}};
   const P=(file,h,lx,lz,{name,rot=0,r=0,y=0}={})=>{const o=fit(node(file,name),h);o.position.set(lx,y,lz);o.rotation.y=rot;group.add(o);if(r)U.solids.push([ox+lx,oz+lz,r]);return o};
@@ -591,7 +591,7 @@ function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity
 function setSpace(id){
   IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
-  sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:id==='pachie'?2.1:1.2;ren.toneMappingExposure=out?.94:day?.95:id==='taverne'?1.05:1.25;
+  sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:id==='pachie'?1.5:1.2;ren.toneMappingExposure=out?.94:day?.95:id==='taverne'?1.05:1.25;
   scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=sk?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
   hl.visible=!out&&!day;tl.forEach(l=>l.visible=!out&&!day);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
@@ -623,7 +623,7 @@ const TRIGS=[ // entrées et sorties à ciel ouvert
 // Chaque passage a sa sortie dans une zone de Dassom (lx, lz, arrivée al/az) et son anneau de retour dans le bois tendre (au point de l'étape, décalé de 5 m).
 const PASSAGES=[
   {k:'pbrumes',nom:'Les brumes féeriques',zone:'dnoble',lx:-30,lz:47.5,al:-30,az:43,adir:Math.PI,u:590,v:872,wd:[-5,0]},
-  {k:'pmyco',nom:'Les myconides',zone:'dnoble',lx:30,lz:47.5,al:30,az:43,adir:Math.PI,u:862,v:935,wd:[-5,0]},
+  {k:'pmyco',nom:'Les myconides',zone:'dnoble',lx:30,lz:47.5,al:30,az:43,adir:Math.PI,u:862,v:915,wd:[-5,0]},
   {k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:44,lz:-8.8,al:41.5,az:-8.8,adir:-Math.PI/2,u:640,v:332,wd:[-5,0]}];
 const trigXZ=t=>[toX(t.u),toZ(t.v)];
 for(const q of PASSAGES){DASSOM[q.zone].exits.push({lx:q.lx,lz:q.lz,r:2.2,out:q.k,nom:q.nom});

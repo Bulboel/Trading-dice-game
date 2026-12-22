@@ -3,7 +3,7 @@
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
 export const FICHIERS=['paroi-taverne','deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','maison-champignon-myconides-a','maison-champignon-myconides-b','maison-champignon-myconides-b-lod','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
-export const LIEUX_DISQUES=[[590,845,30],[862,935,22]];
+export const LIEUX_DISQUES=[[590,845,30],[862,915,22]];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
 
 export function lieux(C){
@@ -24,6 +24,16 @@ export function lieux(C){
     for(let i=0;i<260;i++)blob(r()*512,r()*512,10+r()*26,6+r()*14,r()*6,`hsla(${85+r()*40},${45+r()*25}%,${32+r()*26}%,.55)`);
     for(let i=0;i<70;i++){const x=r()*512,y=r()*512,a=r()*6;blob(x,y,9+r()*8,3.5,a,'hsl(105,55%,34%)');blob(x+Math.cos(a)*12,y+Math.sin(a)*12,8,3,a,'hsl(95,60%,50%)')}
     for(let i=0;i<46;i++){const x=r()*512,y=r()*512,c=['#ff8fc4','#fff3f6','#c9a2ff','#ffd978'][i%4];for(let k=0;k<5;k++)blob(x+Math.cos(k*1.26)*3.2,y+Math.sin(k*1.26)*3.2,2.8,2.8,0,c);blob(x,y,2,2,0,'#ffe27a')}});
+  const parquetTex=()=>toile(g=>{const r=hasard(21);g.fillStyle='#a88a62';g.fillRect(0,0,512,512);
+    for(let j=0;j<8;j++)for(let i=0;i<8;i++){const l=50+r()*9;g.fillStyle=`hsl(${32+r()*8},${34+r()*10}%,${l}%)`;g.fillRect(i*64+2,j*64+2,60,60);g.strokeStyle='rgba(120,90,60,.22)';g.lineWidth=1;for(let k=0;k<4;k++){g.beginPath();g.moveTo(i*64+4,j*64+10+k*14+r()*4);g.lineTo(i*64+60,j*64+10+k*14+r()*4);g.stroke()}}
+    g.strokeStyle='rgba(90,64,40,.55)';g.lineWidth=2;for(let k=0;k<=8;k++){g.beginPath();g.moveTo(k*64,0);g.lineTo(k*64,512);g.moveTo(0,k*64);g.lineTo(512,k*64);g.stroke()}});
+  const ecorceTex=()=>toile(g=>{const r=hasard(8);for(let i=0;i<10;i++){const x=i*51.2;g.fillStyle=`hsl(${22+r()*8},${30+r()*10}%,${30+r()*9}%)`;g.fillRect(x,0,52,512);
+      for(let k=0;k<18;k++){g.strokeStyle=`hsla(20,30%,${18+r()*10}%,.6)`;g.lineWidth=1+r()*2;const gx=x+r()*50;g.beginPath();g.moveTo(gx,0);g.bezierCurveTo(gx+r()*8-4,170,gx+r()*8-4,340,gx+r()*6-3,512);g.stroke()}
+      g.fillStyle='rgba(15,8,4,.55)';g.fillRect(x,0,2,512)}
+    const feuille=(x,y,a,c)=>{for(const dx of [-512,0,512]){g.save();g.translate(x+dx,y);g.rotate(a);g.fillStyle=c;g.beginPath();g.ellipse(0,0,13,5.5,0,0,6.3);g.fill();g.restore()}};
+    for(let v=0;v<5;v++){const bx=40+v*104+r()*20;g.strokeStyle='#4f8a3a';g.lineWidth=4;g.beginPath();let x=bx;g.moveTo(x,0);for(let y=0;y<=512;y+=32){x=bx+Math.sin(y*.03+v)*18;g.lineTo(x,y)}g.stroke();
+      for(let y=10;y<512;y+=22){const xx=bx+Math.sin(y*.03+v)*18;feuille(xx+(y%44?12:-12),y,y%44?-.5:.5+3.1,`hsl(${95+r()*25},${55+r()*15}%,${36+r()*14}%)`)}
+      for(let y=40+r()*60;y<512;y+=110+r()*60){const xx=bx+Math.sin(y*.03+v)*18,c=['#ff8fc4','#fff3f6','#ffb347','#e6b8ff'][(v+((y/10)|0))%4];for(let k=0;k<5;k++){g.fillStyle=c;g.beginPath();g.arc(xx+Math.cos(k*1.26)*5,y+Math.sin(k*1.26)*5,4.2,0,6.3);g.fill()}g.fillStyle='#ffe27a';g.beginPath();g.arc(xx,y,2.6,0,6.3);g.fill()}}});
   const wood=(c)=>new T.MeshStandardMaterial({color:c,roughness:.9});
 
   // ---------- Maisons-arbres, tour et château de fée : posées à même le sol, masquées quand le joueur est loin ----------
@@ -73,7 +83,7 @@ export function lieux(C){
    brume(cx,cz,12,8,0xb7a6ff)}
 
   // Quartier des myconides : au bord du lac, au sud-est ; quatre habitations tournées vers la placette.
-  {const cx=toX(862),cz=toZ(935),ctr=[cx,cz];
+  {const cx=toX(862),cz=toZ(915),ctr=[cx,cz];
    const at=(a,r,f,h,o={})=>{const [X,Z]=dEn(cx,cz,a,r);return maison(f,h,X,Z,vers(X,Z,cx,cz),{sink:.2,ctr,...o})};
    at(-2.7,10,'maison-champignon-myconides-a',7,{r:2.8});
    at(-.4,10,'maison-champignon-myconides-b',9,{r:2.8,lod:'maison-champignon-myconides-b-lod'});
@@ -108,47 +118,47 @@ export function lieux(C){
    for(const z of [2,5.9,9.8]){P('paroi-taverne',2.2,-W/2+.1,z,{rot:Math.PI/2});P('paroi-taverne',2.2,W/2-.1,z,{rot:-Math.PI/2})}
    // la cheminée au fond, feu animé ; le comptoir et le bar le long du mur est
    PP('cheminee',2.7,0,D-.95,{rot:Math.PI,r:1.5});
-   {const f=U.glow(0,.65,D-1.5,0xff8a2c,2,.9);U.flames.push([f,0]);U.light(0,1.1,D-2.2,0xff8a3c,80);U.light(-4.5,2.2,3,0xffb870,60);U.light(4.5,2.2,3,0xffb870,60)}
+   {const f=U.glow(0,.65,D-1.5,0xff8a2c,2,.6);U.flames.push([f,0]);U.light(0,1.1,D-2.2,0xff8a3c,42);U.light(-4.5,2.2,3,0xffb870,55);U.light(4.5,2.2,3,0xffb870,55)}
    PP('comptoir',1.2,4.9,4.9,{rot:-Math.PI/2,r:1.9});
    PP('etagere',2.1,W/2-.45,4.9,{rot:-Math.PI/2});
    PP('fourneau',1.5,W/2-.9,8.3,{rot:-Math.PI/2,r:.9});
    PP('tonneaux',1.1,W/2-.8,1.6,{rot:-Math.PI/2,r:.9});
    PP('escalier',2.6,-5.2,D-.95,{rot:Math.PI,r:1.2});
    // trois tables alignées sur les murs, un tabouret de chaque côté, tournés vers la table
-   for(const [x,z] of [[-3.8,3.6],[-3.8,7.4],[1.9,4.4]]){PP('table-haute',1,x,z,{rot:0,r:.75});
+   for(const [x,z] of [[-3.8,1.4],[-3.8,3.8],[-3.8,6.2],[-3.8,8.6],[1.9,3.2],[1.9,6.4]]){PP('table-haute',1,x,z,{rot:0,r:.75});
      [[-1,0,'a',Math.PI/2],[1,0,'b',-Math.PI/2]].forEach(([dx,dz,k,rr])=>PP('tabouret-'+k,.52,x+dx,z+dz,{r:.3,rot:rr}));
      U.glow(x,1.25,z,0xffc97a,1.1,.7)}
    R.push(U)}
 
-  // ---------- Maison de la fée Pachié (intérieur) : salle-jardin de mousse et de feuillage, trône sous l'arche en cœur ----------
-  {const W=14,D=16,H=6,ox=700,oz=960,wt=moussTex();
-   const tmp=new T.Color(),base=new T.Color(0xe6efd0);
-   const U=makeUnder({id:'pachie',name:'La maison de Pachié',ox,oz,H,flat:true,jit:0,wob:0,rock:0xdde8c0,floor:0xe6efd0,map:wt,
-     tint:(x,z)=>tmp.copy(base).multiplyScalar(.9+.14*Math.abs(Math.sin(Math.floor(x*.9)*9.1+Math.floor(z*.9)*5.3))),
+  // ---------- Maison de la fée Pachié (intérieur) : parquet clair et tapis de mousse, murs d'écorce à lianes fleuries, voûte de branches ----------
+  {const W=14,D=16,H=5.2,ox=700,oz=960,tz=D-3.4;
+   const tmp=new T.Color(),sol=new T.Color(0xe8cfa8),mousse=new T.Color(0x86b85a);
+   const U=makeUnder({id:'pachie',name:'La maison de Pachié',ox,oz,H,flat:true,jit:0,wob:0,rock:0xffe2cc,ceil:0xb89078,ceilWall:true,floor:0xe8cfa8,map:parquetTex(),wallTex:{map:ecorceTex(),u:6,v:6,emi:0},
+     tint:(x,z)=>{const t=Math.abs(x)<2?1:0;return tmp.copy(sol).lerp(mousse,t*.9).multiplyScalar(.95+.07*Math.abs(Math.sin(Math.floor(x)*5.1+Math.floor(z)*3.7)))},
      caps:[],rects:[[-W/2,0,W/2,D],[-1.4,-1.2,1.4,0]],
      exits:[{lx:0,lz:-.1,r:1.6,out:'pachie'}],m:(x,y)=>[x,y],mapAt:[0,0]});
    const g=U.group,P=U.P,dark=wood(0x4a3418);
    {const d=new T.Mesh(new T.BoxGeometry(1.9,2.6,.16),wood(0x5a4020));d.position.set(0,1.3,-1.15);g.add(d);const f=new T.Mesh(new T.BoxGeometry(2.3,2.9,.12),dark);f.position.set(0,1.45,-1.22);g.add(f)}
-   // l'arche en cœur agrandie fait office d'écrin, le trône est posé sur son estrade
-   const tz=D-3.4;
-   P('deco-salon-fee-pachie',4.6,0,tz,{rot:Math.PI,r:2.6});
-   P('siege-trone-fee-pachie',2.3,0,tz-.4,{rot:Math.PI,y:.5});
-   {const halo=U.glow(0,3.4,D-1.2,0xffd6f0,10,.3);halo.material.depthWrite=false}
-   // autour de l'arche : lanternes-champignons, plantes lumineuses, jardinières fleuries
-   for(const sd of [-1,1]){P('lanterne-champignon',3,sd*3.9,tz-2.4,{r:.4});U.glow(sd*3.9,2.3,tz-2.4,0xffe6b0,2.4,.5);U.light(sd*3.9,2.4,tz-2.4,0xffe0a0,30);
-     P('plantes-lumineuses-brumes',2.4,sd*5.5,tz+.6,{rot:sd*.6});U.glow(sd*5.5,1.9,tz+.6,0xff9a6a,1.8,.45);
-     P('village',1.1,sd*3.2,tz+2.2,{name:'jardiniere',rot:0,r:.6});P('village',1.1,sd*(W/2-1),tz-4.2,{name:'jardiniere',rot:sd>0?-Math.PI/2:Math.PI/2,r:.6})}
-   // salon : table, fiole et lampe au centre ; buffet refait et étagère à potions dos aux parois, près de l'arche
-   P('table-fee-pachie',1.2,0,5.6,{r:1});P('fiole-poussiere-fee',.45,.4,5.6,{y:1.2});
-   const lamp=P('lampe-flottante-fee-pachie',1,0,5.6,{y:2.4});
-   P('meuble-salon-fee-pachie',2.5,-W/2+.7,tz-3.4,{rot:Math.PI/2,r:1.2});
-   P('etagere-potions',2.9,W/2-.3,tz-3.4,{rot:-Math.PI/2,r:.8});
-   // fougères et plantes en pot, quelques-unes seulement
-   {let sd0=3;const rnd=()=>(sd0=sd0*16807%2147483647)/2147483647;
-    for(let i=0;i<8;i++){const side=i%2?1:-1;P('sousbois',1.1+rnd()*.4,side*(W/2-.6),2.5+i*1.4,{name:i%3?'fougere':'feuilles-vertes',rot:rnd()*6})}}
-   for(const [x,z,n] of [[-2.3,2.4,'plante-pot-a'],[2.3,2.4,'plante-pot-b']])P('village',1.4,x,z,{name:n,r:.4});
-   {U.glow(0,1.5,5.6,0xb07cff,1,.2);U.light(0,2.6,5.6,0xcdb0ff,26);U.light(0,3.6,D-2.6,0xffe0a0,120);U.light(0,3,3,0xfff0d0,45);U.light(-4,2.6,10,0xffd8f0,40);U.light(4,2.6,10,0xffd8f0,40)}
-   tickers.push((h,IN)=>{if(IN===U)lamp.position.y=2.4+Math.sin(performance.now()/700)*.08});
+   // tapis de mousse : touffes de feuillage le long du tapis
+   for(const z of [2.6,6.8])P('sousbois',.16,0,z,{name:'tapis-feuilles',rot:z});
+   // l'arche en cœur est le fond de la salle ; le trône est posé sur son estrade
+   P('deco-salon-fee-pachie',4.3,0,tz,{rot:Math.PI,r:2.4});
+   P('siege-trone-fee-pachie',2.2,0,tz-.35,{rot:Math.PI,y:.5});
+   {const halo=U.glow(0,3.2,D-1.2,0xffd6b0,9,.28);halo.material.depthWrite=false}
+   // de part et d'autre de l'arche : lanternes, plantes lumineuses, jardinières, rangées sur une même ligne
+   for(const sd of [-1,1]){P('lanterne-champignon',2.9,sd*3.6,tz-2.3,{r:.35});U.glow(sd*3.6,2.15,tz-2.3,0xffd9a0,1.6,.28);U.light(sd*3.6,2.3,tz-2.3,0xffd9a0,16);
+     P('plantes-lumineuses-brumes',2.4,sd*(W/2-1),tz+.4,{rot:sd>0?-Math.PI/2:Math.PI/2});U.glow(sd*(W/2-1.3),1.9,tz+.4,0xff9a6a,1.4,.35);
+     P('village',1.1,sd*4.1,tz+2.3,{name:'jardiniere',rot:0,r:.6})}
+   // meubles plaqués aux parois, de face, dos au mur : buffet à l'ouest, étagère à potions à l'est, au même alignement
+   P('meuble-salon-fee-pachie',2.4,-W/2+.33,8.4,{rot:Math.PI/2,r:1.1});
+   P('etagere-potions',2.8,W/2-.22,8.4,{rot:-Math.PI/2,r:.8});
+   // table au centre, fiole posée dessus
+   P('table-fee-pachie',1.2,0,5.4,{r:1});P('fiole-poussiere-fee',.45,.35,5.4,{y:1.2});
+   // entrée : deux plantes en pot et deux jardinières, sans rien d'autre
+   for(const [x,z,n] of [[-1.5,1.8,'plante-pot-a'],[1.5,1.8,'plante-pot-b']])P('village',1.4,x,z,{name:n,r:.4});
+   for(const sd of [-1,1])P('village',1.1,sd*(W/2-.6),2.6,{name:'jardiniere',rot:sd>0?-Math.PI/2:Math.PI/2,r:.6});
+   // lumière rose et dorée
+   {U.glow(0,1.4,5.4,0xffc0d8,1.2,.2);U.light(0,3,5.4,0xffd0b0,40);U.light(0,3.4,D-2.6,0xffd9a0,90);U.light(-4.5,3,9,0xffb8d8,40);U.light(4.5,3,9,0xffb8d8,40)}
    if(PACHIE_PORTE){const u=toU(PACHIE_PORTE[0]),v=toV(PACHIE_PORTE[1]);TRIGS.push({k:'pachie',u,v,r:1.5,to:'pachie',lx:0,lz:1.8,dir:0,out:{u,v,dx:0,dz:3.4,dir:Math.PI}})}
    R.push(U)}
 
