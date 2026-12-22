@@ -100,7 +100,7 @@ const KINDS=['arbre-vert','sapin-vert','arbre-orange','arbre-violet'];let trees=
 let worldCh=1,autoCh=true,ALLT=[];
 const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],[778,230,12]],ZW=6; // clairières (u, v en pixels de la carte, rayon en mètres) et largeur du chemin
 const ROADS2=[[[725,870],[650,872],[590,872]],[[725,935],[800,938],[862,935]],[[607,436],[480,440],[330,452],[166,456]]], // chapitre II : les chemins qui mènent aux lieux, hors de Dassom
-  DISCS2=[...LIEUX_DISQUES,[725,870,16]];
+  DISCS2=[...LIEUX_DISQUES,[640,332,9],[725,870,16]] // + la clairière d’arrivée de la caverne, qu’on ne rejoint que par son passage;
 const R2=ROADS2.map(L=>L.map(([u,v])=>[toX(u),toZ(v)])),road2Dist=(x,z)=>{let m=1e9;for(const L of R2)for(let i=0;i<L.length-1;i++){const [a,b]=L[i],[e,f]=[L[i+1][0]-a,L[i+1][1]-b],t=clamp(((x-a)*e+(z-b)*f)/(e*e+f*f||1),0,1);m=Math.min(m,Math.hypot(x-a-e*t,z-b-f*t))}return m};
 const inBasin=(u,v)=>Math.hypot((u-835)/300,(v-140)/(v>140?130:100))<1;
 function zoneTest(x,z,m){const u=toU(x),v=toV(z);if(inBasin(u,v))return true;if(roadDist(x,z)<ZW+m)return true;for(const d of DISCS)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true;if(worldCh>=2){if(road2Dist(x,z)<ZW+m)return true;for(const d of DISCS2)if(Math.hypot(x-toX(d[0]),z-toZ(d[1]))<d[2]+m)return true}return false}
@@ -147,13 +147,26 @@ function updateForest(){
 }
 
 // ---------- Décor ----------
+// ---------- repères du chapitre II : enseigne flottante et anneau de passage (porte de Dassom, passages vers la cité) ----------
+function textSprite(t1,t2){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.textAlign='center';g.shadowColor='#000';g.shadowBlur=14;
+  g.font='bold 84px Georgia,serif';g.fillStyle='#ffe6a8';g.fillText(t1,256,86);if(t2){g.font='38px Georgia,serif';g.fillStyle='#fff';g.fillText(t2,256,138)}
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(24,7.5,1);return sp}
+const portals=[];
+function portalMarker(X,Z,col,r,label){const g=new T.Group(),Y=ground(X,Z)+.12;
+  const ring=new T.Mesh(new T.RingGeometry(r*.72,r,40),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false}));ring.rotation.x=-Math.PI/2;ring.position.set(X,Y,Z);g.add(ring);
+  const beam=new T.Mesh(new T.CylinderGeometry(r*.55,r*.55,9,20,1,true),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false}));beam.position.set(X,Y+4.5,Z);g.add(beam);
+  if(label){const sp=textSprite(label);sp.scale.set(11,3.4,1);sp.position.set(X,Y+10.5,Z);g.add(sp)}
+  cityGroup.add(g);portals.push({ring,beam});return g}
 function decorate(){
-  const C=[725,870];putTo=cityGroup;putCity=true;
-  for(let i=0;i<14;i++){const a=i/14*TAU,x=Math.cos(a)*12.6,z=Math.sin(a)*12.6;if(Math.abs(x)<3)continue;put('rempart',2.6,...C,{name:'rempart',x,z,rot:-a+Math.PI/2,r:1.5,sink:.3})}
-  for(const a of [-Math.PI/2-.3,-Math.PI/2+.3,Math.PI/2-.3,Math.PI/2+.3,0,Math.PI,.78,2.36,-.78,-2.36])put('tour',5.6,...C,{x:Math.cos(a)*12.6,z:Math.sin(a)*12.6,rot:a,r:1.3,sink:.3});
-  put('cathedrale',9.5,...C,{x:-6.2,z:-3.6,rot:.7,r:3});put('manoir',6.6,...C,{x:6.4,z:-3.8,rot:-.8,r:2.8});put('fontaine-majestueuse',2.4,...C,{r:1.5,z:.5});
-  put('auberge',4.4,...C,{x:-7.4,z:4,rot:1.9,r:2});put('herboriste',3.8,...C,{x:7.6,z:3.6,rot:-1.8,r:1.9});put('maison-hacko',3.8,...C,{x:4.6,z:8,rot:-2.6,r:1.7});put('chaumiere-pierre',3.6,...C,{x:-4.6,z:8.4,rot:2.6,r:1.7});
-  for(const x of [-2.4,2.4])put('village',2.6,...C,{name:'banniere',x,z:-10.4,r:.3});
+  // Dassom n'existe plus dans le bois tendre : seule la porte de la cité reste, au bout du chemin, flanquée de remparts.
+  // Franchir la porte (voir TRIGS, 'dassom') mène à toute la cité (dassom.js).
+  putTo=cityGroup;putCity=true;
+  {const G=[725,757],gate=put('entree-dassom',13,...G,{rot:Math.PI,sink:.2}),X=toX(G[0]),Z=toZ(G[1]);
+   for(let i=-3;i<=3;i++){const q=[X+i*3.9,Z,2.7];q.city=true;solids.push(q)}
+   for(const sd of [-1,1])for(let i=0;i<3;i++){put('rempart',6,...G,{name:'rempart',x:sd*(16.6+i*6.4),z:-.2,rot:Math.PI,r:3.5,sink:.3})}
+   const label=textSprite('DASSOM','Entrée de la cité');label.position.set(X,ground(X,Z)+17.5,Z);cityGroup.add(label);
+   portalMarker(X,Z-4.2,0xffd27a,3.4)
+   for(const q of PASSAGES){const t=TRIGS.find(a=>a.k===q.k),[x,z]=trigXZ(t);portalMarker(x,z,0x9be7ff,2.4,'Retour à Dassom')}}
   putTo=scene;putCity=false;
   put('divers',2.2,727,985,{name:'pont-pierre',sink:.9,rot:Math.PI/2});
   // cabane du vieux fermier
@@ -565,12 +578,12 @@ function setSpace(id){
 const DZ=initDassom({T,scene,INS,lib,load});
 const DASSOM={
   dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart'],wall:7,hemiI:1.9,sunI:3,spawn:[0,16],
-    exits:[{lx:0,lz:2.2,r:2.2,to:'dnoble',tx:-14,tz:40,dir:Math.PI},{lx:0,lz:42,r:2.6,out:'dassom'}]},
+    exits:[{lx:0,lz:2.2,r:2.2,nom:'Quartier noble',to:'dnoble',tx:-14,tz:40,dir:Math.PI},{lx:0,lz:42,r:2.6,nom:'Bois tendre',out:'dassom'}]},
   dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,file:'quartier-noble-dassom',extra:['banc-quartier-noble'],props:[{file:'banc-quartier-noble',at:[-14,34],h:1.5,rot:Math.PI/2,r:1.1},{file:'banc-quartier-noble',at:[14,34],h:1.5,rot:-Math.PI/2,r:1.1}],size:100,white:.78,wall:6,hemiI:1.6,sunI:1.7,spawn:[-14,40],
-    exits:[{lx:-14,lz:46,r:2.4,to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-6.3,r:2.2,to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,to:'dtemple',tx:0,tz:6,dir:Math.PI}]},
-  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['quartier-primes-griffon','griffon-dore','etal-epices-bazar','forgeron-marchand'],wall:6,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,to:'dnoble',tx:-41,tz:38,dir:1.57},{lx:-2,lz:-19.7,r:1.5,under:'taverne',ulx:0,ulz:3.4,udir:0}]},
-  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,to:'dnoble',tx:0,tz:-3,dir:0}]},
-  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
+    exits:[{lx:-14,lz:46,r:2.4,nom:'Portes de Dassom',to:'dentree',tx:0,tz:8,dir:0},{lx:-44,lz:38,r:2.4,nom:'Quartier des primes',to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-6.3,r:2.2,nom:'Palais des sages',to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:43,lz:-20.5,r:2.2,nom:'Temple',to:'dtemple',tx:0,tz:6,dir:Math.PI}]},
+  dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['quartier-primes-griffon','griffon-dore','etal-epices-bazar','forgeron-marchand'],wall:6,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Quartier noble',to:'dnoble',tx:-41,tz:38,dir:1.57},{lx:-2,lz:-19.7,r:1.5,nom:'Taverne du Griffon doré',under:'taverne',ulx:0,ulz:3.4,udir:0}]},
+  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:1.6,sunI:1.7,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Quartier noble',to:'dnoble',tx:0,tz:-3,dir:0}]},
+  dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:42,tz:-17,dir:3.14}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){
   if(dzBusy||warping)return;dzBusy=true;
@@ -580,9 +593,18 @@ async function enterDassom(id,lx,lz,dir){
 const TRIGS=[ // entrées et sorties à ciel ouvert
   {k:'mine',u:1354,v:408,r:2.1,to:'mine',lx:0,lz:3.6,dir:0,out:{u:1354,v:408,dx:0,dz:5,dir:0}},
   {k:'caveS',u:612,v:399,r:2.1,to:'cave',lx:0,lz:3.6,dir:0,out:{u:612,v:399,dx:0,dz:5,dir:0}},
-  {k:'dassom',u:725,v:794,r:2.4,to:'dentree',lx:0,lz:26,dir:Math.PI,lazy:1,city:1,out:{u:725,v:794,dx:0,dz:-6,dir:Math.PI}}, // porte nord de Dassom : mène à la zone des portes
+  {k:'dassom',u:725,v:732,r:3.4,to:'dentree',lx:0,lz:26,dir:Math.PI,lazy:1,city:1,out:{u:725,v:732,dx:0,dz:-6,dir:Math.PI}}, // la porte de Dassom, au bout du chemin : mène à la cité
   {k:'caveN',u:778,v:230,r:2.6,to:'cave',lx:-84.5,lz:20.7,dir:Math.PI/2,out:{u:778,v:230,dx:7,dz:-1.5,dir:Math.PI/2}}];
+// Passages : des portes de la cité mènent aux lieux du chapitre II restés dans le bois tendre (brumes, myconides, caverne, fée Pachié).
+// Chaque passage a sa sortie dans une zone de Dassom (lx, lz, arrivée al/az) et son anneau de retour dans le bois tendre (au point de l'étape, décalé de 5 m).
+const PASSAGES=[
+  {k:'pbrumes',nom:'Les brumes féeriques',zone:'dnoble',lx:-30,lz:47.5,al:-30,az:43,adir:Math.PI,u:590,v:872,wd:[-5,0]},
+  {k:'pmyco',nom:'Les myconides',zone:'dnoble',lx:30,lz:47.5,al:30,az:43,adir:Math.PI,u:862,v:935,wd:[-5,0]},
+  {k:'pcaverne',nom:'La caverne',zone:'dnoble',lx:45.5,lz:-8.8,al:41.5,az:-8.8,adir:-Math.PI/2,u:640,v:332,wd:[-5,0]},
+  {k:'pfee',nom:'La maison de Pachié',zone:'dnoble',lx:-43.3,lz:20.2,al:-39.5,az:20.2,adir:Math.PI/2,u:166,v:456,wd:[-5,0]}];
 const trigXZ=t=>[toX(t.u),toZ(t.v)];
+for(const q of PASSAGES){DASSOM[q.zone].exits.push({lx:q.lx,lz:q.lz,r:2.2,out:q.k,nom:q.nom});
+  TRIGS.push({k:q.k,u:q.u+q.wd[0]/.124,v:q.v+q.wd[1]/.166,r:2.2,to:q.zone,lx:q.al,lz:q.az,dir:q.adir,lazy:1,city:1,out:{u:q.u,v:q.v,dx:-q.wd[0],dz:-q.wd[1],dir:Math.PI/2}})}
 function arrive(x,z,dir){teleport(x,z);team.forEach(t=>t.dir=dir);yaw=dir+Math.PI}
 function outArrive(k){const t=TRIGS.find(a=>a.k===k),[x,z]=trigXZ(t);arrive(x+t.out.dx,z+t.out.dz,t.out.dir)}
 function triggers(h,dt){
@@ -612,10 +634,13 @@ const outXZ=p=>{const S=SPOTS[p.id];if(!S.in)return pos(p);const t=DASSOM[S.in]?
 // objectif affiché : le point lui-même, sinon la porte qui y mène
 // Dassom : prochaine porte à prendre pour aller d'une zone à l'autre (parcours en largeur)
 function dzDoor(cur,dst){
-  const adj=id=>id===''?[['dentree',()=>trigXZ(TRIGS.find(t=>t.k==='dassom'))]]:DASSOM[id]?DASSOM[id].exits.filter(e=>!e.under).map(e=>[e.to||'',()=>[DASSOM[id].ox+e.lx,DASSOM[id].oz+e.lz]]):[];
+  const adj=id=>id===''?TRIGS.filter(t=>t.lazy&&t.city).map(t=>[t.to,()=>trigXZ(t)]).sort((a,b)=>{const h=team[lead],f=v=>{const [x,z]=v[1]();return Math.hypot(x-h.x,z-h.z)};return f(a)-f(b)}):DASSOM[id]?DASSOM[id].exits.filter(e=>!e.under).map(e=>[e.to||'',()=>[DASSOM[id].ox+e.lx,DASSOM[id].oz+e.lz]]):[];
   const seen=new Set([cur]),q=[[cur,null]];
   while(q.length){const [id,first]=q.shift();if(id===dst)return first;for(const [nx,at] of adj(id)){if(seen.has(nx))continue;seen.add(nx);q.push([nx,first||at()])}}return null}
-function goal(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur)return pos(p);if(DASSOM[sp]||DASSOM[cur]){const d=dzDoor(cur,DASSOM[sp]?sp:'');if(d)return d}const h=team[lead];let c;
+function goal(p){const sp=spaceOf(p),cur=IN?IN.id:'';if(sp===cur)return pos(p);if(DASSOM[cur]&&!sp){ // étape restée dans le bois tendre : on prend le passage le plus proche de l'étape
+    const [px,pz]=pos(p),P=PASSAGES.map(q=>[Math.hypot(toX(q.u)-px,toZ(q.v)-pz),q]).sort((a,b)=>a[0]-b[0])[0][1];
+    if(P.zone===cur)return [DASSOM[cur].ox+P.lx,DASSOM[cur].oz+P.lz];const d=dzDoor(cur,P.zone);if(d)return d}
+  if(DASSOM[sp]||DASSOM[cur]){const d=dzDoor(cur,DASSOM[sp]?sp:'');if(d)return d}const h=team[lead];let c;
   if(IN)c=IN.exits.map(e=>[IN.ox+e.lx,IN.oz+e.lz]);else c=TRIGS.filter(t=>t.to===sp).map(trigXZ);
   return c.sort((a,b)=>Math.hypot(a[0]-h.x,a[1]-h.z)-Math.hypot(b[0]-h.x,b[1]-h.z))[0]}
 const num=p=>p.bonus?'★':parts.filter(q=>!q.bonus).indexOf(p)+1;
@@ -706,7 +731,7 @@ function collide(a){ // les arbres et les bâtiments sont des obstacles
 }
 const want=new T.Vector3(),look3=new T.Vector3();let snap=true;
 function tick(dt){
-  time+=dt;const h=team[lead];if(LIEUX)LIEUX.tick(h,IN);if(!IN)lifeTick(dt,h);triggers(h,dt);
+  time+=dt;for(const q of portals){q.ring.material.opacity=.6+.25*Math.sin(time*3);q.beam.material.opacity=.12+.06*Math.sin(time*2.2)}const h=team[lead];if(LIEUX)LIEUX.tick(h,IN);if(!IN)lifeTick(dt,h);triggers(h,dt);
   if(!IN)treasureTick(dt,h);else underTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
   let ix=joy.x+(keys.has('r')-keys.has('l')),iy=joy.y+(keys.has('d')-keys.has('u'));const l=Math.min(1,Math.hypot(ix,iy));
   if(on&&!talk&&l>.12){const s=Math.sin(yaw),c=Math.cos(yaw),dx=ix*c+iy*s,dz=-ix*s+iy*c;h.face(h.x+dx,h.z+dz,dt);step(h,dx,dz,SPEED*l*dt);h.a.walk.timeScale=.8+l*.9;h.play('walk');
@@ -742,12 +767,16 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
     team=TEAM.map(t=>new Actor(...t,true));parts.forEach(beacon);const prev=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();
-    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();if(q){teleport(...onRoad(...outXZ(q)));if(DASSOM[spaceOf(q)])dzStart=true}else if(f&&worldCh>=2){teleport(...onRoad(...outXZ(f)));dzStart=true}else teleport(toX(722),toZ(795))}
+    {const f=chapterStart(worldCh),q=parts.filter(p=>isDone(p)&&!p.bonus&&p.ch===worldCh).pop();
+     if(worldCh>=2){ // au chapitre II on vit dans la cité : à la dernière étape faite si elle s'y trouve, sinon à la porte
+       const D=q&&DASSOM[spaceOf(q)];dzStart=D?{id:spaceOf(q),lx:pos(q)[0]-D.ox,lz:pos(q)[1]-D.oz+3,dir:Math.PI}:{id:'dentree',lx:0,lz:26,dir:Math.PI};
+       {const t=TRIGS.find(a=>a.k==='dassom'),[x,z]=trigXZ(t);teleport(x+t.out.dx,z+t.out.dz)}}
+     else if(q)teleport(...onRoad(...outXZ(q)));else teleport(toX(722),toZ(795))}
     refresh();tick(0);
     $('#go').disabled=false;$('#go').textContent=tr(prev?'Reprendre le voyage':'Partir à l’aventure');requestAnimationFrame(loop);
     // les autres personnages arrivent pendant que l'on joue
@@ -761,7 +790,7 @@ const music=new Audio(URLX('musique.mp3'));music.loop=true;music.volume=.35;
 const musicOn=()=>{try{return window.HackeniaSettings?.get?.().music!==false}catch{return true}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(on&&!ROOT.hidden&&musicOn())music.play().catch(()=>{})});
 function playMusic(){if(musicOn())music.play().catch(()=>{})}
-$('#go').onclick=()=>{$('#start').hidden=true;$('#hud').hidden=false;on=true;playMusic();if(dzStart&&!IN){dzStart=false;enterDassom('dentree',0,26,Math.PI)}};
+$('#go').onclick=()=>{$('#start').hidden=true;$('#hud').hidden=false;on=true;playMusic();if(dzStart&&!IN){const z=dzStart;dzStart=false;enterDassom(z.id,z.lx,z.lz,z.dir)}};
 // ---------- Entrée et sortie du monde 3D ----------
 let pending=null;
 function post(id,kind){pending={id,kind};enter()}
