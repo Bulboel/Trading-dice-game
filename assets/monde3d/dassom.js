@@ -112,7 +112,7 @@ export function entreeCompose(T,lib){
 
 // ---- le quartier des primes : deux rangées de façades de Jo face à face autour d'une place pavée, la taverne du Griffon doré au fond ----
 // (le modèle d'origine ne sert qu'en morceaux : une rangée de façades du quai, posée deux fois)
-export const PRIMES_TAVERNE={x:-2.7,z:-19.7}; // porte de la taverne, en mètres depuis le centre de la zone
+export const PRIMES_TAVERNE={x:-2,z:-19.7}; // porte de la taverne, en mètres depuis le centre de la zone
 export function primesCompose(T,lib){
   const root=new T.Group(),S=120/1.899,Q=.512; // échelle d'origine du quartier, niveau du quai
   const row=(rot,tx,tz)=>{const g=lib['quartier-primes-griffon'].scene.clone(true),w=new T.Group();w.add(g);g.scale.setScalar(S);w.rotation.y=rot;w.position.set(tx,Q*S,tz);root.add(w)};
@@ -121,5 +121,11 @@ export function primesCompose(T,lib){
   const gd=lib['griffon-dore'].scene.clone(true);gd.updateMatrixWorld(true);const b=new T.Box3().setFromObject(gd),h=14,sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
   gd.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(gd);w.position.set(0,0,-24);root.add(w);
   const ground=new T.Mesh(new T.PlaneGeometry(48,60),new T.MeshStandardMaterial({map:noise(T,14,'#cdbf9f',55,23),roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(0,0,4);root.add(ground);
+  // la place s'anime : deux étals d'épices et une forge (lots 9 et 11) : 3 modèles lourds au plus, pour le téléphone, posés sur le sol, hors du passage vers la taverne
+  const put=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
+    o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);root.add(w)};
+  put('etal-epices-bazar',3.2,-14,4,Math.PI/2);put('etal-epices-bazar',3.2,14,4,-Math.PI/2);
+  put('forgeron-marchand',3.6,15,-8,-Math.PI/2);
+  
   return root;
 }

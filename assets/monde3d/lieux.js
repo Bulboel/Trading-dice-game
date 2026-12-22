@@ -1,9 +1,9 @@
 // Chapitre II — lieux de Dassom : taverne du Griffon doré (intérieur), quartiers des brumes et des myconides,
 // maison de la fée Pachié, maisons-tours du marché. Tout est ici ; monde.js ne fait qu'appeler lieux(C).
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
-export const FICHIERS=['taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour'];
+export const FICHIERS=['taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','champignon-brumes-myconides','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides'];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
-export const LIEUX_DISQUES=[[590,872,15],[862,935,15],[166,456,15]];
+export const LIEUX_DISQUES=[[590,872,22],[862,935,22],[166,456,15]];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
 
 export function lieux(C){
@@ -33,11 +33,17 @@ export function lieux(C){
   {const [u,v]=[590,872],cx=toX(u),cz=toZ(v);
    const vert=0xc9d9a8,pos=rondeau(cx,cz,4,8.2,.5); // la maison dorée est tirée vers le vert de la seconde pour les accorder
    pos.forEach(([X,Z,a],i)=>maison(i%2?'maison-arbre-brumes-b':'maison-arbre-brumes',i%2?10:9,X,Z,-a+Math.PI/2,{tint:i%2?undefined:vert,r:2.2,ctr:[cx,cz]}));
+   // la tour d'astronomie en repère, la boutique magique et une maison simple derrière le cercle ; un champignon rose près du point d'histoire
+   maison('tour-astronomie-brumes',17,cx-12.5,cz-9.5,.6,{r:2.8,sink:.2,far:110,ctr:[cx,cz]});
+   maison('boutique-magique-brumes',8,cx+12,cz-7.5,-.5,{r:2.6,sink:.2,ctr:[cx,cz]});
+   maison('maison-simple-brumes',6,cx+2,cz+13.5,Math.PI,{r:2.4,sink:.2,ctr:[cx,cz]});
+   maison('champignon-brumes-myconides',4.6,cx-4.4,cz+4.4,1,{r:1.2,sink:.3,ctr:[cx,cz]});
    brume(cx,cz,7,8,0xd9efe6)}
 
   // Quartier des myconides : au bord du lac, au sud-est (partie 7), quatre habitations basses de racines.
   {const [u,v]=[862,935],cx=toX(u),cz=toZ(v);
-   rondeau(cx,cz,6,9,-.2).forEach(([X,Z,a],i)=>maison('maison-arbre-myconides',7.2+(i%2)*.8,X,Z,-a+Math.PI/2,{r:2.8,sink:3.2,ctr:[cx,cz]}));
+   rondeau(cx,cz,6,9,-.2).forEach(([X,Z,a],i)=>i===1||i===4?maison(i===1?'maison-champignon-myconides-a':'maison-champignon-myconides-b',i===1?7:9,X,Z,-a+Math.PI/2,{r:2.8,sink:.2,ctr:[cx,cz]}):maison('maison-arbre-myconides',7.2+(i%2)*.8,X,Z,-a+Math.PI/2,{r:2.8,sink:3.2,ctr:[cx,cz]}));
+   for(const [dx,dz,f,h] of [[-13,-6,'champignon-myconides',8],[-3,14.5,'champignon-brumes-myconides',4.6]])maison(f,h,cx+dx,cz+dz,dx,{r:1.4,sink:.3,ctr:[cx,cz]});
    brume(cx,cz,5,7,0xbfe0c8)}
 
   // Maison de la fée Pachié : seule, très colorée, au fond d'une clairière isolée (partie 12).
@@ -54,7 +60,7 @@ export function lieux(C){
    const U=makeUnder({id:'taverne',name:'La taverne du Griffon doré',ox,oz,H,flat:true,jit:0,wob:0,rock:0x7c3a3c,floor:0x8a5a36,
      tint:(x,z)=>{const k=.88+.16*Math.abs(Math.sin(Math.floor(x*1.6)*12.9+Math.floor(z/2.2)*7.7)),b=.95+.05*Math.sin(z*6+Math.floor(x*1.6)*3);return plank.copy(base).multiplyScalar(k*b)},
      caps:[],rects:[[-W/2,0,W/2,D],[-1.6,-1.2,1.6,0]],
-     exits:[{lx:0,lz:-.1,r:1.7,out:'taverne'}],m:(x,y)=>[x,y],mapAt:[0,0]});
+     exits:[{lx:0,lz:-.1,r:1.7,to:'dprimes',tx:-2,tz:-14.6,dir:0}],m:(x,y)=>[x,y],mapAt:[0,0]});
    const g=U.group,P=U.P,PP=(name,h,x,z,o={})=>P('taverne-pieces',h,x,z,{...o,name});
    // poutres, porte, lambris
    const dark=wood(0x3a2418);
@@ -84,9 +90,7 @@ export function lieux(C){
    SET.forEach(([x,z],i)=>{PP('table-haute',1.05,x,z,{rot:i,r:.75});
      for(let k=0;k<3;k++){const a=k/3*Math.PI*2+i,s='tabouret-'+'abcd'[(i+k)%4];PP(s,.55,x+Math.cos(a)*1.15,z+Math.sin(a)*1.15,{r:.3,rot:a})}});
    U.glow(-3.6,1.3,3.2,0xffc97a,1.1,.7);U.glow(-3.6,1.3,6.6,0xffc97a,1.1,.7);U.glow(2.9,1.3,3.2,0xffc97a,1.1,.7);U.glow(2.9,1.3,7.2,0xffc97a,1.1,.7);
-   // L'entrée : à régler sur la porte du bâtiment de la taverne (le quartier des primes est refait ailleurs) ; ici, devant l'auberge de Dassom
-   const [u,v]=DM(-5.4,2.9);
-   TRIGS.push({k:'taverne',u,v,r:1.5,to:'taverne',lx:0,lz:3.4,dir:0,out:{u,v,dx:1.4,dz:.4,dir:Math.PI/2}});
+   // L'entrée est dans la zone « dprimes » (monde.js) : porte du bâtiment au fond de la place
    R.push(U)}
 
   return {tick:(h,IN)=>tickers.forEach(f=>f(h,IN))};
