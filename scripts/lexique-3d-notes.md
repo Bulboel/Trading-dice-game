@@ -97,6 +97,17 @@ Style : cerf, cheval et chat sont plus réalistes que les décors cartoon du vil
 
 Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone.png`. Le brut reste dans l'archive « Modeles 3D 1.rar » ; l'allègement se refait avec `scripts/optimize-monde3d.sh "<source>" <nom> <ratio>` (ratios utilisés : étal 0,004 ; pont 0,007 ; trône et table 0,5 ; sol 0,06 ; tour 0,01).
 
+## Lot 10 — « Modèles 3D 10 » (5 modèles, archives « Modeles 3D 2.rar » et « 2 bis.rar », identiques)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `maison-champignon-myconides-a.glb` | Maison champignon quartier des myconides | Maison-champignon à chapeau brun-violet, taches rose lumineux, fenêtres chaudes, cheminée de pierre | Brun + violet lumineux | ≈ 7 m de haut | Quartier myconide : va avec `maison-arbre-myconides`. 3,5 M → 27 900 triangles, rendu net. |
+| `maison-champignon-myconides-b.glb` | Maison champignon quartier myconides | Maison-champignon à chapeau rouge à pois, base de racines et champignons, porte et escalier | Rouge + brun-vert | ≈ 9 m de haut | Seconde variante myconide, plus colorée que la première : les alterner dans le quartier. 1,7 M → 75 700 triangles (décimation brutale `scripts/decimer-sloppy.mjs` à 5 %, car le simplificateur normal ne descendait pas sous 277 000). **Lourde** : 2 ou 3 exemplaires au plus par zone. |
+| `maison-simple-brumes.glb` | Maison simple quartier des brumes (aussi déco marchand ou primes) | Petite maison à toit de bardeaux moussu qui retombe en vague, cheminée de pierre, perron | Bois, mousse, pierre | ≈ 6 m de large | Passe-partout : brumes, marchand ou primes. Plus rustique que `maison-tour`. 111 000 → 27 700 triangles. |
+| `maison-tour-campagne.glb` | Maison tour de campagne | Maison-tour de pierre claire à colombages orange, lucarnes, oriel, lierre | Pierre claire + orange + ardoise brune | ≈ 12 m de haut | Dassom ou campagne. Plus claire et chaleureuse que `maison-tour` (brique brune). 3,7 M → 42 800 triangles. |
+| `lampe-flottante-fee-pachie.glb` | Lampe flottante dans la maison fée Pachié | Lanterne noire à vitres violettes translucides, pendentif de cristal | Noir + violet lumineux | ≈ 1,5 m de haut | Intérieur de Pachié. Se pose en suspension ; une lueur violette ajoutée à l'exécution la mettra en valeur. 1,56 M → 23 400 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-2.png`. Ratios d'allègement : champignon a 0,008 ; champignon b sloppy 0,05 puis 0,9 ; maison simple 0,25 ; tour de campagne 0,006 ; lampe 0,015. Aucun remblai ni rempart dans ce lot : pour fermer Dassom, les murs utiles restent `entree-dassom` (porte fortifiée) et `mur-pierre-ruine` (trop bas, 1,2 m).
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
