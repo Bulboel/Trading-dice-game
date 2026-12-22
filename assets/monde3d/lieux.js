@@ -1,7 +1,7 @@
 // Chapitre II — lieux de Dassom : taverne du Griffon doré (intérieur), quartiers des brumes et des myconides,
 // maison de la fée Pachié, maisons-tours du marché. Tout est ici ; monde.js ne fait qu'appeler lieux(C).
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
-export const FICHIERS=['etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','champignon-brumes-myconides','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
+export const FICHIERS=['deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','cheminee-taverne','paroi-taverne','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','maison-tour','tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','champignon-brumes-myconides','maison-champignon-myconides-a','maison-champignon-myconides-b','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
 export const LIEUX_DISQUES=[[590,872,22],[862,935,22],[166,456,15]];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
@@ -132,11 +132,13 @@ export function lieux(C){
    for(const sd of [-1,1])P('etagere-potions',3.4,sd*(W/2-.35),17,{rot:sd>0?-Math.PI/2:Math.PI/2,r:.9});
    for(const sd of [-1,1]){const L=P('lanterne-champignon',3.6,sd*6.6,tz-2.2,{r:.4});U.glow(sd*6.6,2.7,tz-2.2,0xffe6b0,2.6,.5);U.light(sd*6.6,2.8,tz-2.2,0xffe0a0,28);
      const Pl=P('plantes-lumineuses-brumes',2.6,sd*(W/2-1.1),2.6,{rot:sd*.8});U.glow(sd*(W/2-1.1),2.1,2.6,0xff9a6a,2,.45)}
+   // coin salon : estrade ronde sous l'arche de branches, dans l'angle ouest, hors de la nef
+   P('deco-salon-fee-pachie',2.8,-W/2+2.6,12.5,{rot:Math.PI/2,r:1.5});U.glow(-W/2+2.6,1.5,12.5,0xffd6f0,3,.3);U.light(-W/2+3.2,2.6,12.5,0xffd8f0,40);
    // verdure : fougères, feuillages, lierre et lianes tombant du plafond
    let sd0=3;const rnd=()=>(sd0=sd0*16807%2147483647)/2147483647;
    for(let i=0;i<26;i++){const side=i%2?1:-1,z=2.5+rnd()*(D-4),x=side*(W/2-.9-rnd()*1.2);P('sousbois',1+rnd()*.8,x,z,{name:rnd()<.5?'fougere':'feuilles-vertes',rot:rnd()*6})}
    for(let i=0;i<10;i++){const side=i%2?1:-1;P('sousbois',H*.75,side*(W/2-.5),2+i*2.1,{name:'liane',y:H*.25,rot:side>0?-Math.PI/2:Math.PI/2})}
-   for(const [x,z] of [[-2.2,2.6],[2.2,2.6],[-8,12],[8,12],[-3.4,D-1.5],[3.4,D-1.5]])P('village',1.5,x,z,{name:'buis-pot',r:.5});
+   for(const [x,z] of [[-2.2,2.6],[2.2,2.6],[-8.4,7.5],[8,12],[-3.4,D-1.5],[3.4,D-1.5]])P('village',1.5,x,z,{name:'buis-pot',r:.5});
    // fleurs : massifs roses, blancs et violets (trois maillages instanciés, quelques centaines de corolles)
    {const col=[0xff7ab8,0xfff1f4,0xb78cff],N=420,st=new T.InstancedMesh(new T.CylinderGeometry(.018,.025,1,5),new T.MeshStandardMaterial({color:0x3f7a35}),N),
      fl=col.map(c=>new T.InstancedMesh(new T.SphereGeometry(.16,8,6),new T.MeshStandardMaterial({color:c,roughness:.6,emissive:c,emissiveIntensity:.18}),N/3|0)),M4=new T.Matrix4,q=new T.Quaternion,v=new T.Vector3,sc=new T.Vector3,cnt=[0,0,0];let n=0;
