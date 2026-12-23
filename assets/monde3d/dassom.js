@@ -97,7 +97,7 @@ export function initDassom(ctx){
       ring.rotation.x=-Math.PI/2;ring.position.set(e.lx,y,e.lz);group.add(ring);
       const c=document.createElement('canvas');c.width=512;c.height=96;const g2=c.getContext('2d');g2.textAlign='center';let fs=52;for(;fs>22;fs-=2){g2.font='bold '+fs+'px Georgia,serif';if(g2.measureText(e.nom).width<440)break}g2.shadowColor='#000';g2.shadowBlur=12;g2.fillStyle='#fff';g2.fillText(e.nom,256,48+fs*.38);
       const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false,sizeAttenuation:false}));sp.scale.set(.27,.05,1);sp.position.set(e.lx,y+4.4,e.lz);sp.onBeforeRender=(r,sc,cam)=>{sp.material.opacity=Math.max(0,Math.min(1,(20-cam.position.distanceTo(sp.getWorldPosition(tmpV)))/8))};group.add(sp)}
-    if(def.wall)ramparts(U,A,group,def.wallFile?4.4:def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,5]),def.wallFile);
+    if(def.wall)ramparts(U,A,group,def.wallFile?4.4:def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,e.gapR||5]),def.wallFile);
     if(def.fond){ // décor de fond : le modèle est ouvert sur le ciel de ce côté, on le ferme par un grand mur (façade tournée vers la salle)
       const f=def.fond,g=lib[f.file].scene.clone(true);g.updateMatrixWorld(true);let bb=new T.Box3().setFromObject(g);const k=f.w/(bb.max.x-bb.min.x);g.scale.setScalar(k);g.updateMatrixWorld(true);bb=new T.Box3().setFromObject(g);
       const w=new T.Group();g.position.set(-(bb.min.x+bb.max.x)/2,-bb.min.y,-bb.max.z);w.add(g);w.rotation.y=Math.PI;w.position.set(f.x||0,(f.y??gy(f.x||0,f.z-4)+A.ground)-.4,f.z);group.add(w)}
@@ -267,13 +267,13 @@ export function escalierCompose(T,lib){
   const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();
   const sg0=new T.BoxGeometry(W,1,RUN+.01);{const P=sg0.attributes.position,U2=sg0.attributes.uv,Nn=sg0.attributes.normal;for(let i=0;i<P.count;i++){if(Math.abs(Nn.getY(i))>.5)U2.setXY(i,P.getX(i)/3,P.getZ(i)/3);else U2.setXY(i,(Math.abs(Nn.getX(i))>.5?P.getZ(i):P.getX(i))*0+.2,.2)}}
   const stepsAll=new T.InstancedMesh(sg0,stepM,TOT);let k=0;
-  for(let n=-8;n<N+10;n++){const y=Hn(n),zc=z0-n*RUN,depth=y+16;M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(0xffffff));k++}
+  for(let n=0;n<N+10;n++){const y=Hn(n),zc=z0-n*RUN,depth=y+16;M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(0xffffff));k++}
   stepsAll.userData.skipScan=true;root.add(stepsAll);
   // surface de marche : les marches sont des instances (non lues par l'analyse) ; une pente lisse invisible, tangente aux nez de marche, porte le héros et la caméra
   {const P=[],zs=z0+10,ze=z0-(N+10)*RUN;for(let z=zs;z>ze+.01;z-=1){const z2=Math.max(ze,z-1),y1=Hz(z),y2=Hz(z2),hw=W/2;P.push(-hw,y1,z,hw,y1,z,hw,y2,z2,-hw,y1,z,hw,y2,z2,-hw,y2,z2)}
    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.computeVertexNormals();const rp=new T.Mesh(G,new T.MeshBasicMaterial({visible:false}));rp.visible=false;root.add(rp)}
   // murs : surface continue en pente, UV en mètres (pas d'étirement) ; deux faces, un chaperon et des créneaux
-  const zA=z0+8*RUN,zB=z0-(N+10)*RUN,seg=TOT;
+  const zA=z0,zB=z0-(N+10)*RUN,seg=TOT;
   for(const sg of [-1,1]){const P=[],UV=[],xi=sg*W/2,xo=sg*(W/2+.9);const quad=(a,b,c,d,ua,ub,uc,ud)=>{P.push(...a,...b,...c,...a,...c,...d);UV.push(...ua,...ub,...uc,...ua,...uc,...ud)};
     for(let n=0;n<seg;n++){const za=zA+(zB-zA)*n/seg,zb=zA+(zB-zA)*(n+1)/seg,ya=Hz(za),yb=Hz(zb),ta=ya+WH,tb=yb+WH,ba=ya-8,bb=yb-8,u0=-za/3,u1=-zb/3;
       quad([xi,ba,za],[xi,bb,zb],[xi,tb,zb],[xi,ta,za],[u0,ba/3],[u1,bb/3],[u1,tb/3],[u0,ta/3]);
@@ -284,6 +284,19 @@ export function escalierCompose(T,lib){
     {const nb=Math.floor((zA-zB)/1.3),CR=new T.InstancedMesh(new T.BoxGeometry(.8,.8,.75),stepM,nb);for(let b=0;b<nb;b++){const z=zA-b*1.3;M.compose(V.set(sg*(W/2+.45),Hz(z)+WH+.4,z),Q,S.set(1,1,1));CR.setMatrixAt(b,M)}root.add(CR)}
   }
 
+  // cour d'arrivée : dalles du quartier noble au niveau du palier, enceinte de murs hauts (posée par ramparts), verdure du lot 14 au pied
+  {paveLight(T,lib,1.6,30,[1.06,1.0,.88]);const cl=[];for(const x of [-12,-4,4,12])for(const z of [4,12])cl.push([x,z]);paveTiles(T,lib,root,cl);
+   let r=17;const rnd=()=>(r=(r*16807)%2147483647)/2147483647,B=['piece-013','piece-045','piece-013'],G={};
+   for(const sg of [-1,1])for(let z=1.8;z<15;z+=2.6){const nm=B[(Math.floor(z)+(sg>0?1:0))%3];(G[nm]||(G[nm]=[])).push([sg*(14.6-rnd()*.5),0,z,rnd()*6.28,.9+rnd()*.4])}
+   for(let x=-13;x<=13;x+=2.8){if(Math.abs(x)<5)continue;const nm=B[Math.floor(x+20)%3];(G[nm]||(G[nm]=[])).push([x,0,14.4-rnd()*.4,rnd()*6.28,.9+rnd()*.4])}
+   for(const nm of B)scatter(T,lib,root,'pack-jardin-fantaisie',nm,{w:nm==='piece-013'?3.8:2.8},G[nm]||[],false);
+   // porte du quartier noble : deux piliers, linteau, et la lumière du jour derrière
+   {const sm=new T.MeshLambertMaterial({map:brickTex(T,[190,174,146],41)});for(const sg of [-1,1]){const pl=new T.Mesh(new T.BoxGeometry(1.3,5.6,1.3),sm);pl.position.set(sg*2.7,2.8,16.2);root.add(pl)}
+    const li=new T.Mesh(new T.BoxGeometry(6.7,1.1,1.3),sm);li.position.set(0,6.15,16.2);root.add(li);
+    const gc=document.createElement('canvas');gc.width=8;gc.height=64;{const g=gc.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#bfe0f2');gr.addColorStop(1,'#f4dfae');g.fillStyle=gr;g.fillRect(0,0,8,64)}
+    const gl=new T.Mesh(new T.PlaneGeometry(4.4,5.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),fog:false}));gl.position.set(0,2.8,17.2);gl.userData.skipScan=true;root.add(gl)}
+   // terre sombre autour de la faille
+   const ep=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({color:0x5f8f45}));ep.rotation.x=-Math.PI/2;ep.position.set(0,Hn(N)-1.2,-60);ep.userData.skipScan=true;root.add(ep)}
   // arche de pierre en haut de l'escalier, bancs de pierre sur le palier
   scatter(T,lib,root,'pack-pierres-desert-alisk','piece-053',{w:1.7},[[-2.1,0,z0+4.4,Math.PI/2,1],[2.1,0,z0+4.4,-Math.PI/2,1]],true);
   // flancs : pelouses en pente de chaque côté, arbres de ville, plantes lumineuses sur les murs
