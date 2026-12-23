@@ -154,14 +154,26 @@ Allégés avec `scripts/optimize-monde3d-qualite.sh` (textures 2048 px, qualité
 | `chaise-palais-des-sages.glb` | Chaise chambre dans le palais des sages | Fauteuil de bois sculpté à dossier ajouré serti de turquoises, assise verte | Bois + vert + argent | ≈ 1,2 m de haut | Chambres du palais des sages (et Pachié). 220 000 → 110 000 triangles. |
 | `mur-elegant-palais.glb` | Mur élégant palais des sages | Panneau de marbre blanc veiné, filets et corniche dorés | Marbre blanc + or | ≈ 4 m de large, 3,5 m de haut | Salles et cour du palais des sages ; mince (profondeur ≈ 1/6). 260 000 → 156 000 triangles. |
 | `mur-panneau.glb` | Mur | Panneau de mur en pierre grise appareillée, sans ornement | Pierre grise | ≈ 4 m de large, 2 m de haut | **Mur de ville / rempart / muret** : panneau modulaire à aligner (parallèle !). 8 100 triangles, texture 2048. |
-| `pack-pierres-desert-alisk.glb` | Utile pour le désert d'Alisk | Environ 100 pièces d'architecture en pierre beige : colonnes, chapiteaux, arcs, fenêtres, **créneaux et merlons**, balustrades, rosaces, obélisque, vasques, bancs | Grès beige | pièces de 0,3 à 2 m | Pack à découper. Sert à bâtir remparts crénelés, arcades et places de Dassom, et au désert d'Alisk. 1,2 M → 233 000 triangles. |
+| `pack-pierres-desert-alisk.glb` | Utile pour le désert d'Alisk | Environ 100 pièces d'architecture en pierre beige : colonnes, chapiteaux, arcs, fenêtres, **créneaux et merlons**, balustrades, rosaces, obélisque, vasques, bancs | Grès beige | pièces de 0,3 à 2 m | Découpé en 80 pièces (voir plus bas). Sert à bâtir remparts crénelés, arcades et places de Dassom, et au désert d'Alisk. 1,2 M → 233 000 triangles. |
 | `pack-reliques-donjon-violet.glb` | Violet Stone Dungeon Relics | Murs de pierre sombre à gemmes violettes, arche, piliers, bannière, autels, puits, tonneaux | Pierre sombre + violet | pièces de 0,5 à 3 m | Donjons et grotte des jumeaux (pierre noir-violet). 2,3 M → 230 000 triangles. |
 | `pack-objets-rustiques.glb` | Rustic Woodland Props | Objets de campement : lampadaire de bois à lanterne, feu de camp, barrières, chaise, tonneau, caisses, champignons, plantes | Bois + vert + orange | pièces de 0,3 à 2 m | Bois tendre, village, campement. **Lampadaire à lanterne** (utile partout). 22 360 triangles, déjà léger. |
 | `pack-glace-fantasy.glb` | Frozen Fantasy Asset Pack | Sapins enneigés, cristaux de glace, rochers, glaçons, arches et portails de glace | Bleu glacé + blanc | pièces de 1 à 5 m | **Sapins** utilisables comme arbres en bordure d'une zone froide ; cristaux et glaçons pour grottes de glace. 3,1 M → 218 000 triangles. |
 | `pack-arsenal-medieval.glb` | Medieval Arsenal Montage | Une quarantaine d'armes et boucliers : épées, haches, masses, boucliers de bois et de fer, rochers lancés | Acier + bois | pièces de 0,5 à 1,5 m | Décor de forge, armurerie, râteliers, récompenses. 655 000 → 229 000 triangles. |
-| `pack-jardin-fantaisie.glb` | Whimsical Garden Elements (fichier à part, Jo) | Éléments de jardin : buissons ronds, touffes, fleurs, barrières et palissades de bois, rochers roses, bancs de pierre, haies | Vert + bois + pierre rose | pièces de 0,3 à 2 m | **Verdure et clôtures** pour les places de Dassom, le village et le bois tendre. Pack à découper (buissons, barrières, rochers séparés). 4,0 M → 283 000 triangles (3,8 Mo). |
+| `pack-jardin-fantaisie.glb` | Whimsical Garden Elements (fichier à part, Jo) | Éléments de jardin : buissons ronds, touffes, fleurs, barrières et palissades de bois, rochers roses, bancs de pierre, haies | Vert + bois + pierre rose | pièces de 0,3 à 2 m | **Verdure et clôtures** pour les places de Dassom, le village et le bois tendre. Découpé en 54 pièces (voir plus bas). 4,0 M → 283 000 triangles (3,8 Mo). |
 
 Archive de départ : « NEW NEW Modeles 3D.rar ». Pas d'arbre feuillu de ville, de pot de fleurs, de lampadaire de ville ni de pavage dans ce lot : buissons et haies (jardin), sapins de glace, lampadaire rustique.
+
+### Packs découpés en pièces (nœuds `piece-NNN`)
+`pack-jardin-fantaisie` (54 pièces), `pack-objets-rustiques` (29) et `pack-pierres-desert-alisk` (80) sont découpés : chaque pièce est un nœud `piece-NNN` au maillage propre, centré au sol, avec sa position d'origine en translation (le pack se recompose à l'identique). La texture est partagée. Planches numérotées : `/mnt/project-files/modeles-3d-serie-9/decoupe/<pack>.png`. Script : `scripts/decouper-pack-3d.mjs`. Utilisation : charger le pack une fois, `getObjectByName('piece-064')`, cloner.
+- **`pack-pierres-desert-alisk`** : créneaux et merlons 064 (muret crénelé), 052 (tourelle crénelée), 056 et 028 (blocs de mur), 029 et 005 (piliers de pierre, 005 avec toit de tuiles), colonnes 006, 033, 051 et 020 (cassée), chapiteaux 008, 009, 011, arcs 003, 021, 038, 046, fenêtres 012, 023, 034, rosaces 001, 013, 025, bancs 053, 067, vasques 016, 027, 031, 063, 069, 076 (bacs), 037 (puits), obélisque 077, fleur de lys 048, 035, 040, 044 (frises), pyramide de pilier 078, tombe 074, rochers 004, 058, 080.
+- **`pack-jardin-fantaisie`** : massifs ronds et vignettes de jardin 001 à 008, 014, 037 ; buissons ronds 013, 032, 034 ; massifs de fleurs 012, 021, 023, 026, 028 ; barrières de bois 009, 011, 025, 039, 044, 048 ; couronnes de lierre 007, 040, 041 ; touffes et plantes 010, 019, 020, 024, 027, 029 à 031, 033, 035, 036, 038, 042, 047, 050.
+- **`pack-objets-rustiques`** : souche 001, bûche 002, cercle de pierres de foyer 003, caisse 004, champignons 005, 019, 021, tonneau 006, planches 007, 010, 011, 028, lanterne 008, flamme 012 et 018, bûche enflammée 018, bassin 013, cannes 014 et 015, fagots 009, 016, 017, cristaux violets 023 à 027, rocher 029.
+
+### Buissons (fichiers à part)
+| Fichier publié | Source | Rôle | Notes |
+|---|---|---|---|
+| `buisson-lowpoly.glb` | Meshy lowpoly bush | Buisson rond à grandes feuilles facettées, pot visible dessous | ≈ 1 m. Style cartoon, assorti aux maisons de Berdésa. 1,9 M → 48 000 triangles. |
+| `buisson-03.glb` | Meshy Bush 03 | Haie dense de feuilles de lierre, en barre | ≈ 3 m de long. Haie ou bordure de place et de jardin. 6,3 M → 190 000 triangles. |
 
 ## Refonte qualité (priorité à l'esthétique)
 Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont été refaits depuis leurs originaux avec `scripts/optimize-monde3d-qualite.sh` (textures WebP 2048 px, erreur de simplification faible, 100 000 à 280 000 triangles). L'ancienne version légère est conservée sous `<nom>-lod.glb` pour le lointain. Mêmes noms, échelle et orientation : les scènes n'ont rien à changer, mais **peu d'exemplaires** par zone (un modèle de 150 000 triangles ne se répète pas vingt fois).
@@ -223,7 +235,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 144 fichiers
+### Monde 3D (assets/monde3d/m) — 146 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -241,6 +253,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `bolduc-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `bolduc.glb` | 730 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `boutique-magique-brumes.glb` | 1212 | 25524 | 0 |  |
+| `buisson-03.glb` | 2208 | 189510 | 0 |  |
+| `buisson-lowpoly.glb` | 728 | 48162 | 0 |  |
 | `caleizis.glb` | 726 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
 | `carrefour-pave.glb` | 501 | 24452 | 0 |  |
 | `cathedrale.glb` | 349 | 13956 | 0 |  |
@@ -326,9 +340,9 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `mur-pierre-ruine.glb` | 2651 | 146200 | 0 |  |
 | `pack-arsenal-medieval.glb` | 2916 | 229394 | 0 |  |
 | `pack-glace-fantasy.glb` | 2915 | 217686 | 0 |  |
-| `pack-jardin-fantaisie.glb` | 3682 | 282892 | 0 |  |
-| `pack-objets-rustiques.glb` | 703 | 22360 | 0 |  |
-| `pack-pierres-desert-alisk.glb` | 2889 | 233354 | 0 |  |
+| `pack-jardin-fantaisie.glb` | 3968 | 282786 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+40) |
+| `pack-objets-rustiques.glb` | 578 | 8322 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+15) |
+| `pack-pierres-desert-alisk.glb` | 3183 | 233254 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+66) |
 | `pack-reliques-donjon-violet.glb` | 2794 | 229268 | 0 |  |
 | `palais-des-sages-lod.glb` | 2501 | 37728 | 0 |  |
 | `palais-des-sages.glb` | 6657 | 282996 | 0 |  |
