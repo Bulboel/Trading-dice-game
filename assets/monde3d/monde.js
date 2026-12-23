@@ -106,7 +106,7 @@ const T_RH=[17,13,10,7],T_NH=[14,8,6,4],T_RM=[52,44,34,26],T_NM=[90,52,36,24]; /
 // ---------- Zones : chaque chapitre a son territoire ----------
 let worldCh=1,autoCh=true,ALLT=[];
 const DISCS=[[722,785,16],[792,440,12],[1230,450,24],[1354,415,10],[612,410,10],[778,230,12]],ZW=6; // clairières (u, v en pixels de la carte, rayon en mètres) et largeur du chemin
-const ROADS2=[[[725,870],[650,872],[590,872]],[[725,935],[800,935],[862,915]]], // chapitre II : les chemins qui mènent aux lieux, hors de Dassom
+const ROADS2=[], // chapitre II : plus de chemin vers des clairières (les brumes et les myconides sont des lieux de Dassom)
   DISCS2=[...LIEUX_DISQUES,[612,424,9],[725,870,16]] // + la plate-forme devant l’entrée sud de la caverne (terrain plat de ENT), qu’on ne rejoint que par son passage;
 const R2=ROADS2.map(L=>L.map(([u,v])=>[toX(u),toZ(v)])),road2Dist=(x,z)=>{let m=1e9;for(const L of R2)for(let i=0;i<L.length-1;i++){const [a,b]=L[i],[e,f]=[L[i+1][0]-a,L[i+1][1]-b],t=clamp(((x-a)*e+(z-b)*f)/(e*e+f*f||1),0,1);m=Math.min(m,Math.hypot(x-a-e*t,z-b-f*t))}return m};
 const inBasin=(u,v)=>Math.hypot((u-835)/300,(v-140)/(v>140?130:100))<1;
