@@ -22,7 +22,7 @@ export function caverneMyconides(C){
   // ---- la forme : tunnel d'entrée, grande salle ronde, deux alcôves, fond ----
   const caps=[[0,-5,0,2,2.1],[0,16,0,16,13.5],[-13,21,-13,21,5.5],[13.5,17,13.5,17,5],[0,31,0,31,6.2]];
   const SOL=rockMap('sol-moussu');SOL.repeat.set(2.6,2.6);
-  const U=makeUnder({id:'myco',name:'La caverne des myconides',ox,oz,H,flat:true,jit:.35,wob:1.1,rock:0xd0fff0,ceil:0x2c4a42,floor:0xffffff,map:SOL,
+  const U=makeUnder({id:'myco',name:'La caverne des myconides',ox,oz,H,flat:true,jit:.35,wob:1.1,rock:0x66b8a2,ceil:0x2c4a42,floor:0xffffff,map:SOL,
     wallTex:{map:rockMap('paroi-caverne-myconides'),u:7,v:7,emi:0},
     tint:(x,z)=>tmp.copy(mousse).multiplyScalar(.9+.1*Math.abs(Math.sin(Math.floor(x/3)*7.3+Math.floor(z/3)*4.1))),
     caps,exits:[{lx:0,lz:-4.6,r:1.8,to:'descalier',tx:0,tz:-31,dir:0}],m:(x,y)=>[x,y],mapAt:[0,0]});
@@ -36,7 +36,8 @@ export function caverneMyconides(C){
      for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let d=0;while(d<3&&inside(x+dx*d,z+dz*d))d+=.25;if(d>=3||d<.5)continue;
        if(!inside(x-dx*.5,z-dz*.5)&&false)continue;pts.push([x+dx*(d-.1),z+dz*(d-.1),dx,dz])}}
    const sp=3.9,placed=[];pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-   for(const p of pts){if(placed.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<sp))continue;placed.push(p)}
+   for(const p of pts){const spp=p[1]<3.5&&Math.abs(p[0])<3?2.7:sp; // dans le tunnel d'entrée les panneaux sont plus serrés : plus de pan de mur lisse entre deux
+    if(placed.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<spp))continue;placed.push(p)}
    for(const [x,z,dx,dz] of placed){const o=teinte(P('paroi-caverne-myconides',H+.7,x-dx*.45,z-dz*.45,{rot:Math.atan2(-dx,-dz)+PANNEAU_ROT,y:-.1}));panneaux.push([o,x,z])}
   }
   // ---- le chemin : rubans de dalles (segments + anneau), posés à plat, bords nets ----
