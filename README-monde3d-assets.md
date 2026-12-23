@@ -128,6 +128,88 @@ Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-
 
 Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/rendu-champignon-brumes-myconides.png`.
 
+## Lot 13 — « Modèles 3D 13 » (archive « Nouveaux Modeles 3D.rar »)
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `etagere-potions.glb` | Meuble étagère à potions | Grande étagère de bois brun à portes dorées : fioles, pots, livres, crâne d'oiseau, cristaux | Bois brun + couleurs vives | ≈ 2,5 m de large, 2,4 m de haut | **Pachié** (mur du fond), mais va aussi à la boutique magique des brumes. Mince (profondeur ≈ 1/9 de la hauteur) : à plaquer contre un mur. 4 500 triangles seulement, déjà léger. |
+| `plantes-lumineuses-brumes.glb` | Plantes lumineuses quartier des brumes | Tige courbe moussue portant des lanternes-fleurs orange et rose | Vert sombre + orange rosé lumineux | ≈ 2 m de haut | **Pachié** (coin ou plafond) et rues des brumes. Les fleurs peuvent recevoir une lueur chaude à l'exécution. 393 000 → 23 600 triangles. |
+| `lanterne-champignon.glb` | Lanterne champignon quartier brume et myconide | Réverbère : tronc vrillé de lierre, lanterne suspendue à chapeau violet à pois | Brun + violet + lueur crème | ≈ 3 m de haut | **Pachié** (une ou deux) et rues des brumes et des myconides. Lumière ponctuelle à poser dans la lanterne. 2,8 M → 22 600 triangles. |
+| `portail-caleizis.glb` | Portail pour passer et rencontrer Caleizis | Arche de pierre claire à cristaux violets et or, tourbillon violet, marches | Pierre claire + violet + or | ≈ 6 m de haut | Rencontre avec Caleizis (déjà dans `caleizis.glb`). Même palette violet et or que `structures-magiques`. Le tourbillon peut être animé (rotation de la texture). 1,25 M → 25 000 triangles. |
+| `carrefour-pave.glb` | Carrefour pavé | Carrefour en croix de pavés gris-vert, bords arrondis, plat | Pierre gris-vert | ≈ 8 m de côté | **Sol de marche** pour les rues de Dassom : se joint aux rues droites. Même gris que `entree-berdesa` et `entree-dassom`. 245 000 → 24 500 triangles. |
+| `coffre-classique.glb` | Coffre classique (donjons, rapporte 10 bubulles) | Coffre de bois brun cerclé de fer, serrure ronde | Bois brun + fer | ≈ 1,2 m de large | Coffre standard des donjons et grottes : 10 bubulles. 32 000 → 22 400 triangles. |
+| `beau-coffre.glb` | Beau coffre | Coffre sombre à ornements de bronze et gemmes bleues | Gris-bleu sombre + bronze | ≈ 1,3 m de large | Coffre rare (récompense de boss, salle du trésor). Se distingue du coffre classique. 5,3 M → 26 300 triangles. |
+| `etal-fruits-legumes.glb` | Étal plein air fruits et légumes | Étal de branches liées à toit de claies, quatre bacs de tomates, courges, herbes | Bois brut + rouge, vert, crème | ≈ 3 m de large | Quartier marchand de Dassom et marché de village. Plus rustique que `etal-epices-bazar`. 1,8 M → 26 500 triangles. |
+| `ressources-marchand.glb` | Ressources marchandes plein air quartier marchand | Tas de paniers de fruits et légumes, sacs, tissus roulés, paille, posés au sol | Brun + couleurs vives | ≈ 4 m de large, plat | À poser devant les étals. Le fichier est un seul maillage : à utiliser en bloc. 4,7 M → 44 000 triangles. |
+| `deco-salon-fee-pachie.glb` | Déco salon maison Pachié | Estrade ronde de pierre sous une arche de branches en cœur, feuilles, fleurs, champignons et lucioles | Vert + rose + bois noueux | ≈ 3 m de large, 2 m de haut | **Pachié** : coin salon. Va avec le trône, la table, le buffet et la lampe. 52 000 → 28 000 triangles. |
+| `maison-forfalla.glb` | Maison standard de Forfalla | Maison de pierre claire grise à toits ondulés, lucarnes, cheminée, buissons au pied | Pierre pâle + toits blanc-gris | ≈ 9 m de haut | Forfalla, ville des chapitres IX à XII (avec sa cathédrale, sur le temple d'Égide). Pâle, très différente des maisons de Dassom : ne pas les mélanger. 2,9 M → 63 300 triangles. |
+
+Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-4.png` et `planche-telephone-5.png` (même dossier). Ratios d'allègement : étagère 1 ; plantes 0,06 ; lanterne 0,008 ; portail 0,02 ; carrefour 0,1 ; coffre classique 0,7 ; beau coffre 0,005 ; étal fruits 0,015 ; ressources 0,007 ; déco salon 0,5 ; maison Forfalla 0,01.
+
+## Lot 14 — « NEW NEW Modèles 3D » (zip 1, 10 fichiers, plus le jardin)
+Allégés avec `scripts/optimize-monde3d-qualite.sh` (textures 2048 px, qualité proche de l'original). Les packs sont un seul maillage : à découper en pièces au branchement.
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `lampe-fee-pachie.glb` | Lampe maison fée Pachié | Lampe de table à abat-jour vert à gemmes et pendeloques, pied de bois tressé | Vert + bois + perles | ≈ 0,7 m | **Pachié**. 233 000 → 93 000 triangles. |
+| `banc-fee-pachie.glb` | Banc pour maison fée Pachié | Banc-canapé à dossier de grandes feuilles rouges, vertes et orange, assise de cuir | Bois + feuilles d'automne | ≈ 1,6 m de large | **Pachié**. 305 000 → 152 000 triangles. |
+| `chaise-palais-des-sages.glb` | Chaise chambre dans le palais des sages | Fauteuil de bois sculpté à dossier ajouré serti de turquoises, assise verte | Bois + vert + argent | ≈ 1,2 m de haut | Chambres du palais des sages (et Pachié). 220 000 → 110 000 triangles. |
+| `mur-elegant-palais.glb` | Mur élégant palais des sages | Panneau de marbre blanc veiné, filets et corniche dorés | Marbre blanc + or | ≈ 4 m de large, 3,5 m de haut | Salles et cour du palais des sages ; mince (profondeur ≈ 1/6). 260 000 → 156 000 triangles. |
+| `mur-panneau.glb` | Mur | Panneau de mur en pierre grise appareillée, sans ornement | Pierre grise | ≈ 4 m de large, 2 m de haut | **Mur de ville / rempart / muret** : panneau modulaire à aligner (parallèle !). 8 100 triangles, texture 2048. |
+| `pack-pierres-desert-alisk.glb` | Utile pour le désert d'Alisk | Environ 100 pièces d'architecture en pierre beige : colonnes, chapiteaux, arcs, fenêtres, **créneaux et merlons**, balustrades, rosaces, obélisque, vasques, bancs | Grès beige | pièces de 0,3 à 2 m | Découpé en 80 pièces (voir plus bas). Sert à bâtir remparts crénelés, arcades et places de Dassom, et au désert d'Alisk. 1,2 M → 233 000 triangles. |
+| `pack-reliques-donjon-violet.glb` | Violet Stone Dungeon Relics | Murs de pierre sombre à gemmes violettes, arche, piliers, bannière, autels, puits, tonneaux | Pierre sombre + violet | pièces de 0,5 à 3 m | Donjons et grotte des jumeaux (pierre noir-violet). 2,3 M → 230 000 triangles. |
+| `pack-objets-rustiques.glb` | Rustic Woodland Props | Objets de campement : lampadaire de bois à lanterne, feu de camp, barrières, chaise, tonneau, caisses, champignons, plantes | Bois + vert + orange | pièces de 0,3 à 2 m | Bois tendre, village, campement. **Lampadaire à lanterne** (utile partout). 22 360 triangles, déjà léger. |
+| `pack-glace-fantasy.glb` | Frozen Fantasy Asset Pack | Sapins enneigés, cristaux de glace, rochers, glaçons, arches et portails de glace | Bleu glacé + blanc | pièces de 1 à 5 m | **Sapins** utilisables comme arbres en bordure d'une zone froide ; cristaux et glaçons pour grottes de glace. 3,1 M → 218 000 triangles. |
+| `pack-arsenal-medieval.glb` | Medieval Arsenal Montage | Une quarantaine d'armes et boucliers : épées, haches, masses, boucliers de bois et de fer, rochers lancés | Acier + bois | pièces de 0,5 à 1,5 m | Décor de forge, armurerie, râteliers, récompenses. 655 000 → 229 000 triangles. |
+| `pack-jardin-fantaisie.glb` | Whimsical Garden Elements (fichier à part, Jo) | Éléments de jardin : buissons ronds, touffes, fleurs, barrières et palissades de bois, rochers roses, bancs de pierre, haies | Vert + bois + pierre rose | pièces de 0,3 à 2 m | **Verdure et clôtures** pour les places de Dassom, le village et le bois tendre. Découpé en 54 pièces (voir plus bas). 4,0 M → 283 000 triangles (3,8 Mo). |
+
+Archive de départ : « NEW NEW Modeles 3D.rar ». Pas d'arbre feuillu de ville, de pot de fleurs, de lampadaire de ville ni de pavage dans ce lot : buissons et haies (jardin), sapins de glace, lampadaire rustique.
+
+### Packs découpés en pièces (nœuds `piece-NNN`)
+`pack-jardin-fantaisie` (54 pièces), `pack-objets-rustiques` (29) et `pack-pierres-desert-alisk` (80) sont découpés : chaque pièce est un nœud `piece-NNN` au maillage propre, centré au sol, avec sa position d'origine en translation (le pack se recompose à l'identique). La texture est partagée. Planches numérotées : `/mnt/project-files/modeles-3d-serie-9/decoupe/<pack>.png`. Script : `scripts/decouper-pack-3d.mjs`. Utilisation : charger le pack une fois, `getObjectByName('piece-064')`, cloner.
+- **`pack-pierres-desert-alisk`** : créneaux et merlons 064 (muret crénelé), 052 (tourelle crénelée), 056 et 028 (blocs de mur), 029 et 005 (piliers de pierre, 005 avec toit de tuiles), colonnes 006, 033, 051 et 020 (cassée), chapiteaux 008, 009, 011, arcs 003, 021, 038, 046, fenêtres 012, 023, 034, rosaces 001, 013, 025, bancs 053, 067, vasques 016, 027, 031, 063, 069, 076 (bacs), 037 (puits), obélisque 077, fleur de lys 048, 035, 040, 044 (frises), pyramide de pilier 078, tombe 074, rochers 004, 058, 080.
+- **`pack-jardin-fantaisie`** : massifs ronds et vignettes de jardin 001 à 008, 014, 037 ; buissons ronds 013, 032, 034 ; massifs de fleurs 012, 021, 023, 026, 028 ; barrières de bois 009, 011, 025, 039, 044, 048 ; couronnes de lierre 007, 040, 041 ; touffes et plantes 010, 019, 020, 024, 027, 029 à 031, 033, 035, 036, 038, 042, 047, 050.
+- **`pack-objets-rustiques`** : souche 001, bûche 002, cercle de pierres de foyer 003, caisse 004, champignons 005, 019, 021, tonneau 006, planches 007, 010, 011, 028, lanterne 008, flamme 012 et 018, bûche enflammée 018, bassin 013, cannes 014 et 015, fagots 009, 016, 017, cristaux violets 023 à 027, rocher 029.
+
+### Buissons (fichiers à part)
+| Fichier publié | Source | Rôle | Notes |
+|---|---|---|---|
+| `buisson-lowpoly.glb` | Meshy lowpoly bush | Buisson rond à grandes feuilles facettées, pot visible dessous | ≈ 1 m. Style cartoon, assorti aux maisons de Berdésa. 1,9 M → 48 000 triangles. |
+| `buisson-03.glb` | Meshy Bush 03 | Haie dense de feuilles de lierre, en barre | ≈ 3 m de long. Haie ou bordure de place et de jardin. 6,3 M → 190 000 triangles. |
+
+## Refonte qualité (priorité à l'esthétique)
+Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont été refaits depuis leurs originaux avec `scripts/optimize-monde3d-qualite.sh` (textures WebP 2048 px, erreur de simplification faible, 100 000 à 280 000 triangles). L'ancienne version légère est conservée sous `<nom>-lod.glb` pour le lointain. Mêmes noms, échelle et orientation : les scènes n'ont rien à changer, mais **peu d'exemplaires** par zone (un modèle de 150 000 triangles ne se répète pas vingt fois).
+
+| Modèle refait | Triangles avant → après | Remarque |
+|---|---|---|
+| `beau-coffre` | 26 000 → 158 000 | gemmes et bois nets |
+| `etal-epices-bazar` | 38 600 → 160 000 | bols et sacs ronds, plus de facettes |
+| `forgeron-marchand` | 26 000 → 125 000 | l'original est lui-même un peu mou, c'est sa texture |
+| `maison-champignon-myconides-b` | 75 700 → 278 000 | **lourd** (6 Mo) : 1 ou 2 exemplaires, avec son `-lod` au loin |
+| `maison-forfalla` | 63 000 → 115 000 | |
+| `maison-simple-brumes` | 27 700 → 99 800 | |
+| `maison-tour-campagne` | 42 800 → 129 600 | |
+| `meuble-salon-fee-pachie` | 27 000 → 112 000 | étiquettes des tiroirs lisibles |
+| `ressources-marchand` | 44 000 → 140 000 | |
+| `etal-fruits-legumes` | 26 500 → 124 000 | |
+| `cheminee-taverne` | 44 000 → 130 600 | refaite depuis « ancien 8 » : pierres, braises et bûches nettes (l'ancienne était écrasée) |
+| `entree-mine` | 25 000 → 125 500 | refaite depuis « ancien 1 » : roche et poutres plus nettes de près |
+| `paroi-taverne` | 14 200 → 13 900 | refaite depuis « ancien 8 » (texture 2048) ; plaque centrale parasite supprimée : arcade ouverte |
+| `entree-dassom` | 70 000 → 195 000 | refaite depuis « ancien 2 » : pierre, herses et bannières nettes |
+| `temple-standard` | 60 000 → 210 000 | refait depuis « ancien 7 » |
+| `palais-des-sages` | 70 000 → 283 000 | refait depuis « ancien 2 », textures 3072 px : le sol dallé n'est plus flou. **Le ciel visible côté sortie vient du modèle lui-même** (l'original est ouvert à cet endroit, face à la sortie) : à fermer dans la scène (remparts, brume, fond de roche), pas dans le fichier |
+| `maison-fee-pachie` | 54 000 → 247 000 | refaite depuis « ancien 5 » : vitraux, fleur et escalier nets (4,5 Mo) |
+| `salle1-grotte-jumeaux` | 56 000 → 399 000 | refaite depuis « ancien 5 » : zone complète, sol dallé propre sans bosses, murs, torches et cristal nets (4,4 Mo). À charger seule, avec sol de marche et collisions |
+| `maison-arbre-brumes` | 45 000 → 244 000 | refaite depuis « ancien 3 » (source 7,3 M) : feuillage, balcons et tourelles nets au lieu de déchiquetés. Maillage soudé par position puis simplifié, textures 2048 |
+| `maison-arbre-brumes-b` | 38 000 → 219 000 | refaite depuis « ancien 4 » : lierre et balcon nets |
+| `maison-arbre-myconides` | 41 000 → 250 000 | refaite depuis « ancien 4 » : mousse, cabane et racines nettes |
+| `maison-tour` | 35 000 → 168 000 | refaite depuis « ancien 3 » : briques et fenêtres nettes |
+| `mur-pierre-ruine` | 30 000 → 146 000 | refait depuis « ancien 3 » |
+
+Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). Archives « ancien 2 » et « ancien 7 » : `herbe-standard`, `sol-collection` et `stalagmite-glace` sont corrects de près (laissés tels quels). Archive « ancien 5 » : `sol-grotte-jumeaux`, `sol-mine` et `paroi-roche-mine` sont corrects (laissés tels quels). Archives « ancien 3 » et « ancien 4 » : `rails-pieces` (déjà l'original), `paroi-caverne-myconides`, `paroi-grotte-jumeaux`, `porche-mine` et `poule` sont corrects (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
+Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
+
+**À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
+**Première série, originaux encore absents :** `arbres` et `arbres-loin` (arbres du bois, anguleux de près), seuls modèles à refaire. `quartier-primes-griffon` (mou) : l'original est dans le dossier du projet, mais Jo n'en veut que des morceaux.
+
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
 `roche-standard` (≈ 15 rochers), `rails-pieces` (3), `structures-magiques` (8), `sol-collection` (6 disques), `taverne-assets` (≈ 12 pièces), `source-bubulle-a` (disque + 2 lanternes), `stalagmite-bleue` (5), `stalagmite-glace` (2).
@@ -149,11 +231,81 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 - `decor-torche-murale.glb` : appliques murales posées contre la paroi la plus proche, flamme bleue animée. Seules les 3 lumières les plus proches éclairent, quel que soit leur nombre.
 - Lisibilité : lumière ambiante de la mine 0,55 → 1,2, brouillard 5-40 → 9-58 m, lampe du héros plus forte.
 
+## Niveaux de détail par distance (v592)
+Les modèles refaits (100 000 à 280 000 triangles) ne sont montrés qu'**près du héros** ; au-delà, sa version légère prend le relais (bascule avec une marge de 3 m). Les rayons rétrécissent quand le palier de qualité baisse (×1,2 / 1 / 0,75 / 0,55).
+- **Zones de Dassom** (`dassom.js`, `lodReg`) : étals, tas de paniers 9 m ; maisons lourdes 16 m ; dalles de sol 7 m ; lanternes, plantes lumineuses, bancs 9 m. La collision est calculée sur la version légère (même emprise).
+- **Dalle de sol / lanterne / plantes / banc** : `sol-quartier-teintable-lod`, `lanterne-champignon-lod`, `plantes-lumineuses-brumes-lod`, `banc-quartier-noble-lod` sont des **géométries simplifiées sans texture** (2 700 à 3 600 triangles), générées avec meshoptimizer ; elles empruntent la matière du modèle détaillé (même texture, même éclaircissement). Ne pas les utiliser seules : elles n'ont pas de texture.
+- **Autres `-lod`** (étals, maisons, coffre) : les anciennes versions allégées, avec leur propre texture 1 024 px.
+- **Quartiers du monde** (`lieux.js`, `maison`) : maison champignon des myconides 10 m, autres maisons et accessoires 11 à 17 m.
+- **Beau coffre** (158 000 triangles) : refait à moins de 11 m, `beau-coffre-lod` (26 000) au-delà.
+- **Entrée de la mine** (125 000 triangles) : refaite à moins de 26 m, `entree-mine-lod` au-delà ; **étal de fruits de Berdésa** : refait à moins de 14 m (`putLod` dans `monde.js`).
+Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : primes 389 → 668, noble 264 → 555, brumes 656 → 787, myconides 654 → 718, bois tendre 559 → 605. Sans les niveaux de détail : primes 1 873, noble 1 056.
+
+## Dernier tour avant fusion (v592)
+- **Caverne** : l'entrée du monde est déplacée à la plate-forme plane devant la bouche sud de la grotte (disque de marche de 9 m en [612,424]), anneau de retour sur le chemin, arrivée face à la grotte ; plus de groupe posé sur un éperon de falaise.
+- **Porte de Dassom** : la route est refaite avec les dalles du quartier noble (`sol-quartier-teintable`, 6 colonnes × 6 rangées, versions légères au-delà de 7 m). Le sol de terre sombre (plan à -0,3 m) ne sert que de fond sous les joints ; l'exposition de la zone passe à 1,2.
+- **Palais des sages** : la « paroi verte isolée » était un morceau de rempart éclairé par les rayons des bumpers (blanc/cyan/rose, additifs). Les rayons s'effacent maintenant à moins de 6 m du joueur et sont pleins à partir de 15 m (`CFG.rayonFondu` dans `bumper.js`). Le ciel visible vers la sortie est normal : le palais est une terrasse au-dessus de la ville ; le modèle d'origine du palais est redemandé à Jo.
+- **Quartier des primes** : les deux étals d'épices (3 m de haut) sont collés aux façades (x = ±7,8) pour que leurs tentures ne passent plus devant la caméra.
+- **Flèche de quête** : vérifiée depuis les portes, le noble, les primes, le palais, le temple, l'intérieur de la taverne, les brumes, les myconides et l'intérieur de Pachié ; elle mène toujours à la bonne porte ou au bon point.
+
+## Lot 15 — Set d'arbres (bois tendre)
+
+Source : `set arbres.glb` (un seul maillage de 7,7 M triangles), découpé par `scripts/decouper-pack-3d.mjs` en 15 nœuds séparés, un par arbre, chacun avec son maillage recentré au sol (le modèle entier est dans un cube ≈1,9 ; régler la hauteur réelle à l'appel). Ils remplacent `arbres` / `arbres-loin`.
+
+- `set-arbres.glb` (3,9 Mo, textures 2048, ≈387 000 triangles pour les 15, soit ≈32 000 par arbre) : version proche.
+- `set-arbres-lod.glb` (0,3 Mo, couleurs portées par les sommets, ≈2 800 triangles par arbre) : version lointaine, mêmes noms de nœuds. Un peu moins détaillée mais de même teinte ; à utiliser au-delà d'une vingtaine de mètres.
+- Usage : charger le fichier, `getObjectByName('chene')`, cloner. Ne pas utiliser `gltf-transform optimize` dessus (il fusionne les nœuds).
+- Planches : `set-arbres-proche.png` et `set-arbres-lointain.png`.
+
+| nœud | rôle | hauteur (unités) | décalage du tronc dx / dz (en hauteurs) | rayon de tronc (en hauteurs) |
+|---|---|---|---|---|
+| chene | grand chêne vert | 0,528 | 0,02 / 0,05 | 0,12 |
+| erable-orange | érable orange | 0,488 | -0,05 / 0,10 | 0,12 |
+| saule | saule pleureur | 0,429 | -0,08 / -0,06 | 0,14 |
+| feuillu | feuillu vert | 0,431 | 0,02 / 0,09 | 0,12 |
+| cerisier | cerisier rose | 0,448 | 0,00 / 0,06 | 0,10 |
+| bouleau | bouleau | 0,424 | -0,05 / 0,11 | 0,10 |
+| sapin | sapin | 0,536 | -0,02 / -0,06 | 0,12 |
+| palmier | palmier | 0,424 | -0,04 / 0,09 | 0,08 |
+| petit-arbre | petit arbre | 0,210 | 0,03 / 0,09 | 0,12 |
+| arbre-mort | arbre mort | 0,405 | 0,00 / 0,00 | 0,10 |
+| buisson | buisson | 0,155 | 0,04 / -0,06 | emprise 0,48 |
+| buisson-fleuri | buisson à fleurs blanches | 0,171 | 0,02 / 0,00 | emprise 0,42 |
+| buisson-rochers | buisson et rochers | 0,149 | 0,03 / -0,19 | emprise 0,45 |
+| souche | souche | 0,145 | 0,01 / -0,36 | emprise 0,5 |
+| tronc-couche | tronc couché | 0,156 | 0,31 / 0,18 | emprise 0,6 (obstacle allongé) |
+
+Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22 % de la hauteur, puis plafonné) ; la mesure brute allait jusqu'à 0,33 pour le saule à cause des racines. Le décalage dx/dz est celui du centre du tronc par rapport au centre du modèle, à appliquer avant la rotation aléatoire. Pour buissons, souche et tronc, la valeur est une emprise au sol, pas un tronc.
+
+## Lot 16 — Caverne des myconides et arche (zip « encore des nouveaux Modeles 3D »)
+
+Quatre modèles, chacun d'un seul tenant (pas de pack à découper), refaits depuis les originaux avec `optimize-monde3d-qualite.sh` (textures 2048, meshopt). Planche : `lot16-caverne-arche.png`.
+
+| fichier | contenu | triangles | taille | usage prévu |
+|---|---|---|---|---|
+| `arche-pierre-moussue.glb` | grande arche de pierre en ruine, colonnes corinthiennes, lierre et mousse (1,8 × 1,9 × 1,3 dans le cube normalisé ; ouverture au centre) | 284 000 | 3,6 Mo | escalier/entrée de Dassom, passage vers le quartier myconide |
+| `mousse-verte.glb` | grande plaque de sol en monticules de mousse et fougères, épaisseur ≈0,28 | 213 000 | 2,4 Mo | sol de la caverne des myconides (à poser en dalles) |
+| `sol-moussu.glb` | dalle plate de sol herbeux et moussu, épaisseur ≈0,12 | 244 000 | 4,2 Mo | sol de marche, remplissage |
+| `pilier-roche-volcanique.glb` | pilier de roche noire effilé, haut (0,9 × 1,9 × 0,7) ; teintable ; 8k px réduits à 2048 | 4 900 | 1,7 Mo | piliers de la caverne ; retourné (tête en bas) il fait une stalactite |
+
+Pas de stalactites séparées dans ce zip. Rien n'est branché.
+
+## Assemblage v593 — modèles refaits placés, arbres du set, lieux de Dassom
+- **Modèles refaits placés** (les anciens sont devenus les `-lod`) : `entree-dassom` (porte de la cité, `lodReg` à 50 m, aussi en fond du palais), `palais-des-sages`, `temple-standard`, `salle1-grotte-jumeaux`, `maison-fee-pachie`, `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides`. `maison-tour` et `mur-pierre-ruine` ne sont utilisés nulle part (rien à placer).
+- **Palais des sages** : l'original est ouvert aussi côté sortie ; le champ `fond` de la zone (`dpalais`) pose derrière la sortie un pan de rempart (`entree-dassom-lod` de 30 m de large) pour qu'on ne voie pas le ciel.
+- **Maisons lourdes** : au plus `[3,3,2,1]` maisons-arbres / Pachié détaillées à la fois selon le palier de qualité (les plus proches), les autres passent en version légère (`lodReg(..., lourd)` dans `dassom.js`, drapeau posé par `hp()` du quartier des brumes).
+- **Lieux** : `lieux.js` ne garde que les intérieurs de la taverne et de la maison de Pachié. Les anciennes clairières des brumes et des myconides du bois tendre (maisons, lanternes, brumes, chemins `ROADS2`) sont supprimées : ce sont des zones de Dassom (`dbrumes`, `descalier`, caverne des myconides). Le chargement du chapitre II perd environ 25 Mo.
+- **Bois tendre — arbres du set** : sept essences (chêne, feuillu, sapin, bouleau, érable orange, cerisier, petit arbre) tirées au sort avec poids et hauteur propres (tableau `TK` : nœud, poids, hauteur moyenne, décalage du tronc, rayon du tronc en hauteurs) ; hauteurs réduites d'un tiers (chêne 6,9 m) pour rester dans la proportion des héros. La forêt est éclaircie (≈310 arbres au lieu de ≈520), la haie du chemin est écartée (troncs à 7,1–8,1 m de l'axe, zone de marche inchangée à 6 m), les troncs restent infranchissables (collision au vrai tronc : 309 arbres × 8 directions, aucune traversée). Quatre niveaux en instances, avec un budget par palier de qualité (`T_RH/T_NH`, `T_RM/T_NM`, `T_RF/T_NF`) : `set-arbres-couleurs` (≈32 000 triangles par arbre, les plus proches seulement), `set-arbres-mid` (≈7 000), `set-arbres-far` (≈3 600), `set-arbres-doux` (≈2 000, version lointaine des arbres : sommets soudés par position avant la simplification, couleurs et normales moyennées, donc des houppiers arrondis et non des éclats ; remplace `set-arbres-loin` pour les arbres, `set-arbres-loin` ne sert plus qu'aux buissons éloignés). Tous sont en couleurs de sommets, éclaircis de 20 %. Le budget de détail n'est dépensé que pour les arbres **dans le champ de la caméra** (test de volume visible avec une marge, rafraîchi dix fois par seconde) : avant, les plus proches de la caméra, parfois derrière elle, prenaient le niveau 32 000 et les arbres bien visibles tombaient au niveau à 900 triangles (éclats pointus). Les arbres hors champ mais à moins de 20 m gardent seulement leur ombre (proxy invisible `set-arbres-doux`) ; les ombres des plus proches utilisent `set-arbres-far`. Poids mesuré au palier 1 (téléphone) : 0,8 à 1,16 M de triangles en forêt, égal ou inférieur à l'ancien réglage. Un arbre trop près de la caméra ou de la ligne caméra-héros rapetisse jusqu'à disparaître : le feuillage ne couvre jamais l'écran ni l'étape. Des buissons du set (`buisson`, `buisson-fleuri`, `buisson-rochers`) habillent les bords des chemins (décor sans collision).
+- **Caméra et arches** : en quittant l'entrée de la caverne vers le sud, la caméra passait derrière l'arche de la falaise (écran gris-brun). Les arches posées par `door()` sont enregistrées dans `ARCHES` et la caméra s'arrête devant.
+- **`set-arbres-couleurs.glb`** (2,4 Mo, sans texture) : le `set-arbres.glb` du lot 15, dont les couleurs de la texture sont reportées sur les sommets. La version texturée montre de près des rayures arc-en-ciel sur les feuillages : la décimation a mélangé des îlots d'atlas voisins dans un même triangle. Chaque sommet gardant son vrai UV, la couleur échantillonnée y est juste, et le rendu est propre. `set-arbres.glb` reste dans le dépôt (source de ce fichier) mais n'est plus chargé. `set-arbres-mid.glb` et `set-arbres-far.glb` en sont dérivés (`mk-lod`, 28 % puis 12 % des triangles), `set-arbres-loin.glb` vient de `set-arbres-lod.glb` (buissons éloignés). `set-arbres-doux.glb` (0,2 Mo) vient de `set-arbres-couleurs.glb` : sommets soudés par position (précision 0,5 mm), simplification meshopt à 2 000 triangles par modèle (erreur 0,2), couleurs et normales moyennées aux sommets soudés.
+- **Falaises du terrain** : la carte peinte est plaquée du dessus, une paroi n'avait donc qu'une couleur étirée (mur brun flou autour de l'arche de la caverne). Le matériau du terrain (`terrain.js`) ajoute sur les pentes raides un bruit de roche et des strates calculés dans l'espace du monde (aucun triangle ni texture en plus ; rien ne change à plat). Les modèles de roche rangés étaient trop lourds ou trop sombres pour habiller la falaise (`paroi-roche-mine` : 40 000 triangles par panneau, noir charbon).
+- **Rayon des passages** (`portalMarker`) : le cylindre de lumière était un grand panneau pâle quand on s'approchait de la porte de Dassom. Il s'estompe maintenant vers le haut (carte de transparence en dégradé) et s'efface à moins de 5 m de la caméra.
+
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 99 fichiers
+### Monde 3D (assets/monde3d/m) — 162 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -161,38 +313,57 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `arbres-loin.glb` | 170 | 3108 | 0 | arbre-vert, sapin-vert, arbre-violet, arbre-orange |
 | `arbres.glb` | 417 | 7590 | 0 | arbre-vert, sapin-vert, arbre-violet, arbre-orange |
 | `arche-glace.glb` | 144 | 5000 | 0 |  |
+| `arche-pierre-moussue.glb` | 3525 | 283766 | 0 |  |
 | `auberge.glb` | 201 | 6992 | 0 |  |
 | `balai.glb` | 377 | 9940 | 0 |  |
+| `banc-fee-pachie.glb` | 2027 | 152392 | 0 |  |
+| `banc-quartier-noble-lod.glb` | 15 | 3150 | 0 |  |
 | `banc-quartier-noble.glb` | 695 | 20780 | 0 |  |
 | `barque.glb` | 202 | 4988 | 0 |  |
+| `beau-coffre-lod.glb` | 646 | 26310 | 0 |  |
+| `beau-coffre.glb` | 2469 | 157854 | 0 |  |
 | `bolduc-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `bolduc.glb` | 730 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `boutique-magique-brumes.glb` | 1212 | 25524 | 0 |  |
+| `buisson-03.glb` | 2208 | 189510 | 0 |  |
+| `buisson-lowpoly.glb` | 728 | 48162 | 0 |  |
 | `caleizis.glb` | 726 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
+| `carrefour-pave.glb` | 501 | 24452 | 0 |  |
 | `cathedrale.glb` | 349 | 13956 | 0 |  |
 | `cerf.glb` | 270 | 12352 | 0 |  |
+| `chaise-palais-des-sages.glb` | 1864 | 110228 | 0 |  |
 | `champignon-brumes-myconides.glb` | 354 | 59807 | 0 |  |
 | `champignon-myconides.glb` | 1021 | 74201 | 0 |  |
 | `chat.glb` | 216 | 15972 | 0 |  |
 | `chaumiere-bois.glb` | 185 | 5962 | 0 |  |
 | `chaumiere-mixte.glb` | 120 | 4000 | 0 |  |
 | `chaumiere-pierre.glb` | 171 | 5852 | 0 |  |
-| `cheminee-taverne.glb` | 1497 | 44317 | 0 |  |
+| `cheminee-taverne-lod.glb` | 1497 | 44317 | 0 |  |
+| `cheminee-taverne.glb` | 2789 | 130565 | 0 |  |
 | `cheval.glb` | 299 | 12060 | 0 |  |
+| `coffre-classique.glb` | 270 | 22410 | 0 |  |
 | `couloir-pierre.glb` | 448 | 16078 | 0 |  |
 | `cristal-geant.glb` | 157 | 3999 | 0 |  |
 | `cristaux.glb` | 157 | 2318 | 0 | stalactite-a, stalactite-c, cristal-a, cristal-c, cristal-f |
+| `deco-salon-fee-pachie.glb` | 1140 | 28051 | 0 |  |
 | `eberien-walk.glb` | 76 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `eberien.glb` | 587 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
 | `entree-berdesa.glb` | 645 | 22772 | 0 |  |
-| `entree-dassom.glb` | 1151 | 22758 | 0 |  |
-| `entree-mine.glb` | 539 | 30130 | 0 |  |
-| `etal-epices-bazar.glb` | 876 | 38628 | 0 |  |
+| `entree-dassom-lod.glb` | 1151 | 22758 | 0 |  |
+| `entree-dassom.glb` | 3146 | 195078 | 0 |  |
+| `entree-mine-lod.glb` | 539 | 30130 | 0 |  |
+| `entree-mine.glb` | 1974 | 125546 | 0 |  |
+| `etagere-potions.glb` | 273 | 4547 | 0 |  |
+| `etal-epices-bazar-lod.glb` | 876 | 38628 | 0 |  |
+| `etal-epices-bazar.glb` | 2796 | 160514 | 0 |  |
+| `etal-fruits-legumes-lod.glb` | 801 | 26478 | 0 |  |
+| `etal-fruits-legumes.glb` | 2579 | 123646 | 0 |  |
 | `fantome.glb` | 300 | 10430 | 0 |  |
 | `fiole-poussiere-fee.glb` | 705 | 17284 | 0 |  |
 | `fontaine-majestueuse.glb` | 197 | 7141 | 0 |  |
-| `forgeron-marchand.glb` | 691 | 26134 | 0 |  |
+| `forgeron-marchand-lod.glb` | 691 | 26134 | 0 |  |
+| `forgeron-marchand.glb` | 2447 | 125494 | 0 |  |
 | `gardienne.glb` | 540 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `griffon-dore.glb` | 841 | 48240 | 0 |  |
 | `grimgors-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
@@ -206,42 +377,85 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `kala-walk.glb` | 73 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `lampe-fee-pachie.glb` | 1582 | 93146 | 0 |  |
 | `lampe-flottante-fee-pachie.glb` | 728 | 23364 | 0 |  |
+| `lanterne-champignon-lod.glb` | 13 | 2974 | 0 |  |
+| `lanterne-champignon.glb` | 593 | 22624 | 0 |  |
 | `loup.glb` | 194 | 10426 | 0 |  |
-| `maison-arbre-brumes-b.glb` | 837 | 38477 | 0 |  |
-| `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
-| `maison-arbre-myconides.glb` | 1484 | 40847 | 0 |  |
+| `maison-arbre-brumes-b-lod.glb` | 837 | 38477 | 0 |  |
+| `maison-arbre-brumes-b.glb` | 2155 | 219082 | 0 |  |
+| `maison-arbre-brumes-lod.glb` | 792 | 39872 | 0 |  |
+| `maison-arbre-brumes.glb` | 3078 | 244032 | 0 |  |
+| `maison-arbre-myconides-lod.glb` | 1484 | 40847 | 0 |  |
+| `maison-arbre-myconides.glb` | 2815 | 249960 | 0 |  |
 | `maison-champignon-myconides-a.glb` | 427 | 27937 | 0 |  |
-| `maison-champignon-myconides-b.glb` | 957 | 75658 | 0 |  |
-| `maison-fee-pachie.glb` | 2668 | 54224 | 0 |  |
+| `maison-champignon-myconides-b-lod.glb` | 957 | 75658 | 0 |  |
+| `maison-champignon-myconides-b.glb` | 6020 | 278522 | 0 |  |
+| `maison-fee-pachie-lod.glb` | 2668 | 54224 | 0 |  |
+| `maison-fee-pachie.glb` | 4380 | 247494 | 0 |  |
+| `maison-forfalla-lod.glb` | 1126 | 63272 | 0 |  |
+| `maison-forfalla.glb` | 2436 | 115270 | 0 |  |
 | `maison-hacko.glb` | 279 | 7898 | 0 |  |
-| `maison-simple-brumes.glb` | 890 | 27731 | 0 |  |
-| `maison-tour-campagne.glb` | 940 | 42788 | 0 |  |
-| `maison-tour.glb` | 668 | 17940 | 0 |  |
+| `maison-simple-brumes-lod.glb` | 890 | 27731 | 0 |  |
+| `maison-simple-brumes.glb` | 2653 | 99836 | 0 |  |
+| `maison-tour-campagne-lod.glb` | 940 | 42788 | 0 |  |
+| `maison-tour-campagne.glb` | 2660 | 129614 | 0 |  |
+| `maison-tour-lod.glb` | 668 | 17940 | 0 |  |
+| `maison-tour.glb` | 2677 | 167988 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
-| `meuble-salon-fee-pachie.glb` | 891 | 27180 | 0 |  |
+| `meuble-salon-fee-pachie-lod.glb` | 891 | 27180 | 0 |  |
+| `meuble-salon-fee-pachie.glb` | 2545 | 112388 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
-| `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
-| `palais-des-sages.glb` | 2501 | 37728 | 0 |  |
+| `mousse-verte-hi.glb` | 1058 | 34140 | 0 |  |
+| `mousse-verte.glb` | 339 | 10668 | 0 |  |
+| `mur-elegant-palais.glb` | 1489 | 155768 | 0 |  |
+| `mur-panneau.glb` | 1248 | 8093 | 0 |  |
+| `mur-pierre-ruine-lod.glb` | 610 | 21932 | 0 |  |
+| `mur-pierre-ruine.glb` | 2651 | 146200 | 0 |  |
+| `pack-arsenal-medieval.glb` | 2916 | 229394 | 0 |  |
+| `pack-glace-fantasy.glb` | 2915 | 217686 | 0 |  |
+| `pack-jardin-fantaisie.glb` | 3968 | 282786 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+40) |
+| `pack-objets-rustiques.glb` | 578 | 8322 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+15) |
+| `pack-pierres-desert-alisk.glb` | 3183 | 233254 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+66) |
+| `pack-reliques-donjon-violet.glb` | 2794 | 229268 | 0 |  |
+| `palais-des-sages-lod.glb` | 2501 | 37728 | 0 |  |
+| `palais-des-sages.glb` | 6657 | 282996 | 0 |  |
 | `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
-| `paroi-taverne.glb` | 277 | 14200 | 0 |  |
+| `paroi-taverne.glb` | 462 | 13910 | 0 |  |
+| `pilier-roche-volcanique.glb` | 1636 | 4918 | 0 |  |
+| `plantes-lumineuses-brumes-lod.glb` | 16 | 3563 | 0 |  |
+| `plantes-lumineuses-brumes.glb` | 368 | 23592 | 0 |  |
 | `pont-traversee-eau.glb` | 547 | 21674 | 0 |  |
 | `porche-mine.glb` | 642 | 5144 | 0 |  |
+| `portail-caleizis.glb` | 932 | 25028 | 0 |  |
 | `poule.glb` | 220 | 9645 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
 | `quartier-noble-dassom.glb` | 2212 | 79960 | 0 |  |
 | `quartier-primes-griffon.glb` | 685 | 27042 | 0 |  |
-| `rails-pieces.glb` | 295 | 10837 | 0 |  |
+| `rails-pieces-lod.glb` | 295 | 10837 | 0 |  |
+| `rails-pieces.glb` | 619 | 27096 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
+| `ressources-marchand-lod.glb` | 812 | 43956 | 0 |  |
+| `ressources-marchand.glb` | 2184 | 140454 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
-| `salle1-grotte-jumeaux.glb` | 983 | 56381 | 0 |  |
+| `salle1-grotte-jumeaux-lod.glb` | 983 | 56381 | 0 |  |
+| `salle1-grotte-jumeaux.glb` | 4267 | 398708 | 0 |  |
+| `set-arbres-couleurs.glb` | 2397 | 386824 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
+| `set-arbres-doux.glb` | 201 | 29782 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
+| `set-arbres-far.glb` | 429 | 53956 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
+| `set-arbres-lod.glb` | 273 | 41734 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
+| `set-arbres-loin.glb` | 101 | 13056 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
+| `set-arbres-mid.glb` | 787 | 108184 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
+| `set-arbres.glb` | 3763 | 386824 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
 | `siege-trone-fee-pachie.glb` | 1019 | 20666 | 0 |  |
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
 | `sol-mine.glb` | 1954 | 16244 | 0 |  |
+| `sol-moussu.glb` | 1358 | 81508 | 0 |  |
+| `sol-quartier-teintable-lod.glb` | 29 | 2718 | 0 |  |
 | `sol-quartier-teintable.glb` | 320 | 22660 | 0 |  |
 | `source-bubulle-a.glb` | 378 | 20000 | 0 |  |
 | `source-elementaire-b.glb` | 279 | 16526 | 0 |  |
@@ -251,7 +465,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `table-fee-pachie.glb` | 945 | 17785 | 0 |  |
 | `taverne-assets.glb` | 1592 | 25000 | 0 |  |
 | `taverne-pieces.glb` | 1746 | 24998 | 0 | cheminee, fourneau, comptoir, table-longue, tonneaux, etagere, escalier, table-haute, tabouret-a, tabouret-b, tabouret-c, tabouret-d |
-| `temple-standard.glb` | 1592 | 39999 | 0 |  |
+| `temple-standard-lod.glb` | 1592 | 39999 | 0 |  |
+| `temple-standard.glb` | 2774 | 209735 | 0 |  |
 | `tour-astronomie-brumes.glb` | 568 | 24324 | 0 |  |
 | `tour.glb` | 185 | 4836 | 0 |  |
 | `ven.glb` | 593 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
