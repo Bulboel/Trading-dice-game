@@ -247,6 +247,34 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 - **Palais des sages** : la « paroi verte isolée » était un morceau de rempart éclairé par les rayons des bumpers (blanc/cyan/rose, additifs). Les rayons s'effacent maintenant à moins de 6 m du joueur et sont pleins à partir de 15 m (`CFG.rayonFondu` dans `bumper.js`). Le ciel visible vers la sortie est normal : le palais est une terrasse au-dessus de la ville ; le modèle d'origine du palais est redemandé à Jo.
 - **Quartier des primes** : les deux étals d'épices (3 m de haut) sont collés aux façades (x = ±7,8) pour que leurs tentures ne passent plus devant la caméra.
 - **Flèche de quête** : vérifiée depuis les portes, le noble, les primes, le palais, le temple, l'intérieur de la taverne, les brumes, les myconides et l'intérieur de Pachié ; elle mène toujours à la bonne porte ou au bon point.
+## Lot 15 — Set d'arbres (bois tendre)
+
+Source : `set arbres.glb` (un seul maillage de 7,7 M triangles), découpé par `scripts/decouper-pack-3d.mjs` en 15 nœuds séparés, un par arbre, chacun avec son maillage recentré au sol (le modèle entier est dans un cube ≈1,9 ; régler la hauteur réelle à l'appel). Ils remplacent `arbres` / `arbres-loin`.
+
+- `set-arbres.glb` (3,9 Mo, textures 2048, ≈387 000 triangles pour les 15, soit ≈32 000 par arbre) : version proche.
+- `set-arbres-lod.glb` (0,3 Mo, couleurs portées par les sommets, ≈2 800 triangles par arbre) : version lointaine, mêmes noms de nœuds. Un peu moins détaillée mais de même teinte ; à utiliser au-delà d'une vingtaine de mètres.
+- Usage : charger le fichier, `getObjectByName('chene')`, cloner. Ne pas utiliser `gltf-transform optimize` dessus (il fusionne les nœuds).
+- Planches : `set-arbres-proche.png` et `set-arbres-lointain.png`.
+
+| nœud | rôle | hauteur (unités) | décalage du tronc dx / dz (en hauteurs) | rayon de tronc (en hauteurs) |
+|---|---|---|---|---|
+| chene | grand chêne vert | 0,528 | 0,02 / 0,05 | 0,12 |
+| erable-orange | érable orange | 0,488 | -0,05 / 0,10 | 0,12 |
+| saule | saule pleureur | 0,429 | -0,08 / -0,06 | 0,14 |
+| feuillu | feuillu vert | 0,431 | 0,02 / 0,09 | 0,12 |
+| cerisier | cerisier rose | 0,448 | 0,00 / 0,06 | 0,10 |
+| bouleau | bouleau | 0,424 | -0,05 / 0,11 | 0,10 |
+| sapin | sapin | 0,536 | -0,02 / -0,06 | 0,12 |
+| palmier | palmier | 0,424 | -0,04 / 0,09 | 0,08 |
+| petit-arbre | petit arbre | 0,210 | 0,03 / 0,09 | 0,12 |
+| arbre-mort | arbre mort | 0,405 | 0,00 / 0,00 | 0,10 |
+| buisson | buisson | 0,155 | 0,04 / -0,06 | emprise 0,48 |
+| buisson-fleuri | buisson à fleurs blanches | 0,171 | 0,02 / 0,00 | emprise 0,42 |
+| buisson-rochers | buisson et rochers | 0,149 | 0,03 / -0,19 | emprise 0,45 |
+| souche | souche | 0,145 | 0,01 / -0,36 | emprise 0,5 |
+| tronc-couche | tronc couché | 0,156 | 0,31 / 0,18 | emprise 0,6 (obstacle allongé) |
+
+Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22 % de la hauteur, puis plafonné) ; la mesure brute allait jusqu'à 0,33 pour le saule à cause des racines. Le décalage dx/dz est celui du centre du tronc par rapport au centre du modèle, à appliquer avant la rotation aléatoire. Pour buissons, souche et tronc, la valeur est une emprise au sol, pas un tronc.
 
 
 ## Inventaire automatique
@@ -254,6 +282,7 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 
 ### Monde 3D (assets/monde3d/m) — 137 fichiers
 ### Monde 3D (assets/monde3d/m) — 146 fichiers
+### Monde 3D (assets/monde3d/m) — 148 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -387,6 +416,8 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
 | `salle1-grotte-jumeaux-lod.glb` | 983 | 56381 | 0 |  |
 | `salle1-grotte-jumeaux.glb` | 4267 | 398708 | 0 |  |
+| `set-arbres-lod.glb` | 273 | 41734 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
+| `set-arbres.glb` | 3763 | 386824 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
 | `siege-trone-fee-pachie.glb` | 1019 | 20666 | 0 |  |
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
