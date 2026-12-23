@@ -166,12 +166,17 @@ Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont �
 | `entree-dassom` | 70 000 → 195 000 | refaite depuis « ancien 2 » : pierre, herses et bannières nettes |
 | `temple-standard` | 60 000 → 210 000 | refait depuis « ancien 7 » |
 | `palais-des-sages` | 70 000 → 283 000 | refait depuis « ancien 2 », textures 3072 px : le sol dallé n'est plus flou. **Le ciel visible côté sortie vient du modèle lui-même** (l'original est ouvert à cet endroit, face à la sortie) : à fermer dans la scène (remparts, brume, fond de roche), pas dans le fichier |
+| `maison-arbre-brumes` | 45 000 → 244 000 | refaite depuis « ancien 3 » (source 7,3 M) : feuillage, balcons et tourelles nets au lieu de déchiquetés. Maillage soudé par position puis simplifié, textures 2048 |
+| `maison-arbre-brumes-b` | 38 000 → 219 000 | refaite depuis « ancien 4 » : lierre et balcon nets |
+| `maison-arbre-myconides` | 41 000 → 250 000 | refaite depuis « ancien 4 » : mousse, cabane et racines nettes |
+| `maison-tour` | 35 000 → 168 000 | refaite depuis « ancien 3 » : briques et fenêtres nettes |
+| `mur-pierre-ruine` | 30 000 → 146 000 | refait depuis « ancien 3 » |
 
-Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). Archives « ancien 2 » et « ancien 7 » : `herbe-standard`, `sol-collection` et `stalagmite-glace` sont corrects de près (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
+Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). Archives « ancien 2 » et « ancien 7 » : `herbe-standard`, `sol-collection` et `stalagmite-glace` sont corrects de près (laissés tels quels). Archives « ancien 3 » et « ancien 4 » : `rails-pieces` (déjà l'original), `paroi-caverne-myconides`, `paroi-grotte-jumeaux`, `porche-mine` et `poule` sont corrects (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
 Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
 
 **À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
-**Première série, originaux encore absents** (archives « ancien 1 » et « ancien 8 » reçues, les autres à renvoyer) : `arbres` et `arbres-loin` (arbres du bois, anguleux de près), `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides` (déchiquetés), `cheminee-taverne` (pierres en éclats), `salle1-grotte-jumeaux` (sol bosselé), `quartier-primes-griffon` (mou). Il faut les originaux.
+**Première série, originaux encore absents** (archives « ancien 1 » à « ancien 4 », 7 et 8 reçues) : `arbres` et `arbres-loin` (arbres du bois, anguleux de près), `salle1-grotte-jumeaux` (sol bosselé, archive « ancien 5 »), `quartier-primes-griffon` (mou : l'original est dans le dossier du projet, mais Jo n'en veut que des morceaux). Les originaux d'« ancien 6 » ne sont pas nécessaires.
 
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
@@ -198,7 +203,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 125 fichiers
+### Monde 3D (assets/monde3d/m) — 131 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -267,9 +272,12 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `lampe-flottante-fee-pachie.glb` | 728 | 23364 | 0 |  |
 | `lanterne-champignon.glb` | 593 | 22624 | 0 |  |
 | `loup.glb` | 194 | 10426 | 0 |  |
-| `maison-arbre-brumes-b.glb` | 837 | 38477 | 0 |  |
-| `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
-| `maison-arbre-myconides.glb` | 1484 | 40847 | 0 |  |
+| `maison-arbre-brumes-b-lod.glb` | 837 | 38477 | 0 |  |
+| `maison-arbre-brumes-b.glb` | 2155 | 219082 | 0 |  |
+| `maison-arbre-brumes-lod.glb` | 792 | 39872 | 0 |  |
+| `maison-arbre-brumes.glb` | 3078 | 244032 | 0 |  |
+| `maison-arbre-myconides-lod.glb` | 1484 | 40847 | 0 |  |
+| `maison-arbre-myconides.glb` | 2815 | 249960 | 0 |  |
 | `maison-champignon-myconides-a.glb` | 427 | 27937 | 0 |  |
 | `maison-champignon-myconides-b-lod.glb` | 957 | 75658 | 0 |  |
 | `maison-champignon-myconides-b.glb` | 6020 | 278522 | 0 |  |
@@ -281,13 +289,15 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `maison-simple-brumes.glb` | 2653 | 99836 | 0 |  |
 | `maison-tour-campagne-lod.glb` | 940 | 42788 | 0 |  |
 | `maison-tour-campagne.glb` | 2660 | 129614 | 0 |  |
-| `maison-tour.glb` | 668 | 17940 | 0 |  |
+| `maison-tour-lod.glb` | 668 | 17940 | 0 |  |
+| `maison-tour.glb` | 2677 | 167988 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
 | `meuble-salon-fee-pachie-lod.glb` | 891 | 27180 | 0 |  |
 | `meuble-salon-fee-pachie.glb` | 2545 | 112388 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
-| `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
+| `mur-pierre-ruine-lod.glb` | 610 | 21932 | 0 |  |
+| `mur-pierre-ruine.glb` | 2651 | 146200 | 0 |  |
 | `palais-des-sages-lod.glb` | 2501 | 37728 | 0 |  |
 | `palais-des-sages.glb` | 6657 | 282996 | 0 |  |
 | `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
@@ -302,7 +312,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `puits.glb` | 162 | 4948 | 0 |  |
 | `quartier-noble-dassom.glb` | 2212 | 79960 | 0 |  |
 | `quartier-primes-griffon.glb` | 685 | 27042 | 0 |  |
-| `rails-pieces.glb` | 295 | 10837 | 0 |  |
+| `rails-pieces-lod.glb` | 295 | 10837 | 0 |  |
+| `rails-pieces.glb` | 619 | 27096 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
 | `ressources-marchand-lod.glb` | 812 | 43956 | 0 |  |
 | `ressources-marchand.glb` | 2184 | 140454 | 0 |  |
