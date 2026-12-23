@@ -260,11 +260,24 @@ Source : `set arbres.glb` (un seul maillage de 7,7 M triangles), découpé par `
 
 Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22 % de la hauteur, puis plafonné) ; la mesure brute allait jusqu'à 0,33 pour le saule à cause des racines. Le décalage dx/dz est celui du centre du tronc par rapport au centre du modèle, à appliquer avant la rotation aléatoire. Pour buissons, souche et tronc, la valeur est une emprise au sol, pas un tronc.
 
+## Lot 16 — Caverne des myconides et arche (zip « encore des nouveaux Modeles 3D »)
+
+Quatre modèles, chacun d'un seul tenant (pas de pack à découper), refaits depuis les originaux avec `optimize-monde3d-qualite.sh` (textures 2048, meshopt). Planche : `lot16-caverne-arche.png`.
+
+| fichier | contenu | triangles | taille | usage prévu |
+|---|---|---|---|---|
+| `arche-pierre-moussue.glb` | grande arche de pierre en ruine, colonnes corinthiennes, lierre et mousse (1,8 × 1,9 × 1,3 dans le cube normalisé ; ouverture au centre) | 284 000 | 3,6 Mo | escalier/entrée de Dassom, passage vers le quartier myconide |
+| `mousse-verte.glb` | grande plaque de sol en monticules de mousse et fougères, épaisseur ≈0,28 | 213 000 | 2,4 Mo | sol de la caverne des myconides (à poser en dalles) |
+| `sol-moussu.glb` | dalle plate de sol herbeux et moussu, épaisseur ≈0,12 | 244 000 | 4,2 Mo | sol de marche, remplissage |
+| `pilier-roche-volcanique.glb` | pilier de roche noire effilé, haut (0,9 × 1,9 × 0,7) ; teintable ; 8k px réduits à 2048 | 4 900 | 1,7 Mo | piliers de la caverne ; retourné (tête en bas) il fait une stalactite |
+
+Pas de stalactites séparées dans ce zip. Rien n'est branché.
+
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 148 fichiers
+### Monde 3D (assets/monde3d/m) — 152 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -272,6 +285,7 @@ Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22
 | `arbres-loin.glb` | 170 | 3108 | 0 | arbre-vert, sapin-vert, arbre-violet, arbre-orange |
 | `arbres.glb` | 417 | 7590 | 0 | arbre-vert, sapin-vert, arbre-violet, arbre-orange |
 | `arche-glace.glb` | 144 | 5000 | 0 |  |
+| `arche-pierre-moussue.glb` | 3525 | 283766 | 0 |  |
 | `auberge.glb` | 201 | 6992 | 0 |  |
 | `balai.glb` | 377 | 9940 | 0 |  |
 | `banc-fee-pachie.glb` | 2027 | 152392 | 0 |  |
@@ -363,6 +377,7 @@ Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22
 | `meuble-salon-fee-pachie.glb` | 2545 | 112388 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
+| `mousse-verte.glb` | 2310 | 213482 | 0 |  |
 | `mur-elegant-palais.glb` | 1489 | 155768 | 0 |  |
 | `mur-panneau.glb` | 1248 | 8093 | 0 |  |
 | `mur-pierre-ruine-lod.glb` | 610 | 21932 | 0 |  |
@@ -379,6 +394,7 @@ Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
 | `paroi-taverne.glb` | 462 | 13910 | 0 |  |
+| `pilier-roche-volcanique.glb` | 1636 | 4918 | 0 |  |
 | `plantes-lumineuses-brumes.glb` | 368 | 23592 | 0 |  |
 | `pont-traversee-eau.glb` | 547 | 21674 | 0 |  |
 | `porche-mine.glb` | 642 | 5144 | 0 |  |
@@ -401,6 +417,7 @@ Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
 | `sol-mine.glb` | 1954 | 16244 | 0 |  |
+| `sol-moussu.glb` | 4073 | 243748 | 0 |  |
 | `sol-quartier-teintable.glb` | 320 | 22660 | 0 |  |
 | `source-bubulle-a.glb` | 378 | 20000 | 0 |  |
 | `source-elementaire-b.glb` | 279 | 16526 | 0 |  |
