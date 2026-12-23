@@ -101,7 +101,7 @@ export function initDassom(ctx){
       ring.rotation.x=-Math.PI/2;ring.position.set(e.lx,y,e.lz);group.add(ring);
       const c=document.createElement('canvas');c.width=512;c.height=96;const g2=c.getContext('2d');g2.textAlign='center';let fs=52;for(;fs>22;fs-=2){g2.font='bold '+fs+'px Georgia,serif';if(g2.measureText(e.nom).width<440)break}g2.shadowColor='#000';g2.shadowBlur=12;g2.fillStyle='#fff';g2.fillText(e.nom,256,48+fs*.38);
       const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false,sizeAttenuation:false}));sp.scale.set(.27,.05,1);sp.position.set(e.lx,y+4.4,e.lz);sp.onBeforeRender=(r,sc,cam)=>{sp.material.opacity=Math.max(0,Math.min(1,(20-cam.position.distanceTo(sp.getWorldPosition(tmpV)))/8))};group.add(sp)}
-    if(def.wall)ramparts(U,A,group,def.wallFile?4.4:def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,e.gapR||5]),def.wallFile);
+    if(def.wall)ramparts(U,A,group,def.wallFile?(def.wallH||4.4):def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,e.gapR||5]),def.wallFile);
     if(def.fond){ // décor de fond : le modèle est ouvert sur le ciel de ce côté, on le ferme par un grand mur (façade tournée vers la salle)
       const f=def.fond,g=lib[f.file].scene.clone(true);g.updateMatrixWorld(true);let bb=new T.Box3().setFromObject(g);const k=f.w/(bb.max.x-bb.min.x);g.scale.setScalar(k);g.updateMatrixWorld(true);bb=new T.Box3().setFromObject(g);
       const w=new T.Group();g.position.set(-(bb.min.x+bb.max.x)/2,-bb.min.y,-bb.max.z);w.add(g);w.rotation.y=Math.PI;w.position.set(f.x||0,(f.y??gy(f.x||0,f.z-4)+A.ground)-.4,f.z);group.add(w)}
@@ -294,11 +294,13 @@ export function escalierCompose(T,lib){
    for(const sg of [-1,1])for(let z=1.8;z<15;z+=2.6){const nm=B[(Math.floor(z)+(sg>0?1:0))%3];(G[nm]||(G[nm]=[])).push([sg*(14.6-rnd()*.5),0,z,rnd()*6.28,.9+rnd()*.4])}
    for(let x=-13;x<=13;x+=2.8){if(Math.abs(x)<5)continue;const nm=B[Math.floor(x+20)%3];(G[nm]||(G[nm]=[])).push([x,0,14.4-rnd()*.4,rnd()*6.28,.9+rnd()*.4])}
    for(const nm of B)scatter(T,lib,root,'pack-jardin-fantaisie',nm,{w:nm==='piece-013'?3.8:2.8},G[nm]||[],false);
+   // enceinte de la cour : panneaux de mur (12 m de large à 6 m de haut), tous en place à la main pour que le passage de la porte reste libre
+   if(lib['mur-panneau'])for(const [x,z,rot] of [[-17.6,6,Math.PI/2],[-17.6,18,Math.PI/2],[17.6,6,-Math.PI/2],[17.6,18,-Math.PI/2],[-12.6,17.6,Math.PI],[12.6,17.6,Math.PI],[-10.8,-1.2,0],[10.8,-1.2,0]]){const f=fitObj(T,lib['mur-panneau'].scene,{h:6},rot);f.g.position.set(x,-.4,z);root.add(f.g)}
    // porte du quartier noble : deux piliers, linteau, et la lumière du jour derrière
-   {const sm=new T.MeshLambertMaterial({map:brickTex(T,[190,174,146],41)});for(const sg of [-1,1]){const pl=new T.Mesh(new T.BoxGeometry(1.3,5.6,1.3),sm);pl.position.set(sg*2.7,2.8,16.2);root.add(pl)}
-    const li=new T.Mesh(new T.BoxGeometry(6.7,1.1,1.3),sm);li.position.set(0,6.15,16.2);root.add(li);
+   {const sm=new T.MeshLambertMaterial({map:brickTex(T,[190,174,146],41)});for(const sg of [-1,1]){const pl=new T.Mesh(new T.BoxGeometry(1.5,6.4,1.5),sm);pl.position.set(sg*6.4,3.2,16.2);root.add(pl)}
+    const li=new T.Mesh(new T.BoxGeometry(14,1.2,1.5),sm);li.position.set(0,6.9,16.2);root.add(li);
     const gc=document.createElement('canvas');gc.width=8;gc.height=64;{const g=gc.getContext('2d'),gr=g.createLinearGradient(0,0,0,64);gr.addColorStop(0,'#bfe0f2');gr.addColorStop(1,'#f4dfae');g.fillStyle=gr;g.fillRect(0,0,8,64)}
-    const gl=new T.Mesh(new T.PlaneGeometry(4.4,5.6),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),fog:false}));gl.position.set(0,2.8,17.2);gl.userData.skipScan=true;root.add(gl)}
+    const gl=new T.Mesh(new T.PlaneGeometry(12.8,6.4),new T.MeshBasicMaterial({map:new T.CanvasTexture(gc),color:0x8a9a9a,fog:false}));gl.position.set(0,3.2,17.4);gl.rotation.y=Math.PI;gl.userData.skipScan=true;root.add(gl)}
    // terre sombre autour de la faille
    const ep=new T.Mesh(new T.PlaneGeometry(400,400),new T.MeshLambertMaterial({color:0x5f8f45}));ep.rotation.x=-Math.PI/2;ep.position.set(0,Hn(N)-1.2,-60);ep.userData.skipScan=true;root.add(ep)}
   // arche de pierre en haut de l'escalier, bancs de pierre sur le palier
