@@ -145,6 +145,36 @@ Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9
 
 Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-4.png` et `planche-telephone-5.png` (même dossier). Ratios d'allègement : étagère 1 ; plantes 0,06 ; lanterne 0,008 ; portail 0,02 ; carrefour 0,1 ; coffre classique 0,7 ; beau coffre 0,005 ; étal fruits 0,015 ; ressources 0,007 ; déco salon 0,5 ; maison Forfalla 0,01.
 
+## Lot 14 — « NEW NEW Modèles 3D » (zip 1, 10 fichiers, plus le jardin)
+Allégés avec `scripts/optimize-monde3d-qualite.sh` (textures 2048 px, qualité proche de l'original). Les packs sont un seul maillage : à découper en pièces au branchement.
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `lampe-fee-pachie.glb` | Lampe maison fée Pachié | Lampe de table à abat-jour vert à gemmes et pendeloques, pied de bois tressé | Vert + bois + perles | ≈ 0,7 m | **Pachié**. 233 000 → 93 000 triangles. |
+| `banc-fee-pachie.glb` | Banc pour maison fée Pachié | Banc-canapé à dossier de grandes feuilles rouges, vertes et orange, assise de cuir | Bois + feuilles d'automne | ≈ 1,6 m de large | **Pachié**. 305 000 → 152 000 triangles. |
+| `chaise-palais-des-sages.glb` | Chaise chambre dans le palais des sages | Fauteuil de bois sculpté à dossier ajouré serti de turquoises, assise verte | Bois + vert + argent | ≈ 1,2 m de haut | Chambres du palais des sages (et Pachié). 220 000 → 110 000 triangles. |
+| `mur-elegant-palais.glb` | Mur élégant palais des sages | Panneau de marbre blanc veiné, filets et corniche dorés | Marbre blanc + or | ≈ 4 m de large, 3,5 m de haut | Salles et cour du palais des sages ; mince (profondeur ≈ 1/6). 260 000 → 156 000 triangles. |
+| `mur-panneau.glb` | Mur | Panneau de mur en pierre grise appareillée, sans ornement | Pierre grise | ≈ 4 m de large, 2 m de haut | **Mur de ville / rempart / muret** : panneau modulaire à aligner (parallèle !). 8 100 triangles, texture 2048. |
+| `pack-pierres-desert-alisk.glb` | Utile pour le désert d'Alisk | Environ 100 pièces d'architecture en pierre beige : colonnes, chapiteaux, arcs, fenêtres, **créneaux et merlons**, balustrades, rosaces, obélisque, vasques, bancs | Grès beige | pièces de 0,3 à 2 m | Découpé en 80 pièces (voir plus bas). Sert à bâtir remparts crénelés, arcades et places de Dassom, et au désert d'Alisk. 1,2 M → 233 000 triangles. |
+| `pack-reliques-donjon-violet.glb` | Violet Stone Dungeon Relics | Murs de pierre sombre à gemmes violettes, arche, piliers, bannière, autels, puits, tonneaux | Pierre sombre + violet | pièces de 0,5 à 3 m | Donjons et grotte des jumeaux (pierre noir-violet). 2,3 M → 230 000 triangles. |
+| `pack-objets-rustiques.glb` | Rustic Woodland Props | Objets de campement : lampadaire de bois à lanterne, feu de camp, barrières, chaise, tonneau, caisses, champignons, plantes | Bois + vert + orange | pièces de 0,3 à 2 m | Bois tendre, village, campement. **Lampadaire à lanterne** (utile partout). 22 360 triangles, déjà léger. |
+| `pack-glace-fantasy.glb` | Frozen Fantasy Asset Pack | Sapins enneigés, cristaux de glace, rochers, glaçons, arches et portails de glace | Bleu glacé + blanc | pièces de 1 à 5 m | **Sapins** utilisables comme arbres en bordure d'une zone froide ; cristaux et glaçons pour grottes de glace. 3,1 M → 218 000 triangles. |
+| `pack-arsenal-medieval.glb` | Medieval Arsenal Montage | Une quarantaine d'armes et boucliers : épées, haches, masses, boucliers de bois et de fer, rochers lancés | Acier + bois | pièces de 0,5 à 1,5 m | Décor de forge, armurerie, râteliers, récompenses. 655 000 → 229 000 triangles. |
+| `pack-jardin-fantaisie.glb` | Whimsical Garden Elements (fichier à part, Jo) | Éléments de jardin : buissons ronds, touffes, fleurs, barrières et palissades de bois, rochers roses, bancs de pierre, haies | Vert + bois + pierre rose | pièces de 0,3 à 2 m | **Verdure et clôtures** pour les places de Dassom, le village et le bois tendre. Découpé en 54 pièces (voir plus bas). 4,0 M → 283 000 triangles (3,8 Mo). |
+
+Archive de départ : « NEW NEW Modeles 3D.rar ». Pas d'arbre feuillu de ville, de pot de fleurs, de lampadaire de ville ni de pavage dans ce lot : buissons et haies (jardin), sapins de glace, lampadaire rustique.
+
+### Packs découpés en pièces (nœuds `piece-NNN`)
+`pack-jardin-fantaisie` (54 pièces), `pack-objets-rustiques` (29) et `pack-pierres-desert-alisk` (80) sont découpés : chaque pièce est un nœud `piece-NNN` au maillage propre, centré au sol, avec sa position d'origine en translation (le pack se recompose à l'identique). La texture est partagée. Planches numérotées : `/mnt/project-files/modeles-3d-serie-9/decoupe/<pack>.png`. Script : `scripts/decouper-pack-3d.mjs`. Utilisation : charger le pack une fois, `getObjectByName('piece-064')`, cloner.
+- **`pack-pierres-desert-alisk`** : créneaux et merlons 064 (muret crénelé), 052 (tourelle crénelée), 056 et 028 (blocs de mur), 029 et 005 (piliers de pierre, 005 avec toit de tuiles), colonnes 006, 033, 051 et 020 (cassée), chapiteaux 008, 009, 011, arcs 003, 021, 038, 046, fenêtres 012, 023, 034, rosaces 001, 013, 025, bancs 053, 067, vasques 016, 027, 031, 063, 069, 076 (bacs), 037 (puits), obélisque 077, fleur de lys 048, 035, 040, 044 (frises), pyramide de pilier 078, tombe 074, rochers 004, 058, 080.
+- **`pack-jardin-fantaisie`** : massifs ronds et vignettes de jardin 001 à 008, 014, 037 ; buissons ronds 013, 032, 034 ; massifs de fleurs 012, 021, 023, 026, 028 ; barrières de bois 009, 011, 025, 039, 044, 048 ; couronnes de lierre 007, 040, 041 ; touffes et plantes 010, 019, 020, 024, 027, 029 à 031, 033, 035, 036, 038, 042, 047, 050.
+- **`pack-objets-rustiques`** : souche 001, bûche 002, cercle de pierres de foyer 003, caisse 004, champignons 005, 019, 021, tonneau 006, planches 007, 010, 011, 028, lanterne 008, flamme 012 et 018, bûche enflammée 018, bassin 013, cannes 014 et 015, fagots 009, 016, 017, cristaux violets 023 à 027, rocher 029.
+
+### Buissons (fichiers à part)
+| Fichier publié | Source | Rôle | Notes |
+|---|---|---|---|
+| `buisson-lowpoly.glb` | Meshy lowpoly bush | Buisson rond à grandes feuilles facettées, pot visible dessous | ≈ 1 m. Style cartoon, assorti aux maisons de Berdésa. 1,9 M → 48 000 triangles. |
+| `buisson-03.glb` | Meshy Bush 03 | Haie dense de feuilles de lierre, en barre | ≈ 3 m de long. Haie ou bordure de place et de jardin. 6,3 M → 190 000 triangles. |
+
 ## Refonte qualité (priorité à l'esthétique)
 Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont été refaits depuis leurs originaux avec `scripts/optimize-monde3d-qualite.sh` (textures WebP 2048 px, erreur de simplification faible, 100 000 à 280 000 triangles). L'ancienne version légère est conservée sous `<nom>-lod.glb` pour le lointain. Mêmes noms, échelle et orientation : les scènes n'ont rien à changer, mais **peu d'exemplaires** par zone (un modèle de 150 000 triangles ne se répète pas vingt fois).
 
@@ -217,3 +247,32 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 - **Palais des sages** : la « paroi verte isolée » était un morceau de rempart éclairé par les rayons des bumpers (blanc/cyan/rose, additifs). Les rayons s'effacent maintenant à moins de 6 m du joueur et sont pleins à partir de 15 m (`CFG.rayonFondu` dans `bumper.js`). Le ciel visible vers la sortie est normal : le palais est une terrasse au-dessus de la ville ; le modèle d'origine du palais est redemandé à Jo.
 - **Quartier des primes** : les deux étals d'épices (3 m de haut) sont collés aux façades (x = ±7,8) pour que leurs tentures ne passent plus devant la caméra.
 - **Flèche de quête** : vérifiée depuis les portes, le noble, les primes, le palais, le temple, l'intérieur de la taverne, les brumes, les myconides et l'intérieur de Pachié ; elle mène toujours à la bonne porte ou au bon point.
+
+## Lot 15 — Set d'arbres (bois tendre)
+
+Source : `set arbres.glb` (un seul maillage de 7,7 M triangles), découpé par `scripts/decouper-pack-3d.mjs` en 15 nœuds séparés, un par arbre, chacun avec son maillage recentré au sol (le modèle entier est dans un cube ≈1,9 ; régler la hauteur réelle à l'appel). Ils remplacent `arbres` / `arbres-loin`.
+
+- `set-arbres.glb` (3,9 Mo, textures 2048, ≈387 000 triangles pour les 15, soit ≈32 000 par arbre) : version proche.
+- `set-arbres-lod.glb` (0,3 Mo, couleurs portées par les sommets, ≈2 800 triangles par arbre) : version lointaine, mêmes noms de nœuds. Un peu moins détaillée mais de même teinte ; à utiliser au-delà d'une vingtaine de mètres.
+- Usage : charger le fichier, `getObjectByName('chene')`, cloner. Ne pas utiliser `gltf-transform optimize` dessus (il fusionne les nœuds).
+- Planches : `set-arbres-proche.png` et `set-arbres-lointain.png`.
+
+| nœud | rôle | hauteur (unités) | décalage du tronc dx / dz (en hauteurs) | rayon de tronc (en hauteurs) |
+|---|---|---|---|---|
+| chene | grand chêne vert | 0,528 | 0,02 / 0,05 | 0,12 |
+| erable-orange | érable orange | 0,488 | -0,05 / 0,10 | 0,12 |
+| saule | saule pleureur | 0,429 | -0,08 / -0,06 | 0,14 |
+| feuillu | feuillu vert | 0,431 | 0,02 / 0,09 | 0,12 |
+| cerisier | cerisier rose | 0,448 | 0,00 / 0,06 | 0,10 |
+| bouleau | bouleau | 0,424 | -0,05 / 0,11 | 0,10 |
+| sapin | sapin | 0,536 | -0,02 / -0,06 | 0,12 |
+| palmier | palmier | 0,424 | -0,04 / 0,09 | 0,08 |
+| petit-arbre | petit arbre | 0,210 | 0,03 / 0,09 | 0,12 |
+| arbre-mort | arbre mort | 0,405 | 0,00 / 0,00 | 0,10 |
+| buisson | buisson | 0,155 | 0,04 / -0,06 | emprise 0,48 |
+| buisson-fleuri | buisson à fleurs blanches | 0,171 | 0,02 / 0,00 | emprise 0,42 |
+| buisson-rochers | buisson et rochers | 0,149 | 0,03 / -0,19 | emprise 0,45 |
+| souche | souche | 0,145 | 0,01 / -0,36 | emprise 0,5 |
+| tronc-couche | tronc couché | 0,156 | 0,31 / 0,18 | emprise 0,6 (obstacle allongé) |
+
+Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22 % de la hauteur, puis plafonné) ; la mesure brute allait jusqu'à 0,33 pour le saule à cause des racines. Le décalage dx/dz est celui du centre du tronc par rapport au centre du modèle, à appliquer avant la rotation aléatoire. Pour buissons, souche et tronc, la valeur est une emprise au sol, pas un tronc.
