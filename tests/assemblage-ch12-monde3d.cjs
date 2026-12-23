@@ -7,7 +7,7 @@ assert(d.includes('etal-epices-bazar')&&d.includes('forgeron-marchand'),'place d
 assert((l.match(/'champignon-myconides'/g)||[]).length<=2,'champignons lourds limités');
 assert(m.includes('openGate(')&&m.includes('BRIDGES.push')&&l.includes("id:'pachie'"),'porte, ponton, maison de Pachié');
 // chaque passage : l'arrivée dans la place noble est à au-delà du rayon (2,2 m) de la sortie du même passage ; arrivée au temple hors du rayon de sortie
-for(const q of m.matchAll(/\{k:'(p\w+)',nom:'[^']*',zone:'dnoble',lx:(-?[\d.]+),lz:(-?[\d.]+),al:(-?[\d.]+),az:(-?[\d.]+)/g))assert(Math.hypot(q[2]-q[4],q[3]-q[5])>2.2,'arrivée trop près de la sortie : '+q[1]);
+for(const q of m.matchAll(/\{k:'(p\w+)',nom:'[^']*',zone:'(?:dnoble|dplace|descalier)',lx:(-?[\d.]+),lz:(-?[\d.]+),al:(-?[\d.]+),az:(-?[\d.]+)/g))assert(Math.hypot(q[2]-q[4],q[3]-q[5])>2.2,'arrivée trop près de la sortie : '+q[1]);
 assert(m.includes("to:'dtemple',tx:0,tz:3"),'arrivée au temple hors du rayon de sortie');
 // niveaux de détail (v592) : chaque modèle lourd a sa version légère, les rayons suivent le palier de qualité
 for(const f of ['sol-quartier-teintable','lanterne-champignon','plantes-lumineuses-brumes','banc-quartier-noble','etal-epices-bazar','etal-fruits-legumes','forgeron-marchand','ressources-marchand','maison-simple-brumes','maison-tour-campagne','beau-coffre','maison-champignon-myconides-b','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','entree-dassom','entree-mine'])assert(fs.existsSync('assets/monde3d/m/'+f+'-lod.glb'),f+'-lod');
