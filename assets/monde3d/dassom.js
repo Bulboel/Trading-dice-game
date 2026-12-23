@@ -80,7 +80,11 @@ export function initDassom(ctx){
       spawn:def.spawn,hemiI:def.hemiI??1.4,sunI:def.sunI??1.8,A};
     // niveaux de détail : le modèle refait n'est montré que près du héros, sa version légère (-lod) au-delà (hystérésis de 3 m)
     {const LL=m.userData.lods;if(LL)U.lod=(wx,wz)=>{const lx=wx-ox,lz=wz-oz,k=[1.2,1,.75,.55][getQ?.()??1]; // les rayons rétrécissent quand l'appareil peine (paliers de qualité)
-      for(const q of LL){const d=Math.hypot(q.x-lx,q.z-lz),R=q.R*k,on=q.on?d<R+1.5:d<R-1.5;if(on!==q.on){q.on=on;q.hi.visible=on;q.lo.visible=!on}}}}
+      const lourds=[];
+      for(const q of LL){const d=Math.hypot(q.x-lx,q.z-lz),R=q.R*k;q.d=d;q.want=q.on?d<R+1.5:d<R-1.5;if(q.lourd&&q.want)lourds.push(q)}
+      // maisons refaites de plus de 200 000 triangles : au plus 3 détaillées à la fois (2, puis 1 quand l'appareil peine), les plus proches
+      if(lourds.length>1){lourds.sort((a,b)=>a.d-b.d);for(const q of lourds.slice([3,3,2,1][getQ?.()??1]))q.want=false}
+      for(const q of LL){if(q.want!==q.on){q.on=q.want;q.hi.visible=q.want;q.lo.visible=!q.want}}}}
     // plan pour la mini-carte
     {let i0=A.nx,i1=0,j0=A.nz,j1=0;for(let j=0;j<A.nz;j++)for(let i=0;i<A.nx;i++)if(A.lvl[j*A.nx+i]>=0){i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j)}
       i0-=2;j0-=2;i1+=2;j1+=2;const w=i1-i0+1,h=j1-j0+1,k=3,cv=document.createElement('canvas');cv.width=w*k;cv.height=h*k;const g2=cv.getContext('2d');g2.fillStyle='#0d1018';g2.fillRect(0,0,cv.width,cv.height);
@@ -109,7 +113,7 @@ export function initDassom(ctx){
 
 // ---- niveaux de détail : chaque exemplaire lourd est doublé de sa version légère ; `lodReg` les enregistre, U.lod() (voir build) bascule ----
 // R : rayon (m) en deçà duquel le modèle refait est montré. La collision se calcule sur la version légère (même emprise), pas sur le modèle lourd.
-const lodReg=(root,hi,lo,x,z,R)=>{hi.traverse(o=>{if(o.isMesh)o.userData.skipScan=true});lo.visible=false;(root.userData.lods||(root.userData.lods=[])).push({hi,lo,x,z,R,on:true});root.add(hi);root.add(lo)};
+const lodReg=(root,hi,lo,x,z,R,lourd)=>{hi.traverse(o=>{if(o.isMesh)o.userData.skipScan=true});lo.visible=false;(root.userData.lods||(root.userData.lods=[])).push({hi,lo,x,z,R,on:true,lourd});root.add(hi);root.add(lo)};
 // accessoire (lanterne, plante, banc) : le modèle détaillé près du héros, sa version simplifiée sans texture au-delà, qui emprunte la même matière
 const litePair=(T,lib,root,file,opts,rot,place,R)=>{const f=fitObj(T,lib[file].scene,opts,rot),l=fitObj(T,lib[file+'-lod'].scene,opts,rot);let M=null;lib[file].scene.traverse(o=>{if(o.isMesh&&!M)M=o.material});l.g.traverse(o=>{if(o.isMesh)o.material=M});
   place(f.g);place(l.g);lodReg(root,f.g,l.g,f.g.position.x,f.g.position.z,R)};
@@ -279,7 +283,7 @@ export function escalierCompose(T,lib){
 export function brumesCompose(T,lib){
   const root=new T.Group();
   paveLight(T,lib,1.5,24,[1.04,.99,.85]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
-  const hp=(file,w,rot,x,z)=>{const f=fitObj(T,lib[file].scene,{w},rot);f.g.position.set(x,0,z);if(lib[file+'-lod']){const l=fitObj(T,lib[file+'-lod'].scene,{w},rot);l.g.position.set(x,0,z);lodReg(root,f.g,l.g,x,z,16)}else root.add(f.g);return f};
+  const hp=(file,w,rot,x,z)=>{const f=fitObj(T,lib[file].scene,{w},rot);f.g.position.set(x,0,z);if(lib[file+'-lod']){const l=fitObj(T,lib[file+'-lod'].scene,{w},rot);l.g.position.set(x,0,z);lodReg(root,f.g,l.g,x,z,16,/arbre|pachie/.test(file))}else root.add(f.g);return f};
   {const Wl=[['maison-arbre-brumes',9],['boutique-magique-brumes',8],['maison-simple-brumes',9],['maison-arbre-brumes-b',9]],El=[['maison-arbre-brumes-b',9],['maison-simple-brumes',9],['tour-astronomie-brumes',6.5],['maison-arbre-brumes',9]],ZS=[-9,2.3,13.6,25.2];
    [[Wl,-1],[El,1]].forEach(([L,sg])=>L.forEach(([file,w],k)=>{const f=fitObj(T,lib[file].scene,{w},-sg*Math.PI/2);hp(file,w,-sg*Math.PI/2,sg*(9+f.sz/2),ZS[k])}))}
   hp('maison-fee-pachie',14,0,0,-24-5); // au fond de la place : la maison de Pachié
