@@ -1,7 +1,7 @@
 // Découpe un pack (un seul maillage, plusieurs objets) en pièces : une pièce par ensemble de triangles connectés.
 // Chaque pièce devient son propre nœud « piece-NNN » (maillage propre, sommets recentrés sur le centre de la pièce,
 // translation du nœud = position d'origine : le pack se recompose à l'identique). La texture reste partagée.
-// Usage : node scripts/decouper-pack-3d.mjs <pack.glb> <sortie.glb> [triangles-minimum=60]
+// Usage : node scripts/decouper-pack-3d.mjs <pack.glb> <sortie.glb> [seuil=60] (les composantes de moins de 3 × seuil triangles sont écartées)
 // (à lancer avec @gltf-transform/core et @gltf-transform/extensions installés, p. ex. depuis un dossier d'outils)
 import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {dequantize,prune} from '@gltf-transform/functions';import {MeshoptDecoder,MeshoptEncoder} from 'meshoptimizer';
 await MeshoptEncoder.ready;
@@ -33,7 +33,7 @@ for(const tris of list){
   np.setAttribute(s,doc.createAccessor().setType(acc.getType()).setArray(arr).setBuffer(buf))}
  k++;const name='piece-'+String(k).padStart(3,'0');
  const m=doc.createMesh(name).addPrimitive(np);const nd=doc.createNode(name).setMesh(m).setTranslation(ctr);scene.addChild(nd);
- info.push({name,tri:tris.length/3,size:[+(mx[0]-mn[0]).toFixed(3),+(mx[1]-mn[1]).toFixed(3),+(mx[2]-mn[2]).toFixed(3)]});
+ info.push({name,tri:tris.length,size:[+(mx[0]-mn[0]).toFixed(3),+(mx[1]-mn[1]).toFixed(3),+(mx[2]-mn[2]).toFixed(3)]});
 }
 mesh.dispose();await doc.transform(prune());
 await io.write(out,doc);
