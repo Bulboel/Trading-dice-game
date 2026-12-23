@@ -163,8 +163,11 @@ Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont �
 | `cheminee-taverne` | 44 000 → 130 600 | refaite depuis « ancien 8 » : pierres, braises et bûches nettes (l'ancienne était écrasée) |
 | `entree-mine` | 25 000 → 125 500 | refaite depuis « ancien 1 » : roche et poutres plus nettes de près |
 | `paroi-taverne` | 14 200 → 13 900 | refaite depuis « ancien 8 » (texture 2048) ; plaque centrale parasite supprimée : arcade ouverte |
+| `entree-dassom` | 70 000 → 195 000 | refaite depuis « ancien 2 » : pierre, herses et bannières nettes |
+| `temple-standard` | 60 000 → 210 000 | refait depuis « ancien 7 » |
+| `palais-des-sages` | 70 000 → 283 000 | refait depuis « ancien 2 », textures 3072 px : le sol dallé n'est plus flou. **Le ciel visible côté sortie vient du modèle lui-même** (l'original est ouvert à cet endroit, face à la sortie) : à fermer dans la scène (remparts, brume, fond de roche), pas dans le fichier |
 
-Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
+Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). Archives « ancien 2 » et « ancien 7 » : `herbe-standard`, `sol-collection` et `stalagmite-glace` sont corrects de près (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
 Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
 
 **À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
@@ -195,7 +198,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 122 fichiers
+### Monde 3D (assets/monde3d/m) — 125 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -234,7 +237,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `eberien.glb` | 587 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
 | `entree-berdesa.glb` | 645 | 22772 | 0 |  |
-| `entree-dassom.glb` | 1151 | 22758 | 0 |  |
+| `entree-dassom-lod.glb` | 1151 | 22758 | 0 |  |
+| `entree-dassom.glb` | 3146 | 195078 | 0 |  |
 | `entree-mine-lod.glb` | 539 | 30130 | 0 |  |
 | `entree-mine.glb` | 1974 | 125546 | 0 |  |
 | `etagere-potions.glb` | 273 | 4547 | 0 |  |
@@ -284,7 +288,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
 | `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
-| `palais-des-sages.glb` | 2501 | 37728 | 0 |  |
+| `palais-des-sages-lod.glb` | 2501 | 37728 | 0 |  |
+| `palais-des-sages.glb` | 6657 | 282996 | 0 |  |
 | `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
@@ -316,7 +321,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `table-fee-pachie.glb` | 945 | 17785 | 0 |  |
 | `taverne-assets.glb` | 1592 | 25000 | 0 |  |
 | `taverne-pieces.glb` | 1746 | 24998 | 0 | cheminee, fourneau, comptoir, table-longue, tonneaux, etagere, escalier, table-haute, tabouret-a, tabouret-b, tabouret-c, tabouret-d |
-| `temple-standard.glb` | 1592 | 39999 | 0 |  |
+| `temple-standard-lod.glb` | 1592 | 39999 | 0 |  |
+| `temple-standard.glb` | 2774 | 209735 | 0 |  |
 | `tour-astronomie-brumes.glb` | 568 | 24324 | 0 |  |
 | `tour.glb` | 185 | 4836 | 0 |  |
 | `ven.glb` | 593 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
