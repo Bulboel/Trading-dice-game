@@ -144,7 +144,7 @@ export function lieux(C){
    const U=makeUnder({id:'pachie',name:'La maison de Pachié',ox,oz,H,flat:true,jit:0,wob:0,rock:0xffe2cc,ceil:0xb89078,ceilWall:true,floor:0xe8cfa8,map:parquetTex(),wallTex:{map:ecorceTex(),u:6,v:6,emi:0},
      tint:(x,z)=>{const t=Math.abs(x)<2?1:0;return tmp.copy(sol).lerp(mousse,t*.9).multiplyScalar(.95+.07*Math.abs(Math.sin(Math.floor(x)*5.1+Math.floor(z)*3.7)))},
      caps:[],rects:[[-W/2,0,W/2,D],[-1.4,-1.2,1.4,0]],
-     exits:[{lx:0,lz:-.1,r:1.6,out:'pachie'}],m:(x,y)=>[x,y],mapAt:[0,0]});
+     exits:[{lx:0,lz:-.1,r:1.6,to:'dbrumes',tx:0,tz:-18.3,dir:0}],m:(x,y)=>[x,y],mapAt:[0,0]});
    const g=U.group,P=U.P,dark=wood(0x4a3418);
    {const d=new T.Mesh(new T.BoxGeometry(1.9,2.6,.16),wood(0x5a4020));d.position.set(0,1.3,-1.15);g.add(d);const f=new T.Mesh(new T.BoxGeometry(2.3,2.9,.12),dark);f.position.set(0,1.45,-1.22);g.add(f)}
    // tapis de mousse : touffes de feuillage le long du tapis
