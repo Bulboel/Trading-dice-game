@@ -166,17 +166,19 @@ Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont �
 | `entree-dassom` | 70 000 → 195 000 | refaite depuis « ancien 2 » : pierre, herses et bannières nettes |
 | `temple-standard` | 60 000 → 210 000 | refait depuis « ancien 7 » |
 | `palais-des-sages` | 70 000 → 283 000 | refait depuis « ancien 2 », textures 3072 px : le sol dallé n'est plus flou. **Le ciel visible côté sortie vient du modèle lui-même** (l'original est ouvert à cet endroit, face à la sortie) : à fermer dans la scène (remparts, brume, fond de roche), pas dans le fichier |
+| `maison-fee-pachie` | 54 000 → 247 000 | refaite depuis « ancien 5 » : vitraux, fleur et escalier nets (4,5 Mo) |
+| `salle1-grotte-jumeaux` | 56 000 → 399 000 | refaite depuis « ancien 5 » : zone complète, sol dallé propre sans bosses, murs, torches et cristal nets (4,4 Mo). À charger seule, avec sol de marche et collisions |
 | `maison-arbre-brumes` | 45 000 → 244 000 | refaite depuis « ancien 3 » (source 7,3 M) : feuillage, balcons et tourelles nets au lieu de déchiquetés. Maillage soudé par position puis simplifié, textures 2048 |
 | `maison-arbre-brumes-b` | 38 000 → 219 000 | refaite depuis « ancien 4 » : lierre et balcon nets |
 | `maison-arbre-myconides` | 41 000 → 250 000 | refaite depuis « ancien 4 » : mousse, cabane et racines nettes |
 | `maison-tour` | 35 000 → 168 000 | refaite depuis « ancien 3 » : briques et fenêtres nettes |
 | `mur-pierre-ruine` | 30 000 → 146 000 | refait depuis « ancien 3 » |
 
-Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). Archives « ancien 2 » et « ancien 7 » : `herbe-standard`, `sol-collection` et `stalagmite-glace` sont corrects de près (laissés tels quels). Archives « ancien 3 » et « ancien 4 » : `rails-pieces` (déjà l'original), `paroi-caverne-myconides`, `paroi-grotte-jumeaux`, `porche-mine` et `poule` sont corrects (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
+Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). Archives « ancien 2 » et « ancien 7 » : `herbe-standard`, `sol-collection` et `stalagmite-glace` sont corrects de près (laissés tels quels). Archive « ancien 5 » : `sol-grotte-jumeaux`, `sol-mine` et `paroi-roche-mine` sont corrects (laissés tels quels). Archives « ancien 3 » et « ancien 4 » : `rails-pieces` (déjà l'original), `paroi-caverne-myconides`, `paroi-grotte-jumeaux`, `porche-mine` et `poule` sont corrects (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
 Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
 
 **À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
-**Première série, originaux encore absents** (archives « ancien 1 » à « ancien 4 », 7 et 8 reçues) : `arbres` et `arbres-loin` (arbres du bois, anguleux de près), `salle1-grotte-jumeaux` (sol bosselé, archive « ancien 5 »), `quartier-primes-griffon` (mou : l'original est dans le dossier du projet, mais Jo n'en veut que des morceaux). Les originaux d'« ancien 6 » ne sont pas nécessaires.
+**Première série, originaux encore absents :** `arbres` et `arbres-loin` (arbres du bois, anguleux de près), seuls modèles à refaire. `quartier-primes-griffon` (mou) : l'original est dans le dossier du projet, mais Jo n'en veut que des morceaux.
 
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
@@ -203,7 +205,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 131 fichiers
+### Monde 3D (assets/monde3d/m) — 133 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -281,7 +283,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `maison-champignon-myconides-a.glb` | 427 | 27937 | 0 |  |
 | `maison-champignon-myconides-b-lod.glb` | 957 | 75658 | 0 |  |
 | `maison-champignon-myconides-b.glb` | 6020 | 278522 | 0 |  |
-| `maison-fee-pachie.glb` | 2668 | 54224 | 0 |  |
+| `maison-fee-pachie-lod.glb` | 2668 | 54224 | 0 |  |
+| `maison-fee-pachie.glb` | 4380 | 247494 | 0 |  |
 | `maison-forfalla-lod.glb` | 1126 | 63272 | 0 |  |
 | `maison-forfalla.glb` | 2436 | 115270 | 0 |  |
 | `maison-hacko.glb` | 279 | 7898 | 0 |  |
@@ -318,7 +321,8 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `ressources-marchand-lod.glb` | 812 | 43956 | 0 |  |
 | `ressources-marchand.glb` | 2184 | 140454 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
-| `salle1-grotte-jumeaux.glb` | 983 | 56381 | 0 |  |
+| `salle1-grotte-jumeaux-lod.glb` | 983 | 56381 | 0 |  |
+| `salle1-grotte-jumeaux.glb` | 4267 | 398708 | 0 |  |
 | `siege-trone-fee-pachie.glb` | 1019 | 20666 | 0 |  |
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
