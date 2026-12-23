@@ -302,7 +302,7 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 158 fichiers
+### Monde 3D (assets/monde3d/m) — 159 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -404,7 +404,8 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 | `meuble-salon-fee-pachie.glb` | 2545 | 112388 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
-| `mousse-verte.glb` | 2310 | 213482 | 0 |  |
+| `mousse-verte-hi.glb` | 1058 | 34140 | 0 |  |
+| `mousse-verte.glb` | 339 | 10668 | 0 |  |
 | `mur-elegant-palais.glb` | 1489 | 155768 | 0 |  |
 | `mur-panneau.glb` | 1248 | 8093 | 0 |  |
 | `mur-pierre-ruine-lod.glb` | 610 | 21932 | 0 |  |
@@ -447,7 +448,7 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
 | `sol-mine.glb` | 1954 | 16244 | 0 |  |
-| `sol-moussu.glb` | 4073 | 243748 | 0 |  |
+| `sol-moussu.glb` | 1358 | 81508 | 0 |  |
 | `sol-quartier-teintable-lod.glb` | 29 | 2718 | 0 |  |
 | `sol-quartier-teintable.glb` | 320 | 22660 | 0 |  |
 | `source-bubulle-a.glb` | 378 | 20000 | 0 |  |

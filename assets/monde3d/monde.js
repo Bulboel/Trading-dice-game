@@ -65,7 +65,7 @@ function size(){if(ROOT.hidden)return;ren.setSize(innerWidth,innerHeight,false);
 
 // ---------- Modèles ----------
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),lib={};let done=0,total=1;
-const SHARED={village:'../models-web/decor-village.glb',divers:'../models-web/decor-divers.glb',sousbois:'../models-web/decor-sous-bois.glb',torche:'../models-web/decor-torche-murale.glb'}; // modèles déjà dans le jeu : pas de copie
+const SHARED={village:'../models-web/decor-village.glb',divers:'../models-web/decor-divers.glb',sousbois:'../models-web/decor-sous-bois.glb',torche:'../models-web/decor-torche-murale.glb','champignon-lumineux':'../models-web/decor-champignon-lumineux.glb','champignon-geant':'../models-web/decor-champignon-geant.glb','champignon-corail':'../models-web/decor-champignon-corail.glb'}; // modèles déjà dans le jeu : pas de copie
 const load=n=>lib[n]??=loader.loadAsync(URLX(SHARED[n]||'m/'+n+'.glb')).then(g=>{lib[n]=g;$('#go').style.setProperty('--p',++done/total*100+'%');return g});
 function fit(obj,h,shadow=true){
   obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),s=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group(),g=new T.Group();
@@ -627,6 +627,7 @@ function setSpace(id){
   hl.visible=!out&&!day;tl.forEach(l=>l.visible=!out&&!day);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
   for(const c of lifeObj.clouds)c.visible=out;lifeObj.birds?.forEach(m=>m.visible=out);
+  if(IN?.fogC){scene.fog=new T.Fog(IN.fogC,IN.fogN,IN.fogF);scene.background=new T.Color(IN.fogC);hemi.color.setHex(IN.ambC);hemi.intensity=IN.ambI}
   $('#cave').style.opacity=out?0:day?.22:1;if(!out)banner(IN.name);
 }
 // ---------- Dassom (chapitre II) : une zone par modèle, chargée seule ----------
@@ -710,7 +711,7 @@ function beacon(p){ // bumper arc-en-ciel posé au sol (voir bumper.js)
 const shown=p=>p.ch===curCh;
 // Chapitre II : taverne, quartiers et maisons de Dassom, chargés seulement quand on y arrive
 let LIEUX=null,lieuxP=null;
-function lieuxInit(){if(!lieuxP)lieuxP=Promise.all(LIEUX_F.map(load)).then(()=>{LIEUX=lieux({T,scene,cityGroup,fit,node,toX,toZ,toU,toV,ground,makeUnder,TRIGS,solids,tglow,WATER,Q:()=>Q});for(const k in INS)INS[k].group.visible=INS[k]===IN}).catch(e=>console.error(e));return lieuxP}
+function lieuxInit(){if(!lieuxP)lieuxP=Promise.all(LIEUX_F.map(load)).then(()=>{LIEUX=lieux({T,scene,cityGroup,fit,node,toX,toZ,toU,toV,ground,makeUnder,rockMap,TRIGS,solids,tglow,WATER,Q:()=>Q});for(const k in INS)INS[k].group.visible=INS[k]===IN}).catch(e=>console.error(e));return lieuxP}
 function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures();if(ch>=2&&ready)lieuxInit()}
 const chapterStart=ch=>parts.find(p=>p.ch===ch&&!p.bonus&&!isDone(p))||parts.find(p=>p.ch===ch&&!p.bonus);
 function goChapter(ch){const f=chapterStart(ch);if(!f)return;if(ch>=2){setWorld(ch);refresh();enterDassom('dentree',0,26,Math.PI);return}warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}

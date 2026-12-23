@@ -1,7 +1,9 @@
 // Chapitre II — intérieurs de Dassom : taverne du Griffon doré et maison de la fée Pachié (leurs portes sont dans les zones de Dassom : primes et brumes).
 // monde.js ne fait qu'appeler lieux(C).
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
-export const FICHIERS=['lanterne-champignon-lod','plantes-lumineuses-brumes-lod','paroi-taverne','deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
+import {caverneMyconides,FICHIERS_MYCO} from './myconides.js';
+const FICHIERS_BASE=['lanterne-champignon-lod','plantes-lumineuses-brumes-lod','paroi-taverne','deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
+export const FICHIERS=[...new Set([...FICHIERS_BASE,...FICHIERS_MYCO])];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
 export const LIEUX_DISQUES=[];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
@@ -102,6 +104,9 @@ export function lieux(C){
    // lumière rose et dorée
    {U.glow(0,1.4,5.4,0xffc0d8,1.2,.2);U.light(0,3,5.4,0xffd0b0,40);U.light(0,3.4,D-2.6,0xffd9a0,90);U.light(-4.5,3,9,0xffb8d8,40);U.light(4.5,3,9,0xffb8d8,40)}
    R.push(U)}
+
+  // ---------- Caverne des myconides (sous le quartier des brumes) ----------
+  R.push(caverneMyconides(C));
 
   return {tick:(h,IN)=>tickers.forEach(f=>f(h,IN))};
 }
