@@ -116,7 +116,10 @@ export function initDassom(ctx){
 // R : rayon (m) en deçà duquel le modèle refait est montré. La collision se calcule sur la version légère (même emprise), pas sur le modèle lourd.
 const lodReg=(root,hi,lo,x,z,R,lourd)=>{hi.traverse(o=>{if(o.isMesh)o.userData.skipScan=true});lo.visible=false;(root.userData.lods||(root.userData.lods=[])).push({hi,lo,x,z,R,on:true,lourd});root.add(hi);root.add(lo)};
 // accessoire (lanterne, plante, banc) : le modèle détaillé près du héros, sa version simplifiée sans texture au-delà, qui emprunte la même matière
-const litePair=(T,lib,root,file,opts,rot,place,R)=>{const f=fitObj(T,lib[file].scene,opts,rot),l=fitObj(T,lib[file+'-lod'].scene,opts,rot);let M=null;lib[file].scene.traverse(o=>{if(o.isMesh&&!M)M=o.material});l.g.traverse(o=>{if(o.isMesh)o.material=M});
+const plantLodMat=new Map;const litePair=(T,lib,root,file,opts,rot,place,R)=>{const f=fitObj(T,lib[file].scene,opts,rot),l=fitObj(T,lib[file+'-lod'].scene,opts,rot);let M=null;lib[file].scene.traverse(o=>{if(o.isMesh&&!M)M=o.material});
+  if(file.startsWith('plantes-lumineuses')){ // la version lointaine n'a ni texture ni couleurs : tiges vert sombre en bas, gousses rose-orangé en haut
+    let PM=plantLodMat.get(T);if(!PM)plantLodMat.set(T,PM=new T.MeshLambertMaterial({vertexColors:true}));l.g.traverse(o=>{if(!o.isMesh)return;const g=o.geometry;if(!g.attributes.color){g.computeBoundingBox();const b=g.boundingBox,P=g.attributes.position,C=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){const t=Math.max(0,Math.min(1,(P.getY(i)-b.min.y)/(b.max.y-b.min.y))),k=Math.max(0,(t-.35)/.4),m=Math.min(1,k);C[i*3]=.2+.62*m;C[i*3+1]=.3+.18*m;C[i*3+2]=.14+.22*m}g.setAttribute('color',new T.BufferAttribute(C,3))}o.material=PM})}
+  else l.g.traverse(o=>{if(o.isMesh)o.material=M});
   place(f.g);place(l.g);lodReg(root,f.g,l.g,f.g.position.x,f.g.position.z,R)};
 // ---- l'entrée de Dassom : porte fortifiée de Jo, prolongée par des remparts, sur une route de terre ----
 const noise=(T,w,base,amp,seed)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,256,256);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
@@ -255,16 +258,20 @@ const scatter=(T,lib,root,file,name,size,places,scan)=>{const m=pieceMesh(lib,fi
 const stoneTex=(T,base,seed)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=`rgb(${base})`;g.fillRect(0,0,256,256);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
   const rows=[0,92,170,256];for(let k=0;k<3;k++){let x=-rnd()*60;while(x<256){const w=70+rnd()*60,v=(rnd()-.5)*26;g.fillStyle=`rgb(${base.map(b=>Math.max(0,Math.min(255,b+v)))})`;g.fillRect(x+2,rows[k]+2,w-4,rows[k+1]-rows[k]-4);x+=w}}
   for(let i=0;i<900;i++){g.fillStyle=`rgba(${rnd()<.5?'60,50,40':'255,245,225'},${.03+rnd()*.05})`;g.fillRect(rnd()*256,rnd()*256,2+rnd()*8,2+rnd()*4)}const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+const flagTex=(T,base,seed)=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='rgb('+base.map(v=>v*.55|0)+')';g.fillRect(0,0,512,512);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  let y=0;while(y<512){const h=70+rnd()*70|0;let x=-rnd()*100;while(x<512){const w=90+rnd()*110,v=(rnd()-.5)*22;g.fillStyle='rgb('+base.map(b=>Math.max(0,Math.min(255,b+v))|0)+')';g.fillRect(x+3,y+3,w-6,h-6);x+=w}y+=h}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 const brickTex=(T,base,seed)=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#6b6152';g.fillRect(0,0,512,512);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
   const rows=8,rh=512/rows;for(let j=0;j<rows;j++){let x=-(j%2)*32-rnd()*20;while(x<512){const w=52+rnd()*40,v=Math.floor(rnd()*34-17);g.fillStyle=`rgb(${base[0]+v},${base[1]+v},${base[2]+v})`;g.fillRect(x+2,j*rh+2,w-4,rh-4);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x+2,j*rh+2,w-4,4);x+=w}}
   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 export function escalierCompose(T,lib){
   const root=new T.Group(),N=56,RISE=.22,RUN=.5,W=6,top=0,z0=0,WH=3.2,TOT=N+18;
-  const stepM=new T.MeshLambertMaterial({map:stoneTex(T,[214,200,172],11)}),wallM=new T.MeshLambertMaterial({map:brickTex(T,[168,150,122],23),side:T.DoubleSide}),capM=new T.MeshLambertMaterial({color:0xcbbd9d});
+  const stepM=new T.MeshLambertMaterial({map:brickTex(T,[200,184,152],11)}),wallM=new T.MeshLambertMaterial({map:brickTex(T,[168,150,122],23),side:T.DoubleSide}),capM=new T.MeshLambertMaterial({color:0xcbbd9d});
   const Hn=n=>top-Math.max(0,Math.min(N,n))*RISE,Hz=z=>Hn((z0-z)/RUN); // surface lisse en fonction de z
   const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();
-  const stepsAll=new T.InstancedMesh(new T.BoxGeometry(W,1,RUN+.01),stepM,TOT);let k=0;
-  for(let n=-8;n<N+10;n++){const y=Hn(n),zc=z0-n*RUN,depth=y+16;M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(k%2?0xffffff:0xe2d8c4));k++}
+  const sg0=new T.BoxGeometry(W,1,RUN+.01);{const P=sg0.attributes.position,U2=sg0.attributes.uv,Nn=sg0.attributes.normal;for(let i=0;i<P.count;i++){if(Math.abs(Nn.getY(i))>.5)U2.setXY(i,P.getX(i)/3,P.getZ(i)/3);else U2.setXY(i,(Math.abs(Nn.getX(i))>.5?P.getZ(i):P.getX(i))*0+.2,.2)}}
+  const stepsAll=new T.InstancedMesh(sg0,stepM,TOT);let k=0;
+  for(let n=-8;n<N+10;n++){const y=Hn(n),zc=z0-n*RUN,depth=y+16;M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(0xffffff));k++}
   stepsAll.userData.skipScan=true;root.add(stepsAll);
   // surface de marche : les marches sont des instances (non lues par l'analyse) ; une pente lisse invisible, tangente aux nez de marche, porte le héros et la caméra
   {const P=[],zs=z0+10,ze=z0-(N+10)*RUN;for(let z=zs;z>ze+.01;z-=1){const z2=Math.max(ze,z-1),y1=Hz(z),y2=Hz(z2),hw=W/2;P.push(-hw,y1,z,hw,y1,z,hw,y2,z2,-hw,y1,z,hw,y2,z2,-hw,y2,z2)}
@@ -311,7 +318,7 @@ export function escalierCompose(T,lib){
    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('uv',new T.Float32BufferAttribute(UV,2));G.setAttribute('color',new T.Float32BufferAttribute(C,3));G.computeVertexNormals();const tm=new T.Mesh(G,tunMat);tm.userData.skipScan=true;root.add(tm)}
   root.userData.ceil=(lx,lz)=>(lz<z0-n0*RUN+.8&&lz>zEnd-.5&&Math.abs(lx)<xo)?HH-.6:null; // la caméra reste sous la voûte
   // portique de pierre à l'entrée : deux piliers, linteau crénelé
-  {const zp=z0-n0*RUN+.6,yp=Hz(zp),lo=new T.Group;const arch=lib['arche-pierre-moussue']?fitObj(T,lib['arche-pierre-moussue'].scene,{w:15},0):null;if(arch){arch.g.position.set(0,yp-1.2,zp-.8)}
+  {const zp=z0-n0*RUN+.6,yp=Hz(zp),lo=new T.Group;const arch=lib['arche-pierre-moussue']?fitObj(T,lib['arche-pierre-moussue'].scene,{w:13},0):null;if(arch){arch.g.position.set(0,yp-3.6,zp-.8)}
    for(const sg of [-1,1]){const pl=new T.Mesh(new T.BoxGeometry(1.5,HH+.2,1.5),stepM);pl.position.set(sg*(xo+.45),yp+HH/2-1,zp);lo.add(pl)}
    const lin=new T.Mesh(new T.BoxGeometry(W+3.6,1.4,1.7),stepM);lin.position.set(0,yp+HH-.3,zp);lo.add(lin);for(let k=-3;k<=3;k++){const cr=new T.Mesh(new T.BoxGeometry(.8,.7,1.2),stepM);cr.position.set(k*1.35,yp+HH+.75,zp);lo.add(cr)}
    if(arch){arch.g.traverse(o=>{if(o.isMesh)o.userData.skipScan=true});lo.traverse(o=>{if(o.isMesh)o.userData.skipScan=true});lodReg(root,arch.g,lo,0,zp,24)}else root.add(lo)}
@@ -332,7 +339,7 @@ export function brumesCompose(T,lib){
   // sol : les grandes dalles claires des jumeaux, teintées vert-lilas pour les brumes ; dalle détaillée près du héros, simple plan teinté au loin
   {const tint=new T.Color(.6,.76,.7),mats=new Map;lib['sol-grotte-jumeaux'].scene.traverse(o=>{if(o.isMesh)o.material=mats.get(o.material)||(mats.set(o.material,o.material.clone()),mats.get(o.material))});
    let base=null;lib['sol-grotte-jumeaux'].scene.traverse(o=>{if(o.isMesh){o.material.color.copy(tint);base=o.material}});
-   const pm=new T.MeshStandardMaterial({map:noise(T,5,'#869a90',16,83),roughness:1});pm.map.repeat.set(1,1);
+   const pm=new T.MeshStandardMaterial({map:flagTex(T,[134,154,144],83),roughness:1});
    for(let i=-2;i<=1;i++)for(let k=-5;k<=4;k++){const x=i*8+4,z=k*8+4,f=fitObj(T,lib['sol-grotte-jumeaux'].scene,{w:8.2},0,true);f.g.position.set(x,0,z);
     const l=new T.Mesh(new T.PlaneGeometry(8.2,8.2),pm);l.rotation.x=-Math.PI/2;l.position.set(x,0,z);const lg=new T.Group;lg.add(l);lg.position.set(0,0,0);lodReg(root,f.g,lg,x,z,20)}}
   const hp=(file,w,rot,x,z)=>{const f=fitObj(T,lib[file].scene,{w},rot);f.g.position.set(x,0,z);if(lib[file+'-lod']){const l=fitObj(T,lib[file+'-lod'].scene,{w},rot);l.g.position.set(x,0,z);lodReg(root,f.g,l.g,x,z,11,/arbre|pachie/.test(file))}else root.add(f.g);return f};
