@@ -145,6 +145,23 @@ Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9
 
 Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-4.png` et `planche-telephone-5.png` (même dossier). Ratios d'allègement : étagère 1 ; plantes 0,06 ; lanterne 0,008 ; portail 0,02 ; carrefour 0,1 ; coffre classique 0,7 ; beau coffre 0,005 ; étal fruits 0,015 ; ressources 0,007 ; déco salon 0,5 ; maison Forfalla 0,01.
 
+## Lot 14 — « NEW NEW Modèles 3D » (zip 1, 10 fichiers)
+Allégés avec `scripts/optimize-monde3d-qualite.sh` (textures 2048 px, qualité proche de l'original). Les packs sont un seul maillage : à découper en pièces au branchement.
+| Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
+|---|---|---|---|---|---|
+| `lampe-fee-pachie.glb` | Lampe maison fée Pachié | Lampe de table à abat-jour vert à gemmes et pendeloques, pied de bois tressé | Vert + bois + perles | ≈ 0,7 m | **Pachié**. 233 000 → 93 000 triangles. |
+| `banc-fee-pachie.glb` | Banc pour maison fée Pachié | Banc-canapé à dossier de grandes feuilles rouges, vertes et orange, assise de cuir | Bois + feuilles d'automne | ≈ 1,6 m de large | **Pachié**. 305 000 → 152 000 triangles. |
+| `chaise-palais-des-sages.glb` | Chaise chambre dans le palais des sages | Fauteuil de bois sculpté à dossier ajouré serti de turquoises, assise verte | Bois + vert + argent | ≈ 1,2 m de haut | Chambres du palais des sages (et Pachié). 220 000 → 110 000 triangles. |
+| `mur-elegant-palais.glb` | Mur élégant palais des sages | Panneau de marbre blanc veiné, filets et corniche dorés | Marbre blanc + or | ≈ 4 m de large, 3,5 m de haut | Salles et cour du palais des sages ; mince (profondeur ≈ 1/6). 260 000 → 156 000 triangles. |
+| `mur-panneau.glb` | Mur | Panneau de mur en pierre grise appareillée, sans ornement | Pierre grise | ≈ 4 m de large, 2 m de haut | **Mur de ville / rempart / muret** : panneau modulaire à aligner (parallèle !). 8 100 triangles, texture 2048. |
+| `pack-pierres-desert-alisk.glb` | Utile pour le désert d'Alisk | Environ 100 pièces d'architecture en pierre beige : colonnes, chapiteaux, arcs, fenêtres, **créneaux et merlons**, balustrades, rosaces, obélisque, vasques, bancs | Grès beige | pièces de 0,3 à 2 m | Pack à découper. Sert à bâtir remparts crénelés, arcades et places de Dassom, et au désert d'Alisk. 1,2 M → 233 000 triangles. |
+| `pack-reliques-donjon-violet.glb` | Violet Stone Dungeon Relics | Murs de pierre sombre à gemmes violettes, arche, piliers, bannière, autels, puits, tonneaux | Pierre sombre + violet | pièces de 0,5 à 3 m | Donjons et grotte des jumeaux (pierre noir-violet). 2,3 M → 230 000 triangles. |
+| `pack-objets-rustiques.glb` | Rustic Woodland Props | Objets de campement : lampadaire de bois à lanterne, feu de camp, barrières, chaise, tonneau, caisses, champignons, plantes | Bois + vert + orange | pièces de 0,3 à 2 m | Bois tendre, village, campement. **Lampadaire à lanterne** (utile partout). 22 360 triangles, déjà léger. |
+| `pack-glace-fantasy.glb` | Frozen Fantasy Asset Pack | Sapins enneigés, cristaux de glace, rochers, glaçons, arches et portails de glace | Bleu glacé + blanc | pièces de 1 à 5 m | **Sapins** utilisables comme arbres en bordure d'une zone froide ; cristaux et glaçons pour grottes de glace. 3,1 M → 218 000 triangles. |
+| `pack-arsenal-medieval.glb` | Medieval Arsenal Montage | Une quarantaine d'armes et boucliers : épées, haches, masses, boucliers de bois et de fer, rochers lancés | Acier + bois | pièces de 0,5 à 1,5 m | Décor de forge, armurerie, râteliers, récompenses. 655 000 → 229 000 triangles. |
+
+Archive de départ : « NEW NEW Modeles 3D.rar ». Aucun arbre feuillu de ville, buisson, pot de fleurs, lampadaire de ville ni pavage dans ce premier zip : sapins de glace et lampadaire rustique seulement.
+
 ## Refonte qualité (priorité à l'esthétique)
 Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont été refaits depuis leurs originaux avec `scripts/optimize-monde3d-qualite.sh` (textures WebP 2048 px, erreur de simplification faible, 100 000 à 280 000 triangles). L'ancienne version légère est conservée sous `<nom>-lod.glb` pour le lointain. Mêmes noms, échelle et orientation : les scènes n'ont rien à changer, mais **peu d'exemplaires** par zone (un modèle de 150 000 triangles ne se répète pas vingt fois).
 
@@ -205,7 +222,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 133 fichiers
+### Monde 3D (assets/monde3d/m) — 143 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -215,6 +232,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `arche-glace.glb` | 144 | 5000 | 0 |  |
 | `auberge.glb` | 201 | 6992 | 0 |  |
 | `balai.glb` | 377 | 9940 | 0 |  |
+| `banc-fee-pachie.glb` | 2027 | 152392 | 0 |  |
 | `banc-quartier-noble.glb` | 695 | 20780 | 0 |  |
 | `barque.glb` | 202 | 4988 | 0 |  |
 | `beau-coffre-lod.glb` | 646 | 26310 | 0 |  |
@@ -226,6 +244,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `carrefour-pave.glb` | 501 | 24452 | 0 |  |
 | `cathedrale.glb` | 349 | 13956 | 0 |  |
 | `cerf.glb` | 270 | 12352 | 0 |  |
+| `chaise-palais-des-sages.glb` | 1864 | 110228 | 0 |  |
 | `champignon-brumes-myconides.glb` | 354 | 59807 | 0 |  |
 | `champignon-myconides.glb` | 1021 | 74201 | 0 |  |
 | `chat.glb` | 216 | 15972 | 0 |  |
@@ -271,6 +290,7 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `kala-walk.glb` | 73 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
+| `lampe-fee-pachie.glb` | 1582 | 93146 | 0 |  |
 | `lampe-flottante-fee-pachie.glb` | 728 | 23364 | 0 |  |
 | `lanterne-champignon.glb` | 593 | 22624 | 0 |  |
 | `loup.glb` | 194 | 10426 | 0 |  |
@@ -299,8 +319,15 @@ Branchés (v589) : brumes (`tour-astronomie-brumes`, `boutique-magique-brumes`, 
 | `meuble-salon-fee-pachie.glb` | 2545 | 112388 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
+| `mur-elegant-palais.glb` | 1489 | 155768 | 0 |  |
+| `mur-panneau.glb` | 1248 | 8093 | 0 |  |
 | `mur-pierre-ruine-lod.glb` | 610 | 21932 | 0 |  |
 | `mur-pierre-ruine.glb` | 2651 | 146200 | 0 |  |
+| `pack-arsenal-medieval.glb` | 2916 | 229394 | 0 |  |
+| `pack-glace-fantasy.glb` | 2915 | 217686 | 0 |  |
+| `pack-objets-rustiques.glb` | 703 | 22360 | 0 |  |
+| `pack-pierres-desert-alisk.glb` | 2889 | 233354 | 0 |  |
+| `pack-reliques-donjon-violet.glb` | 2794 | 229268 | 0 |  |
 | `palais-des-sages-lod.glb` | 2501 | 37728 | 0 |  |
 | `palais-des-sages.glb` | 6657 | 282996 | 0 |  |
 | `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
