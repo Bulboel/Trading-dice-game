@@ -145,7 +145,7 @@ Rendu d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9
 
 Rendus d'essai sur écran de téléphone : `/mnt/project-files/modeles-3d-serie-9/planche-telephone-4.png` et `planche-telephone-5.png` (même dossier). Ratios d'allègement : étagère 1 ; plantes 0,06 ; lanterne 0,008 ; portail 0,02 ; carrefour 0,1 ; coffre classique 0,7 ; beau coffre 0,005 ; étal fruits 0,015 ; ressources 0,007 ; déco salon 0,5 ; maison Forfalla 0,01.
 
-## Lot 14 — « NEW NEW Modèles 3D » (zip 1, 10 fichiers)
+## Lot 14 — « NEW NEW Modèles 3D » (zip 1, 10 fichiers, plus le jardin)
 Allégés avec `scripts/optimize-monde3d-qualite.sh` (textures 2048 px, qualité proche de l'original). Les packs sont un seul maillage : à découper en pièces au branchement.
 | Fichier publié | Source | Rôle | Matière / famille | Taille réelle visée | Notes |
 |---|---|---|---|---|---|
@@ -159,8 +159,9 @@ Allégés avec `scripts/optimize-monde3d-qualite.sh` (textures 2048 px, qualité
 | `pack-objets-rustiques.glb` | Rustic Woodland Props | Objets de campement : lampadaire de bois à lanterne, feu de camp, barrières, chaise, tonneau, caisses, champignons, plantes | Bois + vert + orange | pièces de 0,3 à 2 m | Bois tendre, village, campement. **Lampadaire à lanterne** (utile partout). 22 360 triangles, déjà léger. |
 | `pack-glace-fantasy.glb` | Frozen Fantasy Asset Pack | Sapins enneigés, cristaux de glace, rochers, glaçons, arches et portails de glace | Bleu glacé + blanc | pièces de 1 à 5 m | **Sapins** utilisables comme arbres en bordure d'une zone froide ; cristaux et glaçons pour grottes de glace. 3,1 M → 218 000 triangles. |
 | `pack-arsenal-medieval.glb` | Medieval Arsenal Montage | Une quarantaine d'armes et boucliers : épées, haches, masses, boucliers de bois et de fer, rochers lancés | Acier + bois | pièces de 0,5 à 1,5 m | Décor de forge, armurerie, râteliers, récompenses. 655 000 → 229 000 triangles. |
+| `pack-jardin-fantaisie.glb` | Whimsical Garden Elements (fichier à part, Jo) | Éléments de jardin : buissons ronds, touffes, fleurs, barrières et palissades de bois, rochers roses, bancs de pierre, haies | Vert + bois + pierre rose | pièces de 0,3 à 2 m | **Verdure et clôtures** pour les places de Dassom, le village et le bois tendre. Pack à découper (buissons, barrières, rochers séparés). 4,0 M → 283 000 triangles (3,8 Mo). |
 
-Archive de départ : « NEW NEW Modeles 3D.rar ». Aucun arbre feuillu de ville, buisson, pot de fleurs, lampadaire de ville ni pavage dans ce premier zip : sapins de glace et lampadaire rustique seulement.
+Archive de départ : « NEW NEW Modeles 3D.rar ». Pas d'arbre feuillu de ville, de pot de fleurs, de lampadaire de ville ni de pavage dans ce lot : buissons et haies (jardin), sapins de glace, lampadaire rustique.
 
 ## Refonte qualité (priorité à l'esthétique)
 Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont été refaits depuis leurs originaux avec `scripts/optimize-monde3d-qualite.sh` (textures WebP 2048 px, erreur de simplification faible, 100 000 à 280 000 triangles). L'ancienne version légère est conservée sous `<nom>-lod.glb` pour le lointain. Mêmes noms, échelle et orientation : les scènes n'ont rien à changer, mais **peu d'exemplaires** par zone (un modèle de 150 000 triangles ne se répète pas vingt fois).
