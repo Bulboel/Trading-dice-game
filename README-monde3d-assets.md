@@ -163,12 +163,22 @@ Jo : « la qualité plutôt que la quantité ». Les modèles vus de près ont �
 | `cheminee-taverne` | 44 000 → 130 600 | refaite depuis « ancien 8 » : pierres, braises et bûches nettes (l'ancienne était écrasée) |
 | `entree-mine` | 25 000 → 125 500 | refaite depuis « ancien 1 » : roche et poutres plus nettes de près |
 | `paroi-taverne` | 14 200 → 13 900 | refaite depuis « ancien 8 » (texture 2048) ; plaque centrale parasite supprimée : arcade ouverte |
+| `entree-dassom` | 70 000 → 195 000 | refaite depuis « ancien 2 » : pierre, herses et bannières nettes |
+| `temple-standard` | 60 000 → 210 000 | refait depuis « ancien 7 » |
+| `palais-des-sages` | 70 000 → 283 000 | refait depuis « ancien 2 », textures 3072 px : le sol dallé n'est plus flou. **Le ciel visible côté sortie vient du modèle lui-même** (l'original est ouvert à cet endroit, face à la sortie) : à fermer dans la scène (remparts, brume, fond de roche), pas dans le fichier |
+| `maison-fee-pachie` | 54 000 → 247 000 | refaite depuis « ancien 5 » : vitraux, fleur et escalier nets (4,5 Mo) |
+| `salle1-grotte-jumeaux` | 56 000 → 399 000 | refaite depuis « ancien 5 » : zone complète, sol dallé propre sans bosses, murs, torches et cristal nets (4,4 Mo). À charger seule, avec sol de marche et collisions |
+| `maison-arbre-brumes` | 45 000 → 244 000 | refaite depuis « ancien 3 » (source 7,3 M) : feuillage, balcons et tourelles nets au lieu de déchiquetés. Maillage soudé par position puis simplifié, textures 2048 |
+| `maison-arbre-brumes-b` | 38 000 → 219 000 | refaite depuis « ancien 4 » : lierre et balcon nets |
+| `maison-arbre-myconides` | 41 000 → 250 000 | refaite depuis « ancien 4 » : mousse, cabane et racines nettes |
+| `maison-tour` | 35 000 → 168 000 | refaite depuis « ancien 3 » : briques et fenêtres nettes |
+| `mur-pierre-ruine` | 30 000 → 146 000 | refait depuis « ancien 3 » |
 
-Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
+Archives « ancien 1 » et « ancien 8 » comparées aux modèles du dépôt : cerf, cheval, chat, barque, source élémentaire, rochers, couloir de pierre et fosse du ver géant sont bons de près (laissés tels quels). Archives « ancien 2 » et « ancien 7 » : `herbe-standard`, `sol-collection` et `stalagmite-glace` sont corrects de près (laissés tels quels). Archive « ancien 5 » : `sol-grotte-jumeaux`, `sol-mine` et `paroi-roche-mine` sont corrects (laissés tels quels). Archives « ancien 3 » et « ancien 4 » : `rails-pieces` (déjà l'original), `paroi-caverne-myconides`, `paroi-grotte-jumeaux`, `porche-mine` et `poule` sont corrects (laissés tels quels). `taverne-assets` n'a pas été jugé de près.
 Jugés bons de près et laissés tels quels : banc, boutique magique, carrefour pavé, coffre classique, déco salon de Pachié, entrée de Berdésa, étagère, fiole, lampe, lanterne champignon, plantes lumineuses, pont, portail de Caleizis, siège, table, sol teintable, tour d'astronomie, champignon des myconides, maison champignon a.
 
 **À remplacer, sans solution depuis l'original :** `champignon-brumes-myconides` (texture éclatée en îlots minuscules : couleurs portées par les sommets, flou de près). Il est encore utilisé par `lieux.js` : on peut le remplacer par `champignon-myconides`.
-**Première série, originaux encore absents** (archives « ancien 1 » et « ancien 8 » reçues, les autres à renvoyer) : `arbres` et `arbres-loin` (arbres du bois, anguleux de près), `maison-arbre-brumes`, `maison-arbre-brumes-b`, `maison-arbre-myconides` (déchiquetés), `cheminee-taverne` (pierres en éclats), `salle1-grotte-jumeaux` (sol bosselé), `quartier-primes-griffon` (mou). Il faut les originaux.
+**Première série, originaux encore absents :** `arbres` et `arbres-loin` (arbres du bois, anguleux de près), seuls modèles à refaire. `quartier-primes-griffon` (mou) : l'original est dans le dossier du projet, mais Jo n'en veut que des morceaux.
 
 ## Pièces séparables d'un même fichier
 Ces fichiers contiennent plusieurs objets : à découper en pièces avant usage, ce qui se fera au moment de les brancher.
@@ -212,7 +222,7 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
 
-### Monde 3D (assets/monde3d/m) — 126 fichiers
+### Monde 3D (assets/monde3d/m) — 137 fichiers
 
 | Fichier | Ko | Triangles | Animations | Nœuds nommés |
 |---|---:|---:|---:|---|
@@ -252,7 +262,8 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `eberien.glb` | 587 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
 | `entree-berdesa.glb` | 645 | 22772 | 0 |  |
-| `entree-dassom.glb` | 1151 | 22758 | 0 |  |
+| `entree-dassom-lod.glb` | 1151 | 22758 | 0 |  |
+| `entree-dassom.glb` | 3146 | 195078 | 0 |  |
 | `entree-mine-lod.glb` | 539 | 30130 | 0 |  |
 | `entree-mine.glb` | 1974 | 125546 | 0 |  |
 | `etagere-potions.glb` | 273 | 4547 | 0 |  |
@@ -282,13 +293,17 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `lanterne-champignon-lod.glb` | 13 | 2974 | 0 |  |
 | `lanterne-champignon.glb` | 593 | 22624 | 0 |  |
 | `loup.glb` | 194 | 10426 | 0 |  |
-| `maison-arbre-brumes-b.glb` | 837 | 38477 | 0 |  |
-| `maison-arbre-brumes.glb` | 792 | 39872 | 0 |  |
-| `maison-arbre-myconides.glb` | 1484 | 40847 | 0 |  |
+| `maison-arbre-brumes-b-lod.glb` | 837 | 38477 | 0 |  |
+| `maison-arbre-brumes-b.glb` | 2155 | 219082 | 0 |  |
+| `maison-arbre-brumes-lod.glb` | 792 | 39872 | 0 |  |
+| `maison-arbre-brumes.glb` | 3078 | 244032 | 0 |  |
+| `maison-arbre-myconides-lod.glb` | 1484 | 40847 | 0 |  |
+| `maison-arbre-myconides.glb` | 2815 | 249960 | 0 |  |
 | `maison-champignon-myconides-a.glb` | 427 | 27937 | 0 |  |
 | `maison-champignon-myconides-b-lod.glb` | 957 | 75658 | 0 |  |
 | `maison-champignon-myconides-b.glb` | 6020 | 278522 | 0 |  |
-| `maison-fee-pachie.glb` | 2668 | 54224 | 0 |  |
+| `maison-fee-pachie-lod.glb` | 2668 | 54224 | 0 |  |
+| `maison-fee-pachie.glb` | 4380 | 247494 | 0 |  |
 | `maison-forfalla-lod.glb` | 1126 | 63272 | 0 |  |
 | `maison-forfalla.glb` | 2436 | 115270 | 0 |  |
 | `maison-hacko.glb` | 279 | 7898 | 0 |  |
@@ -296,14 +311,17 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `maison-simple-brumes.glb` | 2653 | 99836 | 0 |  |
 | `maison-tour-campagne-lod.glb` | 940 | 42788 | 0 |  |
 | `maison-tour-campagne.glb` | 2660 | 129614 | 0 |  |
-| `maison-tour.glb` | 668 | 17940 | 0 |  |
+| `maison-tour-lod.glb` | 668 | 17940 | 0 |  |
+| `maison-tour.glb` | 2677 | 167988 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
 | `meuble-salon-fee-pachie-lod.glb` | 891 | 27180 | 0 |  |
 | `meuble-salon-fee-pachie.glb` | 2545 | 112388 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
-| `mur-pierre-ruine.glb` | 610 | 21932 | 0 |  |
-| `palais-des-sages.glb` | 2501 | 37728 | 0 |  |
+| `mur-pierre-ruine-lod.glb` | 610 | 21932 | 0 |  |
+| `mur-pierre-ruine.glb` | 2651 | 146200 | 0 |  |
+| `palais-des-sages-lod.glb` | 2501 | 37728 | 0 |  |
+| `palais-des-sages.glb` | 6657 | 282996 | 0 |  |
 | `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
 | `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
 | `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
@@ -317,12 +335,14 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `puits.glb` | 162 | 4948 | 0 |  |
 | `quartier-noble-dassom.glb` | 2212 | 79960 | 0 |  |
 | `quartier-primes-griffon.glb` | 685 | 27042 | 0 |  |
-| `rails-pieces.glb` | 295 | 10837 | 0 |  |
+| `rails-pieces-lod.glb` | 295 | 10837 | 0 |  |
+| `rails-pieces.glb` | 619 | 27096 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
 | `ressources-marchand-lod.glb` | 812 | 43956 | 0 |  |
 | `ressources-marchand.glb` | 2184 | 140454 | 0 |  |
 | `roche-standard.glb` | 263 | 15218 | 0 |  |
-| `salle1-grotte-jumeaux.glb` | 983 | 56381 | 0 |  |
+| `salle1-grotte-jumeaux-lod.glb` | 983 | 56381 | 0 |  |
+| `salle1-grotte-jumeaux.glb` | 4267 | 398708 | 0 |  |
 | `siege-trone-fee-pachie.glb` | 1019 | 20666 | 0 |  |
 | `sol-collection.glb` | 1346 | 11994 | 0 |  |
 | `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
@@ -337,7 +357,8 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `table-fee-pachie.glb` | 945 | 17785 | 0 |  |
 | `taverne-assets.glb` | 1592 | 25000 | 0 |  |
 | `taverne-pieces.glb` | 1746 | 24998 | 0 | cheminee, fourneau, comptoir, table-longue, tonneaux, etagere, escalier, table-haute, tabouret-a, tabouret-b, tabouret-c, tabouret-d |
-| `temple-standard.glb` | 1592 | 39999 | 0 |  |
+| `temple-standard-lod.glb` | 1592 | 39999 | 0 |  |
+| `temple-standard.glb` | 2774 | 209735 | 0 |  |
 | `tour-astronomie-brumes.glb` | 568 | 24324 | 0 |  |
 | `tour.glb` | 185 | 4836 | 0 |  |
 | `ven.glb` | 593 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
