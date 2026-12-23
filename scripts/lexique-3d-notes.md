@@ -259,3 +259,16 @@ Source : `set arbres.glb` (un seul maillage de 7,7 M triangles), découpé par `
 | tronc-couche | tronc couché | 0,156 | 0,31 / 0,18 | emprise 0,6 (obstacle allongé) |
 
 Les rayons des vrais arbres sont une estimation prudente (tronc mesuré à 12-22 % de la hauteur, puis plafonné) ; la mesure brute allait jusqu'à 0,33 pour le saule à cause des racines. Le décalage dx/dz est celui du centre du tronc par rapport au centre du modèle, à appliquer avant la rotation aléatoire. Pour buissons, souche et tronc, la valeur est une emprise au sol, pas un tronc.
+
+## Lot 16 — Caverne des myconides et arche (zip « encore des nouveaux Modeles 3D »)
+
+Quatre modèles, chacun d'un seul tenant (pas de pack à découper), refaits depuis les originaux avec `optimize-monde3d-qualite.sh` (textures 2048, meshopt). Planche : `lot16-caverne-arche.png`.
+
+| fichier | contenu | triangles | taille | usage prévu |
+|---|---|---|---|---|
+| `arche-pierre-moussue.glb` | grande arche de pierre en ruine, colonnes corinthiennes, lierre et mousse (1,8 × 1,9 × 1,3 dans le cube normalisé ; ouverture au centre) | 284 000 | 3,6 Mo | escalier/entrée de Dassom, passage vers le quartier myconide |
+| `mousse-verte.glb` | grande plaque de sol en monticules de mousse et fougères, épaisseur ≈0,28 | 213 000 | 2,4 Mo | sol de la caverne des myconides (à poser en dalles) |
+| `sol-moussu.glb` | dalle plate de sol herbeux et moussu, épaisseur ≈0,12 | 244 000 | 4,2 Mo | sol de marche, remplissage |
+| `pilier-roche-volcanique.glb` | pilier de roche noire effilé, haut (0,9 × 1,9 × 0,7) ; teintable ; 8k px réduits à 2048 | 4 900 | 1,7 Mo | piliers de la caverne ; retourné (tête en bas) il fait une stalactite |
+
+Pas de stalactites séparées dans ce zip. Rien n'est branché.
