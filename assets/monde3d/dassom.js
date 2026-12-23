@@ -97,6 +97,9 @@ export function initDassom(ctx){
       const c=document.createElement('canvas');c.width=512;c.height=96;const g2=c.getContext('2d');g2.textAlign='center';g2.font='bold 52px Georgia,serif';g2.shadowColor='#000';g2.shadowBlur=12;g2.fillStyle='#fff';g2.fillText(e.nom,256,64);
       const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(3.6,.68,1);sp.position.set(e.lx,y+3.2,e.lz);sp.onBeforeRender=(r,sc,cam)=>{sp.material.opacity=Math.max(0,Math.min(1,(13-cam.position.distanceTo(sp.getWorldPosition(tmpV)))/5))};group.add(sp)}
     if(def.wall)ramparts(U,A,group,def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,5]));
+    if(def.fond){ // décor de fond : le modèle est ouvert sur le ciel de ce côté, on le ferme par un grand mur (façade tournée vers la salle)
+      const f=def.fond,g=lib[f.file].scene.clone(true);g.updateMatrixWorld(true);let bb=new T.Box3().setFromObject(g);const k=f.w/(bb.max.x-bb.min.x);g.scale.setScalar(k);g.updateMatrixWorld(true);bb=new T.Box3().setFromObject(g);
+      const w=new T.Group();g.position.set(-(bb.min.x+bb.max.x)/2,-bb.min.y,-bb.max.z);w.add(g);w.rotation.y=Math.PI;w.position.set(f.x||0,(f.y??gy(f.x||0,f.z-4)+A.ground)-.4,f.z);group.add(w)}
     INS[def.id]=U;U_all[def.id]=U;return U;
   }
   // libère une zone quittée : la mémoire du téléphone ne garde qu'une carte de Dassom à la fois
@@ -115,8 +118,11 @@ const noise=(T,w,base,amp,seed)=>{const c=document.createElement('canvas');c.wid
   for(let i=0;i<2600;i++){const v=Math.floor(rnd()*amp*2-amp);g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?220:0},${Math.abs(v)/255*2.2})`;const s=1+rnd()*4;g.fillRect(rnd()*256,rnd()*256,s,s)}
   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.repeat.set(w,w*.4);return t};
 export function entreeCompose(T,lib){
-  const root=new T.Group(),gate=lib['entree-dassom'].scene.clone(true),GS=40/1.903;
-  gate.scale.setScalar(GS);gate.updateMatrixWorld(true);let b=new T.Box3().setFromObject(gate);gate.position.set(0,-b.min.y,-b.max.z);root.add(gate); // base à 0, façade à z = 0
+  const root=new T.Group(),GS=40/1.903;
+  // la porte refaite (195 000 triangles) à moins de 50 m, sa version légère au-delà ; même boîte, donc même emplacement
+  const mkGate=f=>{const g=lib[f].scene.clone(true);g.scale.setScalar(GS);g.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(g);g.position.set(0,-bb.min.y,-bb.max.z);return {g,bb}}; // base à 0, façade à z = 0
+  const G1=mkGate('entree-dassom'),G2=mkGate('entree-dassom-lod'),b=G1.bb;
+  lodReg(root,G1.g,G2.g,0,-6,50);
   const zc=-(b.max.z-b.min.z)/2;
   const wall=lib['rempart'].scene;wall.updateMatrixWorld(true);const wb=new T.Box3().setFromObject(wall),WS=8.4/(wb.max.y-wb.min.y),ww=(wb.max.x-wb.min.x)*WS;
   for(const sd of [-1,1])for(let i=0;i<6;i++){const w=wall.clone(true);w.scale.setScalar(WS);w.position.set(sd*(20.6+ww*(i+.5)),-wb.min.y*WS-.3,zc);root.add(w)}

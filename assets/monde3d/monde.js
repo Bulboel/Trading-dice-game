@@ -164,7 +164,7 @@ function decorate(){
   // Dassom n'existe plus dans le bois tendre : seule la porte de la cité reste, au bout du chemin, flanquée de remparts.
   // Franchir la porte (voir TRIGS, 'dassom') mène à toute la cité (dassom.js).
   putTo=cityGroup;putCity=true;
-  {const G=[725,757],gate=put('entree-dassom',13,...G,{rot:Math.PI,sink:.2}),X=toX(G[0]),Z=toZ(G[1]);
+  {const G=[725,757],gate=putLod('entree-dassom','entree-dassom-lod',34,13,...G,{rot:Math.PI,sink:.2}),X=toX(G[0]),Z=toZ(G[1]);
    for(let i=-3;i<=3;i++){const q=[X+i*3.9,Z,2.7];q.city=true;solids.push(q)}
    for(const sd of [-1,1])for(let i=0;i<3;i++){put('rempart',6,...G,{name:'rempart',x:sd*(16.6+i*6.4),z:-.2,rot:Math.PI,r:3.5,sink:.3})}
    const label=textSprite('DASSOM','Entrée de la cité');label.position.set(X,ground(X,Z)+17.5,Z);cityGroup.add(label);
@@ -607,12 +607,12 @@ function setSpace(id){
 // ---------- Dassom (chapitre II) : une zone par modèle, chargée seule ----------
 const DZ=initDassom({T,scene,INS,lib,load,getQ:()=>Q});
 const DASSOM={
-  dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','rempart','sol-quartier-teintable','sol-quartier-teintable-lod'],wall:7,hemiI:1.9,sunI:3,expo:1.2,spawn:[0,16],
+  dentree:{id:'dentree',name:'Les portes de Dassom',ox:1500,oz:0,compose:entreeCompose,files:['entree-dassom','entree-dassom-lod','rempart','sol-quartier-teintable','sol-quartier-teintable-lod'],wall:7,hemiI:1.9,sunI:3,expo:1.2,spawn:[0,16],
     exits:[{lx:0,lz:2.2,r:2.2,nom:'Quartier noble',to:'dnoble',tx:0,tz:7.8,dir:Math.PI},{lx:0,lz:42,r:2.6,nom:'Bois tendre',out:'dassom'}]},
   dnoble:{id:'dnoble',name:'Le quartier noble',ox:1700,oz:0,compose:nobleCompose,files:['sol-quartier-teintable','sol-quartier-teintable-lod','manoir','maison-tour-campagne','maison-tour-campagne-lod','tour','plantes-lumineuses-brumes','plantes-lumineuses-brumes-lod','lanterne-champignon','lanterne-champignon-lod','auberge','fontaine-majestueuse','banc-quartier-noble','banc-quartier-noble-lod','arbres'],wall:6,hemiI:2.7,sunI:2.4,expo:1.3,hemiC:0xfff4dc,spawn:[0,7.8],
     exits:[{lx:0,lz:15.5,r:2.2,nom:'Portes de Dassom',to:'dentree',tx:0,tz:8,dir:0},{lx:-15.5,lz:0,r:2.2,nom:'Quartier des primes',to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-15.5,r:2.2,nom:'Palais des sages',to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:15.5,lz:0,r:2.2,nom:'Temple',to:'dtemple',tx:0,tz:3,dir:Math.PI}]},
   dprimes:{id:'dprimes',name:'Le quartier des primes',ox:1900,oz:0,compose:primesCompose,files:['maison-tour-campagne-lod','maison-simple-brumes','maison-simple-brumes-lod','auberge','griffon-dore','etal-epices-bazar','etal-epices-bazar-lod','forgeron-marchand','forgeron-marchand-lod','carrefour-pave','etal-fruits-legumes','etal-fruits-legumes-lod','ressources-marchand','ressources-marchand-lod','sol-quartier-teintable','sol-quartier-teintable-lod'],wall:6,decor:11,hemiI:1.6,sunI:1.7,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Quartier noble',to:'dnoble',tx:-10.5,tz:-2,dir:1.57},{lx:-2,lz:-19.7,r:1.5,nom:'Taverne du Griffon doré',under:'taverne',ulx:0,ulz:3.4,udir:0}]},
-  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,hemiI:2,sunI:2,expo:1.15,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Quartier noble',to:'dnoble',tx:0,tz:-10.5,dir:0}]},
+  dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,extra:['entree-dassom-lod'],fond:{file:'entree-dassom-lod',w:30,z:41},hemiI:2,sunI:2,expo:1.15,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Quartier noble',to:'dnoble',tx:0,tz:-10.5,dir:0}]},
   dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:10.5,tz:-2,dir:-1.57}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){
@@ -796,7 +796,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','beau-coffre-lod','etal-fruits-legumes','etal-fruits-legumes-lod','entree-mine-lod'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','arbres','arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','beau-coffre-lod','etal-fruits-legumes','etal-fruits-legumes-lod','entree-mine-lod','entree-dassom-lod'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();

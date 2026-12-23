@@ -2,7 +2,7 @@ const fs=require('fs'),assert=require('assert');
 const m=fs.readFileSync('assets/monde3d/monde.js','utf8'),l=fs.readFileSync('assets/monde3d/lieux.js','utf8'),d=fs.readFileSync('assets/monde3d/dassom.js','utf8');
 assert(m.includes("under:'taverne'")&&l.includes("to:'dprimes'"),'taverne reliée au quartier des primes');
 assert(!l.includes("TRIGS.push({k:'taverne'"),"plus d'entrée provisoire devant l'auberge");
-for(const f of ['tour-astronomie-brumes','boutique-magique-brumes','maison-simple-brumes','maison-champignon-myconides-a','champignon-myconides'])assert(l.includes(f)&&fs.existsSync('assets/monde3d/m/'+f+'.glb'),f);
+for(const f of ['tour-astronomie-brumes','boutique-magique-brumes','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','champignon-myconides'])assert(l.includes(f)&&fs.existsSync('assets/monde3d/m/'+f+'.glb'),f);
 assert(d.includes('etal-epices-bazar')&&d.includes('forgeron-marchand'),'place des primes animée');
 assert((l.match(/'champignon-myconides'/g)||[]).length<=2,'champignons lourds limités');
 assert(m.includes('openGate(')&&m.includes('BRIDGES.push')&&l.includes("id:'pachie'"),'porte, ponton, maison de Pachié');
@@ -10,7 +10,7 @@ assert(m.includes('openGate(')&&m.includes('BRIDGES.push')&&l.includes("id:'pach
 for(const q of m.matchAll(/\{k:'(p\w+)',nom:'[^']*',zone:'dnoble',lx:(-?[\d.]+),lz:(-?[\d.]+),al:(-?[\d.]+),az:(-?[\d.]+)/g))assert(Math.hypot(q[2]-q[4],q[3]-q[5])>2.2,'arrivée trop près de la sortie : '+q[1]);
 assert(m.includes("to:'dtemple',tx:0,tz:3"),'arrivée au temple hors du rayon de sortie');
 // niveaux de détail (v592) : chaque modèle lourd a sa version légère, les rayons suivent le palier de qualité
-for(const f of ['sol-quartier-teintable','lanterne-champignon','plantes-lumineuses-brumes','banc-quartier-noble','etal-epices-bazar','etal-fruits-legumes','forgeron-marchand','ressources-marchand','maison-simple-brumes','maison-tour-campagne','beau-coffre','maison-champignon-myconides-b'])assert(fs.existsSync('assets/monde3d/m/'+f+'-lod.glb'),f+'-lod');
+for(const f of ['sol-quartier-teintable','lanterne-champignon','plantes-lumineuses-brumes','banc-quartier-noble','etal-epices-bazar','etal-fruits-legumes','forgeron-marchand','ressources-marchand','maison-simple-brumes','maison-tour-campagne','beau-coffre','maison-champignon-myconides-b','maison-arbre-brumes','maison-arbre-brumes-b','maison-arbre-myconides','maison-fee-pachie','entree-dassom','entree-mine'])assert(fs.existsSync('assets/monde3d/m/'+f+'-lod.glb'),f+'-lod');
 assert(d.includes('lodReg(')&&m.includes('getQ:()=>Q')&&m.includes('chestLo'),'niveaux de détail branchés');
 {const b=fs.readFileSync('assets/monde3d/bumper.js','utf8'),m=fs.readFileSync('assets/monde3d/monde.js','utf8'),d=fs.readFileSync('assets/monde3d/dassom.js','utf8');
  assert(/rayonFondu:\[6,15\]/.test(b)&&b.includes('BU.op.value=e.rayon*f*f*(3-2*f)'),'le rayon des bumpers s\'efface de près');
