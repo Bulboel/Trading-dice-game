@@ -95,7 +95,7 @@ export function initDassom(ctx){
       const y=gy(e.lx,e.lz)+A.ground+.1,col=e.out&&e.out!=='dassom'?0x9be7ff:0xffd27a,ring=new T.Mesh(new T.RingGeometry(e.r*.7,e.r,32),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));
       ring.rotation.x=-Math.PI/2;ring.position.set(e.lx,y,e.lz);group.add(ring);
       const c=document.createElement('canvas');c.width=512;c.height=96;const g2=c.getContext('2d');g2.textAlign='center';g2.font='bold 52px Georgia,serif';g2.shadowColor='#000';g2.shadowBlur=12;g2.fillStyle='#fff';g2.fillText(e.nom,256,64);
-      const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(3.6,.68,1);sp.position.set(e.lx,y+3.2,e.lz);sp.onBeforeRender=(r,sc,cam)=>{sp.material.opacity=Math.max(0,Math.min(1,(13-cam.position.distanceTo(sp.getWorldPosition(tmpV)))/5))};group.add(sp)}
+      const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false,sizeAttenuation:false}));sp.scale.set(.27,.05,1);sp.position.set(e.lx,y+4.4,e.lz);sp.onBeforeRender=(r,sc,cam)=>{sp.material.opacity=Math.max(0,Math.min(1,(20-cam.position.distanceTo(sp.getWorldPosition(tmpV)))/8))};group.add(sp)}
     if(def.wall)ramparts(U,A,group,def.wall,(def.exits||[]).map(e=>[e.lx,e.lz,5]));
     if(def.fond){ // décor de fond : le modèle est ouvert sur le ciel de ce côté, on le ferme par un grand mur (façade tournée vers la salle)
       const f=def.fond,g=lib[f.file].scene.clone(true);g.updateMatrixWorld(true);let bb=new T.Box3().setFromObject(g);const k=f.w/(bb.max.x-bb.min.x);g.scale.setScalar(k);g.updateMatrixWorld(true);bb=new T.Box3().setFromObject(g);
@@ -144,7 +144,7 @@ export function primesCompose(T,lib){
      if(file==='maison-simple-brumes'){const l=fitObj(T,lib['maison-simple-brumes-lod'].scene,{w},-sg*Math.PI/2);l.g.position.set(X,0,ZS[k]);lodReg(root,f.g,l.g,X,ZS[k],16)}else root.add(f.g)}))}
   const gd=lib['griffon-dore'].scene.clone(true);gd.updateMatrixWorld(true);const b=new T.Box3().setFromObject(gd),h=14,sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
   gd.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(gd);w.position.set(0,0,-24);root.add(w);
-  paveLight(T,lib,1.6,30,[1.05,.97,.86]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
+  paveLight(T,lib,1.3,14,[1.07,.96,.82]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
   // la place s'anime : deux étals d'épices et une forge (lots 9 et 11) : 3 modèles lourds au plus, pour le téléphone, posés sur le sol, hors du passage vers la taverne
   const put1=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
     o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);return w};
@@ -165,7 +165,7 @@ export function marcheCompose(T,lib){
      if(file==='maison-simple-brumes'){const l=fitObj(T,lib['maison-simple-brumes-lod'].scene,{w},-sg*Math.PI/2);l.g.position.set(X,0,ZS[k]);lodReg(root,f.g,l.g,X,ZS[k],16)}else root.add(f.g)}))}
   {const mn=fitObj(T,lib['manoir'].scene,{w:15},0);mn.g.position.set(0,0,-24-mn.sz/2+4);root.add(mn.g)} // le fond de la place : le manoir de la guilde des marchands
   {const pu=fitObj(T,lib['puits'].scene,{h:2.8},0);pu.g.position.set(0,0,-8);root.add(pu.g)}
-  paveLight(T,lib,1.6,30,[1.05,.97,.86]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
+  paveLight(T,lib,1.3,14,[1.07,.96,.82]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
   // la place s'anime : deux étals d'épices et une forge (lots 9 et 11) : 3 modèles lourds au plus, pour le téléphone, posés sur le sol, hors du passage vers la taverne
   const put1=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
     o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);return w};
@@ -185,18 +185,21 @@ const fitObj=(T,src,{w,h,d},rot,flat)=>{const o=src.clone(true);o.updateMatrixWo
   o.position.set(-(b.min.x+b.max.x)/2,flat?-b.max.y:-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);const w2=new T.Group();w2.add(g);w2.rotation.y=rot;return {g:w2,sx:sz.x*sc,sy:sz.y*sc,sz:sz.z*sc}};
 
 // pavage net : la texture de la dalle teintable est éclaircie (une fois) puis teintée ; chaque dalle de 8 m est un clone du même modèle
-const paveLight=(T,lib,gain,add,rgb)=>{const src=lib['sol-quartier-teintable'].scene;const key='_pl'+gain+add+rgb;if(src.userData[key])return;src.userData[key]=1;const done=new Set;
-  src.traverse(o=>{if(!o.isMesh||!o.material?.map?.image||done.has(o.material))return;done.add(o.material);const img=o.material.map.image,cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,cv.width,cv.height),D=id.data;
+const paveLight=(T,lib,gain,add,rgb)=>{const src=lib['sol-quartier-teintable'].scene;const done=new Set;
+  src.traverse(o=>{if(!o.isMesh||!(o.userData._img0||o.material?.map?.image)||done.has(o.material))return;done.add(o.material);const img=o.userData._img0||(o.userData._img0=o.material.map.image),cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const g=cv.getContext('2d');g.drawImage(img,0,0);const id=g.getImageData(0,0,cv.width,cv.height),D=id.data;
     for(let i=0;i<D.length;i+=4){for(let c=0;c<3;c++)D[i+c]=Math.min(255,D[i+c]*gain*rgb[c]+add)}g.putImageData(id,0,0);const t=new T.CanvasTexture(cv),m=o.material.map;t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.color.setRGB(1,1,1)})};
 const paveTiles=(T,lib,root,cells)=>{let M=null;lib['sol-quartier-teintable'].scene.traverse(o=>{if(o.isMesh)M=o.material}); // la dalle légère (2 700 triangles, sans texture) emprunte la matière éclaircie de la dalle détaillée
   for(const [x,z] of cells){const f=fitObj(T,lib['sol-quartier-teintable'].scene,{w:8.2},0,true),l=fitObj(T,lib['sol-quartier-teintable-lod'].scene,{w:8.2},0,true);f.g.position.set(x,0,z);l.g.position.set(x,0,z);l.g.traverse(o=>{if(o.isMesh)o.material=M});lodReg(root,f.g,l.g,x,z,7)}};
 export const NOBLE_L=13; // demi-côté de la place
 export function nobleCompose(T,lib){return plaza(T,lib,{})}
 // la place de la citadelle : la même composition, tournée de 45° pour que ses quatre ruelles regardent NE, NO, SE, SO ; la tour du nord et celle du sud portent les portes de la citadelle et des Portes de Dassom
-export function placeCompose(T,lib){const o=new T.Group(),r=plaza(T,lib,{hub:1});r.rotation.y=Math.PI/4;o.add(r);return o}
+export function placeCompose(T,lib){const o=new T.Group(),r=plaza(T,lib,{hub:1});r.rotation.y=Math.PI/4;o.add(r);
+  // la citadelle : le palais des sages domine le nord de la place, hors du plan de marche (arrière-plan seulement)
+  if(lib['palais-des-sages-lod']){const c=fitObj(T,lib['palais-des-sages-lod'].scene,{w:80},0);c.g.position.set(0,-6,-72);c.g.traverse(m=>{if(m.isMesh)m.userData.skipScan=true});o.add(c.g)}
+  return o}
 function plaza(T,lib,cfg){
   const root=new T.Group(),L=NOBLE_L;
-  paveLight(T,lib,1.3,14,[1.08,.95,.8]);const cl=[];
+  paveLight(T,lib,cfg.hub?1.4:1.15,cfg.hub?20:8,cfg.hub?[1.05,.93,.8]:[1.1,.95,.78]);const cl=[];
   for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){if(Math.abs(i)>2||Math.abs(j)>2||(Math.abs(i)===2&&Math.abs(j)===2))continue;cl.push([i*8,j*8])}
   paveTiles(T,lib,root,cl);
   // façades : de chaque côté, deux bâtiments de part et d'autre d'une ruelle de 6 m ; façade alignée sur le bord de la place
@@ -220,20 +223,10 @@ function plaza(T,lib,cfg){
     if(file==='maison-tour-campagne'){const l=fitObj(T,lib['maison-tour-campagne-lod'].scene,{w},sd.rot);l.g.position.set(px,0,pz);lodReg(root,f.g,l.g,px,pz,16)}else root.add(f.g);fronts.push({k,n,w,file,sy:f.sy})}));
   // tours de pierre aux quatre coins : elles ferment les angles entre les façades
   for(const [x,z] of [[-12.6,-12.6],[12.6,-12.6],[-12.6,12.6],[12.6,12.6]]){const a=fitObj(T,lib['tour'].scene,{w:5.6},0);a.g.position.set(x,0,z);root.add(a.g)}
-  // bannières accrochées aux façades : un rayon horizontal trouve le mur, l'étoffe est posée dessus, orientée selon sa normale
-  {const RC=new T.Raycaster(),targets=[],COL=[0xb3202e,0x2a4f9a,0xc79a2a];root.updateMatrixWorld(true);root.children.forEach(c=>{if(c.userData.bat)targets.push(c)});let ci=0;
-   for(const c of targets){const bb=new T.Box3().setFromObject(c),mid=(bb.min.x+bb.max.x)/2,mz=(bb.min.z+bb.max.z)/2,sd=c.userData.bat,nrm=sd.n;
-     for(const off of [-.3,.3]){const span=(sd.axis==='x'?bb.max.x-bb.min.x:bb.max.z-bb.min.z)*off,
-       o=new T.Vector3(sd.axis==='x'?mid+span:mz*0+sd.edge,4.6,sd.axis==='x'?sd.edge:mz+span).addScaledVector(new T.Vector3(nrm[0],0,nrm[1]),3);
-       RC.set(o,new T.Vector3(-nrm[0],0,-nrm[1]));const h=RC.intersectObject(c,true)[0];if(!h||h.distance>9)continue;
-       const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);if(Math.abs(n.y)>.25||n.x*nrm[0]+n.z*nrm[1]<.6)continue;
-       const m=new T.Mesh(new T.PlaneGeometry(1.1,2.8),new T.MeshLambertMaterial({color:COL[ci++%3],side:T.DoubleSide}));
-       m.position.copy(h.point).addScaledVector(n,.06);m.position.y=5.4;m.lookAt(m.position.clone().add(n));root.add(m);
-       const t=new T.Mesh(new T.PlaneGeometry(1.1,.16),new T.MeshLambertMaterial({color:0xe8c96a,side:T.DoubleSide}));t.position.copy(m.position);t.position.y+=1.3;t.quaternion.copy(m.quaternion);t.translateZ(.01);root.add(t)}}}
   // lanternes chaudes accrochées aux façades de part et d'autre de chaque ruelle, avec un halo
-  {const gl=document.createElement('canvas');gl.width=gl.height=64;const g=gl.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,130,.95)');gr.addColorStop(.35,'rgba(255,170,70,.45)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
+  {const gl=document.createElement('canvas');gl.width=gl.height=64;const g=gl.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,130,.55)');gr.addColorStop(.35,'rgba(255,170,70,.2)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
    const gt=new T.CanvasTexture(gl),gm=new T.SpriteMaterial({map:gt,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
-   for(const [x,z,r] of [[-2.9,12.6,0],[2.9,12.6,0],[-2.9,-12.6,0],[2.9,-12.6,0],[12.6,-2.9,0],[12.6,2.9,0],[-12.6,-2.9,0],[-12.6,2.9,0]]){litePair(T,lib,root,'lanterne-champignon',{h:.7},r,g=>g.position.set(x,2.9,z),9);const sp=new T.Sprite(gm);sp.scale.set(2.2,2.2,1);sp.position.set(x,3.1,z);root.add(sp)}}
+   for(const [x,z,r] of [[-2.9,12.6,0],[2.9,12.6,0],[-2.9,-12.6,0],[2.9,-12.6,0],[12.6,-2.9,0],[12.6,2.9,0],[-12.6,-2.9,0],[-12.6,2.9,0]]){litePair(T,lib,root,'lanterne-champignon',{h:.7},r,g=>g.position.set(x,2.9,z),9);const sp=new T.Sprite(gm);sp.scale.set(1.3,1.3,1);sp.position.set(x,3.1,z);root.add(sp)}}
   // plantes lumineuses (dépôt, déjà chez Pachié) au pied des façades et aux angles
   for(const [x,z] of [[-3.5,12.4],[3.5,12.4],[-3.5,-12.4],[3.5,-12.4],[12.4,-3.5],[12.4,3.5],[-12.4,-3.5],[-12.4,3.5]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.2},(x*7+z*3)%6,g=>g.position.set(x,0,z),9)
   // fontaine au centre
@@ -243,23 +236,54 @@ function plaza(T,lib,cfg){
   root.userData.fronts=fronts;
   return root}
 
-// ---- le grand escalier du quartier noble vers les myconides : 56 marches entre deux hauts murs, lanternes tous les 7 m ----
+// ---- le grand escalier du quartier noble vers les myconides : 56 marches entre deux murs de briques crénelés, pelouses et arbres sur les flancs, les myconides en contrebas ----
+const brickTex=(T,base,seed)=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#6b6152';g.fillRect(0,0,512,512);let r=seed;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  const rows=8,rh=512/rows;for(let j=0;j<rows;j++){let x=-(j%2)*32-rnd()*20;while(x<512){const w=52+rnd()*40,v=Math.floor(rnd()*34-17);g.fillStyle=`rgb(${base[0]+v},${base[1]+v},${base[2]+v})`;g.fillRect(x+2,j*rh+2,w-4,rh-4);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x+2,j*rh+2,w-4,4);x+=w}}
+  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 export function escalierCompose(T,lib){
-  const root=new T.Group(),N=56,RISE=.22,RUN=.5,W=6,top=0,z0=0;
-  const stone=noise(T,3,'#b8a07a',46,31),wallT=noise(T,3,'#8f7f68',40,47);
-  const stepM=new T.MeshLambertMaterial({map:stone}),wallM=new T.MeshLambertMaterial({map:wallT});
+  const root=new T.Group(),N=56,RISE=.22,RUN=.5,W=6,top=0,z0=0,WH=3.2,TOT=N+18;
+  const stepM=new T.MeshLambertMaterial({map:brickTex(T,[190,172,140],11)}),wallM=new T.MeshLambertMaterial({map:brickTex(T,[168,150,122],23),side:T.DoubleSide}),capM=new T.MeshLambertMaterial({color:0xcbbd9d});
+  const Hn=n=>top-Math.max(0,Math.min(N,n))*RISE,Hz=z=>Hn((z0-z)/RUN); // surface lisse en fonction de z
   const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();
-  const H=n=>top-Math.max(0,Math.min(N,n))*RISE; // hauteur de la surface de la marche n (paliers haut et bas inclus)
-  const total=N+18;let k=0;
-  const stepsAll=new T.InstancedMesh(new T.BoxGeometry(W,1,RUN+.01),stepM,total),wallsAll=new T.InstancedMesh(new T.BoxGeometry(.9,1,RUN+.01),wallM,total*2);
-  for(let n=-8;n<N+10;n++){const y=H(n),zc=z0-n*RUN,depth=y+16;
-    M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(k%2?0xffffff:0xd9cfbd));
-    for(const sg of [-1,1]){const hh=3.4,yb=y-16;M.compose(V.set(sg*(W/2+.45),(yb+y+hh)/2,zc),Q,S.set(1,y+hh-yb,1));wallsAll.setMatrixAt(k*2+(sg>0?1:0),M)}
-    k++}
-  root.add(stepsAll,wallsAll);
-  // lanternes et halos sur les murs, plantes lumineuses sur les paliers
-  const gl=document.createElement('canvas');gl.width=gl.height=64;{const g=gl.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,130,.95)');gr.addColorStop(.35,'rgba(255,170,70,.45)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
-  const gm=new T.SpriteMaterial({map:new T.CanvasTexture(gl),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
-  for(let n=2;n<N;n+=14)for(const sg of [-1,1]){const y=H(n)+2.4,z=z0-n*RUN;litePair(T,lib,root,'lanterne-champignon',{h:1.2},sg>0?Math.PI/2:-Math.PI/2,g=>g.position.set(sg*(W/2-.15),y,z),9);const sp=new T.Sprite(gm);sp.scale.set(1.8,1.8,1);sp.position.set(sg*(W/2-.5),y+.3,z);root.add(sp)}
-  for(const [x,z] of [[-2.3,5],[2.3,5],[-2.3,z0-(N+6)*RUN],[2.3,z0-(N+6)*RUN]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.2},(x*7+z*3)%6,g=>g.position.set(x,H(z<0?N+6:-4),z),9);
+  const stepsAll=new T.InstancedMesh(new T.BoxGeometry(W,1,RUN+.01),stepM,TOT);let k=0;
+  for(let n=-8;n<N+10;n++){const y=Hn(n),zc=z0-n*RUN,depth=y+16;M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(k%2?0xffffff:0xe2d8c4));k++}
+  root.add(stepsAll);
+  // murs : surface continue en pente, UV en mètres (pas d'étirement) ; deux faces, un chaperon et des créneaux
+  const zA=z0+8*RUN,zB=z0-(N+10)*RUN,seg=TOT;
+  for(const sg of [-1,1]){const P=[],UV=[],xi=sg*W/2,xo=sg*(W/2+.9);const quad=(a,b,c,d,ua,ub,uc,ud)=>{P.push(...a,...b,...c,...a,...c,...d);UV.push(...ua,...ub,...uc,...ua,...uc,...ud)};
+    for(let n=0;n<seg;n++){const za=zA+(zB-zA)*n/seg,zb=zA+(zB-zA)*(n+1)/seg,ya=Hz(za),yb=Hz(zb),ta=ya+WH,tb=yb+WH,ba=ya-8,bb=yb-8,u0=-za/3,u1=-zb/3;
+      quad([xi,ba,za],[xi,bb,zb],[xi,tb,zb],[xi,ta,za],[u0,ba/3],[u1,bb/3],[u1,tb/3],[u0,ta/3]);
+      quad([xo,ba,za],[xo,bb,zb],[xo,tb,zb],[xo,ta,za],[u0,ba/3],[u1,bb/3],[u1,tb/3],[u0,ta/3]);
+      quad([xi,ta,za],[xi,tb,zb],[xo,tb,zb],[xo,ta,za],[0,u0],[0,u1],[.9/3,u1],[.9/3,u0])}
+    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('uv',new T.Float32BufferAttribute(UV,2));G.computeVertexNormals();root.add(new T.Mesh(G,wallM));
+    // créneaux : un bloc tous les 1,3 m sur le chaperon
+    const nb=Math.floor((zA-zB)/1.3),CR=new T.InstancedMesh(new T.BoxGeometry(.8,.7,.7),capM,nb);for(let b=0;b<nb;b++){const z=zA-b*1.3;M.compose(V.set(sg*(W/2+.45),Hz(z)+WH+.35,z),Q,S.set(1,1,1));CR.setMatrixAt(b,M)}root.add(CR)}
+  // flancs : pelouses en pente de chaque côté, arbres de ville, plantes lumineuses sur les murs
+  const gt=noise(T,6,'#5f8f3e',40,57),gm=new T.MeshLambertMaterial({map:gt,side:T.DoubleSide});
+  for(const sg of [-1,1]){const P=[],UV=[];for(let n=0;n<TOT;n++){const za=zA+(zB-zA)*n/TOT,zb=zA+(zB-zA)*(n+1)/TOT,ya=Hz(za)+WH-.3,yb=Hz(zb)+WH-.3,x0=sg*(W/2+.9),x1=sg*(W/2+34);
+      P.push(x0,ya,za,x1,ya,za,x1,yb,zb,x0,ya,za,x1,yb,zb,x0,yb,zb);UV.push(0,za/8,4,za/8,4,zb/8,0,za/8,4,zb/8,0,zb/8)}
+    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('uv',new T.Float32BufferAttribute(UV,2));G.computeVertexNormals();const m=new T.Mesh(G,gm);m.userData.skipScan=true;root.add(m);
+}
+  // lanternes sur les murs, halos doux
+  const gl=document.createElement('canvas');gl.width=gl.height=64;{const g=gl.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,130,.55)');gr.addColorStop(.35,'rgba(255,170,70,.2)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
+  const hm=new T.SpriteMaterial({map:new T.CanvasTexture(gl),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+  for(let n=3;n<N;n+=10)for(const sg of [-1,1]){const z=z0-n*RUN,y=Hz(z)+2.1;litePair(T,lib,root,'lanterne-champignon',{h:1.1},sg>0?Math.PI/2:-Math.PI/2,g=>g.position.set(sg*(W/2-.15),y,z),9);const sp=new T.Sprite(hm);sp.scale.set(1.1,1.1,1);sp.position.set(sg*(W/2-.5),y+.3,z);root.add(sp)}
+  for(const [x,zn] of [[-2.4,-3],[2.4,-3],[-2.4,N+7],[2.4,N+7]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.2},(x*7+zn*3)%6,g=>g.position.set(x,Hn(zn),z0-zn*RUN),9);
+  // en contrebas : le quartier des myconides, vu au bout de la descente (arrière-plan, hors plan de marche)
+  const zb=zB-1,yb=Hn(N)-.03,bg=[];
+  {const gp=new T.Mesh(new T.CircleGeometry(60,40),new T.MeshLambertMaterial({map:noise(T,14,'#58853e',44,61)}));gp.rotation.x=-Math.PI/2;gp.position.set(0,yb-.06,zb-40);gp.userData.skipScan=true;root.add(gp)}
+  for(const [f,w,x,z,r] of [['maison-champignon-myconides-a',9,-12,-50,0],['maison-champignon-myconides-b',9,13,-54,0],['maison-champignon-myconides-a',8,2,-70,0],['champignon-brumes-myconides',7,-22,-42,.5],['champignon-brumes-myconides',9,24,-44,2],['champignon-brumes-myconides',10,-6,-62,3]]){const lf=lib[f];if(!lf)continue;const a=fitObj(T,lf.scene,{w},r);a.g.position.set(x,yb,z);a.g.traverse(o=>{if(o.isMesh)o.userData.skipScan=true});root.add(a.g)}
+  return root}
+
+// ---- le quartier des brumes (nord-ouest) : maisons-arbres, boutique magique, tour d'astronomie et maison de Pachié autour d'une place pavée ----
+export function brumesCompose(T,lib){
+  const root=new T.Group();
+  paveLight(T,lib,1.5,24,[1.04,.99,.85]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
+  const hp=(file,w,rot,x,z)=>{const f=fitObj(T,lib[file].scene,{w},rot);f.g.position.set(x,0,z);if(lib[file+'-lod']){const l=fitObj(T,lib[file+'-lod'].scene,{w},rot);l.g.position.set(x,0,z);lodReg(root,f.g,l.g,x,z,16)}else root.add(f.g);return f};
+  {const Wl=[['maison-arbre-brumes',9],['boutique-magique-brumes',8],['maison-simple-brumes',9],['maison-arbre-brumes-b',9]],El=[['maison-arbre-brumes-b',9],['maison-simple-brumes',9],['tour-astronomie-brumes',6.5],['maison-arbre-brumes',9]],ZS=[-9,2.3,13.6,25.2];
+   [[Wl,-1],[El,1]].forEach(([L,sg])=>L.forEach(([file,w],k)=>{const f=fitObj(T,lib[file].scene,{w},-sg*Math.PI/2);hp(file,w,-sg*Math.PI/2,sg*(9+f.sz/2),ZS[k])}))}
+  hp('maison-fee-pachie',14,0,0,-24-5); // au fond de la place : la maison de Pachié
+  {const c=fitObj(T,lib['champignon-brumes-myconides'].scene,{h:5.5},.6);c.g.position.set(0,0,5);root.add(c.g)}
+  for(const [x,z,r] of [[-3.6,4,Math.PI/2],[3.6,4,-Math.PI/2]])litePair(T,lib,root,'banc-quartier-noble',{w:1.9},0,g=>{g.position.set(x,0,z);g.rotation.y=r},9);
+  for(const [x,z] of [[-6,-12],[6,-12],[-5,17],[5,17],[-6,8],[6,8]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.4},(x*7+z*3)%6,g=>g.position.set(x,0,z),9);
   return root}
