@@ -1,7 +1,9 @@
 // Chapitre II — lieux de Dassom : taverne du Griffon doré (intérieur), quartiers des brumes et des myconides,
 // maison de la fée Pachié, maisons-tours du marché. Tout est ici ; monde.js ne fait qu'appeler lieux(C).
 // Les modèles du chapitre II ne se chargent qu'au moment où l'on y entre (voir monde.js, setWorld).
-export const FICHIERS=['lanterne-champignon-lod','plantes-lumineuses-brumes-lod','paroi-taverne','deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','maison-fee-pachie','maison-fee-pachie-lod','maison-arbre-brumes','maison-arbre-brumes-lod','maison-arbre-brumes-b','maison-arbre-brumes-b-lod','maison-arbre-myconides','maison-arbre-myconides-lod','tour-astronomie-brumes','boutique-magique-brumes','maison-champignon-myconides-b','maison-champignon-myconides-b-lod','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
+import {caverneMyconides,FICHIERS_MYCO} from './myconides.js';
+const FICHIERS_BASE=['lanterne-champignon-lod','plantes-lumineuses-brumes-lod','paroi-taverne','deco-salon-fee-pachie','etagere-potions','lanterne-champignon','plantes-lumineuses-brumes','taverne-pieces','maison-fee-pachie','maison-fee-pachie-lod','maison-arbre-brumes','maison-arbre-brumes-lod','maison-arbre-brumes-b','maison-arbre-brumes-b-lod','maison-arbre-myconides','maison-arbre-myconides-lod','tour-astronomie-brumes','boutique-magique-brumes','maison-champignon-myconides-b','maison-champignon-myconides-b-lod','champignon-myconides','siege-trone-fee-pachie','table-fee-pachie','meuble-salon-fee-pachie','lampe-flottante-fee-pachie','fiole-poussiere-fee'];
+export const FICHIERS=[...new Set([...FICHIERS_BASE,...FICHIERS_MYCO])];
 // Clairières (u, v en pixels de la carte, rayon en mètres) : on n'y plante pas d'arbres.
 export const LIEUX_DISQUES=[[590,845,30],[862,915,22]];
 const DM=(x,z)=>[725+x/.124,870+z/.166]; // mètres depuis la fontaine de Dassom → pixels de la carte
@@ -169,6 +171,9 @@ export function lieux(C){
    {U.glow(0,1.4,5.4,0xffc0d8,1.2,.2);U.light(0,3,5.4,0xffd0b0,40);U.light(0,3.4,D-2.6,0xffd9a0,90);U.light(-4.5,3,9,0xffb8d8,40);U.light(4.5,3,9,0xffb8d8,40)}
    if(PACHIE_PORTE){const u=toU(PACHIE_PORTE[0]),v=toV(PACHIE_PORTE[1]);TRIGS.push({k:'pachie',u,v,r:1.5,to:'pachie',lx:0,lz:1.8,dir:0,out:{u,v,dx:0,dz:3.4,dir:Math.PI}})}
    R.push(U)}
+
+  // ---------- Caverne des myconides (sous le quartier des brumes) ----------
+  R.push(caverneMyconides(C));
 
   return {tick:(h,IN)=>tickers.forEach(f=>f(h,IN))};
 }

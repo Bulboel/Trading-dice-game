@@ -65,7 +65,7 @@ function size(){if(ROOT.hidden)return;ren.setSize(innerWidth,innerHeight,false);
 
 // ---------- Modèles ----------
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),lib={};let done=0,total=1;
-const SHARED={village:'../models-web/decor-village.glb',divers:'../models-web/decor-divers.glb',sousbois:'../models-web/decor-sous-bois.glb',torche:'../models-web/decor-torche-murale.glb'}; // modèles déjà dans le jeu : pas de copie
+const SHARED={village:'../models-web/decor-village.glb',divers:'../models-web/decor-divers.glb',sousbois:'../models-web/decor-sous-bois.glb',torche:'../models-web/decor-torche-murale.glb','champignon-lumineux':'../models-web/decor-champignon-lumineux.glb','champignon-geant':'../models-web/decor-champignon-geant.glb','champignon-corail':'../models-web/decor-champignon-corail.glb'}; // modèles déjà dans le jeu : pas de copie
 const load=n=>lib[n]??=loader.loadAsync(URLX(SHARED[n]||'m/'+n+'.glb')).then(g=>{lib[n]=g;$('#go').style.setProperty('--p',++done/total*100+'%');return g});
 function fit(obj,h,shadow=true){
   obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),s=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group(),g=new T.Group();
@@ -602,6 +602,7 @@ function setSpace(id){
   hl.visible=!out&&!day;tl.forEach(l=>l.visible=!out&&!day);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
   for(const c of lifeObj.clouds)c.visible=out;lifeObj.birds?.forEach(m=>m.visible=out);
+  if(IN?.fogC){scene.fog=new T.Fog(IN.fogC,IN.fogN,IN.fogF);scene.background=new T.Color(IN.fogC);hemi.color.setHex(IN.ambC);hemi.intensity=IN.ambI}
   $('#cave').style.opacity=out?0:day?.22:1;if(!out)banner(IN.name);
 }
 // ---------- Dassom (chapitre II) : une zone par modèle, chargée seule ----------
@@ -616,7 +617,7 @@ const DASSOM={
     exits:[{lx:10.96,lz:-10.96,r:2.2,nom:'Quartier noble',to:'dnoble',tx:0,tz:7.8,dir:Math.PI},{lx:10.96,lz:10.96,r:2.2,nom:'Quartier des primes',to:'dprimes',tx:0,tz:26,dir:Math.PI},{lx:-10.96,lz:-10.96,r:2.2,nom:'Quartier des brumes',to:'dbrumes',tx:0,tz:26,dir:Math.PI},{lx:-10.96,lz:10.96,r:2.2,nom:'Quartier marchand',to:'dmarchand',tx:0,tz:26,dir:Math.PI},{lx:0,lz:-13.2,r:2.2,nom:'La citadelle',to:'dpalais',tx:0,tz:33,dir:Math.PI},{lx:0,lz:13.2,r:2.2,nom:'Portes de Dassom',to:'dentree',tx:0,tz:8,dir:0}]},
   dbrumes:{id:'dbrumes',name:'Le quartier des brumes',ox:3100,oz:0,compose:brumesCompose,files:['sol-grotte-jumeaux','maison-arbre-brumes','maison-arbre-brumes-lod','maison-arbre-brumes-b','maison-arbre-brumes-b-lod','boutique-magique-brumes','maison-simple-brumes','maison-simple-brumes-lod','tour-astronomie-brumes','maison-fee-pachie','maison-fee-pachie-lod','champignon-brumes-myconides','plantes-lumineuses-brumes','plantes-lumineuses-brumes-lod','banc-quartier-noble','banc-quartier-noble-lod','sol-quartier-teintable','sol-quartier-teintable-lod'],wall:6,wallFile:'mur-panneau',hemiI:2.7,sunI:2.4,expo:1.3,hemiC:0xfff4dc,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Place de la citadelle',to:'dplace',tx:-7.8,tz:-7.8,dir:Math.PI/4}]},
   dmarchand:{id:'dmarchand',name:'Le quartier marchand',ox:2700,oz:0,compose:marcheCompose,files:['maison-tour-campagne-lod','maison-simple-brumes','maison-simple-brumes-lod','auberge','manoir','puits','etal-epices-bazar','etal-epices-bazar-lod','forgeron-marchand','forgeron-marchand-lod','etal-fruits-legumes','etal-fruits-legumes-lod','ressources-marchand','ressources-marchand-lod','sol-quartier-teintable','sol-quartier-teintable-lod'],wall:6,wallFile:'mur-panneau',hemiI:2.7,sunI:2.4,expo:1.3,hemiC:0xfff4dc,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Place de la citadelle',to:'dplace',tx:-7.8,tz:7.8,dir:3*Math.PI/4}]},
-  descalier:{id:'descalier',name:'Le grand escalier',ox:2900,oz:0,up:4,compose:escalierCompose,files:['lanterne-champignon','lanterne-champignon-lod','plantes-lumineuses-brumes','plantes-lumineuses-brumes-lod','pack-pierres-desert-alisk','pack-jardin-fantaisie','maison-champignon-myconides-a','maison-champignon-myconides-b','maison-champignon-myconides-b-lod','champignon-brumes-myconides','paroi-caverne-myconides'],hemiI:2.4,sunI:1.6,expo:1.3,hemiC:0xd8f6e8,spawn:[0,6],exits:[{lx:0,lz:9.5,r:2.2,nom:'Quartier noble',to:'dnoble',tx:0,tz:-10.5,dir:0}]},
+  descalier:{id:'descalier',name:'Le grand escalier',ox:2900,oz:0,up:4,compose:escalierCompose,files:['lanterne-champignon','lanterne-champignon-lod','plantes-lumineuses-brumes','plantes-lumineuses-brumes-lod','pack-pierres-desert-alisk','pack-jardin-fantaisie','maison-champignon-myconides-a','maison-champignon-myconides-b','maison-champignon-myconides-b-lod','champignon-brumes-myconides','paroi-caverne-myconides'],hemiI:2.4,sunI:1.6,expo:1.3,hemiC:0xd8f6e8,spawn:[0,6],exits:[{lx:0,lz:9.5,r:2.2,nom:'Quartier noble',to:'dnoble',tx:0,tz:-10.5,dir:0},{lx:0,lz:-33.5,r:2.2,nom:'Caverne des myconides',under:'myco',ulx:0,ulz:1.6,udir:0}]},
   dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,extra:['entree-dassom-lod'],fond:{file:'entree-dassom-lod',w:30,z:41},hemiI:2,sunI:2,expo:1.15,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Place de la citadelle',to:'dplace',tx:0,tz:-10,dir:0}]},
   dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:10.5,tz:-2,dir:-1.57}]}};
 let dzBusy=false;
@@ -685,7 +686,7 @@ function beacon(p){ // bumper arc-en-ciel posé au sol (voir bumper.js)
 const shown=p=>p.ch===curCh;
 // Chapitre II : taverne, quartiers et maisons de Dassom, chargés seulement quand on y arrive
 let LIEUX=null,lieuxP=null;
-function lieuxInit(){if(!lieuxP)lieuxP=Promise.all(LIEUX_F.map(load)).then(()=>{LIEUX=lieux({T,scene,cityGroup,fit,node,toX,toZ,toU,toV,ground,makeUnder,TRIGS,solids,tglow,WATER,Q:()=>Q});for(const k in INS)INS[k].group.visible=INS[k]===IN}).catch(e=>console.error(e));return lieuxP}
+function lieuxInit(){if(!lieuxP)lieuxP=Promise.all(LIEUX_F.map(load)).then(()=>{LIEUX=lieux({T,scene,cityGroup,fit,node,toX,toZ,toU,toV,ground,makeUnder,rockMap,TRIGS,solids,tglow,WATER,Q:()=>Q});for(const k in INS)INS[k].group.visible=INS[k]===IN}).catch(e=>console.error(e));return lieuxP}
 function setWorld(ch){worldCh=curCh=ch;cityOn=ch>=2;cityGroup.visible=cityOn;setTrees();if(parts.length&&ready)placeTreasures();if(ch>=2&&ready)lieuxInit()}
 const chapterStart=ch=>parts.find(p=>p.ch===ch&&!p.bonus&&!isDone(p))||parts.find(p=>p.ch===ch&&!p.bonus);
 function goChapter(ch){const f=chapterStart(ch);if(!f)return;if(ch>=2){setWorld(ch);refresh();enterDassom('dentree',0,26,Math.PI);return}warp(()=>{setSpace('');setWorld(ch);refresh();const [x,z]=outXZ(f);arrive(x,z+(spaceOf(f)?0:4),0)})}

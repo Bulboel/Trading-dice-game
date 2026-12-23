@@ -789,3 +789,10 @@ Mesure (téléphone simulé, kilo-triangles à l'arrivée, v590 → v592) : prim
 | `ogre.glb` | 15039 | 15638 | 0 |  |
 | `paladin femme animation.glb` | 15680 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
 | `ver géant.glb` | 15070 | 15412 | 0 |  |
+
+## Caverne des myconides (lieu séparé, `myconides.js`)
+
+- Lieu intérieur `myco` (construit comme la mine avec `makeUnder`), relié au tunnel du grand escalier (zone `descalier`, sortie en `lz:-33.5`) ; retour vers `descalier` en `tz:-31`.
+- Parois : `paroi-caverne-myconides` (teintée vert-bleu) sur tout le pourtour, de la hauteur du plafond ; seules les plus proches du héros sont montrées (10 / 6 / 4 selon la qualité, aucune au plus bas palier).
+- Sol : mousse peinte à l'exécution, chemin de pierre clair ; `mousse-verte.glb` (allégé de 213 000 à ≈ 11 000 triangles avec `optimize-monde3d.sh`, ratio 0,05) en monticules, `pilier-roche-volcanique.glb` en stalactites (retourné) et en colonnes dans les alcôves.
+- Décor : `champignon-myconides` au centre, deux `maison-champignon-myconides-a`, `maison-arbre-myconides-lod`, `maison-champignon-myconides-b-lod` ; les gros modèles ne sont montrés que dans un rayon (60 / 26 / 21 / 16 m).
