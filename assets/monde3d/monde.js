@@ -142,7 +142,7 @@ function forest(list){
   const B1=borderTrees(),B2=borderTrees2(),W=TK.reduce((a,t)=>a+t[1],0);
   ALLT=list.concat(B1,B2).map(([u,v],i)=>{const q=rnd()*W,h0=rnd(),yw=rnd()*TAU,b=i>=nb&&i<nb+B1.length,b2=i>=nb+B1.length;let k=0,a=TK[0][1];while(q>a&&k<TK.length-1)a+=TK[++k][1];
     const K=TK[k],h=K[2]*(.82+h0*.4),x=toX(u),z=toZ(v),c=Math.cos(yw),sn=Math.sin(yw),ox=K[3]*h,oz=K[4]*h,thin=i<nb&&keep()>.55; // la forêt libre est éclaircie : moins d'arbres, mais beaux ; les haies des chemins restent entières
-    return{x,z,k,h,cx:x+ox*c+oz*sn,cz:z-ox*sn+oz*c,r:K[5]*h+.3,thin,b,b2,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.1,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yw),new T.Vector3(h,h,h))}}).filter(t=>!t.thin&&ground(t.x,t.z)>.4);
+    return{x,z,k,h,gy:ground(x,z),cx:x+ox*c+oz*sn,cz:z-ox*sn+oz*c,r:K[5]*h+.3,thin,b,b2,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.1,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yw),new T.Vector3(h,h,h))}}).filter(t=>!t.thin&&ground(t.x,t.z)>.4);
   setTrees();
   // buissons du set aux bords des chemins : posés juste hors de la zone de marche, devant les troncs de la haie (décor sans obstacle)
   BUSH=[];{let bs=99;const br=()=>(bs=bs*16807%2147483647)/2147483647,e=.6;
@@ -151,29 +151,33 @@ function forest(list){
       if(ground(x,z)<.4||rd(x,z)<ZW+.25)continue;const k=Math.floor(br()*BK.length),h=(1.5+br()*.6),yw=br()*TAU;
       BUSH.push({x,z,k,h,c2:t.b2,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.05,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yw),new T.Vector3(h,h,h))})}}
   const bake=(f,n)=>{const o=node(f,n);let mesh;o.updateMatrixWorld(true);o.traverse(q=>{if(q.isMesh)mesh=q});const g=mesh.geometry.clone(),src=mesh.geometry.attributes.position,p=new Float32Array(src.count*3),v=new T.Vector3();for(let j=0;j<src.count;j++)v.fromBufferAttribute(src,j).applyMatrix4(mesh.matrixWorld).toArray(p,j*3);g.setAttribute('position',new T.BufferAttribute(p,3));g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale(1/h,1/h,1/h);const mat=mesh.material.clone();mat.color.multiplyScalar(1.2);return {g,mat}};
-  lod=[['set-arbres-couleurs',20],['set-arbres-mid',60],['set-arbres-far',140],['set-arbres-loin',ALLT.length]].map(([f,cap],i)=>KINDS.map(n=>{const {g,mat}=bake(f,n);
+  lod=[['set-arbres-couleurs',20],['set-arbres-mid',60],['set-arbres-far',140],['set-arbres-doux',ALLT.length]].map(([f,cap],i)=>KINDS.map(n=>{const {g,mat}=bake(f,n);
     const im=new T.InstancedMesh(g,mat,cap);im.count=0;im.castShadow=false;im.receiveShadow=i===0;im.frustumCulled=false;scene.add(im);return im}));
   lodB=[['set-arbres-couleurs',8],['set-arbres-mid',90],['set-arbres-loin',BUSH.length+1]].map(([f,cap])=>BK.map(n=>{const {g,mat}=bake(f,n),im=new T.InstancedMesh(g,mat,cap);im.count=0;im.frustumCulled=false;scene.add(im);return im}));
   // les arbres détaillés ne projettent pas eux-mêmes d'ombre (trop lourds) : leur version lointaine invisible la projette à leur place
   const inv=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
-  lod.push(KINDS.map(n=>{const {g}=bake('set-arbres-far',n),im=new T.InstancedMesh(g,inv,60);im.count=0;im.castShadow=true;im.frustumCulled=false;scene.add(im);return im}));
+  for(const [f,cap] of [['set-arbres-far',16],['set-arbres-doux',70]])lod.push(KINDS.map(n=>{const {g}=bake(f,n),im=new T.InstancedMesh(g,inv,cap);im.count=0;im.castShadow=true;im.frustumCulled=false;scene.add(im);return im})); // 4 : ombre des plus proches (3 600 triangles), 5 : ombre des autres (arbres moyens, ou hors champ mais proches)
 }
-let lastN=[];const dirV=new T.Vector3(),fm=new T.Matrix4(),fv=new T.Vector3();
+let lastN=[];const dirV=new T.Vector3(),fm=new T.Matrix4(),fv=new T.Vector3(),FR=new T.Frustum(),PM=new T.Matrix4(),SPH=new T.Sphere();
 function updateForest(){
-  cam.getWorldDirection(dirV);const n=[0,1,2,3,4].map(()=>KINDS.map(()=>0)),near=[],hx=lookAt.x-cam.position.x,hz=lookAt.z-cam.position.z,hh=hx*hx+hz*hz||1;
-  for(const t of trees){const a=t.x-cam.position.x,b=t.z-cam.position.z,d=Math.hypot(a,b);if(d>TREE_D||(d>24&&(a*dirV.x+b*dirV.z)/d<.25))continue;
+  cam.getWorldDirection(dirV);cam.updateMatrixWorld();FR.setFromProjectionMatrix(PM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  const n=[0,1,2,3,4,5].map(()=>KINDS.map(()=>0)),near=[],side=[],hx=lookAt.x-cam.position.x,hz=lookAt.z-cam.position.z,hh=hx*hx+hz*hz||1;
+  for(const t of trees){const a=t.x-cam.position.x,b=t.z-cam.position.z,d=Math.hypot(a,b);if(d>TREE_D)continue;
+    // hors du champ de la caméra (avec une marge, la liste ne se met à jour que dix fois par seconde) : aucun budget de détail n'est dépensé là ; seuls les arbres proches gardent leur ombre
+    if(d>3&&!FR.intersectsSphere(SPH.set(fv.set(t.x,t.gy+t.h*.5,t.z),t.h*.7+d*.3))){if(d<20&&QS[Q].sh){t.d=d;side.push(t)}continue}
     // un arbre trop près de la caméra ou de la ligne caméra-héros rapetisse jusqu'à disparaître (le feuillage ne couvre jamais l'écran ni l'étape)
     let f=1;if(d<24){const q=clamp((a*hx+b*hz)/hh,0,.93),dl=Math.hypot(a-hx*q,b-hz*q),cr=.42*t.h,cl=Math.min(d-cr-.6,dl-cr*.8-.4);f=clamp(cl/2.6,0,1)}
     if(f<.1)continue;t.d=d;t.f=f;near.push(t)}
   near.sort((a,b)=>a.d-b.d);
   function put(i,t){const k=t.k;lod[i][k].setMatrixAt(n[i][k]++,t.f<1?fm.copy(t.m).scale(fv.setScalar(t.f)):t.m)}
-  // les plus proches en détail, puis moyen, lointain, très lointain : un budget de triangles par niveau et par palier de qualité
+  // les plus proches en détail, puis moyen, lointain, très lointain : un budget de triangles par niveau et par palier de qualité, dépensé seulement dans le champ de la caméra
   let nh=0,nm=0,nf=0;
   for(const t of near){const d=t.d,k=t.k;
     if(d<T_RH[Q]&&nh<T_NH[Q]&&n[0][k]<20){put(0,t);put(4,t);nh++}
-    else if(d<T_RM[Q]&&nm<T_NM[Q]&&n[1][k]<60){put(1,t);put(4,t);nm++}
+    else if(d<T_RM[Q]&&nm<T_NM[Q]&&n[1][k]<60){put(1,t);if(QS[Q].sh&&n[5][k]<10)put(5,t);nm++}
     else if(d<T_RF[Q]&&nf<T_NF[Q]&&n[2][k]<140){put(2,t);nf++}
     else put(3,t)}
+  for(const t of side)if(n[5][t.k]<10){t.f=1;put(5,t)}
   {const nb=[0,1,2].map(()=>BK.map(()=>0)),near=[];
    for(const t of BUSH){if(t.c2&&worldCh<2)continue;const a=t.x-cam.position.x,b=t.z-cam.position.z,d=Math.hypot(a,b);if(d<3||d>[48,40,30,22][Q]||(d>12&&(a*dirV.x+b*dirV.z)/d<.2))continue;t.d=d;if(d<8)near.push(t);else lodB[d<26?1:2][t.k].setMatrixAt(nb[d<26?1:2][t.k]++,t.m)}
    near.sort((a,b)=>a.d-b.d);near.forEach((t,j)=>{if(j<[8,6,4,2][Q]&&nb[0][t.k]<8)lodB[0][t.k].setMatrixAt(nb[0][t.k]++,t.m);else if(nb[1][t.k]<90)lodB[1][t.k].setMatrixAt(nb[1][t.k]++,t.m)});
@@ -186,12 +190,13 @@ function updateForest(){
 function textSprite(t1,t2){const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');g.textAlign='center';g.shadowColor='#000';g.shadowBlur=14;
   g.font='bold 84px Georgia,serif';g.fillStyle='#ffe6a8';g.fillText(t1,256,86);if(t2){g.font='38px Georgia,serif';g.fillStyle='#fff';g.fillText(t2,256,138)}
   const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false}));sp.scale.set(24,7.5,1);return sp}
-const portals=[];
+const portals=[];let beamFade=null; // le rayon des passages s'estompe vers le haut (dégradé) et s'efface quand on s'en approche : plus de grand panneau pâle devant la porte
+const beamTex=()=>beamFade||(beamFade=(()=>{const c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d'),l=g.createLinearGradient(0,0,0,64);l.addColorStop(0,'#000');l.addColorStop(.7,'#777');l.addColorStop(1,'#fff');g.fillStyle=l;g.fillRect(0,0,4,64);return new T.CanvasTexture(c)})());
 function portalMarker(X,Z,col,r,label){const g=new T.Group(),Y=ground(X,Z)+.12;
   const ring=new T.Mesh(new T.RingGeometry(r*.72,r,40),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false}));ring.rotation.x=-Math.PI/2;ring.position.set(X,Y,Z);g.add(ring);
-  const beam=new T.Mesh(new T.CylinderGeometry(r*.55,r*.55,9,20,1,true),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.16,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false}));beam.position.set(X,Y+4.5,Z);g.add(beam);
+  const beam=new T.Mesh(new T.CylinderGeometry(r*.4,r*.5,9,20,1,true),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.2,alphaMap:beamTex(),side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,fog:false}));beam.position.set(X,Y+4.5,Z);g.add(beam);
   if(label){const sp=textSprite(label);sp.scale.set(11,3.4,1);sp.position.set(X,Y+10.5,Z);g.add(sp)}
-  cityGroup.add(g);portals.push({ring,beam});return g}
+  cityGroup.add(g);portals.push({ring,beam,x:X,z:Z});return g}
 function decorate(){
   // Dassom n'existe plus dans le bois tendre : seule la porte de la cité reste, au bout du chemin, flanquée de remparts.
   // Franchir la porte (voir TRIGS, 'dassom') mène à toute la cité (dassom.js).
@@ -796,7 +801,7 @@ function collide(a){ // les arbres et les bâtiments sont des obstacles
 }
 const want=new T.Vector3(),look3=new T.Vector3();let snap=true;
 function tick(dt){
-  time+=dt;for(const q of portals){q.ring.material.opacity=.6+.25*Math.sin(time*3);q.beam.material.opacity=.12+.06*Math.sin(time*2.2)}const h=team[lead];if(LIEUX)LIEUX.tick(h,IN);if(!IN)lifeTick(dt,h);triggers(h,dt);
+  time+=dt;for(const q of portals){q.ring.material.opacity=.6+.25*Math.sin(time*3);const fq=clamp((Math.hypot(cam.position.x-q.x,cam.position.z-q.z)-5)/9,0,1);q.beam.material.opacity=(.16+.06*Math.sin(time*2.2))*fq*fq*(3-2*fq);q.beam.visible=fq>.01}const h=team[lead];if(LIEUX)LIEUX.tick(h,IN);if(!IN)lifeTick(dt,h);triggers(h,dt);
   if(!IN){treasureTick(dt,h);wlod(h)}else underTick(dt,h);W.river.material.uniforms.t.value=W.lake.material.uniforms.t.value=time;
   let ix=joy.x+(keys.has('r')-keys.has('l')),iy=joy.y+(keys.has('d')-keys.has('u'));const l=Math.min(1,Math.hypot(ix,iy));
   if(on&&!talk&&l>.12){const s=Math.sin(yaw),c=Math.cos(yaw),dx=ix*c+iy*s,dz=-ix*s+iy*c;h.face(h.x+dx,h.z+dz,dt);step(h,dx,dz,SPEED*l*dt);h.a.walk.timeScale=.8+l*.9;h.play('walk');
@@ -833,7 +838,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','set-arbres-couleurs','set-arbres-mid','set-arbres-far','set-arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','beau-coffre-lod','etal-fruits-legumes','etal-fruits-legumes-lod','entree-mine-lod','entree-dassom-lod'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','set-arbres-couleurs','set-arbres-mid','set-arbres-far','set-arbres-loin','set-arbres-doux','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','beau-coffre-lod','etal-fruits-legumes','etal-fruits-legumes-lod','entree-mine-lod','entree-dassom-lod'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
