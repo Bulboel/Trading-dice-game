@@ -98,7 +98,7 @@ class Actor{
 }
 
 // ---------- Forêt : arbres détaillés tout près, légers au loin ----------
-// Arbres du set de Jo (set-arbres.glb, voir README, lot 15) : [nœud, poids, hauteur moyenne (m), décalage du tronc dx puis dz (en hauteurs), rayon du tronc (en hauteurs)]
+// Arbres du set de Jo (set-arbres.glb, voir README, lot 15 ; le niveau proche est set-arbres-couleurs.glb : couleurs de sommets, sans les rayures de texture de la version décimée) : [nœud, poids, hauteur moyenne (m), décalage du tronc dx puis dz (en hauteurs), rayon du tronc (en hauteurs)]
 const TK=[['chene',.27,9.5,.02,.05,.12],['feuillu',.21,8.5,.02,.09,.12],['sapin',.19,10.5,-.02,-.06,.12],['bouleau',.11,8.5,-.05,.11,.10],['erable-orange',.09,8,-.05,.10,.12],['cerisier',.07,6.5,0,.06,.10],['petit-arbre',.06,4.6,.03,.09,.12]];
 const KINDS=TK.map(t=>t[0]),BK=['buisson','buisson-fleuri','buisson-rochers'];let trees=[],lod=[],lodT=0,lodB=[],BUSH=[];
 // trois niveaux : le modèle refait (32 000 triangles) seulement tout près et pour les plus proches, puis la version lointaine du set (2 800), puis une version légère (1 200)
@@ -151,9 +151,9 @@ function forest(list){
       if(ground(x,z)<.4||rd(x,z)<ZW+.25)continue;const k=Math.floor(br()*BK.length),h=(1.5+br()*.6),yw=br()*TAU;
       BUSH.push({x,z,k,h,c2:t.b2,m:new T.Matrix4().compose(new T.Vector3(x,ground(x,z)-.05,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yw),new T.Vector3(h,h,h))})}}
   const bake=(f,n)=>{const o=node(f,n);let mesh;o.updateMatrixWorld(true);o.traverse(q=>{if(q.isMesh)mesh=q});const g=mesh.geometry.clone(),src=mesh.geometry.attributes.position,p=new Float32Array(src.count*3),v=new T.Vector3();for(let j=0;j<src.count;j++)v.fromBufferAttribute(src,j).applyMatrix4(mesh.matrixWorld).toArray(p,j*3);g.setAttribute('position',new T.BufferAttribute(p,3));g.computeBoundingBox();const b=g.boundingBox,h=b.max.y-b.min.y;g.translate(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale(1/h,1/h,1/h);return {g,mat:mesh.material}};
-  lod=[['set-arbres',20],['set-arbres-lod',140],['set-arbres-loin',ALLT.length]].map(([f,cap],i)=>KINDS.map(n=>{const {g,mat}=bake(f,n);
+  lod=[['set-arbres-couleurs',20],['set-arbres-lod',140],['set-arbres-loin',ALLT.length]].map(([f,cap],i)=>KINDS.map(n=>{const {g,mat}=bake(f,n);
     const im=new T.InstancedMesh(g,mat,cap);im.count=0;im.castShadow=i===1;im.receiveShadow=i===0;im.frustumCulled=false;scene.add(im);return im}));
-  lodB=[['set-arbres',8],['set-arbres-lod',90],['set-arbres-loin',BUSH.length+1]].map(([f,cap])=>BK.map(n=>{const {g,mat}=bake(f,n),im=new T.InstancedMesh(g,mat,cap);im.count=0;im.frustumCulled=false;scene.add(im);return im}));
+  lodB=[['set-arbres-couleurs',8],['set-arbres-lod',90],['set-arbres-loin',BUSH.length+1]].map(([f,cap])=>BK.map(n=>{const {g,mat}=bake(f,n),im=new T.InstancedMesh(g,mat,cap);im.count=0;im.frustumCulled=false;scene.add(im);return im}));
   // les arbres détaillés ne projettent pas eux-mêmes d'ombre (trop lourds) : leur version lointaine invisible la projette à leur place
   const inv=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   lod.push(KINDS.map(n=>{const {g}=bake('set-arbres-lod',n),im=new T.InstancedMesh(g,inv,20);im.count=0;im.castShadow=true;im.frustumCulled=false;scene.add(im);return im}));
@@ -825,7 +825,7 @@ function gameParts(){const sp=text=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(text);ret
   return (GS()?.parts||[]).filter(p=>SPOT_IDS.includes(p.id)).map(p=>({id:p.id,titre:tr(sp(p.title)),bonus:!!p.optional,ch:p.chapter||1,duel:p.duel?.foe||'',intro:p.intro||[],victory:p.victory||[],lose:p.lose||[]}))}
 async function boot(){
   try{
-    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','set-arbres','set-arbres-lod','set-arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','beau-coffre-lod','etal-fruits-legumes','etal-fruits-legumes-lod','entree-mine-lod','entree-dassom-lod'];
+    const D=['chaumiere-bois','chaumiere-pierre','chaumiere-mixte','maison-hacko','auberge','herboriste','manoir','moulin','tour','rempart','fontaine-majestueuse','wagonnet','puits','entree-berdesa','pont-traversee-eau','cristal-geant','arche-glace','cathedrale','village','divers','sousbois','cristaux','entree-mine','porche-mine','paroi-roche-mine','sol-mine','rails-pieces','torche','entree-dassom','roche-standard','set-arbres-couleurs','set-arbres-lod','set-arbres-loin','source-elementaire-b','barque','cerf','cheval','chat','poule','salle1-grotte-jumeaux','paroi-grotte-jumeaux','sol-grotte-jumeaux','stalagmite-bleue','structures-magiques','portail-caleizis','coffre-classique','beau-coffre','beau-coffre-lod','etal-fruits-legumes','etal-fruits-legumes-lod','entree-mine-lod','entree-dassom-lod'];
     const H=TEAM.flatMap(t=>[t[0],t[0]+'-walk']);total=D.length+H.length;
     const [list]=await Promise.all([fetch(URLX('arbres.json')).then(r=>r.json()),...[...D,...H].map(load)]);
     parts=gameParts();{const a=anyNext();worldCh=curCh=a?a.ch:Math.max(1,...parts.map(p=>p.ch));cityOn=worldCh>=2;cityGroup.visible=cityOn}W=build(scene,list);forest(list);decorate();buildUnder();lifeInit();placeTreasures();applyQ();
