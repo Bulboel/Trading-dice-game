@@ -149,6 +149,27 @@ export function primesCompose(T,lib){
   const put1=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
     o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);return w};
   const put=(file,h,x,z,rot)=>lodReg(root,put1(file,h,x,z,rot),put1(file+'-lod',h,x,z,rot),x,z,9); // étals : refaits à moins de 9 m, version légère au-delà
+  put('etal-epices-bazar',3,-7.8,5.5,Math.PI/2); // plus petits et collés aux façades : leurs tentures ne passent plus devant la caméra
+  {const pu=fitObj(T,lib['puits'].scene,{h:2.8},0);pu.g.position.set(0,0,7);root.add(pu.g)} // puits sur la place, bancs tournés vers lui
+  for(const [x,z,r] of [[-3.6,7,Math.PI/2],[3.6,7,-Math.PI/2]])litePair(T,lib,root,'banc-quartier-noble',{w:1.9},0,g=>{g.position.set(x,0,z);g.rotation.y=r},9);
+  for(const [x,z] of [[-5.5,-14.6],[5.5,-14.6]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.2},(x*7+z*3)%6,g=>g.position.set(x,0,z),9);
+  return root;
+}
+// ---- le quartier marchand (sud-ouest) : la place de marché, déplacée du quartier des primes ----
+export function marcheCompose(T,lib){
+  const root=new T.Group(),S=120/1.899,Q=.512; // échelle d'origine du quartier, niveau du quai
+  const row=(rot,tx,tz)=>{const g=lib['quartier-primes-griffon'].scene.clone(true),w=new T.Group();w.add(g);g.scale.setScalar(S);w.rotation.y=rot;w.position.set(tx,Q*S,tz);root.add(w)};
+  // façades : maisons refaites alignées de chaque côté, façade à 9 m de l'axe, tournées vers la place
+  {const W=[['auberge',11],['maison-tour-campagne-lod',10.5],['maison-simple-brumes',10],['auberge',11]],E=[['maison-simple-brumes',10],['auberge',11],['maison-tour-campagne-lod',10.5],['maison-simple-brumes',10]],ZS=[-9,2.3,13.6,25.2];
+   [[W,-1],[E,1]].forEach(([L,sg])=>L.forEach(([file,w],k)=>{const f=fitObj(T,lib[file].scene,{w},-sg*Math.PI/2),X=sg*(9+f.sz/2);f.g.position.set(X,0,ZS[k]);
+     if(file==='maison-simple-brumes'){const l=fitObj(T,lib['maison-simple-brumes-lod'].scene,{w},-sg*Math.PI/2);l.g.position.set(X,0,ZS[k]);lodReg(root,f.g,l.g,X,ZS[k],16)}else root.add(f.g)}))}
+  {const mn=fitObj(T,lib['manoir'].scene,{w:15},0);mn.g.position.set(0,0,-24-mn.sz/2+4);root.add(mn.g)} // le fond de la place : le manoir de la guilde des marchands
+  {const pu=fitObj(T,lib['puits'].scene,{h:2.8},0);pu.g.position.set(0,0,-8);root.add(pu.g)}
+  paveLight(T,lib,1.6,30,[1.05,.97,.86]);{const cl=[];for(let i=-2;i<=1;i++)for(let j=-3;j<=4;j++)cl.push([i*8+4,j*8+4]);paveTiles(T,lib,root,cl)}
+  // la place s'anime : deux étals d'épices et une forge (lots 9 et 11) : 3 modèles lourds au plus, pour le téléphone, posés sur le sol, hors du passage vers la taverne
+  const put1=(file,h,x,z,rot)=>{const o=lib[file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group();
+    o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=rot;w.position.set(x,0,z);return w};
+  const put=(file,h,x,z,rot)=>lodReg(root,put1(file,h,x,z,rot),put1(file+'-lod',h,x,z,rot),x,z,9); // étals : refaits à moins de 9 m, version légère au-delà
   put('etal-epices-bazar',3,-7.8,5.5,Math.PI/2);put('etal-epices-bazar',3,7.8,5.5,-Math.PI/2); // plus petits et collés aux façades : leurs tentures ne passent plus devant la caméra
   put('forgeron-marchand',3.6,6.8,-3,-Math.PI/2);
   // étal de fruits et légumes en face de la forge, et le tas de paniers de Jo posé devant l'étal d'épices ouest (un seul exemplaire : 44 000 triangles). Le centre de la place reste libre vers la taverne et la sortie.
@@ -170,16 +191,23 @@ const paveLight=(T,lib,gain,add,rgb)=>{const src=lib['sol-quartier-teintable'].s
 const paveTiles=(T,lib,root,cells)=>{let M=null;lib['sol-quartier-teintable'].scene.traverse(o=>{if(o.isMesh)M=o.material}); // la dalle légère (2 700 triangles, sans texture) emprunte la matière éclaircie de la dalle détaillée
   for(const [x,z] of cells){const f=fitObj(T,lib['sol-quartier-teintable'].scene,{w:8.2},0,true),l=fitObj(T,lib['sol-quartier-teintable-lod'].scene,{w:8.2},0,true);f.g.position.set(x,0,z);l.g.position.set(x,0,z);l.g.traverse(o=>{if(o.isMesh)o.material=M});lodReg(root,f.g,l.g,x,z,7)}};
 export const NOBLE_L=13; // demi-côté de la place
-export function nobleCompose(T,lib){
+export function nobleCompose(T,lib){return plaza(T,lib,{})}
+// la place de la citadelle : la même composition, tournée de 45° pour que ses quatre ruelles regardent NE, NO, SE, SO ; la tour du nord et celle du sud portent les portes de la citadelle et des Portes de Dassom
+export function placeCompose(T,lib){const o=new T.Group(),r=plaza(T,lib,{hub:1});r.rotation.y=Math.PI/4;o.add(r);return o}
+function plaza(T,lib,cfg){
   const root=new T.Group(),L=NOBLE_L;
   paveLight(T,lib,1.3,14,[1.08,.95,.8]);const cl=[];
-  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){if(Math.abs(i)>2||Math.abs(j)>2)continue;cl.push([i*8,j*8])}
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){if(Math.abs(i)>2||Math.abs(j)>2||(Math.abs(i)===2&&Math.abs(j)===2))continue;cl.push([i*8,j*8])}
   paveTiles(T,lib,root,cl);
   // façades : de chaque côté, deux bâtiments de part et d'autre d'une ruelle de 6 m ; façade alignée sur le bord de la place
   const sides=[ // [normale vers la place (rot), axe]
     {rot:0,at:(t,dep)=>[t,-L-dep/2]},{rot:Math.PI,at:(t,dep)=>[t,L+dep/2]},
     {rot:-Math.PI/2,at:(t,dep)=>[L+dep/2,t]},{rot:Math.PI/2,at:(t,dep)=>[-L-dep/2,t]}];
-  const B=[ // côté, [fichier, largeur de façade] à gauche et à droite de la ruelle (5 m)
+  const B=cfg.hub?[ // la place de la citadelle : auberges et maisons-tours, les deux exemplaires lourds face au joueur qui arrive du sud
+    [['auberge',11],['maison-tour-campagne-lod',10]],
+    [['maison-tour-campagne-lod',10],['manoir',11.5]],
+    [['manoir',11.5],['maison-tour-campagne',10]],
+    [['maison-tour-campagne',10],['auberge',11]]]:[ // côté, [fichier, largeur de façade] à gauche et à droite de la ruelle (5 m)
     [['manoir',11.5],['maison-tour-campagne',10]],            // exemplaires lourds : nord, et sud-est près de l'entrée
     [['maison-tour-campagne-lod',10],['auberge',11]],
     [['auberge',11],['maison-tour-campagne',10]],
@@ -213,4 +241,25 @@ export function nobleCompose(T,lib){
   // bancs tournés vers la fontaine
   for(let a=0;a<4;a++){const t=Math.PI/4+a*Math.PI/2,R=6;litePair(T,lib,root,'banc-quartier-noble',{w:1.9},0,g=>{g.position.set(Math.sin(t)*R,0,Math.cos(t)*R);g.rotation.y=t+Math.PI},9)}
   root.userData.fronts=fronts;
+  return root}
+
+// ---- le grand escalier du quartier noble vers les myconides : 56 marches entre deux hauts murs, lanternes tous les 7 m ----
+export function escalierCompose(T,lib){
+  const root=new T.Group(),N=56,RISE=.22,RUN=.5,W=6,top=0,z0=0;
+  const stone=noise(T,3,'#b8a07a',46,31),wallT=noise(T,3,'#8f7f68',40,47);
+  const stepM=new T.MeshLambertMaterial({map:stone}),wallM=new T.MeshLambertMaterial({map:wallT});
+  const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();
+  const H=n=>top-Math.max(0,Math.min(N,n))*RISE; // hauteur de la surface de la marche n (paliers haut et bas inclus)
+  const total=N+18;let k=0;
+  const stepsAll=new T.InstancedMesh(new T.BoxGeometry(W,1,RUN+.01),stepM,total),wallsAll=new T.InstancedMesh(new T.BoxGeometry(.9,1,RUN+.01),wallM,total*2);
+  for(let n=-8;n<N+10;n++){const y=H(n),zc=z0-n*RUN,depth=y+16;
+    M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(k%2?0xffffff:0xd9cfbd));
+    for(const sg of [-1,1]){const hh=3.4,yb=y-16;M.compose(V.set(sg*(W/2+.45),(yb+y+hh)/2,zc),Q,S.set(1,y+hh-yb,1));wallsAll.setMatrixAt(k*2+(sg>0?1:0),M)}
+    k++}
+  root.add(stepsAll,wallsAll);
+  // lanternes et halos sur les murs, plantes lumineuses sur les paliers
+  const gl=document.createElement('canvas');gl.width=gl.height=64;{const g=gl.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,130,.95)');gr.addColorStop(.35,'rgba(255,170,70,.45)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
+  const gm=new T.SpriteMaterial({map:new T.CanvasTexture(gl),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+  for(let n=2;n<N;n+=14)for(const sg of [-1,1]){const y=H(n)+2.4,z=z0-n*RUN;litePair(T,lib,root,'lanterne-champignon',{h:1.2},sg>0?Math.PI/2:-Math.PI/2,g=>g.position.set(sg*(W/2-.15),y,z),9);const sp=new T.Sprite(gm);sp.scale.set(1.8,1.8,1);sp.position.set(sg*(W/2-.5),y+.3,z);root.add(sp)}
+  for(const [x,z] of [[-2.3,5],[2.3,5],[-2.3,z0-(N+6)*RUN],[2.3,z0-(N+6)*RUN]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.2},(x*7+z*3)%6,g=>g.position.set(x,H(z<0?N+6:-4),z),9);
   return root}
