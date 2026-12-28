@@ -94,6 +94,40 @@ for pid, allures in PERSOS.items():
         nom = 'perso-%s.webp' % pid if allure == 'marche' else 'perso-%s-course.webp' % pid
         ecrire(sh, os.path.join(OUT, nom), 'WEBP'); p = meta['persos'].setdefault(pid, {})
         p.update({'bw': cw, 'bh': ch, 'n': N, 'bord': bd+3})
+# --- Bois Tendre : sol de forêt (adouci), terre du chemin (centre sans ornières), sous-bois et petite ferme
+def sans_rose(a):
+    """retire le rose du fond qui reste visible à travers un grillage, et le liseré rose des bords"""
+    m = a[..., 3] > .5; rose = m & ((a[..., 0]-a[..., 1]) > .22) & ((a[..., 2]-a[..., 1]) > .22) & (a[..., 0] > .55)
+    a = a.copy(); a[..., 3] = (m & ~rose).astype(np.float32)
+    bord = a[..., 3] > .5; bord &= ~eroder(bord, 3); r2 = bord & ((a[..., 0]-a[..., 1]) > .08) & ((a[..., 2]-a[..., 1]) > .08)
+    a[..., 2] = np.where(r2, np.minimum(a[..., 2], a[..., 1]+.02), a[..., 2]); return a
+def tore(a, demi):   # flou moyenneur qui boucle sur les bords (la tuile reste raccordée)
+    n = 2*demi+1; o = a.copy()
+    for ax in (0, 1):
+        s = sum(np.roll(o, k, ax) for k in range(-demi, demi+1)); o = s / n
+    return o
+def raccorder(ts):   # fond les bords avec le centre de la tuile décalé d'une demi-tuile : raccord parfait
+    n = ts.shape[0]; w1 = np.sin(np.pi*(np.arange(n)+.5)/n)**2; w = (w1[:, None]*w1[None, :])[..., None]
+    ts[..., :3] = ts[..., :3]*w + np.roll(ts[..., :3], (n//2, n//2), (0, 1))*(1-w); return ts
+sf = lire(os.path.join(S, 'meshy-foret-sol.png')); cf = sf[..., :3]
+print('RACCORD foret gauche/droite', round(raccord(cf[:, 0], cf[:, -1]), 4), 'haut/bas', round(raccord(cf[0], cf[-1]), 4))
+tf = reduire(sf, 512, 512); tf[..., 3] = 1; tf = raccorder(tf); moy = tore(tf[..., :3], 10)
+lis = tf[..., :3]*.45 + moy*.55                      # on adoucit : moins de feuilles criardes, les héros restent lisibles
+gris = lis.mean(-1, keepdims=True); tf[..., :3] = np.clip((gris + (lis-gris)*.8) * .82, 0, 1)
+ecrire(tf, os.path.join(OUT, 'foret.webp'), 'WEBP'); meta['sol']['foret'] = 'papier/foret.webp'
+st = lire(os.path.join(S, 'meshy-terre-chemin.png')); ct = st[372:652, 372:652].copy()   # la terre du centre, entre les ornières
+tt = reduire(ct, 256, 256); tt[..., 3] = 1; tt = raccorder(tt)
+ecrire(tt, os.path.join(OUT, 'terre.webp'), 'WEBP'); meta['sol']['terre'] = 'papier/terre.webp'
+sb = sans_rose(cle_magenta(lire(os.path.join(S, 'meshy-sousbois-papier-magenta.png'))))
+SOUSBOIS = {'souche': (20, 440, 40, 400, 34), 'tronc': (470, 1050, 55, 360, 56), 'rocher-gros': (1090, 1510, 50, 380, 56), 'rocher-petit': (30, 330, 475, 710, 30),
+            'champignons-rouges': (375, 710, 405, 730, 28), 'champignons-bruns': (755, 1060, 430, 745, 28), 'fougere': (1100, 1500, 385, 775, 36),
+            'herbe-haute': (30, 420, 740, 1090, 34), 'mures': (440, 985, 770, 1100, 40), 'tas-feuilles': (1010, 1510, 815, 1110, 40)}
+for id_, (x0, x1, y0, y1, w) in SOUSBOIS.items(): finir(sb[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
+fe = sans_rose(cle_magenta(lire(os.path.join(S, 'meshy-ferme-papier-magenta.png'))))
+FERME = {'cabane': (25, 335, 20, 345, 112), 'grange': (350, 665, 55, 320, 110), 'foin-tas': (700, 990, 85, 325, 40), 'foin-botte': (35, 295, 400, 645, 30),
+         'abreuvoir': (345, 670, 425, 635, 40), 'epouvantail': (720, 995, 335, 690, 28), 'brouette': (25, 350, 720, 970, 34), 'charrette': (325, 690, 715, 965, 56),
+         'poulailler': (725, 1000, 705, 985, 36)}
+for id_, (x0, x1, y0, y1, w) in FERME.items(): finir(fe[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
 # --- intérieur de la taverne (une seule image large : sol de marche devant, comptoir/cheminée/escalier derrière)
 it = lire(os.path.join(S, 'meshy-taverne-interieur-papier.png')); it[..., 3] = 1
 ecrire(it, os.path.join(OUT, 'taverne-interieur.webp'), 'WEBP'); meta['salle'] = {'image': 'papier/taverne-interieur.webp', 'w': it.shape[1], 'h': it.shape[0], 'k': K}

@@ -45,3 +45,7 @@ Le pavé est une tuile qui se répète (raccord vérifié par le script). Le pan
 
 - Course d'Éberien (le moteur est prêt, il manque les images) ; autres héros ; pont (image reçue, pas encore posé) ; arbres variés (pin, cerisier), haies, clôtures, fleurs au sol, enseignes.
 - Pas testé sur un vrai téléphone, ni avec les vraies données de l'histoire (seulement le mode démo).
+
+## Plusieurs lieux
+
+Chaque lieu est une carte JSON dans `assets/monde2d/cartes/` (`dassom.json`, `bois-tendre.json`), générée par un script `scripts/monde2d/carte_*.cjs`. Le champ `sorties` relie les lieux (rectangle, lieu d'arrivée, point de départ) : la porte de la ville de Dassom mène au Bois Tendre, et le bas du Bois Tendre ramène à Dassom. `?lieu=bois-tendre` dans l'adresse de `monde2d.html` ouvre directement un lieu. Sol de forêt : cases `f` (forêt dense, infranchissable), `.` clairière, `t` chemin de terre. Les images « RANGE » dans `sources/` sont des images reçues que l'on garde pour plus tard.

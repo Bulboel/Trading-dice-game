@@ -65,11 +65,32 @@ def charger_planche(fichier, retourner=False, remplace=None):
 def cadre(f):
     ys, xs = np.nonzero(f[..., 3] > .5); return ys.min(), ys.max()+1, xs.min(), xs.max()+1, xs.mean()
 
+# profils refaits dont les couleurs (armure plus dorée, bleu plus vif) sont ramenées vers celles des autres planches : (perso, vue) -> vue de référence
+HARMONISE = {('grimgors', 'droite'): 'bas'}
+def pixels_classes(frames):
+    px = np.concatenate([f[f[..., 3] > .5][:, :3] for f in frames]); r, g, b = px[:, 0], px[:, 1], px[:, 2]
+    bleu = (b > r + .12) & (b > g); peau = (g > r + .06) & (g > b + .1) & ~bleu
+    return px, [bleu, peau, ~(bleu | peau)]
+def harmoniser(frames, ref):
+    """chaque famille de couleurs (bleu, peau verte, le reste) prend la moyenne de la même famille sur la planche de référence"""
+    px_r, cl_r = pixels_classes(ref); px_n, cl_n = pixels_classes(frames); gains = []
+    for mr, mn in zip(cl_r, cl_n): gains.append(np.clip(px_r[mr].mean(0) / np.maximum(px_n[mn].mean(0), 1e-3), .7, 1.3) if mr.sum() > 50 and mn.sum() > 50 else np.ones(3))
+    out = []
+    for f in frames:
+        f = f.copy(); r, g, b = f[..., 0], f[..., 1], f[..., 2]
+        bleu = (b > r + .12) & (b > g); peau = (g > r + .06) & (g > b + .1) & ~bleu
+        for gn, m in zip(gains, [bleu, peau, ~(bleu | peau)]): f[..., :3] = np.where(m[..., None], np.clip(f[..., :3] * gn, 0, 1), f[..., :3])
+        out.append(f)
+    return out
+
 meta_p = {}
 for pid, vues in PERSOS.items():
     brut = {}   # (allure, vue) -> frames
     for vue, (fm, fc, flip) in vues.items():
         brut[('marche', vue)] = charger_planche(fm, False, REMPLACE.get((pid, 'marche', vue))); brut[('course', vue)] = charger_planche(fc, flip, REMPLACE.get((pid, 'course', vue)))
+    for (p_, vue), ref in HARMONISE.items():
+        if p_ == pid:
+            for allure in ('marche', 'course'): brut[(allure, vue)] = harmoniser(brut[(allure, vue)], brut[('marche', ref)])
     # échelle de chaque vue : celle qui met le personnage qui marche à HAUT unités ; la course de la même vue garde ce facteur
     ech = {}
     for vue in vues:

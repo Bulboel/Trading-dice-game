@@ -322,6 +322,120 @@
    "bh": 142,
    "bord": 8,
    "lueurs": []
+  },
+  "souche": {
+   "bw": 152,
+   "bh": 133,
+   "bord": 8,
+   "lueurs": []
+  },
+  "tronc": {
+   "bw": 240,
+   "bh": 133,
+   "bord": 8,
+   "lueurs": []
+  },
+  "rocher-gros": {
+   "bw": 240,
+   "bh": 194,
+   "bord": 8,
+   "lueurs": []
+  },
+  "rocher-petit": {
+   "bw": 136,
+   "bh": 110,
+   "bord": 8,
+   "lueurs": []
+  },
+  "champignons-rouges": {
+   "bw": 128,
+   "bh": 126,
+   "bord": 8,
+   "lueurs": []
+  },
+  "champignons-bruns": {
+   "bw": 128,
+   "bh": 132,
+   "bord": 8,
+   "lueurs": []
+  },
+  "fougere": {
+   "bw": 160,
+   "bh": 156,
+   "bord": 8,
+   "lueurs": []
+  },
+  "herbe-haute": {
+   "bw": 152,
+   "bh": 141,
+   "bord": 8,
+   "lueurs": []
+  },
+  "mures": {
+   "bw": 176,
+   "bh": 113,
+   "bord": 8,
+   "lueurs": []
+  },
+  "tas-feuilles": {
+   "bw": 176,
+   "bh": 108,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cabane": {
+   "bw": 464,
+   "bh": 496,
+   "bord": 8,
+   "lueurs": []
+  },
+  "grange": {
+   "bw": 456,
+   "bh": 393,
+   "bord": 8,
+   "lueurs": []
+  },
+  "foin-tas": {
+   "bw": 176,
+   "bh": 148,
+   "bord": 8,
+   "lueurs": []
+  },
+  "foin-botte": {
+   "bw": 136,
+   "bh": 128,
+   "bord": 8,
+   "lueurs": []
+  },
+  "abreuvoir": {
+   "bw": 176,
+   "bh": 119,
+   "bord": 8,
+   "lueurs": []
+  },
+  "epouvantail": {
+   "bw": 128,
+   "bh": 158,
+   "bord": 8,
+   "lueurs": []
+  },
+  "brouette": {
+   "bw": 152,
+   "bh": 119,
+   "bord": 8,
+   "lueurs": []
+  },
+  "charrette": {
+   "bw": 240,
+   "bh": 160,
+   "bord": 8,
+   "lueurs": []
+  },
+  "poulailler": {
+   "bw": 160,
+   "bh": 166,
+   "bord": 8,
+   "lueurs": []
   }
  },
  "persos": {
@@ -351,31 +465,33 @@
     "img": "papier/perso-jhimm-course.webp"
    }
   },
-  "eberien": {
-   "bw": 137,
-   "bh": 212,
-   "n": 4,
-   "bord": 6
-  },
   "grimgors": {
-   "bw": 140,
-   "bh": 213,
+   "bw": 146,
+   "bh": 215,
    "n": 4,
    "bord": 6,
    "course": {
-    "bw": 149,
+    "bw": 153,
     "bh": 197,
     "n": 4,
     "bord": 6,
     "img": "papier/perso-grimgors-course.webp"
    }
+  },
+  "eberien": {
+   "bw": 137,
+   "bh": 212,
+   "n": 4,
+   "bord": 6
   }
  },
  "sol": {
   "tuile": "papier/sol-pave.webp",
   "taille": 768,
   "herbe": "papier/herbe.webp",
-  "eau": "papier/eau.webp"
+  "eau": "papier/eau.webp",
+  "foret": "papier/foret.webp",
+  "terre": "papier/terre.webp"
  },
  "salle": {
   "image": "papier/taverne-interieur.webp",

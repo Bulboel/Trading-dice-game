@@ -4,5 +4,5 @@
 <body><script type="module">
 import {start} from './assets/monde2d/monde2d.js';
 const q=new URLSearchParams(location.search);let s=q.get('style')||'a';
-window.m2=await start({style:s});
+window.m2=await start({style:s,lieu:q.get('lieu')||undefined});
 </script></body></html>

@@ -68,8 +68,8 @@ const CSS = `
 export async function start(opt = {}) {
   const root = opt.root || document.body;
   const meta = await (await fetch(new URL('sprites.json', BASE))).json();
-  const carte = await (await fetch(new URL('cartes/dassom.json', BASE))).json();
-  ({ largeur: W, hauteur: H } = carte); SPAWN = carte.spawn; PORTE = { x: carte.porte[0], y: carte.porte[1] }; BUMPER = { x: carte.bumper[0], y: carte.bumper[1], r: 30 };
+  const lieu = opt.lieu || 'dassom', carte = await (await fetch(new URL(`cartes/${lieu}.json`, BASE))).json();
+  ({ largeur: W, hauteur: H } = carte); SPAWN = opt.depart || carte.spawn; PORTE = carte.porte ? { x: carte.porte[0], y: carte.porte[1] } : null; BUMPER = carte.bumper ? { x: carte.bumper[0], y: carte.bumper[1], r: 30 } : null;
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets;
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
   const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json') };
@@ -102,7 +102,7 @@ export async function start(opt = {}) {
     await Promise.all([
       ...ids.map(id => img(`papier/${id}.webp`).then(i => cache[id] = i)),
       ...Object.entries(meta.persos).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
-      img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i),
+      img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol.terre).then(i => cache.terre = i),
       img(meta.salle.image).then(i => cache.salle = i),
     ]);
   }
@@ -116,8 +116,9 @@ export async function start(opt = {}) {
   DECOR.forEach(([id, cx, bottom, o = {}], n) => {
     const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, w: cw, h: ch, ph: n * 1.7 };
     props.push(p);
-    if (o.t === 'rempart' || o.t === 'sol') return;
+    if (o.t === 'rempart' || o.t === 'sol' || o.n) return;
     if (o.t === 'taverne') solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx - 16, bottom], [cx + 16, bottom - ch * .8, cx + cw / 2 - 8, bottom], [cx - 16, bottom - ch * .8, cx + 16, bottom - 40]);
+    else if (id === 'cabane') solides.push([cx - cw / 2 + 6, bottom - ch * .55, cx + cw / 2 - 6, bottom]);
     else if (id.startsWith('maison')) solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx + cw / 2 - 8, bottom]);
     else if (o.t === 'arbre') { if (!o.b) solides.push([cx - 7, bottom - 8, cx + 7, bottom]) }
     else if (id.startsWith('haie')) solides.push([cx - cw / 2 + 4, bottom - 12, cx + cw / 2 - 4, bottom]);
@@ -127,31 +128,50 @@ export async function start(opt = {}) {
     else solides.push([cx - cw / 2 + 5, bottom - (id === 'puits' ? 16 : id === 'etal-fruits' ? 16 : 9), cx + cw / 2 - 5, bottom]);
   });
   carte.grille.forEach((ligne, r) => { for (let c = 0; c < ligne.length; c++) if (ligne[c] === 'e') solides.push([c * T0 + 2, r * T0 + 2 - 4, (c + 1) * T0 - 2, (r + 1) * T0 - 2 + 4]) });
+  if (carte.sol === 'foret') { // la forêt dense est infranchissable : les cases 'f' deviennent des obstacles (rangées fusionnées)
+    carte.grille.forEach((ligne, r) => { for (let c = 0; c < ligne.length; c++) if (ligne[c] === 'f') { let c1 = c; while (c1 + 1 < ligne.length && ligne[c1 + 1] === 'f') c1++; solides.push([c * T0 + 3, r * T0 + 2 - 4, (c1 + 1) * T0 - 3, (r + 1) * T0 - 2 + 4]); c = c1 } });
+  }
   props.sort((a, b) => a.bottom - b.bottom);
   const touche = (list, x, y) => list.some(r => x + 5 > r[0] && x - 5 < r[2] && y > r[1] && y - 4 < r[3]);
 
   // ------------------------------------------------------------ sol : herbe en papier + pavé (image) découpés à bord blanc
   const G = 2; let sol = null, eau = [], eauMasque = null;
   // contour courbe et irrégulier du plan d'eau : cases floutées (flou maison, compatible iPhone) puis seuil bruité
-  function fabriquerEau(EAU) {
+  function fabriquerEau(EAU, couleur = [42, 155, 196], couleurBerge = [255, 250, 240], rayon = 9) {
     const N = W * H; let a = new Float32Array(N), t = new Float32Array(N);
     for (const [x0, y0, x1, y1] of EAU) for (let y = y0; y < y1; y++) a.fill(1, y * W + x0, y * W + x1);
     const flou = r => { for (let p = 0; p < 2; p++) {
       for (let y = 0; y < H; y++) { let acc = 0; const o = y * W; for (let x = -r; x <= r; x++) acc += a[o + Math.min(W - 1, Math.max(0, x))]; for (let x = 0; x < W; x++) { t[o + x] = acc / (2 * r + 1); acc += a[o + Math.min(W - 1, x + r + 1)] - a[o + Math.max(0, x - r)] } }
       for (let x = 0; x < W; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += t[Math.min(H - 1, Math.max(0, y)) * W + x]; for (let y = 0; y < H; y++) { a[y * W + x] = acc / (2 * r + 1); acc += t[Math.min(H - 1, y + r + 1) * W + x] - t[Math.max(0, y - r) * W + x] } } } };
-    flou(9);
+    flou(rayon);
     const bruit = (x, y) => Math.sin(x * .09 + y * .05) * .5 + Math.sin(x * .17 - y * .13 + 2) * .35 + Math.sin(x * .043 - y * .071) * .5;
     const fab = (niveau, ampl, rgb, bornes) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H);
       for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) if (a[y * W + xx] > niveau + bruit(xx, y) * ampl) { const k = (y * W + xx) * 4; im.data[k] = rgb[0]; im.data[k + 1] = rgb[1]; im.data[k + 2] = rgb[2]; im.data[k + 3] = 255; if (bornes) { bornes[0] = Math.min(bornes[0], xx); bornes[1] = Math.min(bornes[1], y); bornes[2] = Math.max(bornes[2], xx); bornes[3] = Math.max(bornes[3], y) } }
       x.putImageData(im, 0, 0); return c };
-    const b = [W, H, 0, 0], base = fab(.5, .1, [42, 155, 196], b), berge = fab(.2, .06, [255, 250, 240]), interieur = fab(.78, .08, [0, 0, 0]);
+    const b = [W, H, 0, 0], base = fab(.5, .1, couleur, b), berge = fab(.2, .06, couleurBerge), interieur = fab(.78, .08, [0, 0, 0]);
     const bx = Math.max(0, b[0] - 2), by = Math.max(0, b[1] - 2), bw = Math.min(W, b[2] + 3) - bx, bh = Math.min(H, b[3] + 3) - by;
     const rogner = (src, f) => { const c = document.createElement('canvas'); c.width = bw; c.height = bh; const x = c.getContext('2d'); x.drawImage(src, bx, by, bw, bh, 0, 0, bw, bh); if (f) f(x); return c };
     const rim = rogner(base, x => { x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(0,40,90,.32)'; x.fillRect(0, 0, bw, bh); x.globalCompositeOperation = 'destination-out'; x.drawImage(interieur, bx, by, bw, bh, 0, 0, bw, bh) });
     const ec = document.createElement('canvas'); ec.width = bw; ec.height = bh;
     return { base, berge, masque: rogner(base), rim, ec, bx, by, bw, bh };
   }
+  function fabriquerSolForet() {
+    const c = document.createElement('canvas'); c.width = W * G; c.height = H * G; const g = c.getContext('2d'); g.scale(G, G); const R = rng(17);
+    const bandes = test => { const rects = []; carte.grille.forEach((ligne, r) => { for (let cc = 0; cc < ligne.length; cc++) if (test(ligne[cc])) { let c1 = cc; while (c1 + 1 < ligne.length && test(ligne[c1 + 1])) c1++; rects.push([cc * T0, r * T0, (c1 + 1) * T0, (r + 1) * T0]); cc = c1 } });
+      const fus = []; for (const q of rects) { const p = fus.find(f => f[0] === q[0] && f[2] === q[2] && f[3] === q[1]); p ? p[3] = q[3] : fus.push(q.slice()) } return fus };
+    { const p = g.createPattern(cache.foret, 'repeat'), e = 140 / cache.foret.width; p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = p; g.fillRect(0, 0, W, H) }
+    const remplir = (m, image, taille, avant) => { // motif découpé par le contour, bord de papier avec ombre
+      const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'), p = x.createPattern(image, 'repeat'), e = taille / image.width;
+      p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(m.base, 0, 0);
+      g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 5 * G; g.shadowOffsetY = 2 * G; g.drawImage(m.berge, 0, 0, W, H); g.restore(); g.drawImage(t, 0, 0, W, H) };
+    const herbe = bandes(ch => ch === '.'), terre = bandes(ch => ch === 't');
+    if (herbe.length) remplir(fabriquerEau(herbe, [0, 0, 0], [244, 232, 200], 8), cache.herbe, 118);
+    if (terre.length) remplir(fabriquerEau(terre, [0, 0, 0], [236, 214, 170], 7), cache.terre, 70);
+    for (let i = 0; i < 160; i++) { const x = R() * W, y = R() * H, ch = carte.grille[y / T0 | 0]?.[x / T0 | 0]; if (ch !== '.') continue; g.fillStyle = R() < .5 ? '#2f9a3a' : '#8be35a'; const s = 3 + R() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * .5, y - s * 1.6); g.lineTo(x + s, y); g.closePath(); g.fill() }
+    return c;
+  }
   function fabriquerSol() {
+    if (carte.sol === 'foret') return fabriquerSolForet();
     const c = document.createElement('canvas'); c.width = W * G; c.height = H * G; const g = c.getContext('2d'); g.scale(G, G); const R = rng(11);
     { const ph = g.createPattern(cache.herbe, 'repeat'), e = 118 / cache.herbe.width; ph.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = ph; g.fillRect(0, 0, W, H) }
     for (let i = 0; i < 70; i++) { const x = R() * W, y = R() * H, r = 30 + R() * 80; g.fillStyle = R() < .5 ? 'rgba(190,255,120,.12)' : 'rgba(20,120,50,.10)'; g.beginPath(); g.ellipse(x, y, r, r * .55, R() * 3, 0, TAU); g.fill() }
@@ -196,7 +216,9 @@ export async function start(opt = {}) {
     g.addColorStop(0, `rgba(${teinte},${a})`); g.addColorStop(.45, `rgba(${teinte},${a * .35})`); g.addColorStop(1, `rgba(${teinte},0)`); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over';
   }
   const vacille = (i, ph = 0) => .62 + .22 * Math.sin(T * 3.1 + i * 1.7 + ph) + .12 * Math.sin(T * 8.3 + i * 2.9 + ph) + .05 * Math.sin(T * 17 + i);
+  const vu = p => p.cx + 70 > cam.x && p.cx - 70 < cam.x + vwu() && p.bottom > cam.y - 10 && p.bottom - 160 < cam.y + vhu();
   function sprite(p) {
+    if (!vu(p)) return;
     const d = dimsDe(p.id), cx = cam.x + vwu() / 2, sk = clamp(-(cx - p.cx) * .0005, -.04, .04); // relief de livre animé : les décors se penchent un peu selon la caméra
     ctx.save(); ctx.translate(p.cx, p.bottom + d.b * .4);
     if (p.t !== 'rempart' && p.id !== 'banc') ctx.transform(1, 0, sk, 1, 0, 0);
@@ -273,14 +295,14 @@ export async function start(opt = {}) {
       ctx.drawImage(m.ec, m.bx, m.by); ctx.drawImage(m.rim, m.bx, m.by);
     }
     for (const p of props) if (p.t === 'sol') sprite(p);
-    bumper(BUMPER.x, BUMPER.y, T, etat());
-    for (const p of props) if (p.t !== 'sol') ombreProp(p);
+    if (BUMPER) bumper(BUMPER.x, BUMPER.y, T, etat());
+    for (const p of props) if (p.t !== 'sol' && vu(p)) ombreProp(p);
     const ac = acteurs(); let k = 0;
-    for (const p of props) { if (p.t === 'sol') continue; while (k < ac.length && p.bottom > ac[k].y) acteur(ac[k++]); sprite(p) } while (k < ac.length) acteur(ac[k++]);
-    for (const p of props) if (p.t !== 'sol') lueursDe(p);
+    for (const p of props) { if (p.t === 'sol') continue; if (!vu(p) && p.bottom < hero.y - 400) continue; while (k < ac.length && p.bottom > ac[k].y) acteur(ac[k++]); sprite(p) } while (k < ac.length) acteur(ac[k++]);
+    for (const p of props) if (p.t !== 'sol' && vu(p)) lueursDe(p);
     for (let i = 0; i < 18; i++) { // pétales qui tombent
       const ph = (T * .06 + i * .137) % 1, x = (i * 97 + Math.sin(T + i) * 14 + ph * 40) % W, y = ph * H; if (Math.abs(x - hero.x) > vwu() || Math.abs(y - hero.y) > vhu()) continue;
-      ctx.fillStyle = i % 3 ? 'rgba(255,200,220,.8)' : 'rgba(255,240,170,.8)'; ctx.beginPath(); ctx.ellipse(x, y, 2.4, 1.3, T + i, 0, TAU); ctx.fill();
+      ctx.fillStyle = carte.sol === 'foret' ? (i % 3 ? 'rgba(235,125,45,.85)' : 'rgba(245,195,70,.85)') : i % 3 ? 'rgba(255,200,220,.8)' : 'rgba(255,240,170,.8)'; ctx.beginPath(); ctx.ellipse(x, y, 2.4, 1.3, T + i, 0, TAU); ctx.fill();
     }
   }
   function dessinerSalle() {
@@ -325,7 +347,9 @@ export async function start(opt = {}) {
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
     if (!touche(liste, nx, hero.y)) hero.x = nx; if (!touche(liste, hero.x, ny)) hero.y = ny;
-    if (scene === 'rue' && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
+    if (scene === 'rue') for (const q of carte.sorties || []) if (hero.x > q.r[0] && hero.x < q.r[2] && hero.y > q.r[1] && hero.y < q.r[3]) aller(q.vers, q.depart);
+    if (scene === 'rue' && carte.porteFermee) { const [px, py] = carte.porteFermee; if (hero.y <= py + 14 && Math.abs(hero.x - px) < 16 && hero.y > py - 6 && T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('La porte est fermée.') } }
+    if (scene === 'rue' && PORTE && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
     if (scene === 'salle' && hero.y >= SALLE_LIM.y1 - 2 && Math.abs(hero.x - 192) < 26) passer('rue');
   }
   let enPassage = false;
@@ -333,13 +357,13 @@ export async function start(opt = {}) {
     if (enPassage) return; enPassage = true; const v = $('.voile'); v.style.opacity = 1;
     setTimeout(() => {
       scene = vers; taille();
-      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = 324; hero.dir = 0; annonce('Quartier des primes') }
+      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = 324; hero.dir = 0; annonce(carte.nom) }
       amorcer(); v.style.opacity = 0; setTimeout(() => enPassage = false, 300);
     }, 300);
   }
   function annonce(t) { const n = $('.nom-lieu'); n.textContent = tr(t); n.style.opacity = 1; clearTimeout(n._t); n._t = setTimeout(() => n.style.opacity = 0, 2200) }
   function interface_() {
-    const b = $('.go'), proche = scene === 'rue' && !parlant && Math.abs(hero.x - BUMPER.x) < 30 && Math.abs(hero.y - BUMPER.y) < 24;
+    const b = $('.go'), proche = BUMPER && scene === 'rue' && !parlant && Math.abs(hero.x - BUMPER.x) < 30 && Math.abs(hero.y - BUMPER.y) < 24;
     if (proche && etat() !== 'locked') {
       b.hidden = false; const lib = tr(etat() === 'done' ? 'Revoir la partie' : 'Lancer la partie'); if (b.textContent !== lib) b.textContent = lib;
       const [sx, sy] = ecran(BUMPER.x, BUMPER.y - 34); b.style.left = clamp(sx, 90, vw - 90) + 'px'; b.style.top = clamp(sy, 90, vh - 160) + 'px';
@@ -386,12 +410,19 @@ export async function start(opt = {}) {
   el.addEventListener('pointermove', e => { if (!stick || e.pointerId !== stick.id) return; let dx = e.clientX - stick.ox, dy = e.clientY - stick.oy; const d = Math.hypot(dx, dy), r = 46; if (d > r) { dx *= r / d; dy *= r / d } stick.x = Math.abs(dx) < 8 ? 0 : dx / r; stick.y = Math.abs(dy) < 8 ? 0 : dy / r; if (d < 8) { stick.x = stick.y = 0 } $('.stick i').style.transform = `translate(${dx}px,${dy}px)` });
   const fini = e => { if (stick && e.pointerId === stick.id) { stick = null; $('.stick').style.display = 'none' } };
   el.addEventListener('pointerup', fini); el.addEventListener('pointercancel', fini);
-  function quitter() { fin = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', taille); el.remove(); opt.onQuit?.() }
+  function detruire() { fin = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', taille); el.remove() }
+  function quitter() { detruire(); opt.onQuit?.() }
+  function aller(vers, depart) {
+    if (enPassage) return; enPassage = true; $('.voile').style.opacity = 1;
+    setTimeout(async () => { detruire(); const neuf = await start({ ...opt, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
+  }
   $('.quit') && ($('.quit').onclick = quitter);
 
   await charger(); sol = fabriquerSol(); taille();
-  $('.quete b').textContent = tr(partie.title || 'Partie 6'); $('.quete span').textContent = tr('Avance jusqu’au bumper arc-en-ciel devant la taverne.');
-  amorcer(); annonce('Dassom — le quartier des primes'); requestAnimationFrame(boucle);
-  return { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y }, zoom: z => { Sfixe = z; taille() } };
+  $('.quete b').textContent = tr(carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
+  if (opt.fondu) { $('.voile').style.transition = 'none'; $('.voile').style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { $('.voile').style.transition = ''; $('.voile').style.opacity = 0 })) }
+  amorcer(); annonce(carte.nom); requestAnimationFrame(boucle);
+  const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y }, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
+  return api;
 }
 window.HackeniaMonde2D = { enter: opt => import('./monde2d.js').then(m => m.start({ quit: true, ...opt })) };
