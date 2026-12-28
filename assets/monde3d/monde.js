@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
-import {initDassom,entreeCompose,primesCompose,nobleCompose,placeCompose,marcheCompose,escalierCompose,brumesCompose,labyCompose} from './dassom.js';
+import {initDassom,entreeCompose,primesCompose,nobleCompose,placeCompose,marcheCompose,escalierCompose,brumesCompose,labyCompose,balanceCompose} from './dassom.js';
 import {MeshoptDecoder} from '../vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
 import {clone} from '../vendor/three/examples/jsm/utils/SkeletonUtils.js';
 import {build,ground,zone,toX,toZ,toU,toV,WATER,clamp,smooth,roadDist,ROAD_LINES} from './terrain.js';
@@ -47,7 +47,7 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[7,7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,915]}, c2p7:{at:[612,424]},
   c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[590,832],in:'dbrumes',px:[0,-18.6]},
   // Chapitre III — premier jet : parties qui se jouent déjà dans des lieux de Dassom (les autres attendent leurs modèles : bureau, labyrinthe des miroirs, Colisée, toit du palais)
-  c3p1:{at:[590,872],in:'dprimes',px:[2.6,-16.5]}, c3p4:{at:[862,915],in:'dmarchand',px:[0,12]}, c3p5:{at:[612,424],in:'dreve',px:[0,6]}, c3p6:{at:[612,424],in:'dlaby',px:[12,-12]}, c3p7:{at:[612,424],in:'dlaby',px:[12,-4]}, c3p9:{at:[612,424],in:'dpalais',px:[0,34]}
+  c3p1:{at:[590,872],in:'dprimes',px:[2.6,-16.5]}, c3p4:{at:[862,915],in:'dmarchand',px:[0,12]}, c3p5:{at:[612,424],in:'dreve',px:[0,6]}, c3p6:{at:[612,424],in:'dlaby',px:[12,-12]}, c3p7:{at:[612,424],in:'dbalance',px:[0,-6]}, c3p9:{at:[612,424],in:'dpalais',px:[0,34]}
 };
 const SPEED=8.5,NEAR=4.2;
 // ---------- Qualité : quatre paliers, le jeu descend tout seul si l’appareil peine ----------
@@ -670,6 +670,7 @@ const DASSOM={
   dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,extra:['entree-dassom-lod'],fond:{file:'entree-dassom-lod',w:30,z:41},hemiI:2,sunI:2,expo:1.15,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Place de la citadelle',to:'dplace',tx:0,tz:-10,dir:0}]},
   dreve:{id:'dreve',name:'Une zone hors du temps',ox:3500,oz:0,file:'salle1-grotte-jumeaux',size:40,tint:0xd6c8ff,night:1,fogC:0x1c1440,fogN:28,fogF:120,ambC:0xe0d4ff,ambI:3.6,expo:1.15,spawn:[0,0],exits:[{lx:0,lz:15,r:2.4,nom:'Retour à Dassom',to:'dplace',tx:0,tz:8,dir:Math.PI}]},
   dlaby:{id:'dlaby',name:'Le labyrinthe des miroirs',ox:3700,oz:0,compose:labyCompose,files:['mur-miroir-droit','mur-miroir-impasse'],night:1,fogC:0x1c1440,fogN:12,fogF:60,ambC:0xe0d4ff,ambI:3.4,expo:1.15,spawn:[-12,11],exits:[{lx:-12,lz:17,r:1.6,nom:'Retour à Dassom',to:'dplace',tx:0,tz:8,dir:Math.PI}]},
+  dbalance:{id:'dbalance',name:'La salle de la balance',ox:3900,oz:0,compose:balanceCompose,files:['balance-monumentale','mur-miroir-droit'],wall:6,wallFile:'mur-miroir-droit',wallH:3.4,night:1,fogC:0x140e30,fogN:14,fogF:60,ambC:0xd8ccff,ambI:3.2,expo:1.15,spawn:[0,12],exits:[{lx:0,lz:16,r:1.8,nom:'Retour à Dassom',to:'dplace',tx:0,tz:8,dir:Math.PI}]},
   dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:10.5,tz:-2,dir:-1.57}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){

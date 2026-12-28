@@ -9,3 +9,5 @@ assert(fs.existsSync('assets/monde3d/m/salle1-grotte-jumeaux.glb'));
 console.log('chapitre 3 ok');
 assert(m.includes("dlaby:{id:'dlaby'")&&d.includes('export function labyCompose')&&d.includes("'mur-miroir-droit'"),'labyrinthe des miroirs');
 console.log('labyrinthe ok');
+assert(m.includes("c3p7:{at:[612,424],in:'dbalance'")&&m.includes("dbalance:{id:'dbalance'")&&d.includes('export function balanceCompose')&&fs.existsSync('assets/monde3d/m/balance-monumentale.glb'),'salle de la balance');
+console.log('balance ok');

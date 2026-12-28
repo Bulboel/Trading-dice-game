@@ -388,6 +388,17 @@ export function escalierCompose(T,lib){
   return root}
 
 // ---- le quartier des brumes (nord-ouest) : maisons-arbres, boutique magique, tour d'astronomie et maison de Pachié autour d'une place pavée ----
+// ---- La salle de la balance (chapitre III, partie 6) : une salle sombre, la balance monumentale au centre ----
+export function balanceCompose(T,lib){
+  const root=new T.Group(),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){g.fillStyle=(i+j)%2?'#3f3470':'#4a3d82';g.fillRect(i*64,j*64,64,64)}g.strokeStyle='#9d8bdc';g.lineWidth=2;g.strokeRect(1,1,254,254);
+  const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(20,20);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;
+  const fl=new T.Mesh(new T.BoxGeometry(40,.4,40),new T.MeshLambertMaterial({map:tx}));fl.position.set(0,-.2,0);root.add(fl);
+  const b=lib['balance-monumentale'].scene.clone(true);root.add(b);
+  // la lueur des deux plateaux éclaire le sol : deux halos additifs
+  for(const x of [-4.5,4.5]){const h=new T.Mesh(new T.CircleGeometry(3.2,32),new T.MeshBasicMaterial({color:x<0?0x6fa8ff:0xffd27a,transparent:true,opacity:.28,blending:T.AdditiveBlending,depthWrite:false}));h.rotation.x=-Math.PI/2;h.position.set(x,.02,0);h.userData.skipScan=true;root.add(h)}
+  return root;
+}
 // ---- Le labyrinthe des miroirs (chapitre III) : grille de 7×7 salles de 4 m, murs-miroirs en instances, collisions par blocs invisibles ----
 export const LABY_N=7,LABY_C=4;
 export function labyCompose(T,lib){
