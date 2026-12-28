@@ -868,4 +868,4 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 
 ### Murs de miroirs (faits dans Blender, chapitre III — labyrinthe)
 - `mur-miroir-droit` (4 m, 2 panneaux), `mur-miroir-angle` (2 × 3 m à angle droit + pilier), `mur-miroir-impasse` (3,2 m, un grand miroir). ~1 100 triangles au total, 20–40 Ko chacun, origine au sol au centre, miroir face à +Z (glTF). Cadre violet, filets or, glace bleu pâle émissive. Pas encore placés dans une zone : le labyrinthe (parties 6 et 7) reste à composer.
-
+- **Labyrinthe des miroirs** : zone `dlaby` (`labyCompose` dans `dassom.js`), grille 7×7 de salles de 4 m, labyrinthe parfait (tirage fixe, toutes les salles joignables), 2 pièces `mur-miroir-droit` dos à dos par mur (instances), `mur-miroir-impasse` au fond des culs-de-sac, piliers violets à chapeau or, sol à damier lilas. Collisions par blocs invisibles. Départ au sud-ouest, sortie « Retour à Dassom ». Parties `c3p6` (coin nord-est) et `c3p7`. `mur-miroir-angle` n'est pas utilisé pour l'instant (les piliers font les angles). Note : les miroirs regardent vers −Z dans le glTF.

@@ -388,6 +388,54 @@ export function escalierCompose(T,lib){
   return root}
 
 // ---- le quartier des brumes (nord-ouest) : maisons-arbres, boutique magique, tour d'astronomie et maison de Pachié autour d'une place pavée ----
+// ---- Le labyrinthe des miroirs (chapitre III) : grille de 7×7 salles de 4 m, murs-miroirs en instances, collisions par blocs invisibles ----
+export const LABY_N=7,LABY_C=4;
+export function labyCompose(T,lib){
+  const root=new T.Group(),N=LABY_N,C=LABY_C,H=(N-1)/2;let seed=20270102;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  // labyrinthe parfait par parcours en profondeur : chaque salle est atteignable
+  const open=new Set,vis=new Set,key=(a,b,c,d2)=>a+','+b+'|'+c+','+d2,link=(a,b,c,d2)=>{open.add(key(a,b,c,d2));open.add(key(c,d2,a,b))};
+  const st=[[0,N-1]];vis.add('0,'+(N-1));const deg={};
+  while(st.length){const [x,y]=st[st.length-1],nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[x+a,y+b]).filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&!vis.has(a+','+b));
+    if(!nb.length){st.pop();continue}const [a,b]=nb[Math.floor(rnd()*nb.length)];link(x,y,a,b);deg[x+','+y]=(deg[x+','+y]||0)+1;deg[a+','+b]=(deg[a+','+b]||0)+1;vis.add(a+','+b);st.push([a,b])}
+  // segments de mur : [centre x, centre z, horizontal ?]
+  const segs=[];
+  for(let j=0;j<=N;j++)for(let i=0;i<N;i++){ // murs « horizontaux » (le long de x), ligne j entre les salles j-1 et j
+    if(j===N&&i===0)continue; // brèche : la sortie, sous la salle de départ
+    if(j>0&&j<N&&open.has(key(i,j-1,i,j)))continue;segs.push([(i-H)*C,(j-N/2)*C,1])}
+  for(let i=0;i<=N;i++)for(let j=0;j<N;j++){
+    if(i>0&&i<N&&open.has(key(i-1,j,i,j)))continue;segs.push([(i-N/2)*C,(j-H)*C,0])}
+  // pièces : les meshes de chaque modèle sont regroupés par matériau puis instanciés
+  const parts=(file)=>{const s=lib[file].scene;s.updateMatrixWorld(true);const by=new Map;s.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(g)});return by};
+  const merged=(by)=>[...by].map(([m,gs])=>{let n=0;for(const g of gs)n+=g.attributes.position.count;const P=new Float32Array(n*3),Nn=new Float32Array(n*3),I=[];let o=0;
+    for(const g of gs){P.set(g.attributes.position.array,o*3);Nn.set(g.attributes.normal.array,o*3);const ix=g.index?g.index.array:[...Array(g.attributes.position.count).keys()];for(const k of ix)I.push(k+o);o+=g.attributes.position.count}
+    const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(Nn,3));G.setIndex(I);return [G,m]});
+  const inst=(list,mats)=>{for(const [G,m] of mats){const im=new T.InstancedMesh(G,m,list.length||1);im.frustumCulled=false;const D=new T.Object3D;list.forEach((q,k)=>{D.position.set(q[0],0,q[1]);D.rotation.set(0,q[2],0);D.updateMatrix();im.setMatrixAt(k,D.matrix)});im.count=list.length;im.userData.skipScan=true;root.add(im)}};
+  const dr=[];
+  for(const [x,z,h] of segs){ // deux pièces dos à dos : un miroir de chaque côté du mur
+    const th=h?0:Math.PI/2,f=[-Math.sin(th),-Math.cos(th)],e=.1;
+    dr.push([x+f[0]*e,z+f[1]*e,th]);dr.push([x-f[0]*e,z-f[1]*e,th+Math.PI])}
+  inst(dr,merged(parts('mur-miroir-droit')));
+  // culs-de-sac : un grand miroir contre le fond de chaque salle fermée de trois côtés
+  const im=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(deg[i+','+j]!==1||(i===0&&j===N-1))continue;
+    const cx=(i-H)*C,cz=(j-H)*C;for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+a,nj=j+b;if(ni<0||nj<0||ni>=N||nj>=N||!open.has(key(i,j,ni,nj))){ // mur du fond : celui qui fait face à la seule ouverture
+      const oa=[[1,0],[-1,0],[0,1],[0,-1]].find(([p,q])=>open.has(key(i,j,i+p,j+q)));if(a===-oa[0]&&b===-oa[1]){im.push([cx+a*(C/2-.45),cz+b*(C/2-.45),Math.atan2(a,b)])}}}}
+  if(im.length)inst(im,merged(parts('mur-miroir-impasse')));
+  // piliers aux nœuds de la grille
+  const pil=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)pil.push([(i-N/2)*C,(j-N/2)*C,0]);
+  const pg=new T.BoxGeometry(.55,3.5,.55);pg.translate(0,1.75,0);const pm=new T.MeshLambertMaterial({color:0x6b46a3}),pim=new T.InstancedMesh(pg,pm,pil.length),D=new T.Object3D;pil.forEach((q,k)=>{D.position.set(q[0],0,q[1]);D.updateMatrix();pim.setMatrixAt(k,D.matrix)});pim.frustumCulled=false;pim.userData.skipScan=true;root.add(pim);
+  const cg=new T.BoxGeometry(.65,.14,.65);cg.translate(0,3.55,0);const cim=new T.InstancedMesh(cg,new T.MeshLambertMaterial({color:0xf2b94a}),pil.length);pil.forEach((q,k)=>{D.position.set(q[0],0,q[1]);D.updateMatrix();cim.setMatrixAt(k,D.matrix)});cim.frustumCulled=false;cim.userData.skipScan=true;root.add(cim);
+  // collisions : un bloc invisible par mur (lu par l'analyse, jamais dessiné)
+  {const P=[];const box=(x,z,w,dp)=>{const x0=x-w/2,x1=x+w/2,z0=z-dp/2,z1=z+dp/2,y0=0,y1=3.4;const q=(a,b,c,e)=>P.push(...a,...b,...c,...a,...c,...e);
+      q([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]);q([x1,y0,z1],[x0,y0,z1],[x0,y1,z1],[x1,y1,z1]);q([x0,y0,z1],[x0,y0,z0],[x0,y1,z0],[x0,y1,z1]);q([x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0])};
+    for(const [x,z,h] of segs)h?box(x,z,C+.4,.5):box(x,z,.5,C+.4);
+    const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.computeVertexNormals();const col=new T.Mesh(G,new T.MeshBasicMaterial({visible:false}));col.visible=false;root.add(col)}
+  // sol : dalles lilas, un peu plus large que la grille (la sortie ouvre au sud)
+  {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');for(let j=0;j<4;j++)for(let i=0;i<4;i++){g.fillStyle=(i+j)%2?'#5a4a8c':'#6c5aa3';g.fillRect(i*64,j*64,64,64)}g.strokeStyle='#c9b6ff';g.lineWidth=2;g.strokeRect(1,1,254,254);
+    const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(N*2+4,N*2+4);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;
+    const fl=new T.Mesh(new T.BoxGeometry(N*C+8,.4,N*C+8),new T.MeshLambertMaterial({map:tx}));fl.position.set(0,-.2,0);root.add(fl)}
+  return root;
+}
+
 export function brumesCompose(T,lib){
   const root=new T.Group();
   // sol : les grandes dalles claires des jumeaux, teintées vert-lilas pour les brumes ; dalle détaillée près du héros, simple plan teinté au loin
