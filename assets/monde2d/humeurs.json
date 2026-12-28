@@ -1,0 +1,14 @@
+{
+  "_": "Humeur des répliques du chapitre I que l'histoire n'indique pas (ou marque « neutre »), choisie en lisant chaque réplique. Clé : <partie>.<i|v|l><numéro> (i = introduction, v = victoire, l = défaite). Valeur : nom d'une pose de assets/monde2d/emotions/. Les textes de l'histoire ne sont pas modifiés ; une humeur déjà donnée par l'histoire (heureux, surpris, en colère…) est gardée.",
+  "c1p1.i8": "parle", "c1p1.i13": "joyeux", "c1p1.v0": "joyeux", "c1p1.v1": "parle",
+  "c1p2.i2": "reflechit", "c1p2.i3": "joyeux", "c1p2.i10": "joyeux", "c1p2.v0": "joyeux",
+  "c1p4.i11": "joyeux", "c1p4.i15": "reflechit", "c1p4.i17": "tire",
+  "c1p5.l0": "joyeux",
+  "c1p6.i5": "tire", "c1p6.v5": "joyeux", "c1p6.v9": "joyeux", "c1p6.v10": "joyeux", "c1p6.l0": "tire",
+  "c1p6bis.i4": "parle", "c1p6bis.i7": "parle", "c1p6bis.i8": "reflechit", "c1p6bis.l0": "furieux",
+  "c1p6bonus.i5": "parle", "c1p6bonus.i7": "rit",
+  "c1p7.i1": "reflechit", "c1p7.i2": "reflechit", "c1p7.i4": "parle", "c1p7.i9": "joyeux", "c1p7.i11": "parle", "c1p7.i13": "tire", "c1p7.l0": "reflechit",
+  "c1p8.i10": "neutre", "c1p8.i12": "parle", "c1p8.i14": "parle", "c1p8.v3": "joyeux", "c1p8.v4": "parle",
+  "c1p8bis.i0": "parle", "c1p8bis.i4": "surpris", "c1p8bis.i10": "parle",
+  "c1p9.i23": "tire", "c1p9.v5": "joyeux"
+}

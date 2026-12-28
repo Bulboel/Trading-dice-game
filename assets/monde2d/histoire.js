@@ -7,18 +7,21 @@ const BASE = new URL('./', import.meta.url);
 const SAUVE = 'hackenia-monde2d-pos', VUE = 'hackenia-story-view';
 const sp = t => { const m = /^(.*?)\s*:\s*(.+)$/.exec(t); return m ? m[2] : t };
 const tr = x => { try { return window.HackeniaI18n?.t?.(x) ?? x } catch { return x } };
-let donnees = null, cartes = {};
+let donnees = null, cartes = {}, humeurs = {};
 
+// sorties d'une carte + passages ajoutés dans histoire.json (« liens ») sans toucher aux cartes
+const voisines = id => [...(cartes[id]?.sorties || []), ...(donnees.liens || []).filter(q => q.de === id)];
 async function charger() {
   if (donnees) return;
   donnees = await (await fetch(new URL('histoire.json', BASE))).json();
+  humeurs = await fetch(new URL('humeurs.json', BASE)).then(r => r.json()).catch(() => ({}));
   for (const [id, p] of Object.entries(donnees.parties)) if (p.a_venir) delete donnees.parties[id];   // lieu pas encore dessiné : « a_venir » à retirer du JSON quand la carte existe
   const lieux = [...new Set(Object.values(donnees.parties).map(p => p.lieu))];
   // tous les lieux voisins (pour savoir quelle sortie prendre)
   for (let i = 0; i < lieux.length; i++) {
     const id = lieux[i]; if (cartes[id]) continue;
     cartes[id] = await fetch(new URL(`cartes/${id}.json`, BASE)).then(r => r.ok ? r.json() : null).catch(() => null);   // carte absente : ce lieu n'existe pas encore en 2D
-    for (const q of cartes[id]?.sorties || []) if (!lieux.includes(q.vers)) lieux.push(q.vers);
+    for (const q of voisines(id)) if (!lieux.includes(q.vers)) lieux.push(q.vers);
   }
   for (const [id, p] of Object.entries(donnees.parties)) if (!cartes[p.lieu]) delete donnees.parties[id];   // parties dont le lieu n'a pas de carte : restent en 3D
 }
@@ -44,7 +47,7 @@ function creer(GS, post) {
   function sortieVers(depuis, vers) {
     if (depuis === vers) return null; const vu = new Set([depuis]), file = [[depuis, null]];
     while (file.length) { const [l, premiere] = file.shift();
-      for (const q of cartes[l]?.sorties || []) { if (vu.has(q.vers) || (donnees.ecartes || []).includes(l + '>' + q.vers) || !cartes[q.vers]) continue; vu.add(q.vers); const f = premiere || q; if (q.vers === vers) return f; file.push([q.vers, f]) } }
+      for (const q of voisines(l)) { if (vu.has(q.vers) || (donnees.ecartes || []).includes(l + '>' + q.vers) || !cartes[q.vers]) continue; vu.add(q.vers); const f = premiere || q; if (q.vers === vers) return f; file.push([q.vers, f]) } }
     return null;
   }
   const H = {
@@ -59,10 +62,12 @@ function creer(GS, post) {
       if (d.lieu === lieu) return tr('Avance jusqu’au bumper arc-en-ciel.');
       const c = sortieVers(lieu, d.lieu); const nom = tr(cartes[d.lieu].nom.split(' — ')[0]); return tr('Prochaine étape : ') + nom + (c ? tr('. Suis la flèche.') : '') },
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, D(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
-    lignes: (id, genre) => { const p = P(id); if (!p) return []; if (genre === 'intro') return p.intro || [];
-      const l = genre === 'victory' ? p.victory : p.lose; return l?.length ? l : genre === 'victory' ? [] : [{ s: 'Voix off', t: 'Ce duel est perdu… Reprenez votre souffle et retentez votre chance.' }] },
+    lignes: (id, genre) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
+      if (!src?.length) return genre === 'victory' ? [] : [{ s: 'Voix off', t: 'Ce duel est perdu… Reprenez votre souffle et retentez votre chance.' }];
+      return src.map((l, i) => humeurs[`${id}.${k}${i}`] ? { ...l, e: humeurs[`${id}.${k}${i}`] } : l) },   // humeur lue dans humeurs.json, sans toucher au texte
     finIntro(id, sortir) { const p = P(id); try { if (p.duel) { window.__m2Duel = id; sortir(); GS.duel(id) } else GS.complete(id) } catch (e) { console.error(e) } },
     finPost() {},
+    sorties: lieu => (donnees.liens || []).filter(q => q.de === lieu),
     pos(lieu, x, y) { try { localStorage.setItem(SAUVE, JSON.stringify({ lieu, x: Math.round(x), y: Math.round(y) })) } catch { } },
     onQuit() { try { localStorage.setItem(VUE, 'map') } catch { } window.HackeniaPortal?.open('story') },
   };

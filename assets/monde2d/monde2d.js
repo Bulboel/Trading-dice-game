@@ -40,10 +40,8 @@ const DEMO = [
 ];
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
 const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, kayla: { colere: 'surpris', degout: 'surpris', etourdi: 'surpris', endormi: 'epuisee', fier: 'joyeux', colere2: 'surpris' }, bolduc: { colere: 'furieux', degout: 'peur', etourdi: 'peur', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, hilam: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
-const DIALOGUE = [{ id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
-// portraits uniques provisoires (chibis de l'Histoire, assets/story/), en attendant des expressions en papier découpé
-const STATIQUES = { ven: ['../story/ven-chibi.webp'], caleizis: ['../story/caleizis-chibi.webp', '../story/caleizis-crying-chibi.webp'], balai: ['../story/balai-normal.webp', '../story/balai-triste.webp'], jordan: ['../story/jordan-chibi.webp'] };
-const REPLI = { tire: ['furieux', 'parle'], fier: ['joyeux'], reflechit: ['parle'], colere: ['furieux'], furieux: ['colere'], triste: ['peur'], peur: ['surpris'] };
+const DIALOGUE = [{ id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /araign[ée]e/i }, { id: 'loup', re: /^loups?$|horde de loups/i }, { id: 'fantome', re: /fant[ôo]m/i }, { id: 'fermier', re: /fermier/i }, { id: 'frolgor', re: /frolgor/i }, { id: 'dede', re: /d[ée]d[ée]/i }, { id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
+const REPLI = { joyeux: ['parle'], rit: ['joyeux', 'parle'], neutre: ['parle', 'joyeux'], fier: ['joyeux', 'parle'], peur: ['surpris'], surpris: ['peur'], tire: ['furieux', 'parle'], reflechit: ['parle'], colere: ['furieux'], furieux: ['colere'], triste: ['peur'] };
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', thinking: 'reflechit', friendly: 'joyeux', surprised: 'surpris', fight: 'tire', embarrassed: 'surpris', shy: 'triste', haughty: 'fier', 'blasé': 'neutre', ko: 'triste', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 
 const CSS = `
@@ -54,8 +52,8 @@ const CSS = `
 .m2 .quete b{display:block;font-size:14px;color:#c2410c}
 .m2 button{font:inherit;cursor:pointer;pointer-events:auto}
 .m2 .btn{padding:8px 12px;border-radius:10px;border:0;font-size:13px;color:#1b1230;background:#fff6e0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
-.m2 .go{position:absolute;transform:translate(-50%,-100%);padding:10px 16px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;animation:m2p 1s ease-in-out infinite}
-@keyframes m2p{50%{transform:translate(-50%,-108%)}}
+.m2 .go{position:absolute;transform:translate(-50%,0);padding:10px 16px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;animation:m2p 1s ease-in-out infinite}
+@keyframes m2p{50%{transform:translate(-50%,6%)}}
 .m2 .stick{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);display:none;pointer-events:none}
 .m2 .stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.7)}
 .m2 .voile{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s}
@@ -65,7 +63,7 @@ const CSS = `
 .m2 .dlg .nom{font-weight:700;font-size:15px;margin-bottom:4px;color:#c2410c}
 .m2 .dlg .suite{position:absolute;right:12px;bottom:6px;animation:m2p2 .8s steps(2) infinite}
 @keyframes m2p2{50%{transform:translateY(3px)}}
-.m2 .dlg .passer{z-index:2;position:absolute;right:10px;top:-34px;padding:5px 10px;border-radius:8px;border:0;font-size:12px;background:#fffaf0;outline:1px solid #3a2a1c}
+.m2 .dlg .passer{z-index:2;position:absolute;right:10px;top:-40px;padding:7px 13px;border-radius:9px;border:2px solid #3a2a1c;font-size:13px;font-weight:700;color:#3a2a1c;background:#fff6e0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .m2 .nom-lieu{position:absolute;left:50%;bottom:22%;transform:translateX(-50%) rotate(-.6deg);padding:6px 16px;border-radius:6px;font-size:15px;background:#fff6e0;color:#3a2a1c;box-shadow:0 3px 0 rgba(0,0,0,.25);border:2px solid #fffdf5;outline:1px solid #cdb98f;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
 `;
 
@@ -78,7 +76,7 @@ export async function start(opt = {}) {
   ({ largeur: W, hauteur: H } = carte); SPAWN = opt.depart || SPAWN_HIS || carte.spawn; SPAWN_HIS = null; PORTE = carte.porte ? { x: carte.porte[0], y: carte.porte[1] } : null; BUMPER = carte.bumper ? { x: carte.bumper[0], y: carte.bumper[1], r: 30 } : null;
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets;
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
-  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
+  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), ...Object.fromEntries(await Promise.all(['caleizis', 'balai', 'fermier', 'gardienne', 'ven', 'jordan', 'frolgor', 'dede', 'araignee', 'loup', 'fantome'].map(async id => [id, await listeEmo(`emotions/${id}-liste.json`)]))), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
@@ -111,7 +109,7 @@ export async function start(opt = {}) {
     await Promise.all([
       ...ids.map(id => img(`papier/${id}.webp`).then(i => cache[id] = i)),
       ...Object.entries(meta.persos).filter(([id]) => id === 'eberien' || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id) || presents.some(q => q.id === id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
-      img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol.terre).then(i => cache.terre = i),
+      img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol.terre).then(i => cache.terre = i), meta.sol.sable && img(meta.sol.sable).then(i => cache.sable = i), meta.sol.eau_rose && img(meta.sol.eau_rose).then(i => cache.eaurose = i),
       img(meta.salle.image).then(i => cache.salle = i),
       carte.fond && img(meta.fonds[carte.fond].image).then(i => cache.fond = i), meta.sol.mine && img(meta.sol.mine).then(i => cache.mine = i),
     ]);
@@ -138,7 +136,7 @@ export async function start(opt = {}) {
     else if (id === 'lampadaire') solides.push([cx - 3, bottom - 5, cx + 3, bottom]);
     else solides.push([cx - cw / 2 + 5, bottom - (id === 'puits' ? 16 : id === 'etal-fruits' ? 16 : 9), cx + cw / 2 - 5, bottom]);
   });
-  carte.grille.forEach((ligne, r) => { for (let c = 0; c < ligne.length; c++) if (ligne[c] === 'e') solides.push([c * T0 + 2, r * T0 + 2 - 4, (c + 1) * T0 - 2, (r + 1) * T0 - 2 + 4]) });
+  carte.grille.forEach((ligne, r) => { for (let c = 0; c < ligne.length; c++) if (ligne[c] === 'e' || ligne[c] === 'r') solides.push([c * T0 + 2, r * T0 + 2 - 4, (c + 1) * T0 - 2, (r + 1) * T0 - 2 + 4]) });
   if (carte.sol === 'foret') { // la forêt dense est infranchissable : les cases 'f' deviennent des obstacles (rangées fusionnées)
     carte.grille.forEach((ligne, r) => { for (let c = 0; c < ligne.length; c++) if (ligne[c] === 'f') { let c1 = c; while (c1 + 1 < ligne.length && ligne[c1 + 1] === 'f') c1++; solides.push([c * T0 + 3, r * T0 + 2 - 4, (c1 + 1) * T0 - 3, (r + 1) * T0 - 2 + 4]); c = c1 } });
   }
@@ -175,15 +173,18 @@ export async function start(opt = {}) {
     const bandes = test => { const rects = []; carte.grille.forEach((ligne, r) => { for (let cc = 0; cc < ligne.length; cc++) if (test(ligne[cc])) { let c1 = cc; while (c1 + 1 < ligne.length && test(ligne[c1 + 1])) c1++; rects.push([cc * T0, r * T0, (c1 + 1) * T0, (r + 1) * T0]); cc = c1 } });
       const fus = []; for (const q of rects) { const p = fus.find(f => f[0] === q[0] && f[2] === q[2] && f[3] === q[1]); p ? p[3] = q[3] : fus.push(q.slice()) } return fus };
     { const p = g.createPattern(cache.foret, 'repeat'), e = 140 / cache.foret.width; p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = p; g.fillRect(0, 0, W, H) }
-    const remplir = (m, image, taille, avant) => { // motif découpé par le contour, bord de papier avec ombre
+    const remplir = (m, image, taille, teinte) => { // motif découpé par le contour, bord de papier avec ombre
       const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'), p = x.createPattern(image, 'repeat'), e = taille / image.width;
-      p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(m.base, 0, 0);
+      p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, W, H); if (teinte) { x.fillStyle = teinte; x.fillRect(0, 0, W, H) } x.globalCompositeOperation = 'destination-in'; x.drawImage(m.base, 0, 0);
       g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 5 * G; g.shadowOffsetY = 2 * G; g.drawImage(m.berge, 0, 0, W, H); g.restore(); g.drawImage(t, 0, 0, W, H) };
     const herbe = bandes(ch => ch === '.' || (carte.chemins && ch === 't')), terre = carte.chemins ? [] : bandes(ch => ch === 't');
     if (herbe.length) remplir(fabriquerEau(herbe, [0, 0, 0], [244, 232, 200], 8), cache.herbe, 118);
     const roche = bandes(ch => ch === 'm'), lac = bandes(ch => ch === 'e');
     if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], [120, 100, 85], 8), cache.mine, 90);
     if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], [244, 232, 200], 7), cache.eau, 96);
+    const sable = bandes(ch => ch === 's'), rose = bandes(ch => ch === 'r');   // rive de sable presque beige et lac rose
+    if (sable.length) remplir(fabriquerEau(sable, [0, 0, 0], [240, 228, 205], 8), cache.sable, 80, 'rgba(226,210,176,.5)');   // sable : on garde un beige doux
+    if (rose.length) remplir(fabriquerEau(rose, [0, 0, 0], [244, 232, 200], 7), cache.eaurose, 96);
     if (terre.length || carte.chemins) remplir(fabriquerEau(terre, [0, 0, 0], [236, 214, 170], carte.chemins ? 3 : 7, carte.chemins), cache.terre, 70);
     for (let i = 0; i < 160; i++) { const x = R() * W, y = R() * H, ch = carte.grille[y / T0 | 0]?.[x / T0 | 0]; if (ch !== '.') continue; g.fillStyle = R() < .5 ? '#2f9a3a' : '#8be35a'; const s = 3 + R() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * .5, y - s * 1.6); g.lineTo(x + s, y); g.closePath(); g.fill() }
     return c;
@@ -271,7 +272,13 @@ export async function start(opt = {}) {
   const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
     .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));   // chacun prend la place suivante : deux compagnons ne se superposent jamais
   let piste = [];
-  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; c.dir = hero.dir; c.marche = 0; if (carte.fond) { c.x = hero.x + c.repos[0] * 1.7; c.y = hero.y; c.dir = 2; c.rep = 1 } if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
+  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; c.dir = hero.dir; c.marche = 0;
+      if (!carte.fond && scene === 'rue' && touche(solides, c.x, c.y)) { // départ dans un chemin étroit : jamais caché sous les arbres, on se range sur le chemin, derrière le héros
+        const essais = [[0, 1], [-.4, 1], [.4, 1], [0, 2], [-.6, 1.6], [.6, 1.6], [0, 0], [-.5, 0], [.5, 0]]; let ok = false;
+        for (const [dx, dy] of essais) { const x = hero.x + dx * 22, y = Math.min(LIM.y1, hero.y + dy * 14 * (i + 1) * .8); if (!touche(solides, x, y) && !equipe.slice(0, i).some(o => Math.hypot(o.x - x, o.y - y) < 12)) { c.x = x; c.y = y; ok = true; break } }
+        if (!ok) { c.x = hero.x; c.y = hero.y }
+      }
+      if (carte.fond) { c.x = hero.x + c.repos[0] * 1.7; c.y = hero.y; c.dir = 2; c.rep = 1 } if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
   function suivre(dt) {
     const d = piste.length ? Math.hypot(piste.at(-1).x - hero.x, piste.at(-1).y - hero.y) : 9; if (d > 1.5) { piste.push({ x: hero.x, y: hero.y }); if (piste.length > 900) piste.shift() }
     const pts = [...piste, { x: hero.x, y: hero.y }];
@@ -372,7 +379,7 @@ export async function start(opt = {}) {
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
     if (!touche(liste, nx, hero.y)) hero.x = nx; if (!touche(liste, hero.x, ny)) hero.y = ny;
-    if (scene === 'rue') for (const q of carte.sorties || []) if (hero.x > q.r[0] && hero.x < q.r[2] && hero.y > q.r[1] && hero.y < q.r[3]) aller(q.vers, q.depart);
+    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x > q.r[0] && hero.x < q.r[2] && hero.y > q.r[1] && hero.y < q.r[3]) aller(q.vers, q.depart);
     if (scene === 'rue' && carte.porteFermee) { const [px, py] = carte.porteFermee; if (hero.y <= py + 14 && Math.abs(hero.x - px) < 16 && hero.y > py - 6 && T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('La porte est fermée.') } }
     if (scene === 'rue' && PORTE && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
     if (scene === 'salle' && hero.y >= SALLE_LIM.y1 - 2 && Math.abs(hero.x - 192) < 26) passer('rue');
@@ -401,7 +408,7 @@ export async function start(opt = {}) {
     if (etapeProche) {
       const et = etatDe(etapeProche.id);
       b.hidden = false; const lib = tr(et === 'done' ? 'Revoir la partie' : 'Lancer la partie'); if (b.textContent !== lib) b.textContent = lib;
-      const [sx, sy] = ecran(etapeProche.x, etapeProche.y - 34); b.style.left = clamp(sx, 90, vw - 90) + 'px'; b.style.top = clamp(sy, 90, vh - 160) + 'px';
+      const [sx, sy] = ecran(etapeProche.x, etapeProche.y + 22); b.style.left = clamp(sx, 90, vw - 90) + 'px'; b.style.top = clamp(sy, 90, vh - 150) + 'px';   // sous le bumper : le bouton ne cache plus les visages
     } else b.hidden = true;
   }
   function boucle(now) {
@@ -421,9 +428,7 @@ export async function start(opt = {}) {
     const l = lignes[li]; if (!l) return finDialogue();
     $('.nom').textContent = tr(l.s); $('.txt').textContent = tr(l.t);
     const p = $('.por'), pers = DIALOGUE.find(d => d.re.test(l.s))?.id;
-    if (STATIQUES[pers]) { // portrait unique : seul « triste » change l'image quand il y en a une deuxième
-      const L = STATIQUES[pers], src = new URL(L[L.length > 1 && /triste|peur/.test(emotionDe(l)) ? 1 : 0], BASE).href; p.style.left = 'auto'; p.style.right = '10px'; cote = -1; p.style.height = Math.round(Math.min(innerHeight * .5, 300) * .82) + 'px'; p.onload = null; p.src = src; p.style.display = ''
-    } else if (pers && emotions[pers]?.length) {
+    if (pers && emotions[pers]?.length) {
       let e = emotionDe(l); if (!emotions[pers].includes(e)) e = PROCHE[pers]?.[e] || (REPLI[e] || []).find(x => emotions[pers].includes(x)) || 'neutre'; if (!emotions[pers].includes(e)) e = emotions[pers][0];
       const im = portrait(pers, e), k = Math.min(innerHeight * .5, 300) / 420; // même échelle pour toutes les poses
       const poser = () => p.style.height = Math.round(im.naturalHeight * k) + 'px'; p.src = im.src; p.style.display = ''; p.dataset.e = e; p.dataset.p = pers;
@@ -463,6 +468,8 @@ export async function start(opt = {}) {
   if (carte.sol === 'foret') el.firstElementChild && (document.querySelector('.m2').style.background = '#1d3a22');
   $('.quete b').textContent = tr((HIS && HIS.titre()) || carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
   if (opt.fondu) { $('.voile').style.transition = 'none'; $('.voile').style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { $('.voile').style.transition = ''; $('.voile').style.opacity = 0 })) }
+  // arrivée dans un obstacle (carte retouchée) : on se range sur la case libre la plus proche plutôt que de rester coincé
+  if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
   amorcer(); if (!carte.fond) annonce(carte.nom); requestAnimationFrame(boucle);
   if (HIS && opt.post) { const q = opt.post, t = HIS.lignes(q.id, q.kind); t.length ? dialogue(t, () => HIS.finPost(q.id)) : HIS.finPost(q.id) }
   const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };

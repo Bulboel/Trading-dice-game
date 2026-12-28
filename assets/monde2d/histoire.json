@@ -1,6 +1,7 @@
 {
   "_": "Où se joue chaque partie du chapitre I dans le monde 2D. lieu = cartes/<lieu>.json ; x, y = place du bumper sur cette carte ; groupe = compagnons visibles pendant cette partie ; presents = personnages posés près du bumper (dx, dy). Un lieu sans carte (lac-rose) : « a_venir »: true, ses parties restent en 3D ; retirer ce champ quand la carte existe.",
   "ecartes": ["mine>grotte"],
+  "liens": [{ "de": "temple", "r": [352, 184, 366, 204], "vers": "lac-rose", "depart": [310, 904] }],
   "parties": {
     "c1p1":      { "lieu": "dassom",        "x": 360, "y": 314,  "groupe": [],                             "presents": [{ "id": "kayla", "dx": -36, "dy": 8 }, { "id": "hilam", "dx": 36, "dy": 8 }] },
     "c1p2":      { "lieu": "bois-tendre",   "x": 310, "y": 1360, "groupe": ["kala", "bolduc", "grimgors"] },
@@ -13,7 +14,7 @@
     "c1p7":      { "lieu": "grotte",        "x": 192, "y": 172,  "groupe": ["kala", "jhimm", "bolduc"] },
     "c1p8":      { "lieu": "temple",        "x": 192, "y": 193,  "groupe": ["kala", "jhimm", "grimgors"] },
     "c1p8bis":   { "lieu": "rituel",        "x": 192, "y": 162,  "groupe": ["kala", "jhimm", "bolduc"] },
-    "c1p9":      { "lieu": "lac-rose", "a_venir": true,  "x": 320, "y": 300,  "groupe": ["kala", "grimgors", "bolduc"] },
-    "c1p10":     { "lieu": "lac-rose", "a_venir": true,  "x": 420, "y": 330,  "groupe": ["kala", "jhimm", "grimgors"], "presents": [{ "id": "kayla", "dx": -40, "dy": 6 }] }
+    "c1p9":      { "lieu": "lac-rose",   "x": 150, "y": 600,  "groupe": ["kala", "grimgors", "bolduc"] },
+    "c1p10":     { "lieu": "lac-rose",   "x": 350, "y": 352,  "groupe": ["kala", "jhimm", "grimgors"], "presents": [{ "id": "kayla", "dx": -40, "dy": 6 }] }
   }
 }
