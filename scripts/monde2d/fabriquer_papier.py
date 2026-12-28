@@ -81,19 +81,29 @@ for nom, taille in (('herbe', 512), ('eau', 512)):
         ts[..., :3] = ts[..., :3]*w + np.roll(ts[..., :3], (taille//2, taille//2), (0, 1))*(1-w)
     ecrire(ts, os.path.join(OUT, '%s.webp' % nom), 'WEBP'); meta['sol'][nom] = 'papier/%s.webp' % nom
 # --- personnages (même format pour tous : 4 images par ligne, lignes bas / gauche / haut / droite ; marche, et course si les images existent)
+def sans_blanc(a, tours=60):
+    """pèle le contour blanc de la planche d'origine (et les taches blanches entre le corps et le bâton) : seuls les pixels presque blancs reliés au vide sont retirés"""
+    a = a.copy(); blanc = (a[..., :3].min(-1) > .80) & ((a[..., :3].max(-1) - a[..., :3].min(-1)) < .16)
+    for _ in range(tours):
+        m = a[..., 3] > .5; p = np.pad(~m, 1, constant_values=True); vide = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
+        t = m & blanc & vide
+        if not t.any(): break
+        a[t, 3] = 0
+    return a
 PERSOS = {'eberien': {'marche': {'bas': 'eberien-face.png', 'haut': 'eberien-dos.png', 'droite': 'eberien-profil.png'}}}   # la course d'Éberien viendra avec persos.py
 for pid, allures in PERSOS.items():
     for allure, src in allures.items():
         if not all(os.path.exists(os.path.join(S, v)) for v in src.values()): print('  (pas d\'images pour', pid, allure, ')'); continue
         fr, dirs, N = feuille_dessin(pid, {'images': 4, 'source': src})
-        h = 50*K; hh, ww = next(iter(fr.values())).shape[:2]; w = max(1, round(ww*h/hh)); bd = 3; cw, ch = w+2*(bd+3), h+2*(bd+3)
+        fr = {k_: sans_blanc(v) for k_, v in fr.items()}; KE = 6
+        h = 50*KE; hh, ww = next(iter(fr.values())).shape[:2]; w = max(1, round(ww*h/hh)); bd = 3; cw, ch = w+2*(bd+3), h+2*(bd+3)
         sh = np.zeros((ch*4, cw*N, 4), np.float32)
         for ri, d in enumerate(dirs):
-            for i in range(N): sh[ri*ch:(ri+1)*ch, i*cw:(i+1)*cw] = papier(fr[(d, i)], w, h, bd, 2)
+            for i in range(N): sh[ri*ch:(ri+1)*ch, i*cw:(i+1)*cw] = papier(fr[(d, i)], w, h, bd, 2, True)
         sh[..., :3] = np.clip(sh[..., :3] ** 0.7 * 1.05, 0, 1)   # un peu plus clair
         nom = 'perso-%s.webp' % pid if allure == 'marche' else 'perso-%s-course.webp' % pid
         ecrire(sh, os.path.join(OUT, nom), 'WEBP'); p = meta['persos'].setdefault(pid, {})
-        p.update({'bw': cw, 'bh': ch, 'n': N, 'bord': bd+3})
+        p.update({'bw': cw, 'bh': ch, 'n': N, 'bord': bd+3, 'k': KE})
 # --- Bois Tendre : sol de forêt (adouci), terre du chemin (centre sans ornières), sous-bois et petite ferme
 def sans_rose(a):
     """retire le rose du fond qui reste visible à travers un grillage, et le liseré rose des bords"""
@@ -172,7 +182,7 @@ ecrire(te, os.path.join(OUT, 'eau-rose.webp'), 'WEBP'); meta['sol']['eau_rose'] 
 pn = cle_magenta(lire(os.path.join(S, 'pennedra-emotions.png'))); finir(pn[0:340, 50:300].copy(), 'pennedra', 26, [], (50, 0))
 bc = cle_magenta(lire(os.path.join(S, 'bolduc-cheval-emotions.png'))); finir(bc[5:495, 60:470].copy(), 'bolduc-cheval', 40, [], (60, 5))
 # cabane simple du fermier et clôtures (version papier de Jo)
-ce = cle_magenta(lire(os.path.join(S, 'meshy-cabane-fermier-papier-magenta.png'))); finir(ce.copy(), 'cabane-simple', 80, [], (0, 0))
+ce = cle_magenta(lire(os.path.join(S, 'meshy-cabane-fermier-papier-magenta.png'))); finir(ce.copy(), 'cabane-simple', 104, [], (0, 0))
 cl = cle_magenta(lire(os.path.join(S, 'meshy-clotures-papier-magenta.png')))
 for id_, (x0, x1, y0, y1, w) in {'cloture-h': (80, 495, 190, 440, 40), 'cloture-v': (710, 790, 90, 510, 7), 'cloture-angle': (80, 495, 595, 910, 40), 'portillon': (605, 930, 615, 905, 30)}.items(): finir(cl[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
 # intérieurs : une seule image (384 x 216 unités, 3 px par unité), chargée seule comme une grotte

@@ -242,7 +242,7 @@ export async function start(opt = {}) {
   }
   function acteur(a) {
     const P = meta.persos[a.id], cs = P.course && a.marche === 2 && cache.persos[a.id + '/course'], C = cs ? P.course : P, im = cs || cache.persos[a.id].marche;
-    const KP = P.k || K, fr = a.marche ? Math.floor(a.t * (cs ? 11 : a.marche === 2 ? 12 : 8)) % C.n : 1, E = (carte.fond ? 1.0 : scene === 'rue' ? 1.45 : .95) * (a.ech || 1), w = C.bw / KP * E, h = C.bh / KP * E, b = C.bord / KP * E;
+    const KP = P.k || K, fr = a.marche ? Math.floor(a.t * (cs ? 11 : a.marche === 2 ? 12 : 8)) % C.n : 1, E = (carte.fond ? 1.0 : scene === 'rue' ? 1.08 : .95) * (a.ech || 1), w = C.bw / KP * E, h = C.bh / KP * E, b = C.bord / KP * E;
     ombreDouce(a.x + 2, a.y + 1, scene === 'rue' ? 16 : 12, 5, .42);
     ctx.save(); ctx.translate(a.x, a.y + b * .4); const pas = a.marche ? Math.sin(a.t * (cs ? 22 : a.marche === 2 ? 22 : 16)) : 0;
     ctx.rotate(pas * (cs ? .06 : .045)); ctx.scale(1 + Math.abs(pas) * .015, 1 - Math.abs(pas) * .02);
@@ -254,9 +254,11 @@ export async function start(opt = {}) {
   const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] },
     { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] },
     { id: 'jordan', dist: 64, lat: 20, repos: [34, 10] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
-  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id)).map(c => ({ ...c, x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
+  const EMPLACEMENTS = [{ dist: 46, lat: -22, repos: [-28, 8] }, { dist: 84, lat: 22, repos: [28, 8] }, { dist: 122, lat: -22, repos: [-50, 14] }, { dist: 150, lat: 22, repos: [52, 14] }];
+  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
+    .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));   // chacun prend la place suivante : deux compagnons ne se superposent jamais
   let piste = [];
-  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; c.dir = hero.dir; c.marche = 0; if (carte.fond) { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 3 : 0) } if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
+  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; c.dir = hero.dir; c.marche = 0; if (carte.fond) { c.x = hero.x + c.repos[0] * 1.7; c.y = hero.y; c.dir = 2; c.rep = 1 } if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
   function suivre(dt) {
     const d = piste.length ? Math.hypot(piste.at(-1).x - hero.x, piste.at(-1).y - hero.y) : 9; if (d > 1.5) { piste.push({ x: hero.x, y: hero.y }); if (piste.length > 900) piste.shift() }
     const pts = [...piste, { x: hero.x, y: hero.y }];
@@ -310,6 +312,7 @@ export async function start(opt = {}) {
     for (const p of props) if (p.t !== 'sol' && vu(p)) lueursDe(p);
     for (let i = 0; i < 18; i++) { // pétales qui tombent
       const ph = (T * .06 + i * .137) % 1, x = (i * 97 + Math.sin(T + i) * 14 + ph * 40) % W, y = ph * H; if (Math.abs(x - hero.x) > vwu() || Math.abs(y - hero.y) > vhu()) continue;
+      if (carte.fond) { ctx.fillStyle = i % 2 ? 'rgba(255,235,190,.55)' : 'rgba(255,190,110,.6)'; ctx.beginPath(); ctx.arc(x, H - y * .5 % H, .9 + (i % 3) * .3, 0, TAU); ctx.fill(); continue }
       ctx.fillStyle = carte.sol === 'foret' ? (i % 3 ? 'rgba(235,125,45,.85)' : 'rgba(245,195,70,.85)') : i % 3 ? 'rgba(255,200,220,.8)' : 'rgba(255,240,170,.8)'; ctx.beginPath(); ctx.ellipse(x, y, 2.4, 1.3, T + i, 0, TAU); ctx.fill();
     }
   }
@@ -427,6 +430,8 @@ export async function start(opt = {}) {
   $('.quit') && ($('.quit').onclick = quitter);
 
   await charger(); sol = fabriquerSol(); taille();
+  if (carte.fond) { const q = $('.quete'); setTimeout(() => q.style.opacity = 0, 4500) }
+  if (carte.sol === 'foret') el.firstElementChild && (document.querySelector('.m2').style.background = '#1d3a22');
   $('.quete b').textContent = tr(carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
   if (opt.fondu) { $('.voile').style.transition = 'none'; $('.voile').style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { $('.voile').style.transition = ''; $('.voile').style.opacity = 0 })) }
   amorcer(); if (!carte.fond) annonce(carte.nom); requestAnimationFrame(boucle);
