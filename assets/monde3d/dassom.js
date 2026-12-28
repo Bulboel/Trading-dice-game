@@ -266,10 +266,10 @@ const brickTex=(T,base,seed)=>{const c=document.createElement('canvas');c.width=
   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 export function escalierCompose(T,lib){
   const root=new T.Group(),N=56,RISE=.22,RUN=.5,W=6,top=0,z0=0,WH=3.2,TOT=N+18;
-  const stepM=new T.MeshLambertMaterial({map:brickTex(T,[200,184,152],11)}),wallM=new T.MeshLambertMaterial({map:brickTex(T,[168,150,122],23),side:T.DoubleSide}),capM=new T.MeshLambertMaterial({color:0xcbbd9d});
+  const stepM=new T.MeshLambertMaterial({map:brickTex(T,[200,184,152],11),vertexColors:true}),wallM=new T.MeshLambertMaterial({map:brickTex(T,[168,150,122],23),side:T.DoubleSide}),capM=new T.MeshLambertMaterial({color:0xcbbd9d});
   const Hn=n=>top-Math.max(0,Math.min(N,n))*RISE,Hz=z=>Hn((z0-z)/RUN); // surface lisse en fonction de z
   const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();
-  const sg0=new T.BoxGeometry(W,1,RUN+.01);{const P=sg0.attributes.position,U2=sg0.attributes.uv,Nn=sg0.attributes.normal;for(let i=0;i<P.count;i++){if(Math.abs(Nn.getY(i))>.5)U2.setXY(i,P.getX(i)/3,P.getZ(i)/3);else U2.setXY(i,(Math.abs(Nn.getX(i))>.5?P.getZ(i):P.getX(i))*0+.2,.2)}}
+  const sg0=new T.BoxGeometry(W,1,RUN+.01);{const P=sg0.attributes.position,U2=sg0.attributes.uv,Nn=sg0.attributes.normal;for(let i=0;i<P.count;i++){if(Math.abs(Nn.getY(i))>.5)U2.setXY(i,P.getX(i)/3,P.getZ(i)/3);else U2.setXY(i,(Math.abs(Nn.getX(i))>.5?P.getZ(i):P.getX(i))*0+.2,.2)}const C=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){const v=Nn.getY(i)>.5?1:Math.abs(Nn.getZ(i))>.5?.55:.7;C[i*3]=C[i*3+1]=C[i*3+2]=v}sg0.setAttribute('color',new T.BufferAttribute(C,3))}
   const stepsAll=new T.InstancedMesh(sg0,stepM,TOT);let k=0;
   for(let n=0;n<N+10;n++){const y=Hn(n),zc=z0-n*RUN,depth=y+16;M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(0xffffff));k++}
   stepsAll.userData.skipScan=true;root.add(stepsAll);
