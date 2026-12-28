@@ -215,9 +215,9 @@ function decorate(){
   put('chaumiere-bois',4.4,1145,436,{rot:.5,r:2.1});put('chaumiere-mixte',4.2,1190,420,{rot:0,r:2});put('auberge',4.8,1236,412,{rot:0,r:2.2});put('chaumiere-pierre',4,1282,428,{rot:-.7,r:2});put('chaumiere-bois',4,1196,496,{rot:2.8,r:2});put('maison-hacko',4,1262,492,{rot:-2.8,r:1.9});put('moulin',7,1105,415,{rot:.3,r:2.2});put('puits',2.2,1222,452,{r:1});
   {const o=putLod('entree-mine','entree-mine-lod',26,9,1354,408,{rot:0,sink:.35,z:-5.4}),X=toX(1354),Z=toZ(408);for(const [dx,dz,r] of [[-4.2,-1.8,2.3],[4.2,-1.8,2.3],[-3.4,-6,2.6],[3.4,-6,2.6],[0,-9,3.4]])solids.push([X+dx,Z+dz,r])}put('wagonnet',1.3,1338,446,{rot:.6,r:.8});put('village',1.1,1352,440,{name:'tonneau',r:.5});put('village',1.6,1326,412,{name:'brasero',r:.4});
   // grotte des jumeaux : porte, cristaux et braseros dans le défilé
-  door(612,399,6.2,0,1);for(const [u,v] of [[588,404],[640,402]])put('village',1.7,u,v,{name:'brasero',r:.4});
+  door(612,399,6.2,0,1);for(const sx of [-1,1]){const o=put('paroi-grotte-jumeaux',7,612,399,{rot:0,sink:.6,x:sx*9.4,z:.2,name:undefined});o.rotation.y=sx*.22;o.updateMatrixWorld(true);const X=toX(612)+sx*9.4,Z=toZ(399)+.2;solids.push([X,Z,3.2],[X+sx*4,Z,3.2])}for(const [u,v] of [[588,404],[640,402]])put('village',1.7,u,v,{name:'brasero',r:.4});
   [[590,372],[684,352],[640,310],[738,300],[694,262]].forEach(([u,v],i)=>put(i%2?'cristaux':'cristal-geant',i%2?2.2:3,u,v,{name:i%2?['cristal-a','cristal-f'][i>>1&1]:undefined,r:1,rot:i}));
-  door(778,230,7,1,0,'arche-glace');
+  door(778,230,7,1,0,'arche-glace');for(const [dz,i] of [[-6.5,0],[-4.2,1],[4.4,0],[6.8,1]])put(i?'cristaux':'cristal-geant',i?2.4:3.4,778,230,{name:i?['cristal-a','cristal-f'][dz>0?1:0]:undefined,r:.9,rot:dz,x:-1.2,z:dz,sink:.2});
   // campement du lac rose
   put('divers',2.4,910,246,{name:'tente-a',rot:2.6,r:1.3});put('divers',2.2,872,250,{name:'tente-b',rot:.6,r:1.3});put('village',1.5,890,240,{name:'brasero',r:.4});
   let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,bits=[['sousbois','fougere',.8],['sousbois','rochers-a',.9],['sousbois','champignons-rouges',.6],['divers','rocher-buissons',1.3],['divers','buisson-a',1.1],['sousbois','souche-couchee',.8],['divers','menhir',2.4]];
@@ -634,8 +634,8 @@ function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity
 function setSpace(id){
   IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
-  sky.material.uniforms.k.value=day?1:0;sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.color.setHex(day&&IN.hemiC||0xe4f1ff);hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:id==='pachie'?1.5:1.2;ren.toneMappingExposure=out?.94:day?(IN.expo||.95):id==='taverne'?1.05:1.25;
-  scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?9:5,id==='mine'?58:40);scene.background=sk?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
+  sky.material.uniforms.k.value=day?1:0;sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.color.setHex(day&&IN.hemiC||0xe4f1ff);hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:id==='pachie'?1.5:id==='mine'?1.75:1.2;ren.toneMappingExposure=out?.94:day?(IN.expo||.95):id==='taverne'?1.05:id==='mine'?1.4:1.25;
+  scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?12:5,id==='mine'?70:40);scene.background=sk?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
   hl.visible=!out&&!day;tl.forEach(l=>l.visible=!out&&!day);
   lod.forEach(a=>a.forEach(m=>{m.visible=out}));for(const k of Object.keys(lifeObj)){const v=lifeObj[k];if(v?.visible!==undefined)v.visible=out}
   for(const c of lifeObj.clouds)c.visible=out;lifeObj.birds?.forEach(m=>m.visible=out);

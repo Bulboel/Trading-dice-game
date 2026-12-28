@@ -13,7 +13,7 @@
    modèles : dans ce cas la promesse est rejetée tout de suite, et le terrain garde son décor dessiné. */
 import * as THREE from 'three';
 
-const URL_BASE = new URL('./models-web/', import.meta.url).href, VERSION = '20270102-v594';
+const URL_BASE = new URL('./models-web/', import.meta.url).href, VERSION = '20270102-v595';
 const packs = new Map();
 let loader = null;
 function getLoader() {
