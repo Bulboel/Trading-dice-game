@@ -5,6 +5,8 @@ const T = 20, COLS = 32, ROWS = 47, W = COLS * T, H = ROWS * T;
 const g = Array.from({ length: ROWS }, () => Array(COLS).fill('f'));
 const rect = (c0, r0, c1, r1, ch) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (g[r]?.[c] !== undefined) g[r][c] = ch };
 const ell = (cc, rr, rx, ry, ch) => { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (((c + .5 - cc) / rx) ** 2 + ((r + .5 - rr) / ry) ** 2 < 1) g[r][c] = ch };
+rect(14, 16, 17, 18, 't');   // passage entre le village et la mine (sans lui, la forêt coupe la route de la mine)
+rect(13, 45, 18, 46, '.');   // ouverture au sud : arrivée et sortie vers le Bois Tendre (sans elle, le bas de la carte est bouché par la forêt)
 let seed = 11; const R = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 rect(4, 18, 28, 44, '.'); ell(16, 10.5, 10, 6.2, 'm'); ell(24.6, 41.9, 4.6, 4.2, 'e'); ell(22.4, 44.4, 3.0, 2.1, 'e'); ell(26.6, 39.2, 2.4, 1.9, 'e');
 const marque = (cx, cy, rad) => { for (let r = Math.floor(cy - rad - 1); r <= cy + rad + 1; r++) for (let c = Math.floor(cx - rad - 1); c <= cx + rad + 1; c++) if (g[r]?.[c] === '.' && Math.hypot(c + .5 - cx, r + .5 - cy) < rad) g[r][c] = 't' };

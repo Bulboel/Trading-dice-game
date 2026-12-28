@@ -221,7 +221,7 @@ export async function start(opt = {}) {
   const vwu = () => vw / S, vhu = () => vh / S;
   function taille() {
     vw = innerWidth; vh = innerHeight; dpr = Math.min(3, devicePixelRatio || 1);
-    S = Sfixe ? Sfixe : scene === 'rue' ? Math.max(vw / W, .8, Math.min(vw / 330, vh / 420)) : Math.max(vw / SW, vh / SH); // intérieur : on remplit l'écran, la caméra suit le héros
+    S = Sfixe ? Sfixe : scene === 'rue' ? (carte.fond ? Math.max(vw / W, vh / H) : Math.max(vw / W, .8, Math.min(vw / 330, vh / 420))) : Math.max(vw / SW, vh / SH); // intérieur : on remplit l'écran, la caméra suit le héros
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
   }
   addEventListener('resize', taille);
@@ -271,6 +271,7 @@ export async function start(opt = {}) {
   const EMPLACEMENTS = [{ dist: 46, lat: -22, repos: [-28, 8] }, { dist: 84, lat: 22, repos: [28, 8] }, { dist: 122, lat: -22, repos: [-50, 14] }, { dist: 150, lat: 22, repos: [52, 14] }];
   const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
     .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));   // chacun prend la place suivante : deux compagnons ne se superposent jamais
+  const ecartSalle = () => clamp(vwu() / 200, .62, 1.7);   // salle zoomée sur téléphone : le groupe reste dans l'écran
   let piste = [];
   function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; c.dir = hero.dir; c.marche = 0;
       if (!carte.fond && scene === 'rue' && touche(solides, c.x, c.y)) { // départ dans un chemin étroit : jamais caché sous les arbres, on se range sur le chemin, derrière le héros
@@ -278,7 +279,7 @@ export async function start(opt = {}) {
         for (const [dx, dy] of essais) { const x = hero.x + dx * 22, y = Math.min(LIM.y1, hero.y + dy * 14 * (i + 1) * .8); if (!touche(solides, x, y) && !equipe.slice(0, i).some(o => Math.hypot(o.x - x, o.y - y) < 12)) { c.x = x; c.y = y; ok = true; break } }
         if (!ok) { c.x = hero.x; c.y = hero.y }
       }
-      if (carte.fond) { c.x = hero.x + c.repos[0] * 1.7; c.y = hero.y; c.dir = 2; c.rep = 1 } if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
+      if (carte.fond) { c.x = hero.x + c.repos[0] * ecartSalle(); c.y = hero.y; c.dir = 2; c.rep = 1 } if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
   function suivre(dt) {
     const d = piste.length ? Math.hypot(piste.at(-1).x - hero.x, piste.at(-1).y - hero.y) : 9; if (d > 1.5) { piste.push({ x: hero.x, y: hero.y }); if (piste.length > 900) piste.shift() }
     const pts = [...piste, { x: hero.x, y: hero.y }];
@@ -286,7 +287,7 @@ export async function start(opt = {}) {
       let acc = 0, tx = pts[0].x, ty = pts[0].y;
       for (let i = pts.length - 1; i > 0; i--) { const a = pts[i], b = pts[i - 1], l = Math.hypot(a.x - b.x, a.y - b.y); if (acc + l >= c.dist) { const u = (c.dist - acc) / (l || 1); tx = a.x + (b.x - a.x) * u; ty = a.y + (b.y - a.y) * u; break } acc += l }
       // au repos : de part et d'autre du héros, mais jamais dans un obstacle (haie, mur, eau)
-      const sl = scene === 'salle', lg = sl || carte.fond, rx = hero.x + c.repos[0] * (lg ? 1.7 : 1), ry = hero.y + (lg ? 0 : c.repos[1]), ok = !touche(sl ? SALLE_SOLIDES : solides, rx, ry);
+      const sl = scene === 'salle', lg = sl || carte.fond, rx = hero.x + c.repos[0] * (carte.fond ? ecartSalle() : lg ? 1.7 : 1), ry = hero.y + (lg ? 0 : c.repos[1]), ok = !touche(sl ? SALLE_SOLIDES : solides, rx, ry);
       c.rep = clamp(c.rep + (hero.marche || !ok ? -4 : 1.6) * dt, 0, 1);
       tx += c.lat * (1 - c.rep); tx += (rx - tx) * c.rep; ty += (ry - ty) * c.rep;
       const dx = tx - c.x, dy = ty - c.y, v = Math.hypot(dx, dy) / Math.max(dt, .001);
