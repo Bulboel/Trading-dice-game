@@ -135,7 +135,7 @@ for pid, vues in PERSOS.items():
                 w = max(1, round(c.shape[1]*ech[vue])); h = max(1, round(c.shape[0]*ech[vue]))
                 r = reduire(c, w, h); r[..., 3] = (r[..., 3] > .5).astype(np.float32)
                 morceaux[(vue, i)] = (r, (mx-x0)*ech[vue]); cw = max(cw, w); ch = max(ch, h)
-        demi = max(max(cx, r.shape[1]-cx) for r, cx in morceaux.values()); CW = int(2*demi)+2; bd = 3; p = bd+3
+        demi = max(max(cx, r.shape[1]-cx) for r, cx in morceaux.values()); CW = int(2*demi)+2; bd = 2; p = bd+3
         cell_w, cell_h = CW+2*p, ch+2*p
         feuille = np.zeros((cell_h*4, cell_w*N, 4), np.float32)
         lignes = ['bas', 'gauche', 'haut', 'droite']

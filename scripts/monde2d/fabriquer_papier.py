@@ -81,9 +81,9 @@ for nom, taille in (('herbe', 512), ('eau', 512)):
         ts[..., :3] = ts[..., :3]*w + np.roll(ts[..., :3], (taille//2, taille//2), (0, 1))*(1-w)
     ecrire(ts, os.path.join(OUT, '%s.webp' % nom), 'WEBP'); meta['sol'][nom] = 'papier/%s.webp' % nom
 # --- personnages (même format pour tous : 4 images par ligne, lignes bas / gauche / haut / droite ; marche, et course si les images existent)
-def sans_blanc(a, tours=60):
+def sans_blanc(a, tours=70):
     """pèle le contour blanc de la planche d'origine (et les taches blanches entre le corps et le bâton) : seuls les pixels presque blancs reliés au vide sont retirés"""
-    a = a.copy(); blanc = (a[..., :3].min(-1) > .80) & ((a[..., :3].max(-1) - a[..., :3].min(-1)) < .16)
+    a = a.copy(); blanc = (a[..., :3].min(-1) > .74) & ((a[..., :3].max(-1) - a[..., :3].min(-1)) < .15)
     for _ in range(tours):
         m = a[..., 3] > .5; p = np.pad(~m, 1, constant_values=True); vide = p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
         t = m & blanc & vide
@@ -96,7 +96,7 @@ for pid, allures in PERSOS.items():
         if not all(os.path.exists(os.path.join(S, v)) for v in src.values()): print('  (pas d\'images pour', pid, allure, ')'); continue
         fr, dirs, N = feuille_dessin(pid, {'images': 4, 'source': src})
         fr = {k_: sans_blanc(v) for k_, v in fr.items()}; KE = 6
-        h = 50*KE; hh, ww = next(iter(fr.values())).shape[:2]; w = max(1, round(ww*h/hh)); bd = 3; cw, ch = w+2*(bd+3), h+2*(bd+3)
+        h = 50*KE; hh, ww = next(iter(fr.values())).shape[:2]; w = max(1, round(ww*h/hh)); bd = 2; cw, ch = w+2*(bd+3), h+2*(bd+3)
         sh = np.zeros((ch*4, cw*N, 4), np.float32)
         for ri, d in enumerate(dirs):
             for i in range(N): sh[ri*ch:(ri+1)*ch, i*cw:(i+1)*cw] = papier(fr[(d, i)], w, h, bd, 2, True)

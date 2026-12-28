@@ -139,9 +139,13 @@ export async function start(opt = {}) {
   // ------------------------------------------------------------ sol : herbe en papier + pavé (image) découpés à bord blanc
   const G = 2; let sol = null, eau = [], eauMasque = null;
   // contour courbe et irrégulier du plan d'eau : cases floutées (flou maison, compatible iPhone) puis seuil bruité
-  function fabriquerEau(EAU, couleur = [42, 155, 196], couleurBerge = [255, 250, 240], rayon = 9) {
+  function fabriquerEau(EAU, couleur = [42, 155, 196], couleurBerge = [255, 250, 240], rayon = 9, traces = null) {
     const N = W * H; let a = new Float32Array(N), t = new Float32Array(N);
     for (const [x0, y0, x1, y1] of EAU) for (let y = y0; y < y1; y++) a.fill(1, y * W + x0, y * W + x1);
+    if (traces) { // chemins tracés en courbes (largeur régulière, bouts arrondis) plutôt qu'en cases
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d'); cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#fff';
+      for (const tr of traces) { cx.lineWidth = tr.l; cx.beginPath(); tr.pts.forEach(([px, py], i) => i ? cx.lineTo(px, py) : cx.moveTo(px, py)); cx.stroke() }
+      const d = cx.getImageData(0, 0, W, H).data; for (let i = 0; i < N; i++) if (d[i * 4 + 3] > 127) a[i] = 1 }
     const flou = r => { for (let p = 0; p < 2; p++) {
       for (let y = 0; y < H; y++) { let acc = 0; const o = y * W; for (let x = -r; x <= r; x++) acc += a[o + Math.min(W - 1, Math.max(0, x))]; for (let x = 0; x < W; x++) { t[o + x] = acc / (2 * r + 1); acc += a[o + Math.min(W - 1, x + r + 1)] - a[o + Math.max(0, x - r)] } }
       for (let x = 0; x < W; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += t[Math.min(H - 1, Math.max(0, y)) * W + x]; for (let y = 0; y < H; y++) { a[y * W + x] = acc / (2 * r + 1); acc += t[Math.min(H - 1, y + r + 1) * W + x] - t[Math.max(0, y - r) * W + x] } } } };
@@ -166,12 +170,12 @@ export async function start(opt = {}) {
       const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'), p = x.createPattern(image, 'repeat'), e = taille / image.width;
       p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(m.base, 0, 0);
       g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 5 * G; g.shadowOffsetY = 2 * G; g.drawImage(m.berge, 0, 0, W, H); g.restore(); g.drawImage(t, 0, 0, W, H) };
-    const herbe = bandes(ch => ch === '.'), terre = bandes(ch => ch === 't');
+    const herbe = bandes(ch => ch === '.'), terre = carte.chemins ? [] : bandes(ch => ch === 't');
     if (herbe.length) remplir(fabriquerEau(herbe, [0, 0, 0], [244, 232, 200], 8), cache.herbe, 118);
     const roche = bandes(ch => ch === 'm'), lac = bandes(ch => ch === 'e');
     if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], [120, 100, 85], 8), cache.mine, 90);
     if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], [244, 232, 200], 7), cache.eau, 96);
-    if (terre.length) remplir(fabriquerEau(terre, [0, 0, 0], [236, 214, 170], 7), cache.terre, 70);
+    if (terre.length || carte.chemins) remplir(fabriquerEau(terre, [0, 0, 0], [236, 214, 170], carte.chemins ? 3 : 7, carte.chemins), cache.terre, 70);
     for (let i = 0; i < 160; i++) { const x = R() * W, y = R() * H, ch = carte.grille[y / T0 | 0]?.[x / T0 | 0]; if (ch !== '.') continue; g.fillStyle = R() < .5 ? '#2f9a3a' : '#8be35a'; const s = 3 + R() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * .5, y - s * 1.6); g.lineTo(x + s, y); g.closePath(); g.fill() }
     return c;
   }

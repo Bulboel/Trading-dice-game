@@ -698,106 +698,106 @@
  },
  "persos": {
   "kala": {
-   "bw": 207,
-   "bh": 314,
+   "bw": 205,
+   "bh": 312,
    "n": 4,
-   "bord": 6,
+   "bord": 5,
    "k": 6,
    "course": {
-    "bw": 194,
-    "bh": 285,
+    "bw": 192,
+    "bh": 283,
     "n": 4,
-    "bord": 6,
+    "bord": 5,
     "k": 6,
     "img": "papier/perso-kala-course.webp"
    }
   },
   "jhimm": {
-   "bw": 213,
-   "bh": 313,
+   "bw": 211,
+   "bh": 311,
    "n": 4,
-   "bord": 6,
+   "bord": 5,
    "k": 6,
    "course": {
-    "bw": 230,
-    "bh": 303,
+    "bw": 228,
+    "bh": 301,
     "n": 4,
-    "bord": 6,
+    "bord": 5,
     "k": 6,
     "img": "papier/perso-jhimm-course.webp"
    }
   },
   "grimgors": {
-   "bw": 212,
-   "bh": 316,
+   "bw": 210,
+   "bh": 314,
    "n": 4,
-   "bord": 6,
+   "bord": 5,
    "k": 6,
    "course": {
-    "bw": 222,
-    "bh": 290,
+    "bw": 220,
+    "bh": 288,
     "n": 4,
-    "bord": 6,
+    "bord": 5,
     "k": 6,
     "img": "papier/perso-grimgors-course.webp"
    }
   },
   "kayla": {
-   "bw": 240,
-   "bh": 315,
+   "bw": 238,
+   "bh": 313,
    "n": 4,
-   "bord": 6,
+   "bord": 5,
    "k": 6,
    "course": {
-    "bw": 242,
-    "bh": 306,
+    "bw": 240,
+    "bh": 304,
     "n": 4,
-    "bord": 6,
+    "bord": 5,
     "k": 6,
     "img": "papier/perso-kayla-course.webp"
    }
   },
   "hilam": {
-   "bw": 201,
-   "bh": 313,
+   "bw": 199,
+   "bh": 311,
    "n": 4,
-   "bord": 6,
+   "bord": 5,
    "k": 6,
    "course": {
-    "bw": 227,
-    "bh": 292,
+    "bw": 225,
+    "bh": 290,
     "n": 4,
-    "bord": 6,
+    "bord": 5,
     "k": 6,
     "img": "papier/perso-hilam-course.webp"
    }
   },
   "bolduc": {
-   "bw": 188,
-   "bh": 233,
+   "bw": 186,
+   "bh": 231,
    "n": 4,
-   "bord": 6,
+   "bord": 5,
    "k": 6,
    "course": {
-    "bw": 210,
-    "bh": 238,
+    "bw": 208,
+    "bh": 236,
     "n": 4,
-    "bord": 6,
+    "bord": 5,
     "k": 6,
     "img": "papier/perso-bolduc-course.webp"
    }
   },
   "jordan": {
-   "bw": 141,
-   "bh": 157,
+   "bw": 139,
+   "bh": 155,
    "n": 4,
-   "bord": 6,
+   "bord": 5,
    "k": 6,
    "course": {
-    "bw": 141,
-    "bh": 157,
+    "bw": 139,
+    "bh": 155,
     "n": 4,
-    "bord": 6,
+    "bord": 5,
     "k": 6,
     "img": "papier/perso-jordan-course.webp"
    }

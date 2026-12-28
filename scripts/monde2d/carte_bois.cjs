@@ -14,13 +14,15 @@ rect(5, 3, 26, 17, '.');   // prairie de la ferme, resserrée autour de la caban
 // chemin de terre : courbe lissée (Catmull-Rom) qui serpente du sud jusqu'à la cabane, puis s'élargit en petite place devant la porte
 const PTS = [[15.5, 74], [15.5, 65], [17.5, 60.5], [21.5, 58.5], [23, 54], [22, 50], [18.5, 47.5], [13, 47.5], [9.5, 44.5], [9, 40], [11, 36.5], [14.5, 35], [16, 33], [18.3, 29.5], [16.3, 25.5], [18, 21.5], [16.6, 18], [17, 13], [17, 11]];
 const cr = (p0, p1, p2, p3, t) => [0, 1].map(k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t));
+const trace = [];
 for (let i = 0; i < PTS.length - 1; i++) for (let t = 0; t < 1; t += .04) {
-  const [cx, cy] = cr(PTS[Math.max(i - 1, 0)], PTS[i], PTS[i + 1], PTS[Math.min(i + 2, PTS.length - 1)], t), ccy = cy + DR, rad = 1.6;
+  const [cx, cy] = cr(PTS[Math.max(i - 1, 0)], PTS[i], PTS[i + 1], PTS[Math.min(i + 2, PTS.length - 1)], t), ccy = cy + DR, rad = 1.6; if (Math.round(t * 25) % 2 === 0) trace.push([cx * 20, ccy * 20]);
   for (let r = Math.floor(ccy - 2); r <= ccy + 2; r++) for (let c = Math.floor(cx - 2); c <= cx + 2; c++) if (g[r]?.[c] !== undefined && Math.hypot(c + .5 - cx, r + .5 - ccy) < rad) g[r][c] = 't';
 }
 ell(17, 11.4, 4.4, 2.0, 't');
 // sentiers vers Berdésa (à gauche) et vers la grotte des jumeaux (à droite) : la cabane est à un croisement
 rect(0, 13, 6, 15, 't'); rect(25, 13, 31, 15, 't');
+const chemins = [{ pts: trace, l: 50 }, { pts: [[(17 - 3.4) * 20, (11.4 + DR) * 20], [(17 + 3.4) * 20, (11.4 + DR) * 20]], l: 78 }, { pts: [[0, (14 + DR) * 20 + 20], [7 * 20, (14 + DR) * 20 + 20]], l: 46 }, { pts: [[25 * 20, (14 + DR) * 20 + 20], [W, (14 + DR) * 20 + 20]], l: 46 }];
 const rows = g.map(r => r.join(''));
 const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const objets = []; const oAbs = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]); const o = (id, x, y, opt) => oAbs(id, x, y + DY, opt);
@@ -64,7 +66,7 @@ for (let r = 2; r < ROWS - 2; r++) for (let c = 1; c < COLS - 1; c++) if (g[r][c
   oAbs(id, x + (R() - .5) * 8, y, id === 'mures' || id === 'rocher-petit' ? undefined : { n: 1 }) }
 const CABANE_SORTIE = [324, 168 + DY - 2, 356, 168 + DY + 10];   // la porte de la cabane est ouverte : on entre en s'y collant
 const carte = {
-  nom: 'Le Bois Tendre', groupe: ['kala', 'bolduc', 'jhimm'], titre: 'Chapitre 1 : le Bois Tendre', sol: 'foret', T, largeur: W, hauteur: H, grille: rows,
+  nom: 'Le Bois Tendre', groupe: ['kala', 'bolduc', 'jhimm'], titre: 'Chapitre 1 : le Bois Tendre', sol: 'foret', T, largeur: W, hauteur: H, grille: rows, chemins,
   spawn: [310, H - 22], porte: null, bumper: null, lim: [12, 44, W - 12, H - 2], solidesSup: [], objets,
   quete: 'Suis le chemin de terre jusqu’à la ferme du vieux fermier.', 
   sorties: [{ r: [270, H - 8, 350, H], vers: 'dassom', depart: [360, 1118] }, { r: CABANE_SORTIE, vers: 'cabane-fermier', depart: [192, 190] }, { r: [0, 350, 20, 392], vers: 'berdesa', depart: [310, 960] }, { r: [620, 350, 640, 392], vers: 'grotte', depart: [192, 204] }],
