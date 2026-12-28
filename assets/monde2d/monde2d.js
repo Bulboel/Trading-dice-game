@@ -179,7 +179,7 @@ export async function start(opt = {}) {
       const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'), p = x.createPattern(image, 'repeat'), e = taille / image.width;
       p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(m.base, 0, 0);
       g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 5 * G; g.shadowOffsetY = 2 * G; g.drawImage(m.berge, 0, 0, W, H); g.restore(); g.drawImage(t, 0, 0, W, H) };
-    const herbe = bandes(ch => ch === '.'), terre = carte.chemins ? [] : bandes(ch => ch === 't');
+    const herbe = bandes(ch => ch === '.' || (carte.chemins && ch === 't')), terre = carte.chemins ? [] : bandes(ch => ch === 't');
     if (herbe.length) remplir(fabriquerEau(herbe, [0, 0, 0], [244, 232, 200], 8), cache.herbe, 118);
     const roche = bandes(ch => ch === 'm'), lac = bandes(ch => ch === 'e');
     if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], [120, 100, 85], 8), cache.mine, 90);
