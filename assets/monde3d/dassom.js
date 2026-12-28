@@ -97,7 +97,7 @@ export function initDassom(ctx){
       const o=lib[pr.file].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=pr.h/(b.max.y-b.min.y),w=new T.Group(),c=b.getCenter(new T.Vector3());o.position.set(-c.x,-b.min.y,-c.z);w.scale.setScalar(sc);w.add(o);w.rotation.y=pr.rot||0;w.position.set(px,gy(px,pz)+A.ground,pz);group.add(w);
       U.solids.push([ox+px,oz+pz,pr.r||(b.max.x-b.min.x)*sc*.4])}
     for(const e of def.exits||[]){if(!e.nom)continue; // anneau et nom de chaque sortie : on sait toujours où l'on va
-      const y=gy(e.lx,e.lz)+A.ground+.1,col=e.out&&e.out!=='dassom'?0x9be7ff:0xffd27a,ring=new T.Mesh(new T.RingGeometry(e.r*.7,e.r,32),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));
+      const y=gy(e.lx,e.lz)+A.ground+.1,col=e.out&&e.out!=='dassom'?0x9be7ff:0xffd27a,ring=new T.Mesh(new T.RingGeometry(e.r*.72,e.r*.82,40),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));
       ring.rotation.x=-Math.PI/2;ring.position.set(e.lx,y,e.lz);group.add(ring);
       const c=document.createElement('canvas');c.width=512;c.height=96;const g2=c.getContext('2d');g2.textAlign='center';let fs=52;for(;fs>22;fs-=2){g2.font='bold '+fs+'px Georgia,serif';if(g2.measureText(e.nom).width<440)break}g2.shadowColor='#000';g2.shadowBlur=12;g2.fillStyle='#fff';g2.fillText(e.nom,256,48+fs*.38);
       const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;const sp=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:false,sizeAttenuation:false}));sp.scale.set(.27,.05,1);sp.position.set(e.lx,y+4.4,e.lz);sp.onBeforeRender=(r,sc,cam)=>{sp.material.opacity=Math.max(0,Math.min(1,(20-cam.position.distanceTo(sp.getWorldPosition(tmpV)))/8))};group.add(sp)}
@@ -266,10 +266,10 @@ const brickTex=(T,base,seed)=>{const c=document.createElement('canvas');c.width=
   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 export function escalierCompose(T,lib){
   const root=new T.Group(),N=56,RISE=.22,RUN=.5,W=6,top=0,z0=0,WH=3.2,TOT=N+18;
-  const stepM=new T.MeshLambertMaterial({map:brickTex(T,[200,184,152],11)}),wallM=new T.MeshLambertMaterial({map:brickTex(T,[168,150,122],23),side:T.DoubleSide}),capM=new T.MeshLambertMaterial({color:0xcbbd9d});
+  const stepM=new T.MeshLambertMaterial({map:brickTex(T,[200,184,152],11),vertexColors:true}),wallM=new T.MeshLambertMaterial({map:brickTex(T,[168,150,122],23),side:T.DoubleSide}),capM=new T.MeshLambertMaterial({color:0xcbbd9d});
   const Hn=n=>top-Math.max(0,Math.min(N,n))*RISE,Hz=z=>Hn((z0-z)/RUN); // surface lisse en fonction de z
   const M=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S=new T.Vector3();
-  const sg0=new T.BoxGeometry(W,1,RUN+.01);{const P=sg0.attributes.position,U2=sg0.attributes.uv,Nn=sg0.attributes.normal;for(let i=0;i<P.count;i++){if(Math.abs(Nn.getY(i))>.5)U2.setXY(i,P.getX(i)/3,P.getZ(i)/3);else U2.setXY(i,(Math.abs(Nn.getX(i))>.5?P.getZ(i):P.getX(i))*0+.2,.2)}}
+  const sg0=new T.BoxGeometry(W,1,RUN+.01);{const P=sg0.attributes.position,U2=sg0.attributes.uv,Nn=sg0.attributes.normal;for(let i=0;i<P.count;i++){if(Math.abs(Nn.getY(i))>.5)U2.setXY(i,P.getX(i)/3,P.getZ(i)/3);else U2.setXY(i,(Math.abs(Nn.getX(i))>.5?P.getZ(i):P.getX(i))*0+.2,.2)}const C=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){const v=Nn.getY(i)>.5?1:Math.abs(Nn.getZ(i))>.5?.55:.7;C[i*3]=C[i*3+1]=C[i*3+2]=v}sg0.setAttribute('color',new T.BufferAttribute(C,3))}
   const stepsAll=new T.InstancedMesh(sg0,stepM,TOT);let k=0;
   for(let n=0;n<N+10;n++){const y=Hn(n),zc=z0-n*RUN,depth=y+16;M.compose(V.set(0,y-depth/2,zc),Q,S.set(1,depth,1));stepsAll.setMatrixAt(k,M);stepsAll.setColorAt(k,new T.Color(0xffffff));k++}
   stepsAll.userData.skipScan=true;root.add(stepsAll);
