@@ -82,11 +82,16 @@ function openGate(scene,half=.19,top=.62){scene.traverse(m=>{if(!m.isMesh||m.use
   g.setIndex(o)})}
 const solids=[],ARCHES=[]; // ARCHES : arches des falaises (x, z, demi-largeur en x, demi-largeur en z) : la caméra ne passe jamais derrière
 const cityGroup=new T.Group();scene.add(cityGroup);let putTo=scene,putCity=false,cityOn=false;
+// ouverture d'une porte : un fond noir plat se lisait comme un trou ; un dégradé profond avec une lueur lointaine donne de la profondeur
+const doorGlowC=new Map;function doorGlow(c){const k=c.join();if(doorGlowC.has(k))return doorGlowC.get(k);const cv=document.createElement('canvas');cv.width=64;cv.height=128;const g=cv.getContext('2d');g.fillStyle='#03040a';g.fillRect(0,0,64,128);
+  const r=g.createRadialGradient(32,92,2,32,92,54);r.addColorStop(0,`rgba(${c},.55)`);r.addColorStop(.5,`rgba(${c},.16)`);r.addColorStop(1,`rgba(${c},0)`);g.fillStyle=r;g.fillRect(0,0,64,128);
+  const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;doorGlowC.set(k,t);return t}
 function door(u,v,h,ox,oz,file='village'){ // arche posée dans la falaise, avec une ouverture sombre
   const rot=Math.atan2(ox,oz),X=toX(u)+ox*.5,Z=toZ(v)+oz*.5;
   const a=put(file,h,u,v,{name:file==='village'?'arche':undefined,rot,sink:.3,x:ox*.5,z:oz*.5});ARCHES.push(Math.abs(ox)>Math.abs(oz)?[X,Z,2.6,h*.7]:[X,Z,h*.7,2.6]);
   const w=h*.52,r=w/2,sh=new T.Shape();sh.moveTo(-r,0);sh.lineTo(r,0);sh.lineTo(r,h*.42);sh.absarc(0,h*.42,r,0,Math.PI,false);sh.lineTo(-r,0);
-  const m=new T.Mesh(new T.ShapeGeometry(sh,16),new T.MeshBasicMaterial({color:0x04050a,fog:false}));
+  const m=new T.Mesh(new T.ShapeGeometry(sh,16),new T.MeshBasicMaterial({map:doorGlow(file==='village'?[60,120,230]:[150,220,255]),fog:false}));
+  const g=m.geometry,pp=g.attributes.position,uv=new Float32Array(pp.count*2);for(let i=0;i<pp.count;i++){uv[i*2]=pp.getX(i)/w+.5;uv[i*2+1]=pp.getY(i)/(h*.42+r)}g.setAttribute('uv',new T.BufferAttribute(uv,2));
   m.position.set(toX(u)-ox*.15,ground(toX(u),toZ(v))-.1,toZ(v)-oz*.15);m.rotation.y=rot;putTo.add(m);return a}
 // niveaux de détail du décor du monde : le modèle refait (100 000 triangles et plus) près du héros, la version légère au-delà
 const WLOD=[];function wlod(h){const k=[1.2,1,.75,.55][Q];for(const q of WLOD){const d=Math.hypot(q.x-h.x,q.z-h.z),R=q.R*k,on=q.on?d<R+2:d<R-2;if(on!==q.on){q.on=on;q.hi.visible=on;q.lo.visible=!on}}}
@@ -223,7 +228,7 @@ function decorate(){
   door(778,230,7,1,0,'arche-glace');for(const [dz,i] of [[-6.5,0],[-4.2,1],[4.4,0],[6.8,1]])put(i?'cristaux':'cristal-geant',i?2.4:3.4,778,230,{name:i?['cristal-a','cristal-f'][dz>0?1:0]:undefined,r:.9,rot:dz,x:-1.2,z:dz,sink:.2});
   // campement du lac rose
   put('divers',2.4,910,246,{name:'tente-a',rot:2.6,r:1.3});put('divers',2.2,872,250,{name:'tente-b',rot:.6,r:1.3});put('village',1.5,890,240,{name:'brasero',r:.4});
-  let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,bits=[['sousbois','fougere',.8],['sousbois','rochers-a',.9],['sousbois','champignons-rouges',.6],['divers','rocher-buissons',1.3],['divers','buisson-a',1.1],['sousbois','souche-couchee',.8],['divers','menhir',2.4]];
+  let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,bits=[['sousbois','fougere',.8],['sousbois','rochers-a',.9],['sousbois','champignons-rouges',.6],['divers','rocher-buissons',1.3],['sousbois','fougere',1.1],['sousbois','souche-couchee',.8],['divers','menhir',2.4]];
   for(let i=0,n=0;n<95&&i<900;i++){const u=330+rnd()*980,v=400+rnd()*400,x=toX(u),z=toZ(v);if(ground(x,z)>5||solids.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1)||Object.values(SPOTS).some(p=>Math.hypot(toX(p.at[0])-x,toZ(p.at[1])-z)<5))continue;const b=bits[n%bits.length];put(b[0],b[2]*(.8+rnd()*.5),u,v,{name:b[1],rot:rnd()*TAU,sink:.08});n++}
   // herbes hautes
   const bl=new T.ConeGeometry(.07,.6,3).translate(0,.28,0),N=2600,im=new T.InstancedMesh(bl,new T.MeshStandardMaterial({roughness:1}),N),o=new T.Object3D(),c=new T.Color();let k=0;

@@ -306,3 +306,5 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 - Les emplacements déjà pris (étals, puits, bancs, plantes, forge) sont listés dans `eviter` de chaque appel. Les fanions sont hors du plan de marche (`skipScan`) ; lampadaires et jardinières comptent comme des obstacles.
 - Les pièces du pack `pack-jardin-fantaisie` n'ont pas servi pour les jardinières : elles rendaient des touffes ternes et le pack pèse 3,4 Mo.
 - **Rues resserrées** : les façades sont à 6,6 m de l'axe (`RUE_X` dans `dassom.js`, 13 m de rue au lieu de 18) ; étals, forge et paniers du marché, plantes et bancs des brumes ont été rapprochés en conséquence (demande de Jo).
+- **Grotte des jumeaux** : l'ouverture des portes (`door()` dans `monde.js`) n'est plus un aplat noir mais un dégradé sombre avec une lueur lointaine (bleue pour la grotte, bleu glacé pour le lac rose), qui donne de la profondeur.
+- **Boules supprimées** : le `buisson-a` du décor semé du Bois tendre (touffe ronde) est remplacé par une fougère.
