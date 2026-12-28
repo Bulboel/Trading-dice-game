@@ -65,7 +65,7 @@ export function initDassom(ctx){
     await Promise.all([...(def.extra||[]),...(def.wall?['rempart']:[]),...(def.wallFile?[def.wallFile]:[])].map(load));
     let model,S;
     if(def.compose){await Promise.all(def.files.map(load));model=def.compose(T,lib);S=1;(model.userData.exits||[]).forEach(e=>{if(!(def.exits||(def.exits=[])).some(x=>x.under===e.under))def.exits.push(e)})}
-    else{const g=await load(def.file);model=g.scene.clone(true);if(def.white)whiten(model,def.white);S=def.size/(()=>{const b=new T.Box3().setFromObject(model);return b.max.x-b.min.x})()}
+    else{const g=await load(def.file);model=g.scene.clone(true);if(def.white)whiten(model,def.white);if(def.tint)model.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.color.set(def.tint)}});S=def.size/(()=>{const b=new T.Box3().setFromObject(model);return b.max.x-b.min.x})()}
     const A=analyse(model,S,def.spawn,def.up);
     const group=new T.Group();group.position.set(def.ox,-A.ground,def.oz);group.visible=false;scene.add(group);
     const m=model;m.scale.setScalar(S);m.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=true}});group.add(m);
@@ -77,7 +77,7 @@ export function initDassom(ctx){
       free(x,z){x-=ox;z-=oz;return cell(x,z)&&cell(x+.4,z)&&cell(x-.4,z)&&cell(x,z+.4)&&cell(x,z-.4)},
       // la caméra reste dehors des bâtiments : un point est libre s'il n'y a aucune matière du modèle à cette hauteur
       camFree(x,z,y){x-=ox;z-=oz;const i=Math.floor((x-A.x0)/CELL)+1,j=Math.floor((z-A.z0)/CELL)+1;if(i<0||j<0||i>=A.nx||j>=A.nz)return false;const b=Math.floor((y+A.ground-A.y0)/BIN)+1;if(b<0||b>=A.nb)return true;const o=(j*A.nx+i)*A.nb;return !(A.F[o+b]|A.F[o+Math.min(A.nb-1,b+1)])},
-      spawn:def.spawn,hemiI:def.hemiI??1.4,sunI:def.sunI??1.8,A};
+      spawn:def.spawn,hemiI:def.hemiI??1.4,sunI:def.sunI??1.8,night:def.night,fogC:def.fogC,fogN:def.fogN,fogF:def.fogF,ambC:def.ambC,ambI:def.ambI,A};
     if(m.userData.ceil){const cf=m.userData.ceil;U.ceil=(x,z)=>{const c=cf(x-ox,z-oz);return c==null?null:U.gy(x,z)+c}}
     // niveaux de détail : le modèle refait n'est montré que près du héros, sa version légère (-lod) au-delà (hystérésis de 3 m)
     {const LL=m.userData.lods;if(LL)U.lod=(wx,wz)=>{const lx=wx-ox,lz=wz-oz,k=[1.2,1,.75,.55][getQ?.()??1]; // les rayons rétrécissent quand l'appareil peine (paliers de qualité)

@@ -308,3 +308,7 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 - **Rues resserrées** : les façades sont à 6,6 m de l'axe (`RUE_X` dans `dassom.js`, 13 m de rue au lieu de 18) ; étals, forge et paniers du marché, plantes et bancs des brumes ont été rapprochés en conséquence (demande de Jo).
 - **Grotte des jumeaux** : l'ouverture des portes (`door()` dans `monde.js`) n'est plus un aplat noir mais un dégradé sombre avec une lueur lointaine (bleue pour la grotte, bleu glacé pour le lac rose), qui donne de la profondeur.
 - **Boules supprimées** : le `buisson-a` du décor semé du Bois tendre (touffe ronde) est remplacé par une fougère.
+
+## Chapitre III en 3D — premier jet
+- Parties branchées sur des lieux de Dassom existants (`SPOTS` de `monde.js`) : `c3p1` devant la taverne du Griffon (quartier des primes), `c3p4` quartier marchand, `c3p9` portes du palais. Les autres parties (bureau des jumeaux, labyrinthe des miroirs, Colisée, toit du palais) attendent leurs modèles.
+- `c3p5` : zone `dreve` « Une zone hors du temps » = `salle1-grotte-jumeaux` (40 m) teintée violet clair, de nuit (`night:1` : pas de ciel, brouillard violet sombre `fogC`, lumière d'ambiance forte `ambI`). Sortie « Retour à Dassom » vers la place de la citadelle. Options de zone ajoutées dans `dassom.js` : `tint`, `night`, `fogC/fogN/fogF`, `ambC/ambI`.

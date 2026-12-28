@@ -45,7 +45,9 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
   c2p1:{at:dm(3.4,-1.8),in:'dpalais',px:[-0.3,28.2],who:[['kayla','Kayla',1.8,-1.6,-1.2],['hilam','Hilam',1.85,1.6,-1.2]]}, c2p2:{at:dm(4.9,.9),in:'dpalais',px:[2.7,31.2]},
   c2p3:{at:dm(-4.6,3.3),in:'dpalais',px:[-3.3,31.2],who:[['balai','Messire Balai',1.5,1.8,-1.2]]}, c2p4:{at:dm(0,3.4),in:'dnoble',px:[0,6.5],who:[['jordan','Jordan',1.3,-2,-1.6],['ven','Ven',1.85,2,-1.6]]},
   c2p4bis:{at:dm(4.8,3.1),in:'dnoble',px:[7,7]}, c2p5:{at:[590,872],in:'dprimes',px:[-2.7,-16.5]}, c2p6:{at:[862,915]}, c2p7:{at:[612,424]},
-  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[590,832],in:'dbrumes',px:[0,-18.6]}
+  c2p8:{at:dm(-3,6.2),in:'dprimes',px:[-2.7,-16.5],who:[['jordan','Jordan',1.3,2,-1.5]]}, c2p9:{at:dm(-1.6,-8),in:'dpalais',px:[0.2,25.7]}, c2p10:{at:dm(5.4,-8),in:'dpalais',px:[-4.3,30.2]}, c2p11:{at:[590,832],in:'dbrumes',px:[0,-18.6]},
+  // Chapitre III — premier jet : parties qui se jouent déjà dans des lieux de Dassom (les autres attendent leurs modèles : bureau, labyrinthe des miroirs, Colisée, toit du palais)
+  c3p1:{at:[590,872],in:'dprimes',px:[2.6,-16.5]}, c3p4:{at:[862,915],in:'dmarchand',px:[0,12]}, c3p5:{at:[612,424],in:'dreve',px:[0,6]}, c3p9:{at:[612,424],in:'dpalais',px:[0,34]}
 };
 const SPEED=8.5,NEAR=4.2;
 // ---------- Qualité : quatre paliers, le jeu descend tout seul si l’appareil peine ----------
@@ -642,7 +644,7 @@ const hl=new T.PointLight(0xffd9a8,28,15,2),tl=[0,1,2].map(()=>new T.PointLight(
 const fadeEl=()=>$('#fade');let warping=false,warpLock=0;
 function warp(fn){if(warping)return;warping=true;on=false;fadeEl().style.opacity=1;setTimeout(()=>{fn();fadeEl().style.opacity=0;setTimeout(()=>{warping=false;on=true;warpLock=1.4},380)},420)}
 function setSpace(id){
-  IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||day;if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
+  IN=id?INS[id]:null;const out=!IN,day=!!IN?.day,sk=out||(day&&!IN.night);if(out)for(const k of Object.keys(INS))if(INS[k].day)DZ.drop(k);
   for(const k in INS)INS[k].group.visible=INS[k]===IN;
   sky.material.uniforms.k.value=day?1:0;sky.visible=sk;sun.visible=sk;sun.intensity=day?IN.sunI:3.1;hemi.color.setHex(day&&IN.hemiC||0xe4f1ff);hemi.intensity=out?1.7:day?IN.hemiI:id==='cave'?.95:id==='taverne'?1.5:id==='pachie'?1.5:id==='mine'?1.75:1.2;ren.toneMappingExposure=out?.94:day?(IN.expo||.95):id==='taverne'?1.05:id==='mine'?1.4:1.25;
   scene.fog=sk?new T.Fog(HAZE,day?70:55,day?150:QS[Q].fog):id==='taverne'?new T.Fog(0x1c1008,20,70):new T.Fog(0x0a0a14,id==='mine'?12:5,id==='mine'?70:40);scene.background=sk?null:new T.Color(id==='taverne'?0x1c1008:0x040308);
@@ -666,6 +668,7 @@ const DASSOM={
   dmarchand:{id:'dmarchand',name:'Le quartier marchand',ox:2700,oz:0,compose:marcheCompose,files:['maison-tour-campagne-lod','maison-simple-brumes','maison-simple-brumes-lod','auberge','manoir','puits','etal-epices-bazar','etal-epices-bazar-lod','forgeron-marchand','forgeron-marchand-lod','etal-fruits-legumes','etal-fruits-legumes-lod','ressources-marchand','ressources-marchand-lod','sol-quartier-teintable','sol-quartier-teintable-lod','lanterne-champignon','lanterne-champignon-lod'],wall:6,wallFile:'mur-panneau',hemiI:2.7,sunI:2.4,expo:1.3,hemiC:0xfff4dc,spawn:[0,26],exits:[{lx:0,lz:31,r:2.4,nom:'Place de la citadelle',to:'dplace',tx:-7.8,tz:7.8,dir:3*Math.PI/4}]},
   descalier:{id:'descalier',name:'Le grand escalier',ox:2900,oz:0,up:4,compose:escalierCompose,files:['arche-pierre-moussue','sol-quartier-teintable','sol-quartier-teintable-lod','mur-panneau','lanterne-champignon','lanterne-champignon-lod','plantes-lumineuses-brumes','plantes-lumineuses-brumes-lod','pack-pierres-desert-alisk','pack-jardin-fantaisie','maison-champignon-myconides-a','maison-champignon-myconides-b','maison-champignon-myconides-b-lod','champignon-brumes-myconides','paroi-roche-mine'],hemiI:2.4,sunI:1.6,expo:1.3,hemiC:0xd8f6e8,spawn:[0,6],exits:[{lx:0,lz:14,r:2.2,nom:'Quartier noble',to:'dnoble',tx:0,tz:-10.5,dir:0},{lx:0,lz:-33.5,r:2.2,nom:'Caverne des myconides',under:'myco',ulx:0,ulz:1.6,udir:0}]},
   dpalais:{id:'dpalais',name:'Le palais des sages',ox:2100,oz:0,file:'palais-des-sages',size:90,up:4,wall:6,extra:['entree-dassom-lod'],fond:{file:'entree-dassom-lod',w:30,z:41},hemiI:2,sunI:2,expo:1.15,spawn:[0,30],exits:[{lx:0,lz:38,r:2.4,nom:'Place de la citadelle',to:'dplace',tx:0,tz:-10,dir:0}]},
+  dreve:{id:'dreve',name:'Une zone hors du temps',ox:3500,oz:0,file:'salle1-grotte-jumeaux',size:40,tint:0xd6c8ff,night:1,fogC:0x1c1440,fogN:28,fogF:120,ambC:0xe0d4ff,ambI:3.6,expo:1.15,spawn:[0,0],exits:[{lx:0,lz:15,r:2.4,nom:'Retour à Dassom',to:'dplace',tx:0,tz:8,dir:Math.PI}]},
   dtemple:{id:'dtemple',name:'Le temple',ox:2300,oz:0,file:'temple-standard',size:25,up:4,wall:4,hemiI:1.6,sunI:1.7,spawn:[0,8],exits:[{lx:0,lz:10,r:2.6,nom:'Quartier noble',to:'dnoble',tx:10.5,tz:-2,dir:-1.57}]}};
 let dzBusy=false;
 async function enterDassom(id,lx,lz,dir){
