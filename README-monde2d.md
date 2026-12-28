@@ -65,3 +65,13 @@ Planches de marche et de course (profil, face, dos) et portraits intégrés par 
 - Héros plus nets : planches rendues à K=6 (×1,5) avec bord lissé ; taille propre à chaque planche (`k` dans `meta.persos`). Seuls les héros du lieu sont chargés (`carte.groupe`). Les compagnons arrivent à l'arrêt, tournés vers le fond.
 - Cabane ouverte : la porte mène à `cabane-fermier`. Berdésa resserrée : maisons, puits, étal, jardin clôturé, chemins ondulés.
 - Mesure : ~1,4 ms de calcul JS par image (254 appels de dessin) ; les 1 image/s du navigateur de test venaient du panneau, pas du jeu.
+
+## Branchement sur la vraie histoire (v600)
+- `assets/monde2d/histoire.js` : lit `window.HackeniaStory` (textes, duels, progression `profile.story.done`) sans rien copier, et donne au moteur les étapes, le groupe, les personnages présents, les dialogues, la flèche vers la prochaine sortie. `HackeniaMonde2D.enter()` / `.post(id, 'victory'|'lose')` jouent le même rôle que `HackeniaMonde3D`.
+- `assets/monde2d/histoire.json` : où se joue chaque partie, **par identifiant de lieu** (`lieu` = `cartes/<lieu>.json`, `x`, `y` = bumper, `groupe`, `presents`). Un nouveau lieu (mine, grotte, myconides, lac rose) : ajouter une ligne, rien dans le moteur. `a_venir: true` = carte pas encore dessinée, la partie reste en 3D ; `ecartes` = passages ignorés par la flèche (ex. `mine>grotte`).
+- Les cartes ne sont que des données : l'autre fil peut les améliorer sans toucher au branchement (si un bumper tombe dans un obstacle, `tests/v600-monde2d-histoire.cjs` vérifie au moins la zone de marche).
+- Sauvegarde : la progression reste `profile.story.done` (une sauvegarde existante continue sans perte). La position est gardée à part dans `localStorage['hackenia-monde2d-pos']` ; sans position, on démarre dans le lieu de la prochaine partie.
+- Après un duel lancé depuis la 2D (`window.__m2Duel`), `story-v193.js` pose `window.__m2Post` et rouvre l'Histoire : la 2D reprend devant le bumper et joue la scène de victoire ou de défaite.
+- Boutons de l'écran Histoire : « Explorer le monde » (2D là où la prochaine partie existe en 2D, sinon 3D) et « Monde 3D » (force l'ancien monde). Chapitres II et III : toujours la 3D pour l'instant.
+- Portraits provisoires (chibis de `assets/story/`) pour Ven, Caleïzis, Messire Balai, Jordan : remplacer dans `STATIQUES` (monde2d.js) quand des expressions en papier existent. Pennedra et Bolduc-cheval ont leurs expressions.
+- Le vieux fermier, l'araignée, les loups, les fantômes et les gardiennes n'ont ni portrait ni planche : leur texte s'affiche sans image.
