@@ -38,8 +38,8 @@ const DEMO = [
   { s: 'Kala', t: 'Allez, entrons. Je te suis !', e: 'joyeux' },
 ];
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
-const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
-const DIALOGUE = [{ id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }];
+const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, kayla: { colere: 'surpris', degout: 'surpris', etourdi: 'surpris', endormi: 'epuisee', fier: 'joyeux', colere2: 'surpris' }, hilam: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
+const DIALOGUE = [{ id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }];
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 
 const CSS = `
@@ -72,7 +72,7 @@ export async function start(opt = {}) {
   ({ largeur: W, hauteur: H } = carte); SPAWN = opt.depart || carte.spawn; PORTE = carte.porte ? { x: carte.porte[0], y: carte.porte[1] } : null; BUMPER = carte.bumper ? { x: carte.bumper[0], y: carte.bumper[1], r: 30 } : null;
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets;
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
-  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json') };
+  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json') };
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 

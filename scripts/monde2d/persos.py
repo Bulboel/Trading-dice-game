@@ -20,18 +20,30 @@ PERSOS = {
     'jhimm': {'bas': ('jhimm-marche-face.png', 'jhimm-course-face.png', False),
               'haut': ('jhimm-marche-dos.png', 'jhimm-course-dos.png', False),
               'droite': ('jhimm-marche-profil.png', 'jhimm-course-profil.png', False)},
+    # Kayla (robe verte et or) : sur la course de face le visage change à chaque image (bouche, colère, yeux fermés) ; on ne garde que les images 1 et 2, au visage compatible
+    'kayla': {'bas': ('kayla-marche-face.png', 'kayla-course-face.png', False),
+              'haut': ('kayla-marche-dos.png', 'kayla-course-dos.png', False),
+              'droite': ('kayla-marche-profil.png', 'kayla-course-profil.png', False)},
+    # Hilam (cheveux bruns, cape bleue, dague)
+    'hilam': {'bas': ('hilam-marche-face.png', 'hilam-course-face.png', False),
+              'haut': ('hilam-marche-dos.png', 'hilam-course-dos.png', False),
+              'droite': ('hilam-marche-profil.png', 'hilam-course-profil.png', False)},
     'grimgors': {'bas': ('grimgors-marche-face.png', 'grimgors-course-face.png', False),
                  'haut': ('grimgors-marche-dos.png', 'grimgors-course-dos.png', False),
                  'droite': ('grimgors-marche-profil.png', 'grimgors-course-profil.png', False)},   # profils provisoires (jambes presque identiques)
 }
 # images défectueuses de la source, remplacées par une autre image de la même planche : (perso, allure, vue) -> {position: image de remplacement}
 REMPLACE = {('jhimm', 'course', 'droite'): {2: 0},   # le marteau changeait de main
-            ('jhimm', 'marche', 'haut'): {2: 0}}      # le bouclier disparaissait
+            ('jhimm', 'marche', 'haut'): {2: 0},
+            ('kayla', 'course', 'bas'): {2: 0, 3: 1},        # un seul visage
+            ('hilam', 'marche', 'haut'): {1: 3}}              # la dague disparaissait à l'image 2      # le bouclier disparaissait
 # portraits : perso -> [(fichier, fond magenta ?, noms des poses, échelle)]
 EMOS = {'kala': [('kala-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                  ('kala-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .61)],
         'grimgors': [('grimgors-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                      ('grimgors-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)],
+        'kayla': [('kayla-emotions.png', False, ['neutre', 'joyeux', 'reflechit', 'surpris', 'sort', 'bouclier', 'triste', 'epuisee'], 1.0)],
+        'hilam': [('hilam-emotions.png', 'grille', ['neutre', 'parle', 'reflechit', 'surpris', 'joyeux', 'triste', 'furieux', 'peur', 'clin'], 1.25)],
         'jhimm': [('jhimm-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                   ('jhimm-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)]}
 
@@ -136,6 +148,13 @@ noms = {}
 for pid, planches in EMOS.items():
     noms[pid] = []
     for fichier, magenta, liste, ech in planches:
+        if magenta == 'grille':
+            a = cle_magenta(lire(os.path.join(S, fichier))); occ = (a[..., 3] > .5).sum(1); h = a.shape[0]; cp = [0]
+            for i in (1, 2): c = h*i//3; cp.append(c-50 + int(np.argmin(occ[c-50:c+50])))
+            cp.append(h); frs = []
+            for y0, y1 in zip(cp[:-1], cp[1:]): frs += decouper(a[y0:y1], 3)
+            for nom, fr in zip(liste, frs): sortir(pid, nom, fr, ech); noms[pid].append(nom)
+            continue
         if magenta: a = cle_magenta(lire(os.path.join(S, fichier)))
         else:
             a = lire(os.path.join(S, fichier)); a[..., 3] = (a[..., 3] > .5)

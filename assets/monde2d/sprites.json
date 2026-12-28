@@ -483,6 +483,32 @@
    "bh": 212,
    "n": 4,
    "bord": 6
+  },
+  "kayla": {
+   "bw": 165,
+   "bh": 214,
+   "n": 4,
+   "bord": 6,
+   "course": {
+    "bw": 166,
+    "bh": 208,
+    "n": 4,
+    "bord": 6,
+    "img": "papier/perso-kayla-course.webp"
+   }
+  },
+  "hilam": {
+   "bw": 139,
+   "bh": 212,
+   "n": 4,
+   "bord": 6,
+   "course": {
+    "bw": 156,
+    "bh": 199,
+    "n": 4,
+    "bord": 6,
+    "img": "papier/perso-hilam-course.webp"
+   }
   }
  },
  "sol": {

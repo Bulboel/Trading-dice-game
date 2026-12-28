@@ -49,3 +49,6 @@ Le pavé est une tuile qui se répète (raccord vérifié par le script). Le pan
 ## Plusieurs lieux
 
 Chaque lieu est une carte JSON dans `assets/monde2d/cartes/` (`dassom.json`, `bois-tendre.json`), générée par un script `scripts/monde2d/carte_*.cjs`. Le champ `sorties` relie les lieux (rectangle, lieu d'arrivée, point de départ) : la porte de la ville de Dassom mène au Bois Tendre, et le bas du Bois Tendre ramène à Dassom. `?lieu=bois-tendre` dans l'adresse de `monde2d.html` ouvre directement un lieu. Sol de forêt : cases `f` (forêt dense, infranchissable), `.` clairière, `t` chemin de terre. Les images « RANGE » dans `sources/` sont des images reçues que l'on garde pour plus tard.
+
+## Kayla et Hilam
+Planches de marche et de course (profil, face, dos) et portraits intégrés par `persos.py` (`perso-kayla*.webp`, `perso-hilam*.webp`, `emotions/kayla-*`, `emotions/hilam-*`). Ils ne suivent pas encore Éberien (non ajoutés à `COMPAGNONS`) : ils sont prêts pour les scènes où ils apparaissent. Kayla : la course de face n'utilise que les images 1 et 2 (même visage). Hilam : la marche de dos remplace l'image 2 (dague absente) par l'image 4. Portraits de Kayla (8) : neutre, joyeux, reflechit, surpris, sort, bouclier, triste, epuisee. Hilam (9) : neutre, parle, reflechit, surpris, joyeux, triste, furieux, peur, clin.
