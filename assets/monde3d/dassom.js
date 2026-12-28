@@ -161,6 +161,7 @@ export function primesCompose(T,lib){
   {const pu=fitObj(T,lib['puits'].scene,{h:2.8},0);pu.g.position.set(0,0,7);root.add(pu.g)} // puits sur la place, bancs tournés vers lui
   for(const [x,z,r] of [[-3.6,7,Math.PI/2],[3.6,7,-Math.PI/2]])litePair(T,lib,root,'banc-quartier-noble',{w:1.9},0,g=>{g.position.set(x,0,z);g.rotation.y=r},9);
   for(const [x,z] of [[-5.5,-14.6],[5.5,-14.6]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.2},(x*7+z*3)%6,g=>g.position.set(x,0,z),9);
+  rueDecor(T,lib,root,{z0:-10,z1:29,pas:8,xp:4.6,xf:7.6,couleurs:[0xe0393e,0xf4b32a,0xf07f1c,0xfff0c8],eviter:[[-7.8,5.5,3],[0,7,3],[-3.6,7,1.5],[3.6,7,1.5],[-5.5,-14.6,1.5],[5.5,-14.6,1.5]]});
   return root;
 }
 // ---- le quartier marchand (sud-ouest) : la place de marché, déplacée du quartier des primes ----
@@ -185,6 +186,7 @@ export function marcheCompose(T,lib){
   {const mk=f=>{const o=lib[f].scene.clone(true);o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),sc=4.2/(b.max.x-b.min.x),g=new T.Group();
    o.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2);g.scale.setScalar(sc);g.add(o);g.rotation.y=Math.PI/2;g.position.set(-5.5,0,10.5);return g};
    lodReg(root,mk('ressources-marchand'),mk('ressources-marchand-lod'),-5.5,10.5,9)}
+  rueDecor(T,lib,root,{z0:-10,z1:29,pas:8,xp:4.4,xf:7.6,couleurs:[0x2fb36b,0xf0c030,0xe8506a,0x35a7e0,0xf08a24],eviter:[[-7.8,5.5,3.2],[7.8,5.5,3.2],[6.8,-3,3.2],[-6.8,-3,3.2],[-5.5,10.5,3.4],[0,-8,2.5]]});
   return root;
 }
 
@@ -198,6 +200,42 @@ const paveLight=(T,lib,gain,add,rgb)=>{const src=lib['sol-quartier-teintable'].s
     for(let i=0;i<D.length;i+=4){for(let c=0;c<3;c++)D[i+c]=Math.min(255,D[i+c]*gain*rgb[c]+add)}g.putImageData(id,0,0);const t=new T.CanvasTexture(cv),m=o.material.map;t.flipY=m.flipY;t.colorSpace=m.colorSpace;t.wrapS=m.wrapS;t.wrapT=m.wrapT;t.anisotropy=4;o.material=o.material.clone();o.material.map=t;o.material.color.setRGB(1,1,1)})};
 const paveTiles=(T,lib,root,cells)=>{let M=null;lib['sol-quartier-teintable'].scene.traverse(o=>{if(o.isMesh)M=o.material}); // la dalle légère (2 700 triangles, sans texture) emprunte la matière éclaircie de la dalle détaillée
   for(const [x,z] of cells){const f=fitObj(T,lib['sol-quartier-teintable'].scene,{w:8.2},0,true),l=fitObj(T,lib['sol-quartier-teintable-lod'].scene,{w:8.2},0,true);f.g.position.set(x,0,z);l.g.position.set(x,0,z);l.g.traverse(o=>{if(o.isMesh)o.material=M});lodReg(root,f.g,l.g,x,z,12)}};
+// ---- décor de rue : lampadaires alignés de part et d'autre de l'axe, guirlandes de fanions d'un trottoir à l'autre et massifs fleuris au pied des façades ----
+// Les grandes rues pavées des quartiers étaient vides ; ce décor suit les façades (mêmes pas des deux côtés) et reste léger : 2 formes instanciées, 1 géométrie de fanions par rue.
+// o : z0,z1,pas (m) ; xp : axe des lampadaires ; xf : axe des massifs ; couleurs : fanions ; fleurs : pièces du lot 14 ; eviter : [x,z,r] à laisser libres
+const rueDecor=(T,lib,root,o)=>{
+  const {z0,z1,pas=8,xp=5,xf=7.6,couleurs,eviter=[],haut=3.5}=o,libre=(x,z,r)=>!eviter.some(e=>Math.hypot(e[0]-x,e[1]-z)<e[2]+r);
+  const zs=[];for(let z=z0;z<=z1+.01;z+=pas)zs.push(z);
+  // lampadaires : pied, fût de fer, lanterne et halo chaud
+  const fer=new T.MeshStandardMaterial({color:0x2b2833,roughness:.55,metalness:.45}),D=new T.Object3D;
+  const lamp=[];for(const z of zs)for(const sg of [-1,1])if(libre(sg*xp,z,.7))lamp.push([sg*xp,z]);
+  if(lamp.length){
+    const fut=new T.CylinderGeometry(.055,.085,haut,6);fut.translate(0,haut/2,0);
+    const pied=new T.CylinderGeometry(.2,.27,.45,8);pied.translate(0,.225,0);
+    const coupe=new T.CylinderGeometry(.2,.1,.14,8);coupe.translate(0,haut-.3,0);
+    for(const g of [fut,pied,coupe]){const im=new T.InstancedMesh(g,fer,lamp.length);lamp.forEach(([x,z],i)=>{D.position.set(x,0,z);D.rotation.set(0,0,0);D.scale.setScalar(1);D.updateMatrix();im.setMatrixAt(i,D.matrix)});im.frustumCulled=false;root.add(im)}
+    const gl=document.createElement('canvas');gl.width=gl.height=64;{const g=gl.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,214,130,.6)');gr.addColorStop(.35,'rgba(255,170,70,.22)');gr.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)}
+    const gm=new T.SpriteMaterial({map:new T.CanvasTexture(gl),transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false});
+    for(const [x,z] of lamp){litePair(T,lib,root,'lanterne-champignon',{h:.8},0,g=>g.position.set(x,haut-.1,z),9);const sp=new T.Sprite(gm);sp.scale.set(1.5,1.5,1);sp.position.set(x,haut+.3,z);root.add(sp)}}
+  // guirlandes : une corde en chaînette entre les deux lampadaires d'une même rangée, fanions triangulaires de couleurs vives
+  {const P=[],C=[],L=[],col=couleurs.map(c=>new T.Color(c)),H=haut+.1;
+   zs.forEach((z,k)=>{if(!(libre(-xp,z,.7)&&libre(xp,z,.7)))return;const N=16,sag=1.1,pt=t=>[-xp+2*xp*t,H-sag*4*t*(1-t),z];
+    for(let i=0;i<N;i++){const a=pt(i/N),b=pt((i+1)/N);L.push(...a,...b);if(i%2)continue;const m=pt((i+.9)/N),c=col[(i/2+k)%col.length|0];
+     P.push(a[0],a[1],a[2],m[0],m[1],m[2],(a[0]+m[0])/2,Math.min(a[1],m[1])-.62,z+.02);for(let v=0;v<3;v++)C.push(c.r,c.g,c.b)}});
+   if(P.length){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();
+    const f=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));f.userData.skipScan=true;f.frustumCulled=false;root.add(f);
+    const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(L,3));const ln=new T.LineSegments(lg,new T.LineBasicMaterial({color:0x3a2c22}));ln.userData.skipScan=true;ln.frustumCulled=false;root.add(ln)}}
+  // jardinières fleuries au pied des façades, alignées sur les deux côtés : bac de pierre, feuillage vert vif, fleurs de la couleur des fanions
+  {const pl=[];for(const z of zs.map(v=>v+pas/2))for(const sg of [-1,1])if(libre(sg*xf,z,1.5))pl.push([sg*xf,z]);
+   if(pl.length){const bac=new T.InstancedMesh(new T.BoxGeometry(.75,.6,2.3),new T.MeshStandardMaterial({color:0xcdb998,roughness:.95}),pl.length),
+      feu=new T.InstancedMesh(new T.OctahedronGeometry(1,1),new T.MeshStandardMaterial({color:0x3fae3f,roughness:.9}),pl.length),NF=14,
+      fl=new T.InstancedMesh(new T.IcosahedronGeometry(.13,0),new T.MeshStandardMaterial({roughness:.7}),pl.length*NF),col=couleurs.map(c=>new T.Color(c));
+    let r=17;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+    pl.forEach(([x,z],i)=>{D.rotation.set(0,0,0);D.scale.setScalar(1);D.position.set(x,.3,z);D.updateMatrix();bac.setMatrixAt(i,D.matrix);
+      D.position.set(x,.72,z);D.scale.set(.36,.24,1.05);D.updateMatrix();feu.setMatrixAt(i,D.matrix);
+      for(let k=0;k<NF;k++){D.position.set(x+(rnd()-.5)*.5,.86+rnd()*.14,z+(k/(NF-1)-.5)*2+(rnd()-.5)*.1);D.scale.setScalar(.8+rnd()*.5);D.updateMatrix();fl.setMatrixAt(i*NF+k,D.matrix);fl.setColorAt(i*NF+k,col[(k+i)%col.length])}});
+    for(const im of [bac,feu,fl]){im.frustumCulled=false;root.add(im)}}}
+};
 export const NOBLE_L=13; // demi-côté de la place
 export function nobleCompose(T,lib){return plaza(T,lib,{})}
 // la place de la citadelle : la même composition, tournée de 45° pour que ses quatre ruelles regardent NE, NO, SE, SO ; la tour du nord et celle du sud portent les portes de la citadelle et des Portes de Dassom
@@ -365,4 +403,5 @@ export function brumesCompose(T,lib){
   {const c=fitObj(T,lib['champignon-brumes-myconides'].scene,{h:5.5},.6);c.g.position.set(0,0,5);root.add(c.g)}
   for(const [x,z,r] of [[-3.6,4,Math.PI/2],[3.6,4,-Math.PI/2]])litePair(T,lib,root,'banc-quartier-noble',{w:1.9},0,g=>{g.position.set(x,0,z);g.rotation.y=r},9);
   for(const [x,z] of [[-6,-12],[6,-12],[-5,17],[5,17],[-6,8],[6,8]])litePair(T,lib,root,'plantes-lumineuses-brumes',{h:2.4},(x*7+z*3)%6,g=>g.position.set(x,0,z),9);
+  rueDecor(T,lib,root,{z0:-12,z1:30,pas:8,xp:4.4,xf:7.6,couleurs:[0x9a5cf0,0x2fd0c0,0xf06ab4,0xf4d35a],eviter:[[0,5,3.2],[-3.6,4,1.5],[3.6,4,1.5],[-6,-12,1.6],[6,-12,1.6],[-5,17,1.6],[5,17,1.6],[-6,8,1.6],[6,8,1.6]]});
   return root}

@@ -853,3 +853,8 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 | `ogre.glb` | 15039 | 15638 | 0 |  |
 | `paladin femme animation.glb` | 15680 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
 | `ver géant.glb` | 15070 | 15412 | 0 |  |
+
+## Décor de rue v599 — quartiers de Dassom (aucun nouveau modèle)
+- Les longues rues pavées des quartiers des primes, marchand et des brumes étaient vides (18 m entre deux rangées de façades). `rueDecor()` (`dassom.js`) les habille avec de la géométrie légère, sans fichier de plus : **lampadaires** de fer (lanterne `lanterne-champignon`, version `-lod` au loin, halo chaud) alignés à ±4,4–4,6 m de l'axe tous les 8 m ; **guirlandes** de fanions triangulaires d'un lampadaire à l'autre (une seule géométrie à couleurs de sommets, une palette par quartier : rouge et or aux primes, vif au marché, violet et turquoise aux brumes) ; **jardinières** de pierre à feuillage vert vif et fleurs des mêmes couleurs, au pied des façades (x = ±7,6 m).
+- Les emplacements déjà pris (étals, puits, bancs, plantes, forge) sont listés dans `eviter` de chaque appel. Les fanions sont hors du plan de marche (`skipScan`) ; lampadaires et jardinières comptent comme des obstacles.
+- Les pièces du pack `pack-jardin-fantaisie` n'ont pas servi pour les jardinières : elles rendaient des touffes ternes et le pack pèse 3,4 Mo.
