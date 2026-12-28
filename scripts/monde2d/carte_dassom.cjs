@@ -11,14 +11,16 @@ rect(16, 20, 19, ROWS - 1, 'p');
 const MAISONS = [ // id, centre x, pied y, miroir
   ['maison-rouge', 150, 280, 0], ['maison-violette', 570, 280, 1],
   ['maison-turquoise', 150, 620, 0],
-  ['maison-violette', 150, 920, 0], ['maison-turquoise', 570, 960, 1],
+  ['maison-violette', 150, 920, 0], ['maison-turquoise', 590, 960, 1],
 ];
 for (const [, cx, b] of MAISONS) {
   const c0 = Math.round((cx - 30) / T), c1 = c0 + 2, r0 = Math.round(b / T), west = cx < W / 2;
   rect(c0, r0, c1, r0 + 1, 'p');                              // petit chemin qui sort de la porte
   rect(west ? c0 : 16, r0 + 2, west ? 19 : c1, r0 + 4, 'p');  // branche jusqu'au chemin central
 }
-rect(23, 24, 32, 34, 'e');                                     // plan d'eau à l'est
+// plan d'eau de forme irrégulière à l'est, un petit cours d'eau qui en sort vers le sud, un pont et un sentier qui le traverse
+rect(24, 24, 31, 25, 'e'); rect(23, 26, 32, 31, 'e'); rect(24, 32, 31, 34, 'e'); rect(22, 35, 23, 47, 'e'); rect(22, 41, 23, 43, 'q');
+rect(20, 41, 21, 43, 'p'); rect(24, 41, 25, 49, 'p');
 rect(6, 16, 11, 18, 'p'); rect(24, 16, 29, 18, 'p'); // (les deux premières maisons rejoignent la place)
 const rows = g.map(r => r.join(''));
 const objets = [];
@@ -27,12 +29,14 @@ const o = (id, x, y, opt) => objets.push(opt ? [id, x, y, opt] : [id, x, y]);
 o('taverne', 360, 270, { t: 'taverne' });
 for (const [id, cx, b, f] of MAISONS) o(id, cx, b, f ? { f: 1 } : undefined);
 // place : puits, étal, bancs, tonneaux, jardinières le long de la façade
-o('puits', 276, 352); o('etal-fruits', 452, 356); o('banc', 262, 394); o('tonneau', 494, 396); o('caisse', 468, 398);
+// le puits a son petit jardin à l'ouest du chemin (adossé aux maisons), l'étal fait un coin marché au bord est de la place
+o('puits', 250, 486); o('fleurs-rouges', 218, 500); o('fleurs-jaunes', 284, 502); o('buisson', 222, 462); o('buisson', 280, 462); o('banc', 250, 524);
+o('etal-fruits', 472, 392); o('caisse', 430, 400); o('tonneau', 410, 402); o('caisse', 506, 398); o('banc', 262, 392);
 o('jardiniere', 296, 288); o('jardiniere', 424, 288, { f: 1 });
 o('lampadaire', 236, 308, { a: 1 }); o('lampadaire', 484, 308, { a: 1 });
 // chemin central
 for (const y of [480, 640, 800, 960, 1120]) { o('lampadaire', 306, y, { a: 1 }); o('lampadaire', 414, y, { a: 1 }); }
-o('banc', 290, 540); o('banc', 430, 600, { f: 1 }); o('jardiniere', 290, 860); o('jardiniere', 430, 1000, { f: 1 });
+o('banc', 236, 590); o('banc', 434, 586, { f: 1 }); o('jardiniere', 290, 860); o('jardiniere', 430, 1000, { f: 1 });
 // petits terrains devant chaque maison : jardinières de chaque côté de la porte
 for (const [, cx, b, f] of MAISONS) { o('jardiniere', cx - 58, b + 12); o('jardiniere', cx + 58, b + 12, { f: 1 }); }
 // jardins devant chaque maison : deux haies qui encadrent le chemin de la porte, des fleurs, un buisson
@@ -42,9 +46,20 @@ MAISONS.forEach(([, cx, b], i) => {
   o('buisson', cx - 112, b - 6); o('buisson', cx + 112, b - 6);
 });
 // place : fleurs, panneaux aux carrefours, potager clôturé, buissons autour du plan d'eau
-o('fleurs-rouges', 236, 330); o('fleurs-jaunes', 484, 332); o('panneau', 408, 424); o('panneau', 312, 724);
-o('potager', 262, 810); o('cloture', 216, 836); o('cloture', 308, 836); o('buisson', 452, 466); o('buisson', 452, 720); o('fleurs-jaunes', 672, 470); o('fleurs-rouges', 672, 716);
-o('buisson', 640, 472); o('buisson', 500, 722); o('fleurs-rouges', 450, 600);
+o('fleurs-rouges', 236, 330); o('fleurs-jaunes', 484, 332); o('panneau', 446, 430); o('panneau', 276, 728);
+o('potager', 262, 810); [235, 277, 303].forEach(x => o('cloture', x, 838)); o('buisson', 436, 470); o('buisson', 452, 720); o('fleurs-jaunes', 672, 470); o('fleurs-rouges', 672, 716);
+o('buisson', 640, 472); o('buisson', 500, 722); 
+// pont sur le cours d'eau, posé au sol (dessiné avant les personnages)
+o('pont', 460, 884, { t: 'sol' });
+// berges : buissons et fleurs en alternance autour de l'eau
+{ let n = 0; for (let r = 0; r < ROWS; r++) for (let cc = 0; cc < COLS; cc++) if (g[r][cc] === 'e') for (const [dc, dr] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+  const v = g[r + dr]?.[cc + dc]; if (v !== '.') continue; if ((n++) % 2) continue;
+  const x = cc * T + T / 2 + dc * (T / 2 + 9), y = r * T + T / 2 + dr * (T / 2) + (dr > 0 ? 14 : dr < 0 ? -2 : 8);
+  o(['buisson', 'fleurs-rouges', 'fleurs-jaunes', 'buisson'][n % 4 | 0], Math.round(x), Math.round(y)); } }
+// jardin du nord-est et du milieu-est : haies, fleurs, second potager
+o('haie-h', 548, 416); o('haie-h', 620, 416, { f: 1 }); o('fleurs-jaunes', 584, 432); o('buisson', 660, 424); o('buisson', 520, 430);
+o('potager', 616, 800); [572, 614, 656].forEach(x => o('cloture', x, 826)); o('panneau', 678, 812);
+o('fleurs-rouges', 404, 1040); o('fleurs-jaunes', 440, 1046);
 // remparts au sud : porte alignée avec le chemin, pans de mur, tours
 const SUD = H;
 o('rempart-porte', 360, SUD, { a: 1, t: 'rempart' });
@@ -61,10 +76,12 @@ const pave = (x, y, m) => { for (let dy = -m; dy <= m; dy += 10) for (let dx = -
 const batiments = [[255, 30, 465, 275]].concat(MAISONS.map(([, cx, b]) => [cx - 66, b - 196, cx + 66, b + 70]));
 for (let y = 130; y < SUD - 110; y += 38) for (let x = 90; x < W - 80; x += 38) {
   const px = x + R() * 22, py = y + R() * 22;
-  if (pave(px, py, 34) || batiments.some(([a, b2, c, d]) => px > a - 30 && px < c + 30 && py > b2 - 10 && py < d + 30)) continue;
+  if (pave(px, py, 46) || batiments.some(([a, b2, c, d]) => px > a - 30 && px < c + 30 && py > b2 - 10 && py < d + 30)) continue;
   if (objets.some(([, ox, oy, op]) => !(op && op.b) && Math.hypot(ox - px, oy - py) < 52)) continue;
   if (R() < .6) o(ARB(), Math.round(px), Math.round(py), { a: 1, t: 'arbre', f: R() < .5 ? 1 : 0 });
 }
+// aucun objet de berge ne doit cacher un banc
+for (let i = objets.length - 1; i >= 0; i--) { const [id, x, y] = objets[i]; if ((id === 'buisson' || id.startsWith('fleurs')) && objets.some(([b, bx, by]) => b === 'banc' && Math.hypot(bx - x, by - y) < 40)) objets.splice(i, 1) }
 const carte = {
   nom: 'Dassom — le quartier des primes', T, largeur: W, hauteur: H, grille: rows,
   spawn: [360, H - 12], porte: [360, 270], bumper: [360, 314], lim: [44, 96, W - 44, H - 2],

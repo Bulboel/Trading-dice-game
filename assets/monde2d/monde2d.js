@@ -31,11 +31,13 @@ const DEMO = [
   { s: 'Kala', t: 'Bon, je monte la garde. Mais si ça sent le piège, je tire la première.', e: 'tire' },
   { s: 'Ébérien', t: 'Maebril ? C’est nous !', e: 'neutre' },
   { s: 'Kala', t: 'Ouf… elle est bien là. J’avais peur qu’on arrive trop tard.', e: 'peur' },
+  { s: 'Jhimm', t: 'Le soleil nous garde. Et mon marteau garde la porte.', e: 'neutre' },
+  { s: 'Jhimm', t: 'Si quoi que ce soit bouge là-dedans, je frappe d’abord.', e: 'tire' },
   { s: 'Kala', t: 'Allez, entrons. Je te suis !', e: 'joyeux' },
 ];
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
-const PROCHE = { kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
-const DIALOGUE = [{ id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }];
+const PROCHE = { jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
+const DIALOGUE = [{ id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }];
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 
 const CSS = `
@@ -68,7 +70,7 @@ export async function start(opt = {}) {
   ({ largeur: W, hauteur: H } = carte); SPAWN = carte.spawn; PORTE = { x: carte.porte[0], y: carte.porte[1] }; BUMPER = { x: carte.bumper[0], y: carte.bumper[1], r: 30 };
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets;
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
-  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json') };
+  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json') };
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
@@ -112,7 +114,7 @@ export async function start(opt = {}) {
   DECOR.forEach(([id, cx, bottom, o = {}], n) => {
     const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, w: cw, h: ch, ph: n * 1.7 };
     props.push(p);
-    if (o.t === 'rempart') return;
+    if (o.t === 'rempart' || o.t === 'sol') return;
     if (o.t === 'taverne') solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx - 16, bottom], [cx + 16, bottom - ch * .8, cx + cw / 2 - 8, bottom], [cx - 16, bottom - ch * .8, cx + 16, bottom - 40]);
     else if (id.startsWith('maison')) solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx + cw / 2 - 8, bottom]);
     else if (o.t === 'arbre') { if (!o.b) solides.push([cx - 7, bottom - 8, cx + 7, bottom]) }
@@ -140,10 +142,10 @@ export async function start(opt = {}) {
     g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 7 * G; g.shadowOffsetY = 3 * G; g.fillStyle = '#fffaf0';
     const bandes = test => { const rects = []; carte.grille.forEach((ligne, r) => { for (let c = 0; c < ligne.length; c++) if (test(ligne[c])) { let c1 = c; while (c1 + 1 < ligne.length && test(ligne[c1 + 1])) c1++; rects.push([c * T0, r * T0, (c1 + 1) * T0, (r + 1) * T0]); c = c1 } });
       const fus = []; for (const q of rects) { const p = fus.find(f => f[0] === q[0] && f[2] === q[2] && f[3] === q[1]); p ? p[3] = q[3] : fus.push(q.slice()) } return fus };
-    CHAUSSEE = bandes(ch => ch === 'p' || ch === 'P'); const EAU = bandes(ch => ch === 'e'); eau = EAU;
+    CHAUSSEE = bandes(ch => ch === 'p' || ch === 'P'); const EAU = bandes(ch => ch === 'e' || ch === 'q'); eau = EAU;
     // berge en papier découpé autour du plan d'eau
-    g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 6 * G; g.shadowOffsetY = 3 * G; g.fillStyle = '#fffaf0'; for (const [x0, y0, x1, y1] of EAU) { dechire(x0 - 6, y0 - 6, x1 + 6, y1 + 6); g.fill() } g.restore();
-    g.save(); g.shadowColor = 'transparent'; g.fillStyle = '#2a9bc4'; for (const [x0, y0, x1, y1] of EAU) g.fillRect(x0, y0, x1 - x0, y1 - y0); g.restore();
+    g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 6 * G; g.shadowOffsetY = 3 * G; g.fillStyle = '#fffaf0'; for (const [x0, y0, x1, y1] of EAU) { g.beginPath(); g.roundRect(x0 - 6, y0 - 6, x1 - x0 + 12, y1 - y0 + 12, 14); g.fill() } g.restore();
+    g.save(); g.shadowColor = 'transparent'; g.fillStyle = '#2a9bc4'; for (const [x0, y0, x1, y1] of EAU) { g.beginPath(); g.roundRect(x0, y0, x1 - x0, y1 - y0, 10); g.fill() } g.restore();
     g.fillStyle = '#fffaf0';
     for (const [x0, y0, x1, y1] of CHAUSSEE) { dechire(x0 - 5, y0 - 5, x1 + 5, y1 + 5); g.fill() } g.restore();
     const pat = g.createPattern(cache.sol, 'repeat'), e = 96 / cache.sol.width; pat.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = pat;
@@ -188,24 +190,33 @@ export async function start(opt = {}) {
   }
   function acteur(a) {
     const P = meta.persos[a.id], cs = P.course && a.marche === 2 && cache.persos[a.id + '/course'], C = cs ? P.course : P, im = cs || cache.persos[a.id].marche;
-    const fr = a.marche ? Math.floor(a.t * (cs ? 11 : 8)) % C.n : 1, E = scene === 'rue' ? 1.25 : .9, w = C.bw / K * E, h = C.bh / K * E, b = C.bord / K * E;
+    const fr = a.marche ? Math.floor(a.t * (cs ? 11 : a.marche === 2 ? 12 : 8)) % C.n : 1, E = scene === 'rue' ? 1.45 : .95, w = C.bw / K * E, h = C.bh / K * E, b = C.bord / K * E;
     ombreDouce(a.x + 2, a.y + 1, scene === 'rue' ? 16 : 12, 5, .42);
-    ctx.save(); ctx.translate(a.x, a.y + b * .4); const pas = a.marche ? Math.sin(a.t * (cs ? 22 : 16)) : 0;
+    ctx.save(); ctx.translate(a.x, a.y + b * .4); const pas = a.marche ? Math.sin(a.t * (cs ? 22 : a.marche === 2 ? 22 : 16)) : 0;
     ctx.rotate(pas * (cs ? .06 : .045)); ctx.scale(1 + Math.abs(pas) * .015, 1 - Math.abs(pas) * .02);
     ctx.drawImage(im, fr * C.bw, a.dir * C.bh, C.bw, C.bh, -w / 2, -(h - b), w, h); ctx.restore();
   }
-  const acteurs = () => compagnon ? [hero, kala].sort((a, b) => a.y - b.y) : [hero];
-  // Kala suit Éberien : elle reprend sa piste avec un peu de retard
-  const kala = { id: 'kala', x: 0, y: 0, dir: 0, marche: 0, t: 0 }, compagnon = opt.compagnon !== false && !!meta.persos.kala; let piste = [], repos = 0;
-  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; kala.x = piste[0].x; kala.y = piste[0].y }
+  const acteurs = () => [hero, ...equipe].sort((a, b) => a.y - b.y);
+  // les compagnons (Kala, Jhimm…) suivent Éberien à la queue leu leu : chacun reprend sa piste avec un peu de retard,
+  // l'un à gauche, l'autre à droite, pour ne jamais le cacher ; à l'arrêt ils se rangent de part et d'autre de lui.
+  const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }];
+  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id]).map(c => ({ ...c, x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
+  let piste = [];
+  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0 }) }
   function suivre(dt) {
-    const d = piste.length ? Math.hypot(piste.at(-1).x - hero.x, piste.at(-1).y - hero.y) : 9; if (d > 1.5) { piste.push({ x: hero.x, y: hero.y }); if (piste.length > 500) piste.shift() }
-    const pts = [...piste, { x: hero.x, y: hero.y }]; let acc = 0, tx = pts[0].x, ty = pts[0].y;
-    for (let i = pts.length - 1; i > 0; i--) { const a = pts[i], b = pts[i - 1], l = Math.hypot(a.x - b.x, a.y - b.y); if (acc + l >= 34) { const u = (34 - acc) / (l || 1); tx = a.x + (b.x - a.x) * u; ty = a.y + (b.y - a.y) * u; break } acc += l }
-    repos = clamp(repos + (hero.marche ? -4 : 1.6) * dt, 0, 1); tx += ((hero.x - 28) - tx) * repos; ty += ((hero.y + 6) - ty) * repos; // à l'arrêt, elle se place à côté de lui
-    const dx = tx - kala.x, dy = ty - kala.y, v = Math.hypot(dx, dy) / Math.max(dt, .001);
-    kala.marche = v > 12 ? (hero.marche === 2 ? 2 : 1) : 0; if (kala.marche) { kala.t += dt; kala.dir = Math.abs(dx) > Math.abs(dy) * .8 ? (dx < 0 ? 1 : 3) : (dy < 0 ? 2 : 0) }
-    kala.x = tx; kala.y = ty;
+    const d = piste.length ? Math.hypot(piste.at(-1).x - hero.x, piste.at(-1).y - hero.y) : 9; if (d > 1.5) { piste.push({ x: hero.x, y: hero.y }); if (piste.length > 900) piste.shift() }
+    const pts = [...piste, { x: hero.x, y: hero.y }];
+    for (const c of equipe) {
+      let acc = 0, tx = pts[0].x, ty = pts[0].y;
+      for (let i = pts.length - 1; i > 0; i--) { const a = pts[i], b = pts[i - 1], l = Math.hypot(a.x - b.x, a.y - b.y); if (acc + l >= c.dist) { const u = (c.dist - acc) / (l || 1); tx = a.x + (b.x - a.x) * u; ty = a.y + (b.y - a.y) * u; break } acc += l }
+      // au repos : de part et d'autre du héros, mais jamais dans un obstacle (haie, mur, eau)
+      const rx = hero.x + c.repos[0], ry = hero.y + c.repos[1], ok = !touche(solides, rx, ry);
+      c.rep = clamp(c.rep + (hero.marche || !ok ? -4 : 1.6) * dt, 0, 1);
+      tx += c.lat * (1 - c.rep); tx += (rx - tx) * c.rep; ty += (ry - ty) * c.rep;
+      const dx = tx - c.x, dy = ty - c.y, v = Math.hypot(dx, dy) / Math.max(dt, .001);
+      c.marche = v > 12 ? (hero.marche === 2 ? 2 : 1) : 0; if (c.marche) { c.t += dt; c.dir = Math.abs(dx) > Math.abs(dy) * .8 ? (dx < 0 ? 1 : 3) : (dy < 0 ? 2 : 0) }
+      c.x = tx; c.y = ty;
+    }
   }
   function bumper(x, y, t, et) {
     const col = et === 'locked' ? ['#9a9aa8', '#6b6b78'] : et === 'done' ? ['#ffd23f', '#e6a800'] : null;
@@ -232,14 +243,15 @@ export async function start(opt = {}) {
     ctx.drawImage(sol, 0, 0, W, H);
     if (eau.length) { // vagues petites qui glissent doucement
       const pe = ctx.createPattern(cache.eau, 'repeat'), e = 70 / cache.eau.width; pe.setTransform(new DOMMatrix([e, 0, 0, e, (T * 5) % 70, Math.sin(T * .5) * 2]));
-      ctx.save(); ctx.beginPath(); for (const [x0, y0, x1, y1] of eau) ctx.rect(x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 2); ctx.clip(); ctx.fillStyle = pe; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(0,40,90,.28)'; ctx.lineWidth = 6; ctx.beginPath(); for (const [x0, y0, x1, y1] of eau) ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.stroke(); ctx.restore();
+      ctx.save(); ctx.beginPath(); for (const [x0, y0, x1, y1] of eau) ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 10); ctx.clip(); ctx.fillStyle = pe; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(0,40,90,.28)'; ctx.lineWidth = 6; ctx.beginPath(); for (const [x0, y0, x1, y1] of eau) ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 10); ctx.stroke(); ctx.restore();
     }
+    for (const p of props) if (p.t === 'sol') sprite(p);
     bumper(BUMPER.x, BUMPER.y, T, etat());
-    for (const p of props) ombreProp(p);
+    for (const p of props) if (p.t !== 'sol') ombreProp(p);
     const ac = acteurs(); let k = 0;
-    for (const p of props) { while (k < ac.length && p.bottom > ac[k].y) acteur(ac[k++]); sprite(p) } while (k < ac.length) acteur(ac[k++]);
-    for (const p of props) lueursDe(p);
+    for (const p of props) { if (p.t === 'sol') continue; while (k < ac.length && p.bottom > ac[k].y) acteur(ac[k++]); sprite(p) } while (k < ac.length) acteur(ac[k++]);
+    for (const p of props) if (p.t !== 'sol') lueursDe(p);
     for (let i = 0; i < 18; i++) { // pétales qui tombent
       const ph = (T * .06 + i * .137) % 1, x = (i * 97 + Math.sin(T + i) * 14 + ph * 40) % W, y = ph * H; if (Math.abs(x - hero.x) > vwu() || Math.abs(y - hero.y) > vhu()) continue;
       ctx.fillStyle = i % 3 ? 'rgba(255,200,220,.8)' : 'rgba(255,240,170,.8)'; ctx.beginPath(); ctx.ellipse(x, y, 2.4, 1.3, T + i, 0, TAU); ctx.fill();
@@ -280,9 +292,9 @@ export async function start(opt = {}) {
     if (stick) { ax += stick.x; ay += stick.y }
     const n = Math.hypot(ax, ay); if (n > 1) { ax /= n; ay /= n }
     const cours = (keys.has('shift') || (stick && Math.hypot(stick.x, stick.y) > .92)) && n > .15;
-    hero.marche = parlant ? 0 : n > .15 ? (cours && meta.persos[hero.id].course && cache.persos[hero.id + '/course'] ? 2 : 1) : 0;
+    hero.marche = parlant ? 0 : n > .15 ? (cours ? 2 : 1) : 0;
     if (!hero.marche) return;
-    const v = hero.marche === 2 && cache.persos[hero.id + '/course'] ? 130 : 82; hero.t += dt;
+    const v = hero.marche === 2 ? 130 : 82; hero.t += dt;
     if (Math.abs(ax) > Math.abs(ay) * .8) hero.dir = ax < 0 ? 1 : 3; else hero.dir = ay < 0 ? 2 : 0;
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
@@ -309,7 +321,7 @@ export async function start(opt = {}) {
   }
   function boucle(now) {
     if (fin) return; const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
-    if (!enPassage) pas(dt); if (compagnon) suivre(dt); dessiner(); interface_(); requestAnimationFrame(boucle);
+    if (!enPassage) pas(dt); suivre(dt); dessiner(); interface_(); requestAnimationFrame(boucle);
   }
 
   // ------------------------------------------------------------ dialogue : chaque réplique peut porter une émotion
@@ -327,7 +339,7 @@ export async function start(opt = {}) {
       let e = emotionDe(l); if (!emotions[pers].includes(e)) e = PROCHE[pers]?.[e] || 'neutre'; if (!emotions[pers].includes(e)) e = emotions[pers][0];
       const im = portrait(pers, e), k = Math.min(innerHeight * .5, 300) / 420; // même échelle pour toutes les poses
       const poser = () => p.style.height = Math.round(im.naturalHeight * k) + 'px'; p.src = im.src; p.style.display = ''; p.dataset.e = e; p.dataset.p = pers;
-      p.style.left = pers === 'kala' ? 'auto' : '10px'; p.style.right = pers === 'kala' ? '10px' : 'auto'; cote = pers === 'kala' ? -1 : 1; im.naturalHeight ? poser() : (p.onload = poser)
+      const droite = pers !== 'eberien'; p.style.left = droite ? 'auto' : '10px'; p.style.right = droite ? '10px' : 'auto'; cote = droite ? -1 : 1; im.naturalHeight ? poser() : (p.onload = poser)
     } else p.style.display = 'none';
   }
   function dialogue() { parlant = true; lignes = partie.intro || []; li = 0; $('.dlg').style.display = 'block'; ligne() }

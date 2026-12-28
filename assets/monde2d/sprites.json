@@ -343,6 +343,19 @@
    "bh": 212,
    "n": 4,
    "bord": 6
+  },
+  "jhimm": {
+   "bw": 147,
+   "bh": 213,
+   "n": 4,
+   "bord": 6,
+   "course": {
+    "bw": 158,
+    "bh": 206,
+    "n": 4,
+    "bord": 6,
+    "img": "papier/perso-jhimm-course.webp"
+   }
   }
  },
  "sol": {

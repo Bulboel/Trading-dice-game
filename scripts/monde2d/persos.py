@@ -16,7 +16,19 @@ PERSOS = {
     'kala': {'bas': ('kala-marche-face.png', 'kala-course-face.png', False),
              'haut': ('kala-marche-dos.png', 'kala-course-dos.png', True),
              'droite': ('kala-marche-profil.png', 'kala-course-profil.png', False)},
+    # Jhimm (paladin) : marteau toujours dans la main droite de l'image, bouclier dans le dos.
+    'jhimm': {'bas': ('jhimm-marche-face.png', 'jhimm-course-face.png', False),
+              'haut': ('jhimm-marche-dos.png', 'jhimm-course-dos.png', False),
+              'droite': ('jhimm-marche-profil.png', 'jhimm-course-profil.png', False)},
 }
+# images défectueuses de la source, remplacées par une autre image de la même planche : (perso, allure, vue) -> {position: image de remplacement}
+REMPLACE = {('jhimm', 'course', 'droite'): {2: 0},   # le marteau changeait de main
+            ('jhimm', 'marche', 'haut'): {2: 0}}      # le bouclier disparaissait
+# portraits : perso -> [(fichier, fond magenta ?, noms des poses, échelle)]
+EMOS = {'kala': [('kala-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
+                 ('kala-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .61)],
+        'jhimm': [('jhimm-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
+                  ('jhimm-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)]}
 
 def cle_magenta(a):
     d = np.sqrt((1-a[..., 0])**2 + a[..., 1]**2 + (1-a[..., 2])**2)
@@ -33,8 +45,9 @@ def decouper(a, n=N):
     coupes.append(w)
     return [a[:, x0:x1].copy() for x0, x1 in zip(coupes[:-1], coupes[1:])]
 
-def charger_planche(fichier, retourner=False):
+def charger_planche(fichier, retourner=False, remplace=None):
     fr = decouper(cle_magenta(lire(os.path.join(S, fichier))))
+    for i, j in (remplace or {}).items(): fr[i] = fr[j].copy()
     if retourner: fr = [f[:, ::-1].copy() for f in fr]
     return fr
 
@@ -45,7 +58,7 @@ meta_p = {}
 for pid, vues in PERSOS.items():
     brut = {}   # (allure, vue) -> frames
     for vue, (fm, fc, flip) in vues.items():
-        brut[('marche', vue)] = charger_planche(fm); brut[('course', vue)] = charger_planche(fc, flip)
+        brut[('marche', vue)] = charger_planche(fm, False, REMPLACE.get((pid, 'marche', vue))); brut[('course', vue)] = charger_planche(fc, flip, REMPLACE.get((pid, 'course', vue)))
     # échelle de chaque vue : celle qui met le personnage qui marche à HAUT unités ; la course de la même vue garde ce facteur
     ech = {}
     for vue in vues:
@@ -73,7 +86,7 @@ for pid, vues in PERSOS.items():
                 cellule = np.zeros((ch, CW, 4), np.float32); x0 = int(round(CW/2-cx)); x0 = max(0, min(x0, CW-r.shape[1]))
                 cellule[ch-r.shape[0]:, x0:x0+r.shape[1]] = r      # pieds en bas ; en course, les images en vol restent en l'air
                 feuille[ri*cell_h:(ri+1)*cell_h, i*cell_w:(i+1)*cell_w] = papier(cellule, CW, ch, bd, 2)
-        feuille[..., :3] = np.clip(feuille[..., :3] ** 0.9, 0, 1)
+        feuille[..., :3] = np.clip(feuille[..., :3] ** 0.72 * 1.05, 0, 1)
         nom = f'perso-{pid}.webp' if allure == 'marche' else f'perso-{pid}-course.webp'
         ecrire(feuille, os.path.join(OUT, nom), 'WEBP')
         info = {'bw': cell_w, 'bh': cell_h, 'n': N, 'bord': p}
@@ -81,19 +94,22 @@ for pid, vues in PERSOS.items():
         else: meta_p[pid]['course'] = dict(info, img='papier/' + nom)
         print(pid, allure, cell_w, cell_h, 'échelles', {v: round(e, 3) for v, e in ech.items()})
 
-# ---------- portraits de dialogue de Kala (mêmes échelles que ceux d'Éberien : un personnage debout ≈ 420 px)
+# ---------- portraits de dialogue (mêmes échelles que ceux d'Éberien : un personnage debout ≈ 420 px)
 ED = os.path.join(R, 'emotions'); os.makedirs(ED, exist_ok=True)
-noms = []
-def sortir(nom, a, ech):
+def sortir(pid, nom, a, ech):
     a, _ = rogner(a, .5); w = max(1, round(a.shape[1]*ech)); h = max(1, round(a.shape[0]*ech))
     r = reduire(a, w, h); r[..., 3] = np.clip((r[..., 3]-.15)/.7, 0, 1)
-    ecrire(np.pad(r, ((3, 3), (3, 3), (0, 0))), os.path.join(ED, f'kala-{nom}.webp'), 'WEBP'); noms.append(nom)
-a1 = cle_magenta(lire(os.path.join(S, 'kala-emotions-1.png')))
-for nom, f in zip(['parle', 'reflechit', 'surpris', 'furieux'], decouper(a1, 4)): sortir(nom, f, .63)
-a2 = lire(os.path.join(S, 'kala-emotions-2-decoupe.png')); a2[..., 3] = (a2[..., 3] > .5)
-a2[..., 2] = np.minimum(a2[..., 2], a2[..., 1] + 0.02)   # mèches : retire le liseré magenta résiduel
-for nom, f in zip(['joyeux', 'neutre', 'tire', 'triste', 'peur'], decouper(a2, 5)): sortir(nom, f, .61)
-json.dump(noms, open(os.path.join(ED, 'kala-liste.json'), 'w'))
+    ecrire(np.pad(r, ((3, 3), (3, 3), (0, 0))), os.path.join(ED, f'{pid}-{nom}.webp'), 'WEBP')
+noms = {}
+for pid, planches in EMOS.items():
+    noms[pid] = []
+    for fichier, magenta, liste, ech in planches:
+        if magenta: a = cle_magenta(lire(os.path.join(S, fichier)))
+        else:
+            a = lire(os.path.join(S, fichier)); a[..., 3] = (a[..., 3] > .5)
+            a[..., 2] = np.minimum(a[..., 2], a[..., 1] + 0.02)   # mèches : retire le liseré magenta résiduel
+        for nom, fr in zip(liste, decouper(a, len(liste))): sortir(pid, nom, fr, ech); noms[pid].append(nom)
+    json.dump(noms[pid], open(os.path.join(ED, f'{pid}-liste.json'), 'w'))
 
 # ---------- sprites.json : on ne touche qu'aux personnages gérés ici
 chemin = os.path.join(R, 'sprites.json'); meta = json.load(open(chemin))

@@ -86,7 +86,7 @@ for pid, allures in PERSOS.items():
         sh = np.zeros((ch*4, cw*N, 4), np.float32)
         for ri, d in enumerate(dirs):
             for i in range(N): sh[ri*ch:(ri+1)*ch, i*cw:(i+1)*cw] = papier(fr[(d, i)], w, h, bd, 2)
-        sh[..., :3] = np.clip(sh[..., :3] ** 0.82 * 1.04, 0, 1)   # un peu plus clair
+        sh[..., :3] = np.clip(sh[..., :3] ** 0.7 * 1.05, 0, 1)   # un peu plus clair
         nom = 'perso-%s.webp' % pid if allure == 'marche' else 'perso-%s-course.webp' % pid
         ecrire(sh, os.path.join(OUT, nom), 'WEBP'); p = meta['persos'].setdefault(pid, {})
         p.update({'bw': cw, 'bh': ch, 'n': N, 'bord': bd+3})
