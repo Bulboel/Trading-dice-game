@@ -50,7 +50,7 @@ const SPOTS={ // place de chaque partie sur la carte peinte, et personnages qui 
 const SPEED=8.5,NEAR=4.2;
 // ---------- Qualité : quatre paliers, le jeu descend tout seul si l’appareil peine ----------
 const QKEY='hackenia-monde3d-q',QS=[{r:1.75,sh:1536,tree:125,grass:1,birds:24,bf:30,pollen:140,fog:165},{r:1.35,sh:1024,tree:95,grass:.55,birds:12,bf:14,pollen:70,fog:150},{r:1,sh:0,tree:70,grass:.25,birds:6,bf:0,pollen:0,fog:115},{r:.8,sh:0,tree:48,grass:0,birds:0,bf:0,pollen:0,fog:85}];
-let Q=(()=>{let g=0;try{const ua=navigator.userAgent||'',mobile=/Android|iPhone|iPad|Mobile/i.test(ua),mem=navigator.deviceMemory||4,cpu=navigator.hardwareConcurrency||4;g=mobile?1:0;if(mem<=3||cpu<=4)g=Math.max(g,2);if(mem<=2||cpu<=2)g=3}catch{}let sv=0;try{sv=Math.min(3,Math.max(0,+localStorage.getItem(QKEY)||0))}catch{}return Math.max(g,sv)})(),TREE_D=QS[Q].tree,grassIm=null,grassN=0;
+let Q=(()=>{let g=0;try{const ua=navigator.userAgent||'',mobile=/Android|iPhone|iPad|Mobile/i.test(ua),mem=navigator.deviceMemory||4,cpu=navigator.hardwareConcurrency||4;g=mobile?2:0;if(mem<=3||cpu<=4)g=Math.max(g,2);if(mem<=2||cpu<=2)g=3}catch{}let sv=0;try{sv=Math.min(3,Math.max(0,+localStorage.getItem(QKEY)||0))}catch{}return Math.max(g,sv)})(),TREE_D=QS[Q].tree,grassIm=null,grassN=0;
 
 // ---------- Rendu ----------
 const ren=new T.WebGLRenderer({canvas:$('#m3c'),antialias:true,powerPreference:'high-performance'});
