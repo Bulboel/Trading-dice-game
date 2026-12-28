@@ -865,3 +865,7 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 ## Chapitre III en 3D — premier jet
 - Parties branchées sur des lieux de Dassom existants (`SPOTS` de `monde.js`) : `c3p1` devant la taverne du Griffon (quartier des primes), `c3p4` quartier marchand, `c3p9` portes du palais. Les autres parties (bureau des jumeaux, labyrinthe des miroirs, Colisée, toit du palais) attendent leurs modèles.
 - `c3p5` : zone `dreve` « Une zone hors du temps » = `salle1-grotte-jumeaux` (40 m) teintée violet clair, de nuit (`night:1` : pas de ciel, brouillard violet sombre `fogC`, lumière d'ambiance forte `ambI`). Sortie « Retour à Dassom » vers la place de la citadelle. Options de zone ajoutées dans `dassom.js` : `tint`, `night`, `fogC/fogN/fogF`, `ambC/ambI`.
+
+### Murs de miroirs (faits dans Blender, chapitre III — labyrinthe)
+- `mur-miroir-droit` (4 m, 2 panneaux), `mur-miroir-angle` (2 × 3 m à angle droit + pilier), `mur-miroir-impasse` (3,2 m, un grand miroir). ~1 100 triangles au total, 20–40 Ko chacun, origine au sol au centre, miroir face à +Z (glTF). Cadre violet, filets or, glace bleu pâle émissive. Pas encore placés dans une zone : le labyrinthe (parties 6 et 7) reste à composer.
+
