@@ -75,7 +75,11 @@ for id_, (x0, x1, y0, y1, w) in NATURE.items(): finir(na[y0:y1, x0:x1].copy(), i
 for nom, taille in (('herbe', 512), ('eau', 512)):
     t = lire(os.path.join(S, 'meshy-%s-papier.png' % nom)); c = t[..., :3]
     print('RACCORD', nom, 'gauche/droite', round(raccord(c[:, 0], c[:, -1]), 4), '(voisines', round(raccord(c[:, 0], c[:, 1]), 4), ')  haut/bas', round(raccord(c[0], c[-1]), 4), '(voisines', round(raccord(c[0], c[1]), 4), ')')
-    ts = reduire(t, taille, taille); ts[..., 3] = 1; ecrire(ts, os.path.join(OUT, '%s.webp' % nom), 'WEBP'); meta['sol'][nom] = 'papier/%s.webp' % nom
+    ts = reduire(t, taille, taille); ts[..., 3] = 1
+    if nom == 'eau':   # raccord parfait : on fond les bords avec le centre de la tuile décalé d'une demi-tuile
+        w1 = np.sin(np.pi*(np.arange(taille)+.5)/taille)**2; w = (w1[:, None]*w1[None, :])[..., None]
+        ts[..., :3] = ts[..., :3]*w + np.roll(ts[..., :3], (taille//2, taille//2), (0, 1))*(1-w)
+    ecrire(ts, os.path.join(OUT, '%s.webp' % nom), 'WEBP'); meta['sol'][nom] = 'papier/%s.webp' % nom
 # --- personnages (même format pour tous : 4 images par ligne, lignes bas / gauche / haut / droite ; marche, et course si les images existent)
 PERSOS = {'eberien': {'marche': {'bas': 'eberien-face.png', 'haut': 'eberien-dos.png', 'droite': 'eberien-profil.png'}}}   # la course d'Éberien viendra avec persos.py
 for pid, allures in PERSOS.items():

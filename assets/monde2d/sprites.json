@@ -338,12 +338,6 @@
     "img": "papier/perso-kala-course.webp"
    }
   },
-  "eberien": {
-   "bw": 137,
-   "bh": 212,
-   "n": 4,
-   "bord": 6
-  },
   "jhimm": {
    "bw": 147,
    "bh": 213,
@@ -355,6 +349,25 @@
     "n": 4,
     "bord": 6,
     "img": "papier/perso-jhimm-course.webp"
+   }
+  },
+  "eberien": {
+   "bw": 137,
+   "bh": 212,
+   "n": 4,
+   "bord": 6
+  },
+  "grimgors": {
+   "bw": 140,
+   "bh": 213,
+   "n": 4,
+   "bord": 6,
+   "course": {
+    "bw": 149,
+    "bh": 197,
+    "n": 4,
+    "bord": 6,
+    "img": "papier/perso-grimgors-course.webp"
    }
   }
  },

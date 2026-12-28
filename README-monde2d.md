@@ -1,6 +1,6 @@
 # Monde 2D « papier découpé » (essai)
 
-Le quartier des primes de Dassom vu du dessus (carte à grille, chemins pavés, herbe, plan d'eau, haies, remparts au sud), la taverne du Griffon Doré et son intérieur, en 2D façon livre animé. Éberien est suivi par Kala (archère) et Jhimm (paladin). Tout le décor vient des images de Jo (Meshy) ; le code n'ajoute que la vie (ombres douces, lueurs qui vacillent, balancement, relief). Aucun décor n'est dérivé des modèles 3D.
+Le quartier des primes de Dassom vu du dessus (carte à grille, chemins pavés, herbe, plan d'eau, haies, remparts au sud), la taverne du Griffon Doré et son intérieur, en 2D façon livre animé. Éberien est suivi par Kala (archère), Jhimm (paladin) et Grimgors (demi-orc). Tout le décor vient des images de Jo (Meshy) ; le code n'ajoute que la vie (ombres douces, lueurs qui vacillent, balancement, relief). Aucun décor n'est dérivé des modèles 3D.
 
 ## Essayer
 
@@ -22,7 +22,7 @@ Le quartier des primes de Dassom vu du dessus (carte à grille, chemins pavés, 
 
 ## Personnages
 
-`scripts/monde2d/persos.py` découpe les planches (4 images par ligne, fond magenta ; marche et course de face, profil, dos ; 9 poses de dialogue) : voir le dictionnaire `PERSOS`. Kala et Jhimm sont faits (Jhimm : deux images défectueuses de la source sont remplacées via `REMPLACE`) ; la course d'Éberien s'ajoutera au même endroit. Course : Maj au clavier, ou joystick poussé à fond, dès que le héros a une planche de course.
+`scripts/monde2d/persos.py` découpe les planches (4 images par ligne, fond magenta ; marche et course de face, profil, dos ; 9 poses de dialogue) : voir le dictionnaire `PERSOS`. Kala, Jhimm et Grimgors sont faits (Grimgors : profils de marche et course provisoires) (Jhimm : deux images défectueuses de la source sont remplacées via `REMPLACE`) ; la course d'Éberien s'ajoutera au même endroit. Course : Maj au clavier, ou joystick poussé à fond, dès que le héros a une planche de course.
 
 ## Scripts (Blender en ligne de commande, sans PIL)
 

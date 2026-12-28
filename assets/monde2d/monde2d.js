@@ -33,11 +33,13 @@ const DEMO = [
   { s: 'Kala', t: 'Ouf… elle est bien là. J’avais peur qu’on arrive trop tard.', e: 'peur' },
   { s: 'Jhimm', t: 'Le soleil nous garde. Et mon marteau garde la porte.', e: 'neutre' },
   { s: 'Jhimm', t: 'Si quoi que ce soit bouge là-dedans, je frappe d’abord.', e: 'tire' },
+  { s: 'Grimgors', t: 'Un orc, un mage, un elfe, un paladin… on dirait le début d’une bonne blague.', e: 'joyeux' },
+  { s: 'Grimgors', t: 'Mais je prends la porte de gauche. Sérieusement.', e: 'neutre' },
   { s: 'Kala', t: 'Allez, entrons. Je te suis !', e: 'joyeux' },
 ];
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
-const PROCHE = { jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
-const DIALOGUE = [{ id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }];
+const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
+const DIALOGUE = [{ id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }];
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 
 const CSS = `
@@ -70,7 +72,7 @@ export async function start(opt = {}) {
   ({ largeur: W, hauteur: H } = carte); SPAWN = carte.spawn; PORTE = { x: carte.porte[0], y: carte.porte[1] }; BUMPER = { x: carte.bumper[0], y: carte.bumper[1], r: 30 };
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets;
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
-  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json') };
+  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json') };
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
@@ -129,7 +131,26 @@ export async function start(opt = {}) {
   const touche = (list, x, y) => list.some(r => x + 5 > r[0] && x - 5 < r[2] && y > r[1] && y - 4 < r[3]);
 
   // ------------------------------------------------------------ sol : herbe en papier + pavé (image) découpés à bord blanc
-  const G = 2; let sol = null, eau = [];
+  const G = 2; let sol = null, eau = [], eauMasque = null;
+  // contour courbe et irrégulier du plan d'eau : cases floutées (flou maison, compatible iPhone) puis seuil bruité
+  function fabriquerEau(EAU) {
+    const N = W * H; let a = new Float32Array(N), t = new Float32Array(N);
+    for (const [x0, y0, x1, y1] of EAU) for (let y = y0; y < y1; y++) a.fill(1, y * W + x0, y * W + x1);
+    const flou = r => { for (let p = 0; p < 2; p++) {
+      for (let y = 0; y < H; y++) { let acc = 0; const o = y * W; for (let x = -r; x <= r; x++) acc += a[o + Math.min(W - 1, Math.max(0, x))]; for (let x = 0; x < W; x++) { t[o + x] = acc / (2 * r + 1); acc += a[o + Math.min(W - 1, x + r + 1)] - a[o + Math.max(0, x - r)] } }
+      for (let x = 0; x < W; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += t[Math.min(H - 1, Math.max(0, y)) * W + x]; for (let y = 0; y < H; y++) { a[y * W + x] = acc / (2 * r + 1); acc += t[Math.min(H - 1, y + r + 1) * W + x] - t[Math.max(0, y - r) * W + x] } } } };
+    flou(9);
+    const bruit = (x, y) => Math.sin(x * .09 + y * .05) * .5 + Math.sin(x * .17 - y * .13 + 2) * .35 + Math.sin(x * .043 - y * .071) * .5;
+    const fab = (niveau, ampl, rgb, bornes) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H);
+      for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) if (a[y * W + xx] > niveau + bruit(xx, y) * ampl) { const k = (y * W + xx) * 4; im.data[k] = rgb[0]; im.data[k + 1] = rgb[1]; im.data[k + 2] = rgb[2]; im.data[k + 3] = 255; if (bornes) { bornes[0] = Math.min(bornes[0], xx); bornes[1] = Math.min(bornes[1], y); bornes[2] = Math.max(bornes[2], xx); bornes[3] = Math.max(bornes[3], y) } }
+      x.putImageData(im, 0, 0); return c };
+    const b = [W, H, 0, 0], base = fab(.5, .1, [42, 155, 196], b), berge = fab(.2, .06, [255, 250, 240]), interieur = fab(.78, .08, [0, 0, 0]);
+    const bx = Math.max(0, b[0] - 2), by = Math.max(0, b[1] - 2), bw = Math.min(W, b[2] + 3) - bx, bh = Math.min(H, b[3] + 3) - by;
+    const rogner = (src, f) => { const c = document.createElement('canvas'); c.width = bw; c.height = bh; const x = c.getContext('2d'); x.drawImage(src, bx, by, bw, bh, 0, 0, bw, bh); if (f) f(x); return c };
+    const rim = rogner(base, x => { x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(0,40,90,.32)'; x.fillRect(0, 0, bw, bh); x.globalCompositeOperation = 'destination-out'; x.drawImage(interieur, bx, by, bw, bh, 0, 0, bw, bh) });
+    const ec = document.createElement('canvas'); ec.width = bw; ec.height = bh;
+    return { base, berge, masque: rogner(base), rim, ec, bx, by, bw, bh };
+  }
   function fabriquerSol() {
     const c = document.createElement('canvas'); c.width = W * G; c.height = H * G; const g = c.getContext('2d'); g.scale(G, G); const R = rng(11);
     { const ph = g.createPattern(cache.herbe, 'repeat'), e = 118 / cache.herbe.width; ph.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = ph; g.fillRect(0, 0, W, H) }
@@ -144,8 +165,11 @@ export async function start(opt = {}) {
       const fus = []; for (const q of rects) { const p = fus.find(f => f[0] === q[0] && f[2] === q[2] && f[3] === q[1]); p ? p[3] = q[3] : fus.push(q.slice()) } return fus };
     CHAUSSEE = bandes(ch => ch === 'p' || ch === 'P'); const EAU = bandes(ch => ch === 'e' || ch === 'q'); eau = EAU;
     // berge en papier découpé autour du plan d'eau
-    g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 6 * G; g.shadowOffsetY = 3 * G; g.fillStyle = '#fffaf0'; for (const [x0, y0, x1, y1] of EAU) { g.beginPath(); g.roundRect(x0 - 6, y0 - 6, x1 - x0 + 12, y1 - y0 + 12, 14); g.fill() } g.restore();
-    g.save(); g.shadowColor = 'transparent'; g.fillStyle = '#2a9bc4'; for (const [x0, y0, x1, y1] of EAU) { g.beginPath(); g.roundRect(x0, y0, x1 - x0, y1 - y0, 10); g.fill() } g.restore();
+    eauMasque = EAU.length ? fabriquerEau(EAU) : null;
+    if (eauMasque) { // berge en papier découpé (blanc, ombre portée) puis eau de base
+      g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 6 * G; g.shadowOffsetY = 3 * G; g.drawImage(eauMasque.berge, 0, 0, W, H); g.restore();
+      g.drawImage(eauMasque.base, 0, 0, W, H);
+    }
     g.fillStyle = '#fffaf0';
     for (const [x0, y0, x1, y1] of CHAUSSEE) { dechire(x0 - 5, y0 - 5, x1 + 5, y1 + 5); g.fill() } g.restore();
     const pat = g.createPattern(cache.sol, 'repeat'), e = 96 / cache.sol.width; pat.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = pat;
@@ -199,7 +223,7 @@ export async function start(opt = {}) {
   const acteurs = () => [hero, ...equipe].sort((a, b) => a.y - b.y);
   // les compagnons (Kala, Jhimm…) suivent Éberien à la queue leu leu : chacun reprend sa piste avec un peu de retard,
   // l'un à gauche, l'autre à droite, pour ne jamais le cacher ; à l'arrêt ils se rangent de part et d'autre de lui.
-  const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }];
+  const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] }];
   const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id]).map(c => ({ ...c, x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
   let piste = [];
   function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0 }) }
@@ -241,10 +265,11 @@ export async function start(opt = {}) {
 
   function dessinerRue() {
     ctx.drawImage(sol, 0, 0, W, H);
-    if (eau.length) { // vagues petites qui glissent doucement
-      const pe = ctx.createPattern(cache.eau, 'repeat'), e = 70 / cache.eau.width; pe.setTransform(new DOMMatrix([e, 0, 0, e, (T * 5) % 70, Math.sin(T * .5) * 2]));
-      ctx.save(); ctx.beginPath(); for (const [x0, y0, x1, y1] of eau) ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 10); ctx.clip(); ctx.fillStyle = pe; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(0,40,90,.28)'; ctx.lineWidth = 6; ctx.beginPath(); for (const [x0, y0, x1, y1] of eau) ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 10); ctx.stroke(); ctx.restore();
+    if (eauMasque) { // vagues petites qui glissent doucement, découpées par le contour du bassin
+      const m = eauMasque, x = m.ec.getContext('2d'), pe = x.createPattern(cache.eau, 'repeat'), e = 70 / cache.eau.width;
+      pe.setTransform(new DOMMatrix([e, 0, 0, e, (T * 5) % 70, 0])); x.globalCompositeOperation = 'source-over'; x.setTransform(1, 0, 0, 1, -m.bx, -m.by); x.fillStyle = pe; x.fillRect(m.bx, m.by, m.bw, m.bh);
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(m.masque, 0, 0); x.globalCompositeOperation = 'source-over';
+      ctx.drawImage(m.ec, m.bx, m.by); ctx.drawImage(m.rim, m.bx, m.by);
     }
     for (const p of props) if (p.t === 'sol') sprite(p);
     bumper(BUMPER.x, BUMPER.y, T, etat());

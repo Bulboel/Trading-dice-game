@@ -20,6 +20,9 @@ PERSOS = {
     'jhimm': {'bas': ('jhimm-marche-face.png', 'jhimm-course-face.png', False),
               'haut': ('jhimm-marche-dos.png', 'jhimm-course-dos.png', False),
               'droite': ('jhimm-marche-profil.png', 'jhimm-course-profil.png', False)},
+    'grimgors': {'bas': ('grimgors-marche-face.png', 'grimgors-course-face.png', False),
+                 'haut': ('grimgors-marche-dos.png', 'grimgors-course-dos.png', False),
+                 'droite': ('grimgors-marche-profil.png', 'grimgors-course-profil.png', False)},   # profils provisoires (jambes presque identiques)
 }
 # images défectueuses de la source, remplacées par une autre image de la même planche : (perso, allure, vue) -> {position: image de remplacement}
 REMPLACE = {('jhimm', 'course', 'droite'): {2: 0},   # le marteau changeait de main
@@ -27,12 +30,15 @@ REMPLACE = {('jhimm', 'course', 'droite'): {2: 0},   # le marteau changeait de m
 # portraits : perso -> [(fichier, fond magenta ?, noms des poses, échelle)]
 EMOS = {'kala': [('kala-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                  ('kala-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .61)],
+        'grimgors': [('grimgors-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
+                     ('grimgors-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)],
         'jhimm': [('jhimm-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                   ('jhimm-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)]}
 
 def cle_magenta(a):
     d = np.sqrt((1-a[..., 0])**2 + a[..., 1]**2 + (1-a[..., 2])**2)
-    m = d > 0.40; m = eroder(dilater(eroder(m, 1), 1), 1)
+    m = d > 0.40; m &= ~(((a[..., 0]-a[..., 1]) > .25) & ((a[..., 2]-a[..., 1]) > .25))   # traces roses résiduelles
+    m = eroder(dilater(eroder(m, 1), 1), 1)
     o = a.copy(); o[..., 3] = m
     o[..., 2] = np.minimum(o[..., 2], o[..., 1] * 1.0 + 0.02)    # retire la teinte magenta qui reste sur les mèches et les bords
     return o

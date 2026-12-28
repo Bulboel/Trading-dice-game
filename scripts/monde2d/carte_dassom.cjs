@@ -19,7 +19,9 @@ for (const [, cx, b] of MAISONS) {
   rect(west ? c0 : 16, r0 + 2, west ? 19 : c1, r0 + 4, 'p');  // branche jusqu'au chemin central
 }
 // plan d'eau de forme irrégulière à l'est, un petit cours d'eau qui en sort vers le sud, un pont et un sentier qui le traverse
-rect(24, 24, 31, 25, 'e'); rect(23, 26, 32, 31, 'e'); rect(24, 32, 31, 34, 'e'); rect(22, 35, 23, 47, 'e'); rect(22, 41, 23, 43, 'q');
+// bassin : deux ellipses qui se chevauchent ; rivière qui serpente (droite seulement au niveau du pont)
+for (let r = 20; r < 36; r++) for (let c = 20; c < 35; c++) { const e1 = ((c + .5 - 27.5) / 5.2) ** 2 + ((r + .5 - 29) / 5.4) ** 2, e2 = ((c + .5 - 30.2) / 3.2) ** 2 + ((r + .5 - 26.6) / 2.7) ** 2; if (e1 < 1 || e2 < 1) g[r][c] = 'e' }
+for (let r = 33; r < 48; r++) { const off = r < 41 ? Math.round(Math.sin((r - 33) * .8) * 1.4) : r > 43 ? Math.round(Math.sin((r - 44) * .8 + 1) * 1.4) : 0; for (const c of [22 + off, 23 + off]) g[r][c] = (r >= 41 && r <= 43) ? 'q' : 'e' }
 rect(20, 41, 21, 43, 'p'); rect(24, 41, 25, 49, 'p');
 rect(6, 16, 11, 18, 'p'); rect(24, 16, 29, 18, 'p'); // (les deux premières maisons rejoignent la place)
 const rows = g.map(r => r.join(''));
@@ -36,7 +38,7 @@ o('jardiniere', 296, 288); o('jardiniere', 424, 288, { f: 1 });
 o('lampadaire', 236, 308, { a: 1 }); o('lampadaire', 484, 308, { a: 1 });
 // chemin central
 for (const y of [480, 640, 800, 960, 1120]) { o('lampadaire', 306, y, { a: 1 }); o('lampadaire', 414, y, { a: 1 }); }
-o('banc', 236, 590); o('banc', 434, 586, { f: 1 }); o('jardiniere', 290, 860); o('jardiniere', 430, 1000, { f: 1 });
+o('banc', 540, 746); o('jardiniere', 290, 860); o('jardiniere', 430, 1000, { f: 1 });
 // petits terrains devant chaque maison : jardinières de chaque côté de la porte
 for (const [, cx, b, f] of MAISONS) { o('jardiniere', cx - 58, b + 12); o('jardiniere', cx + 58, b + 12, { f: 1 }); }
 // jardins devant chaque maison : deux haies qui encadrent le chemin de la porte, des fleurs, un buisson
