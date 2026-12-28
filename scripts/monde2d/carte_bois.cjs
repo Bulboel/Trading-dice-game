@@ -19,6 +19,8 @@ for (let i = 0; i < PTS.length - 1; i++) for (let t = 0; t < 1; t += .04) {
   for (let r = Math.floor(ccy - 2); r <= ccy + 2; r++) for (let c = Math.floor(cx - 2); c <= cx + 2; c++) if (g[r]?.[c] !== undefined && Math.hypot(c + .5 - cx, r + .5 - ccy) < rad) g[r][c] = 't';
 }
 ell(17, 11.4, 4.4, 2.0, 't');
+// sentiers vers Berdésa (à gauche) et vers la grotte des jumeaux (à droite) : la cabane est à un croisement
+rect(0, 13, 6, 15, 't'); rect(25, 13, 31, 15, 't');
 const rows = g.map(r => r.join(''));
 const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const objets = []; const oAbs = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]); const o = (id, x, y, opt) => oAbs(id, x, y + DY, opt);
@@ -61,10 +63,10 @@ for (let r = 2; r < ROWS - 2; r++) for (let c = 1; c < COLS - 1; c++) if (g[r][c
   const id = ['fougere', 'fougere', 'mures', 'champignons-rouges', 'champignons-bruns', 'rocher-petit', 'herbe-haute'][(R() * 7) | 0];
   oAbs(id, x + (R() - .5) * 8, y, id === 'mures' || id === 'rocher-petit' ? undefined : { n: 1 }) }
 const carte = {
-  nom: 'Le Bois Tendre', titre: 'Chapitre 1 : le Bois Tendre', sol: 'foret', T, largeur: W, hauteur: H, grille: rows,
+  nom: 'Le Bois Tendre', groupe: ['kala', 'jhimm', 'grimgors'], titre: 'Chapitre 1 : le Bois Tendre', sol: 'foret', T, largeur: W, hauteur: H, grille: rows,
   spawn: [310, H - 22], porte: null, bumper: null, lim: [12, 44, W - 12, H - 2], solidesSup: [], objets,
   quete: 'Suis le chemin de terre jusqu’à la ferme du vieux fermier.', porteFermee: [340, 168 + DY],
-  sorties: [{ r: [270, H - 8, 350, H], vers: 'dassom', depart: [360, 1118] }],
+  sorties: [{ r: [270, H - 8, 350, H], vers: 'dassom', depart: [360, 1118] }, { r: [0, 350, 20, 392], vers: 'berdesa', depart: [310, 960] }, { r: [620, 350, 640, 392], vers: 'grotte', depart: [192, 204] }],
 };
 const sortie = path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'bois-tendre.json');
 fs.writeFileSync(sortie, JSON.stringify(carte)); console.log('BOIS OK', objets.length, 'objets', rows.length + 'x' + COLS);

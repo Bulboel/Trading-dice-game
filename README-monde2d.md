@@ -52,3 +52,9 @@ Chaque lieu est une carte JSON dans `assets/monde2d/cartes/` (`dassom.json`, `bo
 
 ## Kayla et Hilam
 Planches de marche et de course (profil, face, dos) et portraits intégrés par `persos.py` (`perso-kayla*.webp`, `perso-hilam*.webp`, `emotions/kayla-*`, `emotions/hilam-*`). Ils ne suivent pas encore Éberien (non ajoutés à `COMPAGNONS`) : ils sont prêts pour les scènes où ils apparaissent. Kayla : la course de face n'utilise que les images 1 et 2 (même visage). Hilam : la marche de dos remplace l'image 2 (dague absente) par l'image 4. Portraits de Kayla (8) : neutre, joyeux, reflechit, surpris, sort, bouclier, triste, epuisee. Hilam (9) : neutre, parle, reflechit, surpris, joyeux, triste, furieux, peur, clin.
+
+## Bolduc, Berdésa, mine, grotte, temple, rituel
+- Bolduc (nain druide, 36 unités de haut, bâton compris) : `HAUTS` dans `persos.py`. Le groupe affiché dépend du lieu (`groupe` dans la carte, trois compagnons au plus ; Kala, Jhimm et Grimgors par défaut).
+- Berdésa (`carte_berdesa.cjs`) : village de bois, lac (cases `e`), sol rocheux de la mine (cases `m`), entrée de la mine qui mène à `mine`. Sentiers du Bois Tendre : à gauche vers Berdésa, à droite vers la grotte.
+- Intérieurs d'une seule image (`carte_interieurs.cjs`, champ `fond`) : `mine`, `grotte`, `temple`, `rituel`, chargés seuls, sol de marche et collisions en rectangles. Chaîne : grotte → temple → rituel. L'intérieur de la mine n'a pas de sortie vers la suite.
+- Pièces : mine (18), lac (9, détourage cyan), grotte (9, stalagmites teintées bleu-gris). Sols : `sol-mine` et `sol-grotte` adoucis, `sable-rose` presque beige, `eau-rose`.

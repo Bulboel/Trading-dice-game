@@ -9,6 +9,7 @@ from outils import *
 R = os.path.join(racine, 'assets', 'monde2d'); S = os.path.join(R, 'sources'); OUT = os.path.join(R, 'papier')
 K = 4; HAUT = 50   # hauteur du personnage en unités du monde (comme Éberien) ; 1 unité = K pixels
 N = 4
+HAUTS = {'bolduc': 36}   # Bolduc est un nain (bâton compris, environ les deux tiers d'Éberien)
 
 # vue -> (fichier de marche, fichier de course, retourner la course ?). Arc : toujours dans la main gauche du personnage,
 # donc à droite de l'image de face, à gauche de l'image de dos (la course de dos est fournie avec l'arc de l'autre côté : on la retourne).
@@ -28,6 +29,9 @@ PERSOS = {
     'hilam': {'bas': ('hilam-marche-face.png', 'hilam-course-face.png', False),
               'haut': ('hilam-marche-dos.png', 'hilam-course-dos.png', False),
               'droite': ('hilam-marche-profil.png', 'hilam-course-profil.png', False)},
+    'bolduc': {'bas': ('bolduc-marche-face.png', 'bolduc-course-face.png', False),
+               'haut': ('bolduc-marche-dos.png', 'bolduc-course-dos.png', False),
+               'droite': ('bolduc-marche-profil.png', 'bolduc-course-profil.png', False)},
     'grimgors': {'bas': ('grimgors-marche-face.png', 'grimgors-course-face.png', False),
                  'haut': ('grimgors-marche-dos.png', 'grimgors-course-dos.png', False),
                  'droite': ('grimgors-marche-profil.png', 'grimgors-course-profil.png', False)},   # profils provisoires (jambes presque identiques)
@@ -43,6 +47,7 @@ EMOS = {'kala': [('kala-emotions-1.png', True, ['parle', 'reflechit', 'surpris',
         'grimgors': [('grimgors-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                      ('grimgors-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)],
         'kayla': [('kayla-emotions.png', False, ['neutre', 'joyeux', 'reflechit', 'surpris', 'sort', 'bouclier', 'triste', 'epuisee'], 1.0)],
+        'bolduc': [('bolduc-emotions.png', False, ['joyeux', 'neutre', 'furieux', 'triste', 'peur'], 1.0)],
         'hilam': [('hilam-emotions.png', 'grille', ['neutre', 'parle', 'reflechit', 'surpris', 'joyeux', 'triste', 'furieux', 'peur', 'clin'], 1.25)],
         'jhimm': [('jhimm-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                   ('jhimm-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)]}
@@ -106,7 +111,7 @@ for pid, vues in PERSOS.items():
     # échelle de chaque vue : celle qui met le personnage qui marche à HAUT unités ; la course de la même vue garde ce facteur
     ech = {}
     for vue in vues:
-        hs = [cadre(f)[1]-cadre(f)[0] for f in brut[('marche', vue)]]; ech[vue] = HAUT*K / float(np.median(hs))
+        hs = [cadre(f)[1]-cadre(f)[0] for f in brut[('marche', vue)]]; ech[vue] = HAUTS.get(pid, HAUT)*K / float(np.median(hs))
     meta_p[pid] = {}
     for allure in ('marche', 'course'):
         # cellule commune à toutes les vues de cette allure

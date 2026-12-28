@@ -38,8 +38,8 @@ const DEMO = [
   { s: 'Kala', t: 'Allez, entrons. Je te suis !', e: 'joyeux' },
 ];
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
-const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, kayla: { colere: 'surpris', degout: 'surpris', etourdi: 'surpris', endormi: 'epuisee', fier: 'joyeux', colere2: 'surpris' }, hilam: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
-const DIALOGUE = [{ id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }];
+const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, kayla: { colere: 'surpris', degout: 'surpris', etourdi: 'surpris', endormi: 'epuisee', fier: 'joyeux', colere2: 'surpris' }, bolduc: { colere: 'furieux', degout: 'peur', etourdi: 'peur', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, hilam: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
+const DIALOGUE = [{ id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 
 const CSS = `
@@ -72,7 +72,7 @@ export async function start(opt = {}) {
   ({ largeur: W, hauteur: H } = carte); SPAWN = opt.depart || carte.spawn; PORTE = carte.porte ? { x: carte.porte[0], y: carte.porte[1] } : null; BUMPER = carte.bumper ? { x: carte.bumper[0], y: carte.bumper[1], r: 30 } : null;
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets;
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
-  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json') };
+  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json') };
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
@@ -104,6 +104,7 @@ export async function start(opt = {}) {
       ...Object.entries(meta.persos).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
       img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol.terre).then(i => cache.terre = i),
       img(meta.salle.image).then(i => cache.salle = i),
+      carte.fond && img(meta.fonds[carte.fond].image).then(i => cache.fond = i), meta.sol.mine && img(meta.sol.mine).then(i => cache.mine = i),
     ]);
   }
   const portraits = {};
@@ -118,6 +119,7 @@ export async function start(opt = {}) {
     props.push(p);
     if (o.t === 'rempart' || o.t === 'sol' || o.n) return;
     if (o.t === 'taverne') solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx - 16, bottom], [cx + 16, bottom - ch * .8, cx + cw / 2 - 8, bottom], [cx - 16, bottom - ch * .8, cx + 16, bottom - 40]);
+    else if (id === 'entree-mine') solides.push([cx - cw / 2 + 6, bottom - ch * .75, cx - 15, bottom - 3], [cx + 15, bottom - ch * .75, cx + cw / 2 - 6, bottom - 3], [cx - 15, bottom - ch * .75, cx + 15, bottom - ch * .5]);
     else if (id === 'cabane') solides.push([cx - cw / 2 + 6, bottom - ch * .55, cx + cw / 2 - 6, bottom]);
     else if (id.startsWith('maison')) solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx + cw / 2 - 8, bottom]);
     else if (o.t === 'arbre') { if (!o.b) solides.push([cx - 7, bottom - 8, cx + 7, bottom]) }
@@ -166,11 +168,15 @@ export async function start(opt = {}) {
       g.save(); g.shadowColor = 'rgba(30,20,10,.5)'; g.shadowBlur = 5 * G; g.shadowOffsetY = 2 * G; g.drawImage(m.berge, 0, 0, W, H); g.restore(); g.drawImage(t, 0, 0, W, H) };
     const herbe = bandes(ch => ch === '.'), terre = bandes(ch => ch === 't');
     if (herbe.length) remplir(fabriquerEau(herbe, [0, 0, 0], [244, 232, 200], 8), cache.herbe, 118);
+    const roche = bandes(ch => ch === 'm'), lac = bandes(ch => ch === 'e');
+    if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], [120, 100, 85], 8), cache.mine, 90);
+    if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], [244, 232, 200], 7), cache.eau, 96);
     if (terre.length) remplir(fabriquerEau(terre, [0, 0, 0], [236, 214, 170], 7), cache.terre, 70);
     for (let i = 0; i < 160; i++) { const x = R() * W, y = R() * H, ch = carte.grille[y / T0 | 0]?.[x / T0 | 0]; if (ch !== '.') continue; g.fillStyle = R() < .5 ? '#2f9a3a' : '#8be35a'; const s = 3 + R() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * .5, y - s * 1.6); g.lineTo(x + s, y); g.closePath(); g.fill() }
     return c;
   }
   function fabriquerSol() {
+    if (carte.fond) { const c = document.createElement('canvas'); c.width = W * G; c.height = H * G; c.getContext('2d').drawImage(cache.fond, 0, 0, W * G, H * G); return c }   // intérieur d'une seule image (mine, grotte, temple…)
     if (carte.sol === 'foret') return fabriquerSolForet();
     const c = document.createElement('canvas'); c.width = W * G; c.height = H * G; const g = c.getContext('2d'); g.scale(G, G); const R = rng(11);
     { const ph = g.createPattern(cache.herbe, 'repeat'), e = 118 / cache.herbe.width; ph.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = ph; g.fillRect(0, 0, W, H) }
@@ -245,8 +251,9 @@ export async function start(opt = {}) {
   const acteurs = () => [hero, ...equipe].sort((a, b) => a.y - b.y);
   // les compagnons (Kala, Jhimm…) suivent Éberien à la queue leu leu : chacun reprend sa piste avec un peu de retard,
   // l'un à gauche, l'autre à droite, pour ne jamais le cacher ; à l'arrêt ils se rangent de part et d'autre de lui.
-  const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] }];
-  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id]).map(c => ({ ...c, x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
+  const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] },
+    { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
+  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'jhimm', 'grimgors']).includes(c.id)).map(c => ({ ...c, x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
   let piste = [];
   function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
   function suivre(dt) {

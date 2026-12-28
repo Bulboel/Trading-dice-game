@@ -128,6 +128,52 @@ FERME = {'cabane': (25, 335, 20, 345, 112), 'grange': (350, 665, 55, 320, 110), 
          'abreuvoir': (345, 670, 425, 635, 40), 'epouvantail': (720, 995, 335, 690, 28), 'brouette': (25, 350, 720, 970, 34), 'charrette': (325, 690, 715, 965, 56),
          'poulailler': (725, 1000, 705, 985, 36)}
 for id_, (x0, x1, y0, y1, w) in FERME.items(): finir(fe[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
+# --- Berdésa, mine, lac, grotte : planches de pièces, sols adoucis, intérieurs
+def cle_cyan(a):
+    """retire le fond cyan (0,1,1) ; les roses, les verts et le bois ne sont pas touchés"""
+    d = np.sqrt(a[..., 0]**2 + (1-a[..., 1])**2 + (1-a[..., 2])**2); o = a.copy(); m = d > .42
+    m = eroder(dilater(eroder(m, 1), 1), 1); o[..., 3] = m
+    bord = m & ~eroder(m, 3); frange = bord & (a[..., 0] < .5) & (a[..., 1] > .6) & (a[..., 2] > .6); o[..., 3] = m & ~frange; return o
+def teinter(a, mul):
+    """teinte bleu-gris en gardant la luminosité"""
+    o = a.copy(); lum = a[..., :3].mean(-1, keepdims=True); o[..., :3] = np.clip(lum*np.array(mul, np.float32), 0, 1); return o
+mp = cle_magenta(lire(os.path.join(S, 'meshy-mine-lac-papier-magenta.png')))
+MINELAC = {'entree-mine': (20, 345, 25, 330, 120), 'wagon-minerai': (380, 655, 45, 330, 56), 'tas-or': (690, 1000, 90, 320, 52), 'rack-outils': (35, 305, 375, 665, 40),
+           'panneau-mine': (350, 635, 360, 695, 44), 'ponton-bois': (670, 1000, 400, 700, 56), 'barque': (60, 420, 715, 965, 56), 'filet': (505, 960, 715, 985, 60)}
+for id_, (x0, x1, y0, y1, w) in MINELAC.items(): finir(mp[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
+mn = cle_magenta(lire(os.path.join(S, 'meshy-mine-planche-papier-magenta.png')))
+MINE = {'rails-droit': (40, 500, 70, 220, 70), 'rails-courbe': (555, 990, 55, 240, 70), 'portique-mine': (25, 330, 265, 600, 56), 'torche-murale': (370, 495, 240, 510, 18),
+        'cristal-bleu': (525, 745, 280, 615, 34), 'cristal-jaune': (785, 1000, 285, 610, 34), 'tonneau-pioches': (15, 290, 610, 960, 34), 'lanterne-mine': (330, 480, 620, 940, 24),
+        'tas-pierres': (495, 735, 715, 960, 34), 'caisse-minerai': (745, 1000, 655, 950, 36)}
+for id_, (x0, x1, y0, y1, w) in MINE.items(): finir(mn[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
+lk = cle_cyan(lire(os.path.join(S, 'meshy-rive-lac-papier-cyan.png')))
+LAC = {'roseaux': (40, 290, 25, 325, 36), 'nenuphar-fleur': (375, 640, 85, 295, 34), 'nenuphars': (695, 990, 80, 300, 40), 'pierre-plate': (35, 305, 430, 585, 36),
+       'bois-flotte': (360, 650, 385, 595, 36), 'ponton-lac': (715, 985, 360, 615, 50), 'barque-rive': (20, 330, 690, 960, 50), 'cerisier-rose': (355, 660, 640, 985, 66), 'fleurs-roses': (695, 990, 670, 990, 44)}
+for id_, (x0, x1, y0, y1, w) in LAC.items(): finir(lk[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
+gr = cle_magenta(lire(os.path.join(S, 'meshy-grotte-planche-papier-magenta.png')))
+GROTTE = {'stalagmite': (65, 255, 30, 360, 40, 1), 'stalagmites': (380, 620, 75, 335, 40, 1), 'roche-bleue-grosse': (695, 995, 85, 345, 52, 0), 'roche-bleue-petite': (65, 265, 455, 630, 34, 0),
+          'champignons-lumineux': (370, 610, 400, 670, 38, 0), 'cristal-turquoise': (715, 955, 390, 675, 36, 0), 'mare-grotte': (30, 310, 750, 945, 50, 0), 'plateforme-bois': (360, 645, 735, 965, 44, 0), 'corde-poteaux': (710, 985, 750, 940, 40, 0)}
+for id_, (x0, x1, y0, y1, w, tint) in GROTTE.items():
+    c = gr[y0:y1, x0:x1].copy()
+    if tint: c = teinter(c, [.78, .90, 1.12])   # les stalagmites beiges passent au bleu-gris du sol de la grotte
+    finir(c, id_, w, [], (x0, y0))
+def sol_doux(fichier, sortie, n, melange, sat, lum):
+    a = lire(os.path.join(S, fichier)); t = reduire(a, n, n); t[..., 3] = 1; t = raccorder(t); moy = tore(t[..., :3], 12)
+    c = t[..., :3]*(1-melange) + moy*melange; g_ = c.mean(-1, keepdims=True); t[..., :3] = np.clip((g_ + (c-g_)*sat) * lum, 0, 1)
+    ecrire(t, os.path.join(OUT, sortie), 'WEBP'); return 'papier/' + sortie
+meta['sol']['mine'] = sol_doux('meshy-sol-mine.png', 'sol-mine.webp', 256, .5, .9, 1.1)      # grosses pierres plates adoucies et réduites
+meta['sol']['grotte'] = sol_doux('meshy-sol-grotte.png', 'sol-grotte.webp', 256, .45, .95, 1.0)
+# sable rose : surtout la partie beige, les vagues roses sont presque effacées pour ne pas ressembler à de l'eau
+sa = lire(os.path.join(S, 'meshy-sable-rose.png')); ts = reduire(sa, 256, 256); ts[..., 3] = 1; ts = raccorder(ts)
+px = ts[..., :3].reshape(-1, 3); beige = px[(px[:, 1] > px[:, 2] + .06) & (px[:, 0] - px[:, 1] < .12)].mean(0)
+ts[..., :3] = np.clip(ts[..., :3]*.3 + beige*.7, 0, 1); ecrire(ts, os.path.join(OUT, 'sable-rose.webp'), 'WEBP'); meta['sol']['sable'] = 'papier/sable-rose.webp'
+er = lire(os.path.join(S, 'meshy-eau-rose.png')); te = reduire(er, 512, 512); te[..., 3] = 1; te = raccorder(te)
+ecrire(te, os.path.join(OUT, 'eau-rose.webp'), 'WEBP'); meta['sol']['eau_rose'] = 'papier/eau-rose.webp'
+# intérieurs : une seule image (384 x 216 unités, 3 px par unité), chargée seule comme une grotte
+meta['fonds'] = {}
+for id_, fich in {'mine': 'meshy-interieur-mine.png', 'grotte': 'meshy-interieur-grotte-jumeaux.png', 'temple': 'meshy-temple-jumeaux.png', 'rituel': 'meshy-salle-rituel.png'}.items():
+    im = lire(os.path.join(S, fich)); im = reduire(im, 1152, 648); im[..., 3] = 1
+    ecrire(im, os.path.join(OUT, f'fond-{id_}.webp'), 'WEBP'); meta['fonds'][id_] = {'image': f'papier/fond-{id_}.webp', 'w': 1152, 'h': 648, 'k': 3}
 # --- intérieur de la taverne (une seule image large : sol de marche devant, comptoir/cheminée/escalier derrière)
 it = lire(os.path.join(S, 'meshy-taverne-interieur-papier.png')); it[..., 3] = 1
 ecrire(it, os.path.join(OUT, 'taverne-interieur.webp'), 'WEBP'); meta['salle'] = {'image': 'papier/taverne-interieur.webp', 'w': it.shape[1], 'h': it.shape[0], 'k': K}

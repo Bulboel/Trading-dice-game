@@ -436,6 +436,222 @@
    "bh": 166,
    "bord": 8,
    "lueurs": []
+  },
+  "entree-mine": {
+   "bw": 496,
+   "bh": 467,
+   "bord": 8,
+   "lueurs": []
+  },
+  "wagon-minerai": {
+   "bw": 240,
+   "bh": 250,
+   "bord": 8,
+   "lueurs": []
+  },
+  "tas-or": {
+   "bw": 224,
+   "bh": 170,
+   "bord": 8,
+   "lueurs": []
+  },
+  "rack-outils": {
+   "bw": 176,
+   "bh": 188,
+   "bord": 8,
+   "lueurs": []
+  },
+  "panneau-mine": {
+   "bw": 192,
+   "bh": 227,
+   "bord": 8,
+   "lueurs": []
+  },
+  "ponton-bois": {
+   "bw": 240,
+   "bh": 219,
+   "bord": 8,
+   "lueurs": []
+  },
+  "barque": {
+   "bw": 240,
+   "bh": 172,
+   "bord": 8,
+   "lueurs": []
+  },
+  "filet": {
+   "bw": 256,
+   "bh": 160,
+   "bord": 8,
+   "lueurs": []
+  },
+  "rails-droit": {
+   "bw": 296,
+   "bh": 98,
+   "bord": 8,
+   "lueurs": []
+  },
+  "rails-courbe": {
+   "bw": 296,
+   "bh": 136,
+   "bord": 8,
+   "lueurs": []
+  },
+  "portique-mine": {
+   "bw": 240,
+   "bh": 262,
+   "bord": 8,
+   "lueurs": []
+  },
+  "torche-murale": {
+   "bw": 88,
+   "bh": 182,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cristal-bleu": {
+   "bw": 152,
+   "bh": 236,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cristal-jaune": {
+   "bw": 152,
+   "bh": 227,
+   "bord": 8,
+   "lueurs": []
+  },
+  "tonneau-pioches": {
+   "bw": 152,
+   "bh": 192,
+   "bord": 8,
+   "lueurs": []
+  },
+  "lanterne-mine": {
+   "bw": 112,
+   "bh": 221,
+   "bord": 8,
+   "lueurs": []
+  },
+  "tas-pierres": {
+   "bw": 152,
+   "bh": 155,
+   "bord": 8,
+   "lueurs": []
+  },
+  "caisse-minerai": {
+   "bw": 160,
+   "bh": 185,
+   "bord": 8,
+   "lueurs": []
+  },
+  "roseaux": {
+   "bw": 160,
+   "bh": 190,
+   "bord": 8,
+   "lueurs": []
+  },
+  "nenuphar-fleur": {
+   "bw": 152,
+   "bh": 124,
+   "bord": 8,
+   "lueurs": []
+  },
+  "nenuphars": {
+   "bw": 176,
+   "bh": 132,
+   "bord": 8,
+   "lueurs": []
+  },
+  "pierre-plate": {
+   "bw": 160,
+   "bh": 97,
+   "bord": 8,
+   "lueurs": []
+  },
+  "bois-flotte": {
+   "bw": 160,
+   "bh": 117,
+   "bord": 8,
+   "lueurs": []
+  },
+  "ponton-lac": {
+   "bw": 216,
+   "bh": 206,
+   "bord": 8,
+   "lueurs": []
+  },
+  "barque-rive": {
+   "bw": 216,
+   "bh": 190,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cerisier-rose": {
+   "bw": 280,
+   "bh": 318,
+   "bord": 8,
+   "lueurs": []
+  },
+  "fleurs-roses": {
+   "bw": 192,
+   "bh": 210,
+   "bord": 8,
+   "lueurs": []
+  },
+  "stalagmite": {
+   "bw": 176,
+   "bh": 302,
+   "bord": 8,
+   "lueurs": []
+  },
+  "stalagmites": {
+   "bw": 176,
+   "bh": 188,
+   "bord": 8,
+   "lueurs": []
+  },
+  "roche-bleue-grosse": {
+   "bw": 224,
+   "bh": 194,
+   "bord": 8,
+   "lueurs": []
+  },
+  "roche-bleue-petite": {
+   "bw": 152,
+   "bh": 134,
+   "bord": 8,
+   "lueurs": []
+  },
+  "champignons-lumineux": {
+   "bw": 168,
+   "bh": 190,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cristal-turquoise": {
+   "bw": 160,
+   "bh": 189,
+   "bord": 8,
+   "lueurs": []
+  },
+  "mare-grotte": {
+   "bw": 216,
+   "bh": 154,
+   "bord": 8,
+   "lueurs": []
+  },
+  "plateforme-bois": {
+   "bw": 192,
+   "bh": 160,
+   "bord": 8,
+   "lueurs": []
+  },
+  "corde-poteaux": {
+   "bw": 176,
+   "bh": 120,
+   "bord": 8,
+   "lueurs": []
   }
  },
  "persos": {
@@ -478,12 +694,6 @@
     "img": "papier/perso-grimgors-course.webp"
    }
   },
-  "eberien": {
-   "bw": 137,
-   "bh": 212,
-   "n": 4,
-   "bord": 6
-  },
   "kayla": {
    "bw": 165,
    "bh": 214,
@@ -509,6 +719,25 @@
     "bord": 6,
     "img": "papier/perso-hilam-course.webp"
    }
+  },
+  "bolduc": {
+   "bw": 131,
+   "bh": 160,
+   "n": 4,
+   "bord": 6,
+   "course": {
+    "bw": 145,
+    "bh": 163,
+    "n": 4,
+    "bord": 6,
+    "img": "papier/perso-bolduc-course.webp"
+   }
+  },
+  "eberien": {
+   "bw": 137,
+   "bh": 212,
+   "n": 4,
+   "bord": 6
   }
  },
  "sol": {
@@ -517,7 +746,37 @@
   "herbe": "papier/herbe.webp",
   "eau": "papier/eau.webp",
   "foret": "papier/foret.webp",
-  "terre": "papier/terre.webp"
+  "terre": "papier/terre.webp",
+  "mine": "papier/sol-mine.webp",
+  "grotte": "papier/sol-grotte.webp",
+  "sable": "papier/sable-rose.webp",
+  "eau_rose": "papier/eau-rose.webp"
+ },
+ "fonds": {
+  "mine": {
+   "image": "papier/fond-mine.webp",
+   "w": 1152,
+   "h": 648,
+   "k": 3
+  },
+  "grotte": {
+   "image": "papier/fond-grotte.webp",
+   "w": 1152,
+   "h": 648,
+   "k": 3
+  },
+  "temple": {
+   "image": "papier/fond-temple.webp",
+   "w": 1152,
+   "h": 648,
+   "k": 3
+  },
+  "rituel": {
+   "image": "papier/fond-rituel.webp",
+   "w": 1152,
+   "h": 648,
+   "k": 3
+  }
  },
  "salle": {
   "image": "papier/taverne-interieur.webp",
