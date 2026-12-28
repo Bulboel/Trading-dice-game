@@ -227,7 +227,9 @@ function decorate(){
   [[590,372],[684,352],[640,310],[738,300],[694,262]].forEach(([u,v],i)=>put(i%2?'cristaux':'cristal-geant',i%2?2.2:3,u,v,{name:i%2?['cristal-a','cristal-f'][i>>1&1]:undefined,r:1,rot:i}));
   door(778,230,7,1,0,'arche-glace');for(const [dz,i] of [[-6.5,0],[-4.2,1],[4.4,0],[6.8,1]])put(i?'cristaux':'cristal-geant',i?2.4:3.4,778,230,{name:i?['cristal-a','cristal-f'][dz>0?1:0]:undefined,r:.9,rot:dz,x:-1.2,z:dz,sink:.2});
   // campement du lac rose
-  put('divers',2.4,910,246,{name:'tente-a',rot:2.6,r:1.3});put('divers',2.2,872,250,{name:'tente-b',rot:.6,r:1.3});put('village',1.5,890,240,{name:'brasero',r:.4});
+  // toiles grises ternes : teintées à l'exécution (rouge corail et bleu lagon) pour le camp du lac rose
+  {const tint=(o,c)=>{o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.set(c)}});return o};
+   tint(put('divers',2.4,910,246,{name:'tente-a',rot:2.6,r:1.3}),0xff8f78);tint(put('divers',2.2,872,250,{name:'tente-b',rot:.6,r:1.3}),0x6fc4ff)}put('village',1.5,890,240,{name:'brasero',r:.4});
   let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,bits=[['sousbois','fougere',.8],['sousbois','rochers-a',.9],['sousbois','champignons-rouges',.6],['divers','rocher-buissons',1.3],['sousbois','fougere',1.1],['sousbois','souche-couchee',.8],['divers','menhir',2.4]];
   for(let i=0,n=0;n<95&&i<900;i++){const u=330+rnd()*980,v=400+rnd()*400,x=toX(u),z=toZ(v);if(ground(x,z)>5||solids.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1)||Object.values(SPOTS).some(p=>Math.hypot(toX(p.at[0])-x,toZ(p.at[1])-z)<5))continue;const b=bits[n%bits.length];put(b[0],b[2]*(.8+rnd()*.5),u,v,{name:b[1],rot:rnd()*TAU,sink:.08});n++}
   // herbes hautes
