@@ -66,7 +66,10 @@ function size(){if(ROOT.hidden)return;ren.setSize(innerWidth,innerHeight,false);
 // ---------- Modèles ----------
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),lib={};let done=0,total=1;
 const SHARED={village:'../models-web/decor-village.glb',divers:'../models-web/decor-divers.glb',sousbois:'../models-web/decor-sous-bois.glb',torche:'../models-web/decor-torche-murale.glb','champignon-lumineux':'../models-web/decor-champignon-lumineux.glb','champignon-geant':'../models-web/decor-champignon-geant.glb','champignon-corail':'../models-web/decor-champignon-corail.glb'}; // modèles déjà dans le jeu : pas de copie
-const load=n=>lib[n]??=loader.loadAsync(URLX(SHARED[n]||'m/'+n+'.glb')).then(g=>{lib[n]=g;$('#go').style.setProperty('--p',++done/total*100+'%');return g});
+let slots=0;const waiting=[];let lastProg=Date.now();
+const grab=()=>slots<6?(slots++,Promise.resolve()):new Promise(r=>waiting.push(r)),drop=()=>{slots--;const r=waiting.shift();if(r){slots++;r()}}; // 6 modèles à la fois : évite de saturer la mémoire et le réseau d'un téléphone
+const load=n=>lib[n]??=grab().then(()=>loader.loadAsync(URLX(SHARED[n]||'m/'+n+'.glb'))).then(g=>{lib[n]=g;drop();lastProg=Date.now();const b=$('#go');b.style.setProperty('--p',++done/total*100+'%');if(b.disabled&&total>1){$('#slow')?.remove();delete b.dataset.slow}if(b.disabled&&total>1)b.textContent=tr('Chargement du monde…')+' '+Math.round(done/total*100)+' %';return g},e=>{drop();delete lib[n];console.error('modèle',n,e);throw e});
+setInterval(()=>{const b=$('#go');if(b&&b.disabled&&total>1&&Date.now()-lastProg>40000&&!b.dataset.slow){b.dataset.slow=1;$('#start p:last-of-type')?.insertAdjacentHTML('afterend','<p id="slow"><b>'+tr('Le chargement est lent : patiente un peu, ou recharge la page.')+'</b></p>')}},5000);
 function fit(obj,h,shadow=true){
   obj.updateMatrixWorld(true);const b=new T.Box3().setFromObject(obj),s=h/(b.max.y-b.min.y),c=b.getCenter(new T.Vector3()),w=new T.Group(),g=new T.Group();
   obj.position.x-=c.x;obj.position.y-=b.min.y;obj.position.z-=c.z;w.scale.setScalar(s);w.add(obj);g.add(w);
