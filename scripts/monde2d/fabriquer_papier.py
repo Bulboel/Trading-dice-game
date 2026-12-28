@@ -6,7 +6,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from outils import *
 R = os.path.join(racine, 'assets', 'monde2d'); S = os.path.join(R, 'sources'); OUT = os.path.join(R, 'papier')
 os.makedirs(OUT, exist_ok=True); K = 4; BORD = 8
-meta = {'k': K, 'pieces': {}, 'persos': {}}
+_ancien = json.load(open(os.path.join(R, 'sprites.json'))) if os.path.exists(os.path.join(R, 'sprites.json')) else {}
+meta = {'k': K, 'pieces': {}, 'persos': {k: v for k, v in _ancien.get('persos', {}).items() if k != 'eberien'}}   # les autres personnages sont gérés par persos.py
 
 def finir(a, id_, largeur, pts=(), origine=(0, 0)):
     """Rogne, met à l'échelle (largeur en unités du monde), garde le liseré blanc d'origine. pts = lueurs (x, y, rayon) en pixels de l'image source."""
@@ -64,15 +65,31 @@ t = lire(os.path.join(S, 'meshy-sol-pave.png')); c = t[..., :3]
 raccord = lambda a, b: float(np.abs(a-b).mean())
 print('RACCORD gauche/droite', round(raccord(c[:, 0], c[:, -1]), 4), '(voisines :', round(raccord(c[:, 0], c[:, 1]), 4), ')  haut/bas', round(raccord(c[0], c[-1]), 4), '(voisines :', round(raccord(c[0], c[1]), 4), ')')
 ts = reduire(t, 768, 768); ts[..., 3] = 1; ecrire(ts, os.path.join(OUT, 'sol-pave.webp'), 'WEBP'); meta['sol'] = {'tuile': 'papier/sol-pave.webp', 'taille': 768}
-# --- Éberien qui marche (papier)
-pc = {'images': 4, 'source': {'bas': 'eberien-face.png', 'haut': 'eberien-dos.png', 'droite': 'eberien-profil.png'}}
-fr, dirs, N = feuille_dessin('eberien', pc)
-h = 50*K; hh, ww = next(iter(fr.values())).shape[:2]; w = max(1, round(ww*h/hh)); bd = 3; cw, ch = w+2*(bd+3), h+2*(bd+3)
-sh = np.zeros((ch*4, cw*N, 4), np.float32)
-for ri, d in enumerate(dirs):
-    for i in range(N): sh[ri*ch:(ri+1)*ch, i*cw:(i+1)*cw] = papier(fr[(d, i)], w, h, bd, 2)
-sh[..., :3] = np.clip(sh[..., :3] ** 0.82 * 1.04, 0, 1)   # un peu plus clair
-ecrire(sh, os.path.join(OUT, 'perso-eberien.webp'), 'WEBP'); meta['persos']['eberien'] = {'bw': cw, 'bh': ch, 'n': N, 'bord': bd+3}
+# --- nature et jardins (haies, arbres, fleurs, clôture, panneau, pont, potager)
+na = cle_magenta(lire(os.path.join(S, 'meshy-nature-papier-magenta.png')))
+NATURE = {'haie-h': (30, 385, 150, 335, 72), 'haie-v': (425, 565, 40, 355, 26), 'haie-angle': (632, 890, 62, 350, 64), 'arbre-rond': (930, 1235, 15, 378, 64),
+          'sapin': (1258, 1516, 15, 380, 50), 'buisson': (40, 270, 415, 600, 30), 'fleurs-rouges': (310, 582, 420, 595, 36), 'fleurs-jaunes': (617, 898, 395, 600, 38),
+          'cloture': (935, 1232, 428, 604, 42), 'panneau': (1280, 1500, 396, 625, 24), 'pont': (75, 695, 625, 820, 112), 'potager': (760, 1345, 620, 824, 92)}
+for id_, (x0, x1, y0, y1, w) in NATURE.items(): finir(na[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
+# --- herbe et eau : tuiles qui se répètent (raccord vérifié)
+for nom, taille in (('herbe', 512), ('eau', 512)):
+    t = lire(os.path.join(S, 'meshy-%s-papier.png' % nom)); c = t[..., :3]
+    print('RACCORD', nom, 'gauche/droite', round(raccord(c[:, 0], c[:, -1]), 4), '(voisines', round(raccord(c[:, 0], c[:, 1]), 4), ')  haut/bas', round(raccord(c[0], c[-1]), 4), '(voisines', round(raccord(c[0], c[1]), 4), ')')
+    ts = reduire(t, taille, taille); ts[..., 3] = 1; ecrire(ts, os.path.join(OUT, '%s.webp' % nom), 'WEBP'); meta['sol'][nom] = 'papier/%s.webp' % nom
+# --- personnages (même format pour tous : 4 images par ligne, lignes bas / gauche / haut / droite ; marche, et course si les images existent)
+PERSOS = {'eberien': {'marche': {'bas': 'eberien-face.png', 'haut': 'eberien-dos.png', 'droite': 'eberien-profil.png'}}}   # la course d'Éberien viendra avec persos.py
+for pid, allures in PERSOS.items():
+    for allure, src in allures.items():
+        if not all(os.path.exists(os.path.join(S, v)) for v in src.values()): print('  (pas d\'images pour', pid, allure, ')'); continue
+        fr, dirs, N = feuille_dessin(pid, {'images': 4, 'source': src})
+        h = 50*K; hh, ww = next(iter(fr.values())).shape[:2]; w = max(1, round(ww*h/hh)); bd = 3; cw, ch = w+2*(bd+3), h+2*(bd+3)
+        sh = np.zeros((ch*4, cw*N, 4), np.float32)
+        for ri, d in enumerate(dirs):
+            for i in range(N): sh[ri*ch:(ri+1)*ch, i*cw:(i+1)*cw] = papier(fr[(d, i)], w, h, bd, 2)
+        sh[..., :3] = np.clip(sh[..., :3] ** 0.82 * 1.04, 0, 1)   # un peu plus clair
+        nom = 'perso-%s.webp' % pid if allure == 'marche' else 'perso-%s-course.webp' % pid
+        ecrire(sh, os.path.join(OUT, nom), 'WEBP'); p = meta['persos'].setdefault(pid, {})
+        p.update({'bw': cw, 'bh': ch, 'n': N, 'bord': bd+3})
 # --- intérieur de la taverne (une seule image large : sol de marche devant, comptoir/cheminée/escalier derrière)
 it = lire(os.path.join(S, 'meshy-taverne-interieur-papier.png')); it[..., 3] = 1
 ecrire(it, os.path.join(OUT, 'taverne-interieur.webp'), 'WEBP'); meta['salle'] = {'image': 'papier/taverne-interieur.webp', 'w': it.shape[1], 'h': it.shape[0], 'k': K}

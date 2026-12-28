@@ -250,9 +250,94 @@
    "bh": 653,
    "bord": 8,
    "lueurs": []
+  },
+  "haie-h": {
+   "bw": 304,
+   "bh": 160,
+   "bord": 8,
+   "lueurs": []
+  },
+  "haie-v": {
+   "bw": 120,
+   "bh": 255,
+   "bord": 8,
+   "lueurs": []
+  },
+  "haie-angle": {
+   "bw": 272,
+   "bh": 300,
+   "bord": 8,
+   "lueurs": []
+  },
+  "arbre-rond": {
+   "bw": 272,
+   "bh": 322,
+   "bord": 8,
+   "lueurs": []
+  },
+  "sapin": {
+   "bw": 216,
+   "bh": 298,
+   "bord": 8,
+   "lueurs": []
+  },
+  "buisson": {
+   "bw": 136,
+   "bh": 112,
+   "bord": 8,
+   "lueurs": []
+  },
+  "fleurs-rouges": {
+   "bw": 160,
+   "bh": 106,
+   "bord": 8,
+   "lueurs": []
+  },
+  "fleurs-jaunes": {
+   "bw": 168,
+   "bh": 127,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cloture": {
+   "bw": 184,
+   "bh": 114,
+   "bord": 8,
+   "lueurs": []
+  },
+  "panneau": {
+   "bw": 112,
+   "bh": 117,
+   "bord": 8,
+   "lueurs": []
+  },
+  "pont": {
+   "bw": 464,
+   "bh": 154,
+   "bord": 8,
+   "lueurs": []
+  },
+  "potager": {
+   "bw": 384,
+   "bh": 142,
+   "bord": 8,
+   "lueurs": []
   }
  },
  "persos": {
+  "kala": {
+   "bw": 143,
+   "bh": 213,
+   "n": 4,
+   "bord": 6,
+   "course": {
+    "bw": 134,
+    "bh": 194,
+    "n": 4,
+    "bord": 6,
+    "img": "papier/perso-kala-course.webp"
+   }
+  },
   "eberien": {
    "bw": 137,
    "bh": 212,
@@ -262,7 +347,9 @@
  },
  "sol": {
   "tuile": "papier/sol-pave.webp",
-  "taille": 768
+  "taille": 768,
+  "herbe": "papier/herbe.webp",
+  "eau": "papier/eau.webp"
  },
  "salle": {
   "image": "papier/taverne-interieur.webp",

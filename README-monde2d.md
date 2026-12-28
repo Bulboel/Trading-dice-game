@@ -1,6 +1,6 @@
 # Monde 2D « papier découpé » (essai)
 
-Une rue de Dassom (quartier des primes), ses remparts, la taverne du Griffon Doré et son intérieur, en 2D façon livre animé. Tout le décor vient des images de Jo (Meshy) ; le code n'ajoute que la vie (ombres douces, lueurs qui vacillent, balancement, relief). Aucun décor n'est dérivé des modèles 3D.
+Le quartier des primes de Dassom vu du dessus (carte à grille, chemins pavés, herbe, plan d'eau, haies, remparts au sud), la taverne du Griffon Doré et son intérieur, en 2D façon livre animé. Éberien est suivi par Kala, l'archère. Tout le décor vient des images de Jo (Meshy) ; le code n'ajoute que la vie (ombres douces, lueurs qui vacillent, balancement, relief). Aucun décor n'est dérivé des modèles 3D.
 
 ## Essayer
 
@@ -15,6 +15,14 @@ Une rue de Dassom (quartier des primes), ses remparts, la taverne du Griffon Dor
 - `assets/monde2d/emotions/` : 13 poses d'Éberien pour les dialogues (même échelle) — générées.
 - `assets/monde2d/sprites.json` : tailles et points de lueur — généré.
 - `assets/monde2d/monde2d.js` : le moteur. Plan de la rue = tableau `DECOR` en haut du fichier.
+
+## Cartes
+
+`assets/monde2d/cartes/dassom.json` est généré par `node scripts/monde2d/carte_dassom.cjs` : une **grille** de cases de 20 unités (`.` herbe, `p` chemin, `P` place, `e` eau) et une liste d'objets `[id, x, y, options]`. Pour un autre lieu : copier ce script, changer les rectangles et les objets, et faire charger le JSON au moteur. Les bordures, bosquets et jardins devant les maisons sont posés par le script.
+
+## Personnages
+
+`scripts/monde2d/persos.py` découpe les planches (4 images par ligne, fond magenta ; marche et course de face, profil, dos ; 9 poses de dialogue) : voir le dictionnaire `PERSOS`. Kala est faite ; la course d'Éberien s'ajoutera au même endroit. Course : Maj au clavier, ou joystick poussé à fond, dès que le héros a une planche de course.
 
 ## Scripts (Blender en ligne de commande, sans PIL)
 
@@ -35,5 +43,5 @@ Le pavé est une tuile qui se répète (raccord vérifié par le script). Le pan
 
 ## Pas encore là
 
-- Course (4 images par direction) ; autres héros ; arbres variés (pin, cerisier), haies, clôtures, fleurs au sol, enseignes.
+- Course d'Éberien (le moteur est prêt, il manque les images) ; autres héros ; pont (image reçue, pas encore posé) ; arbres variés (pin, cerisier), haies, clôtures, fleurs au sol, enseignes.
 - Pas testé sur un vrai téléphone, ni avec les vraies données de l'histoire (seulement le mode démo).
