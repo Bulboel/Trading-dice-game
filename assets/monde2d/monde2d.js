@@ -8,39 +8,38 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function rng(seed) { let s = seed >>> 0; return () => ((s = Math.imul(s ^ s >>> 15, 2246822507) + 374761393 >>> 0), (s ^ s >>> 13) / 4294967296 + .5) % 1 }
 
 // ---------------------------------------------------------------- plan de la rue (unités du monde ; le héros mesure 44)
-const W = 720, H = 940, SPAWN = [360, 928];
+const W = 720, H = 900, SPAWN = [360, 888];
 const CHAUSSEE = [ // pavés : x0, y0, x1, y1
-  [8, 300, 712, 372], [200, 372, 520, 940],
-  [40, 560, 200, 612], [520, 560, 680, 612], [40, 810, 200, 862], [520, 810, 680, 862],
+  [8, 300, 712, 372], [240, 372, 480, 900],
+  [60, 540, 240, 590], [480, 540, 660, 590], [60, 760, 240, 810], [480, 760, 660, 810],
 ];
 // décors : id, centre x, pied y, options { f: miroir, a: balancement, t: genre }
 const DECOR = [
   // rangée du fond : la taverne au centre, les maisons alignées de chaque côté
   ['maison-rouge', 68, 300], ['maison-turquoise', 190, 300], ['taverne', 360, 300, { t: 'taverne' }], ['maison-violette', 526, 300], ['maison-rouge', 650, 300, { f: 1 }],
-  // rangées du milieu et du bas
-  ['maison-turquoise', 130, 560], ['maison-violette', 590, 560, { f: 1 }], ['maison-rouge', 130, 810], ['maison-turquoise', 590, 810, { f: 1 }],
+  // rangées du milieu et du bas, collées à l'allée
+  ['maison-turquoise', 180, 540], ['maison-violette', 540, 540, { f: 1 }], ['maison-rouge', 180, 760], ['maison-turquoise', 540, 760, { f: 1 }],
   // parvis de la taverne
   ['jardiniere', 292, 340], ['jardiniere', 428, 340, { f: 1 }],
   ['lampadaire', 232, 340, { a: 1 }], ['lampadaire', 488, 340, { a: 1 }], ['lampadaire', 128, 344, { a: 1 }], ['lampadaire', 592, 344, { a: 1 }],
-  // place centrale
-  ['lampadaire', 232, 424, { a: 1 }], ['lampadaire', 488, 424, { a: 1 }], ['puits', 272, 500], ['etal-fruits', 448, 504],
-  ['banc', 300, 428], ['banc', 420, 432, { f: 1 }], ['jardiniere', 240, 552], ['jardiniere', 480, 552, { f: 1 }],
+  // place : puits et étal de chaque côté de l'allée
+  ['lampadaire', 250, 412, { a: 1 }], ['lampadaire', 470, 412, { a: 1 }], ['puits', 296, 478], ['etal-fruits', 436, 482], ['jardiniere', 270, 530], ['jardiniere', 450, 530, { f: 1 }],
   // allée du bas
-  
-  ['lampadaire', 232, 650, { a: 1 }], ['lampadaire', 488, 650, { a: 1 }], ['banc', 280, 700], ['banc', 440, 704, { f: 1 }],
-  ['lampadaire', 232, 780, { a: 1 }], ['lampadaire', 488, 780, { a: 1 }], ['tonneau', 250, 846], ['caisse', 474, 848], ['jardiniere', 304, 840], ['jardiniere', 416, 842, { f: 1 }],
-  // arbres sur les bords
-  ['arbre', 30, 392, { a: 1, t: 'arbre' }], ['arbre', 692, 396, { a: 1, t: 'arbre', f: 1 }], ['arbre', 38, 540, { a: 1, t: 'arbre', f: 1 }], ['arbre', 684, 544, { a: 1, t: 'arbre' }],
-  ['arbre', 28, 700, { a: 1, t: 'arbre' }], ['arbre', 694, 706, { a: 1, t: 'arbre', f: 1 }], ['arbre', 34, 850, { a: 1, t: 'arbre', f: 1 }], ['arbre', 688, 852, { a: 1, t: 'arbre' }],
+  ['lampadaire', 252, 620, { a: 1 }], ['lampadaire', 468, 620, { a: 1 }], ['banc', 112, 588], ['banc', 608, 590, { f: 1 }], ['banc', 112, 808], ['banc', 608, 810, { f: 1 }],
+  ['lampadaire', 252, 740, { a: 1 }], ['lampadaire', 468, 740, { a: 1 }], ['tonneau', 276, 832], ['caisse', 448, 834], ['jardiniere', 330, 800], ['jardiniere', 390, 802, { f: 1 }],
+  // arbres sur les bords et entre les maisons
+  ['arbre', 40, 400, { a: 1, t: 'arbre' }], ['arbre', 680, 404, { a: 1, t: 'arbre', f: 1 }], ['arbre', 52, 520, { a: 1, t: 'arbre', f: 1 }], ['arbre', 668, 524, { a: 1, t: 'arbre' }],
+  ['arbre', 40, 640, { a: 1, t: 'arbre' }], ['arbre', 680, 646, { a: 1, t: 'arbre', f: 1 }], ['arbre', 52, 740, { a: 1, t: 'arbre', f: 1 }], ['arbre', 668, 744, { a: 1, t: 'arbre' }],
+  ['arbre', 44, 840, { a: 1, t: 'arbre' }], ['arbre', 676, 842, { a: 1, t: 'arbre', f: 1 }],
   // remparts au sud : porte de la ville, pans de mur, tours
-  ['rempart-porte', 360, 940, { a: 1, t: 'rempart' }],
-  ['rempart-mur', 100, 940, { t: 'rempart' }], ['rempart-mur', 176, 940, { f: 1, t: 'rempart' }], ['rempart-mur', 252, 940, { t: 'rempart' }],
-  ['rempart-mur', 468, 940, { f: 1, t: 'rempart' }], ['rempart-mur', 544, 940, { t: 'rempart' }], ['rempart-mur', 620, 940, { f: 1, t: 'rempart' }],
-  ['rempart-tour', 32, 940, { a: 1, t: 'rempart' }], ['rempart-tour', 688, 940, { a: 1, f: 1, t: 'rempart' }],
+  ['rempart-porte', 360, 900, { a: 1, t: 'rempart' }],
+  ['rempart-mur', 100, 900, { t: 'rempart' }], ['rempart-mur', 176, 900, { f: 1, t: 'rempart' }], ['rempart-mur', 252, 900, { t: 'rempart' }],
+  ['rempart-mur', 468, 900, { f: 1, t: 'rempart' }], ['rempart-mur', 544, 900, { t: 'rempart' }], ['rempart-mur', 620, 900, { f: 1, t: 'rempart' }],
+  ['rempart-tour', 32, 900, { a: 1, t: 'rempart' }], ['rempart-tour', 688, 900, { a: 1, f: 1, t: 'rempart' }],
 ];
 const PORTE = { x: 360, y: 300 }, BUMPER = { x: 360, y: 358, r: 30 };
 const LIM = { x0: 12, x1: W - 12, y0: 236, y1: H - 2 };
-const REMPART_SOLIDES = [[0, 922, 343, 940], [377, 922, 720, 940]];
+const REMPART_SOLIDES = [[0, 882, 343, 900], [377, 882, 720, 900]];
 // intérieur de la taverne : une image large ; on marche sur le plancher du premier plan
 const SALLE_SOLIDES = [[0, 100, 34, 170], [40, 100, 156, 154], [152, 100, 310, 154], [318, 100, 384, 160]];
 const SALLE_LIM = { x0: 6, x1: 378, y0: 150, y1: 213 }, SALLE_SPAWN = [192, 204];
@@ -83,7 +82,7 @@ const CSS = `
 .m2 .dlg .suite{position:absolute;right:12px;bottom:6px;animation:m2p2 .8s steps(2) infinite}
 @keyframes m2p2{50%{transform:translateY(3px)}}
 .m2 .dlg .passer{position:absolute;right:10px;top:-34px;padding:5px 10px;border-radius:8px;border:0;font-size:12px;background:#fffaf0;outline:1px solid #3a2a1c}
-.m2 .nom-lieu{position:absolute;left:50%;top:64px;transform:translateX(-50%) rotate(-.6deg);padding:6px 16px;border-radius:6px;font-size:15px;background:#fff6e0;color:#3a2a1c;box-shadow:0 3px 0 rgba(0,0,0,.25);border:2px solid #fffdf5;outline:1px solid #cdb98f;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+.m2 .nom-lieu{position:absolute;left:50%;bottom:22%;transform:translateX(-50%) rotate(-.6deg);padding:6px 16px;border-radius:6px;font-size:15px;background:#fff6e0;color:#3a2a1c;box-shadow:0 3px 0 rgba(0,0,0,.25);border:2px solid #fffdf5;outline:1px solid #cdb98f;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
 `;
 
 export async function start(opt = {}) {
@@ -104,7 +103,7 @@ export async function start(opt = {}) {
 
   // ------------------------------------------------------------ état
   const hero = { x: SPAWN[0], y: SPAWN[1], dir: 2, marche: 0, t: 0 }; // dir : 0 bas, 1 gauche, 2 haut, 3 droite
-  let scene = 'rue', cam = { x: 0, y: 0 }, S = 2, vw = 0, vh = 0, dpr = 1, T = 0, last = performance.now(), parlant = false, fin = false;
+  let decal = 0, scene = 'rue', cam = { x: 0, y: 0 }, S = 2, vw = 0, vh = 0, dpr = 1, T = 0, last = performance.now(), parlant = false, fin = false;
   const keys = new Set(); let stick = null;
   const partie = (() => {
     const p = GS?.parts?.find(q => q.id === (opt.etape || 'c2p5'));
@@ -181,7 +180,7 @@ export async function start(opt = {}) {
   const vwu = () => vw / S, vhu = () => vh / S;
   function taille() {
     vw = innerWidth; vh = innerHeight; dpr = Math.min(3, devicePixelRatio || 1);
-    S = scene === 'rue' ? Math.max(1.45, Math.min(vw, vh * 1.1) / 270) : Math.max(vw / SW, vh / SH); // intérieur : on remplit l'écran, la caméra suit le héros
+    S = scene === 'rue' ? Math.max(vw / W, 1, Math.min(vw / 270, vh / 340)) : Math.max(vw / SW, vh / SH); // intérieur : on remplit l'écran, la caméra suit le héros
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
   }
   addEventListener('resize', taille);
@@ -213,8 +212,8 @@ export async function start(opt = {}) {
     ombreDouce(p.cx + (p.f ? -5 : 5), p.bottom + 2, p.w * .56, p.w > 90 ? 9 : p.id === 'lampadaire' ? 3.5 : 5.5, .36);
   }
   function heros() {
-    const m = meta.persos.eberien, n = m.n, fr = hero.marche ? Math.floor(hero.t * 8) % n : 1, E = 1.25, w = m.bw / K * E, h = m.bh / K * E, b = m.bord / K * E;
-    ombreDouce(hero.x + 2, hero.y + 1, 15, 5, .42);
+    const m = meta.persos.eberien, n = m.n, fr = hero.marche ? Math.floor(hero.t * 8) % n : 1, E = scene === 'rue' ? 1.25 : .9, w = m.bw / K * E, h = m.bh / K * E, b = m.bord / K * E;
+    ombreDouce(hero.x + 2, hero.y + 1, scene === 'rue' ? 16 : 12, 5, .42);
     ctx.save(); ctx.translate(hero.x, hero.y + b * .4); const pas = hero.marche ? Math.sin(hero.t * 16) : 0;
     ctx.rotate(pas * .045); ctx.scale(1 + Math.abs(pas) * .015, 1 - Math.abs(pas) * .02);
     ctx.drawImage(cache.hero, fr * m.bw, hero.dir * m.bh, m.bw, m.bh, -w / 2, -(h - b), w, h); ctx.restore();
@@ -261,7 +260,7 @@ export async function start(opt = {}) {
     ctx.drawImage(cache.salle, sx, sy, sw, sh, (sx - fx) * k, (sh - sh - 0) * k - sh * k + 18, sw * k, sh * k); ctx.restore();
     lueur(fx * k, fy * k, 90, .55 * f, '255,150,50'); lueur(fx * k, 165, 70, .22 * f, '255,140,40');
     LANTERNES.forEach(([x, y], i) => lueur(x * k, y * k, 26, .5 * vacille(i + 1, i), '255,200,110'));
-    heros();
+    if (!parlant) heros(); // en dialogue, le portrait remplace le héros (pas de double personnage)
     // sortie : flèche de papier qui bat doucement
     const a = .55 + .25 * Math.sin(T * 4); ctx.fillStyle = `rgba(255,250,235,${a})`; ctx.strokeStyle = 'rgba(58,42,28,.6)'; ctx.lineWidth = .8;
     ctx.beginPath(); ctx.moveTo(180, 207 + Math.sin(T * 4)); ctx.lineTo(204, 207 + Math.sin(T * 4)); ctx.lineTo(192, 216 + Math.sin(T * 4)); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -269,8 +268,9 @@ export async function start(opt = {}) {
   }
   function dessiner() {
     const Wm = scene === 'rue' ? W : SW, Hm = scene === 'rue' ? H : SH, a = vwu(), b = vhu();
-    cam.x = Wm <= a ? (Wm - a) / 2 : clamp(hero.x - a / 2, 0, Wm - a);
-    cam.y = Hm <= b ? (Hm - b) / 2 : clamp(hero.y - 14 - b / 2, 0, Hm - b);
+    decal += ((parlant ? .2 : 0) - decal) * .08;
+    cam.x = Wm <= a ? (Wm - a) / 2 : clamp(hero.x - a * (.5 + decal), 0, Wm - a);
+    cam.y = Hm <= b ? (Hm - b) / 2 : clamp(hero.y - 14 - b * (scene === 'rue' ? .62 : .5), 0, Hm - b);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#10131f'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(S * dpr, 0, 0, S * dpr, -cam.x * S * dpr, -cam.y * S * dpr); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     scene === 'rue' ? dessinerRue() : dessinerSalle();

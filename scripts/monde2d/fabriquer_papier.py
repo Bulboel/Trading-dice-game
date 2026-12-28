@@ -67,10 +67,11 @@ ts = reduire(t, 768, 768); ts[..., 3] = 1; ecrire(ts, os.path.join(OUT, 'sol-pav
 # --- Éberien qui marche (papier)
 pc = {'images': 4, 'source': {'bas': 'eberien-face.png', 'haut': 'eberien-dos.png', 'droite': 'eberien-profil.png'}}
 fr, dirs, N = feuille_dessin('eberien', pc)
-h = 44*K; hh, ww = next(iter(fr.values())).shape[:2]; w = max(1, round(ww*h/hh)); bd = max(3, int(K*1.2)); cw, ch = w+2*(bd+3), h+2*(bd+3)
+h = 50*K; hh, ww = next(iter(fr.values())).shape[:2]; w = max(1, round(ww*h/hh)); bd = 3; cw, ch = w+2*(bd+3), h+2*(bd+3)
 sh = np.zeros((ch*4, cw*N, 4), np.float32)
 for ri, d in enumerate(dirs):
     for i in range(N): sh[ri*ch:(ri+1)*ch, i*cw:(i+1)*cw] = papier(fr[(d, i)], w, h, bd, 2)
+sh[..., :3] = np.clip(sh[..., :3] ** 0.82 * 1.04, 0, 1)   # un peu plus clair
 ecrire(sh, os.path.join(OUT, 'perso-eberien.webp'), 'WEBP'); meta['persos']['eberien'] = {'bw': cw, 'bh': ch, 'n': N, 'bord': bd+3}
 # --- intérieur de la taverne (une seule image large : sol de marche devant, comptoir/cheminée/escalier derrière)
 it = lire(os.path.join(S, 'meshy-taverne-interieur-papier.png')); it[..., 3] = 1
