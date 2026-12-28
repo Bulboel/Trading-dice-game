@@ -25,9 +25,9 @@ const rows = g.map(r => r.join(''));
 const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const objets = []; const oAbs = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]); const o = (id, x, y, opt) => oAbs(id, x, y + DY, opt);
 // --- ferme modeste : à gauche de la cabane le potager entièrement clôturé avec son épouvantail ; à droite le foin, la brouette et l'abreuvoir ensemble
-o('cabane', 340, 168);
+o('cabane-simple', 340, 168);
 o('potager', 190, 264); o('epouvantail', 190, 250);
-[167, 213].forEach(x => { o('cloture', x, 226); o('cloture', x, 296) }); o('cloture', 138, 264); o('cloture', 242, 264);
+[167, 213].forEach(x => o('cloture-h', x, 226)); o('cloture-h', 167, 296); o('portillon', 214, 296); o('cloture-v', 142, 270); o('cloture-v', 240, 270);
 o('foin-tas', 448, 214); o('foin-botte', 492, 232); o('brouette', 414, 240); o('abreuvoir', 462, 266);
 o('fleurs-jaunes', 296, 176); o('fleurs-rouges', 388, 178);
 o('panneau', 292, 318);                                  // panneau au bord du chemin, hors de la colonne des compagnons
@@ -62,11 +62,12 @@ for (let r = 2; r < ROWS - 2; r++) for (let c = 1; c < COLS - 1; c++) if (g[r][c
   if (objets.some(q => q[0] !== 'arbre-rond' && q[0] !== 'sapin' && Math.hypot(q[1] - x, q[2] - y) < (q[0] === 'cabane' ? 110 : 40))) continue;
   const id = ['fougere', 'fougere', 'mures', 'champignons-rouges', 'champignons-bruns', 'rocher-petit', 'herbe-haute'][(R() * 7) | 0];
   oAbs(id, x + (R() - .5) * 8, y, id === 'mures' || id === 'rocher-petit' ? undefined : { n: 1 }) }
+const CABANE_SORTIE = [324, 168 + DY - 2, 356, 168 + DY + 10];   // la porte de la cabane est ouverte : on entre en s'y collant
 const carte = {
-  nom: 'Le Bois Tendre', groupe: ['kala', 'jhimm', 'grimgors'], titre: 'Chapitre 1 : le Bois Tendre', sol: 'foret', T, largeur: W, hauteur: H, grille: rows,
+  nom: 'Le Bois Tendre', groupe: ['kala', 'bolduc', 'jhimm'], titre: 'Chapitre 1 : le Bois Tendre', sol: 'foret', T, largeur: W, hauteur: H, grille: rows,
   spawn: [310, H - 22], porte: null, bumper: null, lim: [12, 44, W - 12, H - 2], solidesSup: [], objets,
-  quete: 'Suis le chemin de terre jusqu’à la ferme du vieux fermier.', porteFermee: [340, 168 + DY],
-  sorties: [{ r: [270, H - 8, 350, H], vers: 'dassom', depart: [360, 1118] }, { r: [0, 350, 20, 392], vers: 'berdesa', depart: [310, 960] }, { r: [620, 350, 640, 392], vers: 'grotte', depart: [192, 204] }],
+  quete: 'Suis le chemin de terre jusqu’à la ferme du vieux fermier.', 
+  sorties: [{ r: [270, H - 8, 350, H], vers: 'dassom', depart: [360, 1118] }, { r: CABANE_SORTIE, vers: 'cabane-fermier', depart: [192, 190] }, { r: [0, 350, 20, 392], vers: 'berdesa', depart: [310, 960] }, { r: [620, 350, 640, 392], vers: 'grotte', depart: [192, 204] }],
 };
 const sortie = path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'bois-tendre.json');
 fs.writeFileSync(sortie, JSON.stringify(carte)); console.log('BOIS OK', objets.length, 'objets', rows.length + 'x' + COLS);

@@ -7,9 +7,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 from outils import *
 
 R = os.path.join(racine, 'assets', 'monde2d'); S = os.path.join(R, 'sources'); OUT = os.path.join(R, 'papier')
-K = 4; HAUT = 50   # hauteur du personnage en unités du monde (comme Éberien) ; 1 unité = K pixels
+K = 6; HAUT = 50   # hauteur du personnage en unités du monde (comme Éberien) ; 1 unité = K pixels
 N = 4
-HAUTS = {'bolduc': 36}   # Bolduc est un nain (bâton compris, environ les deux tiers d'Éberien)
+HAUTS = {'bolduc': 36, 'jordan': 24}   # Bolduc est un nain (bâton compris, environ les deux tiers d'Éberien)
 
 # vue -> (fichier de marche, fichier de course, retourner la course ?). Arc : toujours dans la main gauche du personnage,
 # donc à droite de l'image de face, à gauche de l'image de dos (la course de dos est fournie avec l'arc de l'autre côté : on la retourne).
@@ -32,6 +32,8 @@ PERSOS = {
     'bolduc': {'bas': ('bolduc-marche-face.png', 'bolduc-course-face.png', False),
                'haut': ('bolduc-marche-dos.png', 'bolduc-course-dos.png', False),
                'droite': ('bolduc-marche-profil.png', 'bolduc-course-profil.png', False)},
+    # Jordan, le petit cheval du fermier : seul le profil existe (marche), il sert pour toutes les directions en attendant la face et le dos
+    'jordan': {'bas': ('jordan-marche-face.png', 'jordan-marche-face.png', False), 'haut': ('jordan-marche-dos.png', 'jordan-marche-dos.png', False), 'droite': ('jordan-marche-profil.png', 'jordan-marche-profil.png', False)},
     'grimgors': {'bas': ('grimgors-marche-face.png', 'grimgors-course-face.png', False),
                  'haut': ('grimgors-marche-dos.png', 'grimgors-course-dos.png', False),
                  'droite': ('grimgors-marche-profil.png', 'grimgors-course-profil.png', False)},   # profils provisoires (jambes presque identiques)
@@ -48,6 +50,8 @@ EMOS = {'kala': [('kala-emotions-1.png', True, ['parle', 'reflechit', 'surpris',
                      ('grimgors-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)],
         'kayla': [('kayla-emotions.png', False, ['neutre', 'joyeux', 'reflechit', 'surpris', 'sort', 'bouclier', 'triste', 'epuisee'], 1.0)],
         'bolduc': [('bolduc-emotions.png', False, ['joyeux', 'neutre', 'furieux', 'triste', 'peur'], 1.0)],
+        'pennedra': [('pennedra-emotions.png', 'grille', ['neutre', 'parle', 'reflechit', 'surpris', 'joyeux', 'triste', 'furieux', 'peur', 'clin'], 1.25)],
+        'bolduc-cheval': [('bolduc-cheval-9.png', 'grille', ['neutre', 'parle', 'reflechit', 'surpris', 'rit', 'triste', 'furieux', 'peur', 'clin'], .75), ('bolduc-cheval-emotions.png', 'grille', ['x1', 'x2', 'x3', 'x4', 'x5', 'quemande'], .75)],
         'hilam': [('hilam-emotions.png', 'grille', ['neutre', 'parle', 'reflechit', 'surpris', 'joyeux', 'triste', 'furieux', 'peur', 'clin'], 1.25)],
         'jhimm': [('jhimm-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                   ('jhimm-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)]}
@@ -73,8 +77,16 @@ def decouper(a, n=N):
     coupes.append(w)
     return [a[:, x0:x1].copy() for x0, x1 in zip(coupes[:-1], coupes[1:])]
 
+def sans_oreille(fr):
+    """efface la troisième oreille (touffe de crinière) qui dépasse au milieu, au-dessus de la tête, sur la face de Jordan"""
+    out = []
+    for f in fr:
+        f = f.copy(); ys, xs = np.nonzero(f[..., 3] > .5); top = ys.min(); cx = int(xs[ys < top + 8].mean())
+        f[top:top+36, max(0, cx-42):cx+42, 3] = 0; out.append(f)
+    return out
 def charger_planche(fichier, retourner=False, remplace=None):
     fr = decouper(cle_magenta(lire(os.path.join(S, fichier))))
+    if fichier == 'jordan-marche-face.png': fr = sans_oreille(fr)
     for i, j in (remplace or {}).items(): fr[i] = fr[j].copy()
     if retourner: fr = [f[:, ::-1].copy() for f in fr]
     return fr
@@ -134,11 +146,11 @@ for pid, vues in PERSOS.items():
                 if vue == 'gauche': r = r[:, ::-1].copy(); cx = r.shape[1]-cx
                 cellule = np.zeros((ch, CW, 4), np.float32); x0 = int(round(CW/2-cx)); x0 = max(0, min(x0, CW-r.shape[1]))
                 cellule[ch-r.shape[0]:, x0:x0+r.shape[1]] = r      # pieds en bas ; en course, les images en vol restent en l'air
-                feuille[ri*cell_h:(ri+1)*cell_h, i*cell_w:(i+1)*cell_w] = papier(cellule, CW, ch, bd, 2)
+                feuille[ri*cell_h:(ri+1)*cell_h, i*cell_w:(i+1)*cell_w] = papier(cellule, CW, ch, bd, 2, True)
         feuille[..., :3] = np.clip(feuille[..., :3] ** 0.72 * 1.05, 0, 1)
         nom = f'perso-{pid}.webp' if allure == 'marche' else f'perso-{pid}-course.webp'
         ecrire(feuille, os.path.join(OUT, nom), 'WEBP')
-        info = {'bw': cell_w, 'bh': cell_h, 'n': N, 'bord': p}
+        info = {'bw': cell_w, 'bh': cell_h, 'n': N, 'bord': p, 'k': K}
         if allure == 'marche': meta_p[pid].update(info)
         else: meta_p[pid]['course'] = dict(info, img='papier/' + nom)
         print(pid, allure, cell_w, cell_h, 'échelles', {v: round(e, 3) for v, e in ech.items()})
@@ -154,8 +166,8 @@ for pid, planches in EMOS.items():
     noms[pid] = []
     for fichier, magenta, liste, ech in planches:
         if magenta == 'grille':
-            a = cle_magenta(lire(os.path.join(S, fichier))); occ = (a[..., 3] > .5).sum(1); h = a.shape[0]; cp = [0]
-            for i in (1, 2): c = h*i//3; cp.append(c-50 + int(np.argmin(occ[c-50:c+50])))
+            a = cle_magenta(lire(os.path.join(S, fichier))); occ = (a[..., 3] > .5).sum(1); h = a.shape[0]; cp = [0]; nl = (len(liste)+2)//3
+            for i in range(1, nl): c = h*i//nl; cp.append(c-50 + int(np.argmin(occ[c-50:c+50])))
             cp.append(h); frs = []
             for y0, y1 in zip(cp[:-1], cp[1:]): frs += decouper(a[y0:y1], 3)
             for nom, fr in zip(liste, frs): sortir(pid, nom, fr, ech); noms[pid].append(nom)

@@ -101,7 +101,7 @@ export async function start(opt = {}) {
     const ids = [...new Set(DECOR.map(d => d[0]))];
     await Promise.all([
       ...ids.map(id => img(`papier/${id}.webp`).then(i => cache[id] = i)),
-      ...Object.entries(meta.persos).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
+      ...Object.entries(meta.persos).filter(([id]) => id === 'eberien' || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
       img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol.terre).then(i => cache.terre = i),
       img(meta.salle.image).then(i => cache.salle = i),
       carte.fond && img(meta.fonds[carte.fond].image).then(i => cache.fond = i), meta.sol.mine && img(meta.sol.mine).then(i => cache.mine = i),
@@ -120,7 +120,7 @@ export async function start(opt = {}) {
     if (o.t === 'rempart' || o.t === 'sol' || o.n) return;
     if (o.t === 'taverne') solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx - 16, bottom], [cx + 16, bottom - ch * .8, cx + cw / 2 - 8, bottom], [cx - 16, bottom - ch * .8, cx + 16, bottom - 40]);
     else if (id === 'entree-mine') solides.push([cx - cw / 2 + 6, bottom - ch * .75, cx - 15, bottom - 3], [cx + 15, bottom - ch * .75, cx + cw / 2 - 6, bottom - 3], [cx - 15, bottom - ch * .75, cx + 15, bottom - ch * .5]);
-    else if (id === 'cabane') solides.push([cx - cw / 2 + 6, bottom - ch * .55, cx + cw / 2 - 6, bottom]);
+    else if (id === 'cabane' || id === 'cabane-simple') solides.push([cx - cw / 2 + 6, bottom - ch * .55, cx + cw / 2 - 6, bottom]);
     else if (id.startsWith('maison')) solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx + cw / 2 - 8, bottom]);
     else if (o.t === 'arbre') { if (!o.b) solides.push([cx - 7, bottom - 8, cx + 7, bottom]) }
     else if (id.startsWith('haie')) solides.push([cx - cw / 2 + 4, bottom - 12, cx + cw / 2 - 4, bottom]);
@@ -242,7 +242,7 @@ export async function start(opt = {}) {
   }
   function acteur(a) {
     const P = meta.persos[a.id], cs = P.course && a.marche === 2 && cache.persos[a.id + '/course'], C = cs ? P.course : P, im = cs || cache.persos[a.id].marche;
-    const fr = a.marche ? Math.floor(a.t * (cs ? 11 : a.marche === 2 ? 12 : 8)) % C.n : 1, E = scene === 'rue' ? 1.45 : .95, w = C.bw / K * E, h = C.bh / K * E, b = C.bord / K * E;
+    const KP = P.k || K, fr = a.marche ? Math.floor(a.t * (cs ? 11 : a.marche === 2 ? 12 : 8)) % C.n : 1, E = (carte.fond ? 1.0 : scene === 'rue' ? 1.45 : .95) * (a.ech || 1), w = C.bw / KP * E, h = C.bh / KP * E, b = C.bord / KP * E;
     ombreDouce(a.x + 2, a.y + 1, scene === 'rue' ? 16 : 12, 5, .42);
     ctx.save(); ctx.translate(a.x, a.y + b * .4); const pas = a.marche ? Math.sin(a.t * (cs ? 22 : a.marche === 2 ? 22 : 16)) : 0;
     ctx.rotate(pas * (cs ? .06 : .045)); ctx.scale(1 + Math.abs(pas) * .015, 1 - Math.abs(pas) * .02);
@@ -252,10 +252,11 @@ export async function start(opt = {}) {
   // les compagnons (Kala, Jhimm…) suivent Éberien à la queue leu leu : chacun reprend sa piste avec un peu de retard,
   // l'un à gauche, l'autre à droite, pour ne jamais le cacher ; à l'arrêt ils se rangent de part et d'autre de lui.
   const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] },
-    { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
-  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'jhimm', 'grimgors']).includes(c.id)).map(c => ({ ...c, x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
+    { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] },
+    { id: 'jordan', dist: 64, lat: 20, repos: [34, 10] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
+  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id)).map(c => ({ ...c, x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
   let piste = [];
-  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
+  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; c.dir = hero.dir; c.marche = 0; if (carte.fond) { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 3 : 0) } if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
   function suivre(dt) {
     const d = piste.length ? Math.hypot(piste.at(-1).x - hero.x, piste.at(-1).y - hero.y) : 9; if (d > 1.5) { piste.push({ x: hero.x, y: hero.y }); if (piste.length > 900) piste.shift() }
     const pts = [...piste, { x: hero.x, y: hero.y }];
@@ -263,12 +264,12 @@ export async function start(opt = {}) {
       let acc = 0, tx = pts[0].x, ty = pts[0].y;
       for (let i = pts.length - 1; i > 0; i--) { const a = pts[i], b = pts[i - 1], l = Math.hypot(a.x - b.x, a.y - b.y); if (acc + l >= c.dist) { const u = (c.dist - acc) / (l || 1); tx = a.x + (b.x - a.x) * u; ty = a.y + (b.y - a.y) * u; break } acc += l }
       // au repos : de part et d'autre du héros, mais jamais dans un obstacle (haie, mur, eau)
-      const sl = scene === 'salle', rx = hero.x + c.repos[0] * (sl ? 1.7 : 1), ry = hero.y + (sl ? 0 : c.repos[1]), ok = !touche(sl ? SALLE_SOLIDES : solides, rx, ry);
+      const sl = scene === 'salle', lg = sl || carte.fond, rx = hero.x + c.repos[0] * (lg ? 1.7 : 1), ry = hero.y + (lg ? 0 : c.repos[1]), ok = !touche(sl ? SALLE_SOLIDES : solides, rx, ry);
       c.rep = clamp(c.rep + (hero.marche || !ok ? -4 : 1.6) * dt, 0, 1);
       tx += c.lat * (1 - c.rep); tx += (rx - tx) * c.rep; ty += (ry - ty) * c.rep;
       const dx = tx - c.x, dy = ty - c.y, v = Math.hypot(dx, dy) / Math.max(dt, .001);
       c.marche = v > 12 ? (hero.marche === 2 ? 2 : 1) : 0; if (c.marche) { c.t += dt; c.dir = Math.abs(dx) > Math.abs(dy) * .8 ? (dx < 0 ? 1 : 3) : (dy < 0 ? 2 : 0) }
-      if (scene === 'salle') { tx = clamp(tx, SALLE_LIM.x0, SALLE_LIM.x1); ty = Math.min(ty, SALLE_LIM.y1 - 4) }
+      if (scene === 'salle') { tx = clamp(tx, SALLE_LIM.x0, SALLE_LIM.x1); ty = Math.min(ty, SALLE_LIM.y1 - 4) } else if (carte.fond) { tx = clamp(tx, LIM.x0, LIM.x1); ty = clamp(ty, LIM.y0, LIM.y1) }
       c.x = tx; c.y = ty;
     }
   }
@@ -428,7 +429,7 @@ export async function start(opt = {}) {
   await charger(); sol = fabriquerSol(); taille();
   $('.quete b').textContent = tr(carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
   if (opt.fondu) { $('.voile').style.transition = 'none'; $('.voile').style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { $('.voile').style.transition = ''; $('.voile').style.opacity = 0 })) }
-  amorcer(); annonce(carte.nom); requestAnimationFrame(boucle);
+  amorcer(); if (!carte.fond) annonce(carte.nom); requestAnimationFrame(boucle);
   const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y }, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
 }

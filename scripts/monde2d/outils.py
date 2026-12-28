@@ -112,7 +112,7 @@ def feuille_dessin(nom, pc, dossier=None):
         out[k] = c
     return out, ['bas', 'gauche', 'haut', 'droite'], N
 
-def papier(a, w, h, bord, pro=3):
+def papier(a, w, h, bord, pro=3, doux=False):
     r = reduire(a, w, h); r[..., 3] = (r[..., 3] > .45).astype(np.float32)
     p = bord + 3; r = np.pad(r, ((p, p), (p, p), (0, 0)))
     # étale les couleurs sous le bord pour que le lissage ne mélange pas du noir
@@ -126,6 +126,9 @@ def papier(a, w, h, bord, pro=3):
     ext = pm & ~eroder(pm, 2); out[ext, :3] = out[ext, :3] * np.array([0.80, 0.74, 0.66], np.float32)
     rng = np.random.default_rng(7); g = (rng.random((H, W)) - .5) * 0.035
     out[pm, :3] = np.clip(out[pm, :3] + g[pm][:, None], 0, 1); out[pm, 3] = 1
+    if doux:   # bord lissé : 1 pixel de dégradé au lieu d'un escalier
+        f = pm.astype(np.float32); s = sum(np.roll(np.roll(f, i, 0), j, 1) for i in (-1, 0, 1) for j in (-1, 0, 1)) / 9
+        out[..., 3] = np.where(pm, 1.0, np.clip(s*1.6, 0, 1)); fond = ~pm & (out[..., 3] > 0); out[fond, :3] = crème*0.8
     # à l'intérieur de la couleur, on garde un petit contour de couleur sombre (dessin au feutre)
     ligne = m & ~eroder(m, 2); out[ligne, :3] = out[ligne, :3] * 0.38
     return out

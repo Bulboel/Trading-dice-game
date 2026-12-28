@@ -169,10 +169,19 @@ px = ts[..., :3].reshape(-1, 3); beige = px[(px[:, 1] > px[:, 2] + .06) & (px[:,
 ts[..., :3] = np.clip(ts[..., :3]*.3 + beige*.7, 0, 1); ecrire(ts, os.path.join(OUT, 'sable-rose.webp'), 'WEBP'); meta['sol']['sable'] = 'papier/sable-rose.webp'
 er = lire(os.path.join(S, 'meshy-eau-rose.png')); te = reduire(er, 512, 512); te[..., 3] = 1; te = raccorder(te)
 ecrire(te, os.path.join(OUT, 'eau-rose.webp'), 'WEBP'); meta['sol']['eau_rose'] = 'papier/eau-rose.webp'
+pn = cle_magenta(lire(os.path.join(S, 'pennedra-emotions.png'))); finir(pn[0:340, 50:300].copy(), 'pennedra', 26, [], (50, 0))
+bc = cle_magenta(lire(os.path.join(S, 'bolduc-cheval-emotions.png'))); finir(bc[5:495, 60:470].copy(), 'bolduc-cheval', 40, [], (60, 5))
+# cabane simple du fermier et clôtures (version papier de Jo)
+ce = cle_magenta(lire(os.path.join(S, 'meshy-cabane-fermier-papier-magenta.png'))); finir(ce.copy(), 'cabane-simple', 80, [], (0, 0))
+cl = cle_magenta(lire(os.path.join(S, 'meshy-clotures-papier-magenta.png')))
+for id_, (x0, x1, y0, y1, w) in {'cloture-h': (80, 495, 190, 440, 40), 'cloture-v': (710, 790, 90, 510, 7), 'cloture-angle': (80, 495, 595, 910, 40), 'portillon': (605, 930, 615, 905, 30)}.items(): finir(cl[y0:y1, x0:x1].copy(), id_, w, [], (x0, y0))
 # intérieurs : une seule image (384 x 216 unités, 3 px par unité), chargée seule comme une grotte
 meta['fonds'] = {}
-for id_, fich in {'mine': 'meshy-interieur-mine.png', 'grotte': 'meshy-interieur-grotte-jumeaux.png', 'temple': 'meshy-temple-jumeaux.png', 'rituel': 'meshy-salle-rituel.png'}.items():
-    im = lire(os.path.join(S, fich)); im = reduire(im, 1152, 648); im[..., 3] = 1
+for id_, fich in {'mine': 'meshy-interieur-mine.png', 'grotte': 'meshy-interieur-grotte-jumeaux.png', 'temple': 'meshy-temple-jumeaux.png', 'rituel': 'meshy-salle-rituel.png', 'cabane-fermier': 'provisoire-pixel-cabane-interieur.png'}.items():
+    im = lire(os.path.join(S, fich))
+    if id_ == 'cabane-fermier':   # intérieur encore en pixel art : on l'adoucit (aplats peints, bords lissés) pour qu'il jure moins avec le papier
+        im[..., :3] = sature(kuwahara(im[..., :3], 5), 1.05)
+    im = reduire(im, 1152, 648); im[..., 3] = 1
     ecrire(im, os.path.join(OUT, f'fond-{id_}.webp'), 'WEBP'); meta['fonds'][id_] = {'image': f'papier/fond-{id_}.webp', 'w': 1152, 'h': 648, 'k': 3}
 # --- intérieur de la taverne (une seule image large : sol de marche devant, comptoir/cheminée/escalier derrière)
 it = lire(os.path.join(S, 'meshy-taverne-interieur-papier.png')); it[..., 3] = 1

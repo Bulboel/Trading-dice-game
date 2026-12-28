@@ -58,3 +58,10 @@ Planches de marche et de course (profil, face, dos) et portraits intégrés par 
 - Berdésa (`carte_berdesa.cjs`) : village de bois, lac (cases `e`), sol rocheux de la mine (cases `m`), entrée de la mine qui mène à `mine`. Sentiers du Bois Tendre : à gauche vers Berdésa, à droite vers la grotte.
 - Intérieurs d'une seule image (`carte_interieurs.cjs`, champ `fond`) : `mine`, `grotte`, `temple`, `rituel`, chargés seuls, sol de marche et collisions en rectangles. Chaîne : grotte → temple → rituel. L'intérieur de la mine n'a pas de sortie vers la suite.
 - Pièces : mine (18), lac (9, détourage cyan), grotte (9, stalagmites teintées bleu-gris). Sols : `sol-mine` et `sol-grotte` adoucis, `sable-rose` presque beige, `eau-rose`.
+
+## Lot « version jouable d'une traite »
+- Nouvelles planches : Pennedra (9 expressions), Bolduc-cheval (9 + « quémande » de l'ancienne planche), Jordan (profil, face — troisième oreille effacée —, dos), cabane du fermier et clôtures en papier (`cabane-simple`, `cloture-h/v/angle`, `portillon`).
+- Intérieur de la cabane : encore en pixel art, adouci (aplats peints) ; à remplacer par `provisoire-pixel-cabane-interieur.png` → version papier (même id `cabane-fermier`).
+- Héros plus nets : planches rendues à K=6 (×1,5) avec bord lissé ; taille propre à chaque planche (`k` dans `meta.persos`). Seuls les héros du lieu sont chargés (`carte.groupe`). Les compagnons arrivent à l'arrêt, tournés vers le fond.
+- Cabane ouverte : la porte mène à `cabane-fermier`. Berdésa resserrée : maisons, puits, étal, jardin clôturé, chemins ondulés.
+- Mesure : ~1,4 ms de calcul JS par image (254 appels de dessin) ; les 1 image/s du navigateur de test venaient du panneau, pas du jeu.

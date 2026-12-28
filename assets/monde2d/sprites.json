@@ -652,85 +652,154 @@
    "bh": 120,
    "bord": 8,
    "lueurs": []
+  },
+  "pennedra": {
+   "bw": 120,
+   "bh": 167,
+   "bord": 8,
+   "lueurs": []
+  },
+  "bolduc-cheval": {
+   "bw": 176,
+   "bh": 211,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cabane-simple": {
+   "bw": 336,
+   "bh": 358,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cloture-h": {
+   "bw": 176,
+   "bh": 111,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cloture-v": {
+   "bw": 44,
+   "bh": 186,
+   "bord": 8,
+   "lueurs": []
+  },
+  "cloture-angle": {
+   "bw": 176,
+   "bh": 139,
+   "bord": 8,
+   "lueurs": []
+  },
+  "portillon": {
+   "bw": 136,
+   "bh": 123,
+   "bord": 8,
+   "lueurs": []
   }
  },
  "persos": {
   "kala": {
-   "bw": 143,
-   "bh": 213,
+   "bw": 207,
+   "bh": 314,
    "n": 4,
    "bord": 6,
+   "k": 6,
    "course": {
-    "bw": 134,
-    "bh": 194,
+    "bw": 194,
+    "bh": 285,
     "n": 4,
     "bord": 6,
+    "k": 6,
     "img": "papier/perso-kala-course.webp"
    }
   },
   "jhimm": {
-   "bw": 147,
-   "bh": 213,
+   "bw": 213,
+   "bh": 313,
    "n": 4,
    "bord": 6,
+   "k": 6,
    "course": {
-    "bw": 158,
-    "bh": 206,
+    "bw": 230,
+    "bh": 303,
     "n": 4,
     "bord": 6,
+    "k": 6,
     "img": "papier/perso-jhimm-course.webp"
    }
   },
   "grimgors": {
-   "bw": 146,
-   "bh": 215,
+   "bw": 212,
+   "bh": 316,
    "n": 4,
    "bord": 6,
+   "k": 6,
    "course": {
-    "bw": 153,
-    "bh": 197,
+    "bw": 222,
+    "bh": 290,
     "n": 4,
     "bord": 6,
+    "k": 6,
     "img": "papier/perso-grimgors-course.webp"
    }
   },
   "kayla": {
-   "bw": 165,
-   "bh": 214,
+   "bw": 240,
+   "bh": 315,
    "n": 4,
    "bord": 6,
+   "k": 6,
    "course": {
-    "bw": 166,
-    "bh": 208,
+    "bw": 242,
+    "bh": 306,
     "n": 4,
     "bord": 6,
+    "k": 6,
     "img": "papier/perso-kayla-course.webp"
    }
   },
   "hilam": {
-   "bw": 139,
-   "bh": 212,
+   "bw": 201,
+   "bh": 313,
    "n": 4,
    "bord": 6,
+   "k": 6,
    "course": {
-    "bw": 156,
-    "bh": 199,
+    "bw": 227,
+    "bh": 292,
     "n": 4,
     "bord": 6,
+    "k": 6,
     "img": "papier/perso-hilam-course.webp"
    }
   },
   "bolduc": {
-   "bw": 131,
-   "bh": 160,
+   "bw": 188,
+   "bh": 233,
    "n": 4,
    "bord": 6,
+   "k": 6,
    "course": {
-    "bw": 145,
-    "bh": 163,
+    "bw": 210,
+    "bh": 238,
     "n": 4,
     "bord": 6,
+    "k": 6,
     "img": "papier/perso-bolduc-course.webp"
+   }
+  },
+  "jordan": {
+   "bw": 141,
+   "bh": 157,
+   "n": 4,
+   "bord": 6,
+   "k": 6,
+   "course": {
+    "bw": 141,
+    "bh": 157,
+    "n": 4,
+    "bord": 6,
+    "k": 6,
+    "img": "papier/perso-jordan-course.webp"
    }
   },
   "eberien": {
@@ -773,6 +842,12 @@
   },
   "rituel": {
    "image": "papier/fond-rituel.webp",
+   "w": 1152,
+   "h": 648,
+   "k": 3
+  },
+  "cabane-fermier": {
+   "image": "papier/fond-cabane-fermier.webp",
    "w": 1152,
    "h": 648,
    "k": 3

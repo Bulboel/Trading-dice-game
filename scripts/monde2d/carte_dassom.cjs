@@ -85,7 +85,7 @@ for (let y = 130; y < SUD - 110; y += 38) for (let x = 90; x < W - 80; x += 38) 
 // aucun objet de berge ne doit cacher un banc
 for (let i = objets.length - 1; i >= 0; i--) { const [id, x, y] = objets[i]; if ((id === 'buisson' || id.startsWith('fleurs')) && objets.some(([b, bx, by]) => b === 'banc' && Math.hypot(bx - x, by - y) < 40)) objets.splice(i, 1) }
 const carte = {
-  nom: 'Dassom — le quartier des primes', T, largeur: W, hauteur: H, grille: rows,
+  nom: 'Dassom — le quartier des primes', groupe: ['kala', 'bolduc', 'jhimm'], T, largeur: W, hauteur: H, grille: rows,
   spawn: [360, H - 12], porte: [360, 270], bumper: [360, 314], lim: [44, 96, W - 44, H - 2],
   solidesSup: [[0, H - 18, 343, H], [377, H - 18, W, H]],   // remparts : seul le passage de la porte reste ouvert
   objets,
