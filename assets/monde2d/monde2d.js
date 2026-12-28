@@ -226,7 +226,7 @@ export async function start(opt = {}) {
   const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] }];
   const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id]).map(c => ({ ...c, x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
   let piste = [];
-  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0 }) }
+  function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; if (scene === 'salle') { c.x = hero.x + [-40, 40, -80, 80][i % 4]; c.y = hero.y - 1 - (i > 1 ? 4 : 0) } }) }
   function suivre(dt) {
     const d = piste.length ? Math.hypot(piste.at(-1).x - hero.x, piste.at(-1).y - hero.y) : 9; if (d > 1.5) { piste.push({ x: hero.x, y: hero.y }); if (piste.length > 900) piste.shift() }
     const pts = [...piste, { x: hero.x, y: hero.y }];
@@ -234,11 +234,12 @@ export async function start(opt = {}) {
       let acc = 0, tx = pts[0].x, ty = pts[0].y;
       for (let i = pts.length - 1; i > 0; i--) { const a = pts[i], b = pts[i - 1], l = Math.hypot(a.x - b.x, a.y - b.y); if (acc + l >= c.dist) { const u = (c.dist - acc) / (l || 1); tx = a.x + (b.x - a.x) * u; ty = a.y + (b.y - a.y) * u; break } acc += l }
       // au repos : de part et d'autre du héros, mais jamais dans un obstacle (haie, mur, eau)
-      const rx = hero.x + c.repos[0], ry = hero.y + c.repos[1], ok = !touche(solides, rx, ry);
+      const sl = scene === 'salle', rx = hero.x + c.repos[0] * (sl ? 1.7 : 1), ry = hero.y + (sl ? 0 : c.repos[1]), ok = !touche(sl ? SALLE_SOLIDES : solides, rx, ry);
       c.rep = clamp(c.rep + (hero.marche || !ok ? -4 : 1.6) * dt, 0, 1);
       tx += c.lat * (1 - c.rep); tx += (rx - tx) * c.rep; ty += (ry - ty) * c.rep;
       const dx = tx - c.x, dy = ty - c.y, v = Math.hypot(dx, dy) / Math.max(dt, .001);
       c.marche = v > 12 ? (hero.marche === 2 ? 2 : 1) : 0; if (c.marche) { c.t += dt; c.dir = Math.abs(dx) > Math.abs(dy) * .8 ? (dx < 0 ? 1 : 3) : (dy < 0 ? 2 : 0) }
+      if (scene === 'salle') { tx = clamp(tx, SALLE_LIM.x0, SALLE_LIM.x1); ty = Math.min(ty, SALLE_LIM.y1 - 4) }
       c.x = tx; c.y = ty;
     }
   }

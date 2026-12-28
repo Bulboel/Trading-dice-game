@@ -35,13 +35,18 @@ EMOS = {'kala': [('kala-emotions-1.png', True, ['parle', 'reflechit', 'surpris',
         'jhimm': [('jhimm-emotions-1.png', True, ['parle', 'reflechit', 'surpris', 'furieux'], .63),
                   ('jhimm-emotions-2-decoupe.png', False, ['joyeux', 'neutre', 'tire', 'triste', 'peur'], .6)]}
 
+def sans_rose(o):
+    """retire le liseré rose, mais seulement sur le bord du détourage et sur les pixels vraiment rosés (le bleu, le violet et le rouge des costumes ne bougent pas)"""
+    m = o[..., 3] > .5; bord = m & ~eroder(m, 4)
+    rose = bord & ((o[..., 0] > o[..., 1] + .05) & (o[..., 2] > o[..., 1] + .05) & (o[..., 0] > o[..., 2] - .12))
+    o[..., 2] = np.where(rose, np.minimum(o[..., 2], o[..., 1] + .02), o[..., 2]); return o
+
 def cle_magenta(a):
     d = np.sqrt((1-a[..., 0])**2 + a[..., 1]**2 + (1-a[..., 2])**2)
     m = d > 0.40; m &= ~(((a[..., 0]-a[..., 1]) > .25) & ((a[..., 2]-a[..., 1]) > .25))   # traces roses résiduelles
     m = eroder(dilater(eroder(m, 1), 1), 1)
     o = a.copy(); o[..., 3] = m
-    o[..., 2] = np.minimum(o[..., 2], o[..., 1] * 1.0 + 0.02)    # retire la teinte magenta qui reste sur les mèches et les bords
-    return o
+    return sans_rose(o)
 
 def decouper(a, n=N):
     """coupe une planche en n images aux colonnes les plus vides ; renvoie la liste des images (non rognées en hauteur)."""
@@ -113,7 +118,7 @@ for pid, planches in EMOS.items():
         if magenta: a = cle_magenta(lire(os.path.join(S, fichier)))
         else:
             a = lire(os.path.join(S, fichier)); a[..., 3] = (a[..., 3] > .5)
-            a[..., 2] = np.minimum(a[..., 2], a[..., 1] + 0.02)   # mèches : retire le liseré magenta résiduel
+            a = sans_rose(a)
         for nom, fr in zip(liste, decouper(a, len(liste))): sortir(pid, nom, fr, ech); noms[pid].append(nom)
     json.dump(noms[pid], open(os.path.join(ED, f'{pid}-liste.json'), 'w'))
 
