@@ -301,6 +301,15 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 - **Falaises du terrain** : la carte peinte est plaquée du dessus, une paroi n'avait donc qu'une couleur étirée (mur brun flou autour de l'arche de la caverne). Le matériau du terrain (`terrain.js`) ajoute sur les pentes raides un bruit de roche et des strates calculés dans l'espace du monde (aucun triangle ni texture en plus ; rien ne change à plat). Les modèles de roche rangés étaient trop lourds ou trop sombres pour habiller la falaise (`paroi-roche-mine` : 40 000 triangles par panneau, noir charbon).
 - **Rayon des passages** (`portalMarker`) : le cylindre de lumière était un grand panneau pâle quand on s'approchait de la porte de Dassom. Il s'estompe maintenant vers le haut (carte de transparence en dégradé) et s'efface à moins de 5 m de la caméra.
 
+## Décor de rue v599 — quartiers de Dassom (aucun nouveau modèle)
+- Les longues rues pavées des quartiers des primes, marchand et des brumes étaient vides (18 m entre deux rangées de façades). `rueDecor()` (`dassom.js`) les habille avec de la géométrie légère, sans fichier de plus : **lampadaires** de fer (lanterne `lanterne-champignon`, version `-lod` au loin, halo chaud) alignés à ±3,2 m de l'axe tous les 8 m ; **guirlandes** de fanions triangulaires d'un lampadaire à l'autre (une seule géométrie à couleurs de sommets, une palette par quartier : rouge et or aux primes, vif au marché, violet et turquoise aux brumes) ; **jardinières** de pierre à feuillage vert vif et fleurs des mêmes couleurs, au pied des façades (x = ±5,5 m).
+- Les emplacements déjà pris (étals, puits, bancs, plantes, forge) sont listés dans `eviter` de chaque appel. Les fanions sont hors du plan de marche (`skipScan`) ; lampadaires et jardinières comptent comme des obstacles.
+- Les pièces du pack `pack-jardin-fantaisie` n'ont pas servi pour les jardinières : elles rendaient des touffes ternes et le pack pèse 3,4 Mo.
+- **Rues resserrées** : les façades sont à 6,6 m de l'axe (`RUE_X` dans `dassom.js`, 13 m de rue au lieu de 18) ; étals, forge et paniers du marché, plantes et bancs des brumes ont été rapprochés en conséquence (demande de Jo).
+- **Grotte des jumeaux** : l'ouverture des portes (`door()` dans `monde.js`) n'est plus un aplat noir mais un dégradé sombre avec une lueur lointaine (bleue pour la grotte, bleu glacé pour le lac rose), qui donne de la profondeur.
+- **Boules supprimées** : le `buisson-a` du décor semé du Bois tendre (touffe ronde) est remplacé par une fougère.
+- **Caméra des salles** (revue v599) : dans un lieu intérieur (taverne, Pachié, caverne), la caméra qui reculait contre un mur restait à 2,6 m au moins du héros, donc derrière le mur (écran noir) quand le héros longeait la paroi opposée à la caméra. Le minimum est maintenant 1,4 m : la caméra reste dans la salle.
+
 
 ## Inventaire automatique
 <!-- Partie automatique : python3 scripts/lexique-3d.py -->
@@ -313,62 +322,62 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 | `arbres-loin.glb` | 170 | 3108 | 0 | arbre-vert, sapin-vert, arbre-violet, arbre-orange |
 | `arbres.glb` | 417 | 7590 | 0 | arbre-vert, sapin-vert, arbre-violet, arbre-orange |
 | `arche-glace.glb` | 144 | 5000 | 0 |  |
-| `arche-pierre-moussue.glb` | 3525 | 283766 | 0 |  |
+| `arche-pierre-moussue.glb` | 2857 | 283766 | 0 |  |
 | `auberge.glb` | 201 | 6992 | 0 |  |
 | `balai.glb` | 377 | 9940 | 0 |  |
-| `banc-fee-pachie.glb` | 2027 | 152392 | 0 |  |
+| `banc-fee-pachie.glb` | 1497 | 152392 | 0 |  |
 | `banc-quartier-noble-lod.glb` | 15 | 3150 | 0 |  |
-| `banc-quartier-noble.glb` | 695 | 20780 | 0 |  |
+| `banc-quartier-noble.glb` | 552 | 20780 | 0 |  |
 | `barque.glb` | 202 | 4988 | 0 |  |
-| `beau-coffre-lod.glb` | 646 | 26310 | 0 |  |
-| `beau-coffre.glb` | 2469 | 157854 | 0 |  |
+| `beau-coffre-lod.glb` | 566 | 26310 | 0 |  |
+| `beau-coffre.glb` | 1609 | 157854 | 0 |  |
 | `bolduc-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `bolduc.glb` | 730 | 12487 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
-| `boutique-magique-brumes.glb` | 1212 | 25524 | 0 |  |
-| `buisson-03.glb` | 2208 | 189510 | 0 |  |
-| `buisson-lowpoly.glb` | 728 | 48162 | 0 |  |
+| `boutique-magique-brumes.glb` | 952 | 25524 | 0 |  |
+| `buisson-03.glb` | 1933 | 189510 | 0 |  |
+| `buisson-lowpoly.glb` | 609 | 48162 | 0 |  |
 | `caleizis.glb` | 726 | 15471 | 1 | headfront, Bone_040, Bone_041, output_unwrapped, SmartRigArmature |
-| `carrefour-pave.glb` | 501 | 24452 | 0 |  |
+| `carrefour-pave.glb` | 450 | 24452 | 0 |  |
 | `cathedrale.glb` | 349 | 13956 | 0 |  |
-| `cerf.glb` | 270 | 12352 | 0 |  |
-| `chaise-palais-des-sages.glb` | 1864 | 110228 | 0 |  |
+| `cerf.glb` | 253 | 12352 | 0 |  |
+| `chaise-palais-des-sages.glb` | 1171 | 110228 | 0 |  |
 | `champignon-brumes-myconides.glb` | 354 | 59807 | 0 |  |
 | `champignon-myconides.glb` | 1021 | 74201 | 0 |  |
-| `chat.glb` | 216 | 15972 | 0 |  |
+| `chat.glb` | 225 | 15972 | 0 |  |
 | `chaumiere-bois.glb` | 185 | 5962 | 0 |  |
 | `chaumiere-mixte.glb` | 120 | 4000 | 0 |  |
 | `chaumiere-pierre.glb` | 171 | 5852 | 0 |  |
-| `cheminee-taverne-lod.glb` | 1497 | 44317 | 0 |  |
-| `cheminee-taverne.glb` | 2789 | 130565 | 0 |  |
-| `cheval.glb` | 299 | 12060 | 0 |  |
-| `coffre-classique.glb` | 270 | 22410 | 0 |  |
-| `couloir-pierre.glb` | 448 | 16078 | 0 |  |
+| `cheminee-taverne-lod.glb` | 473 | 44317 | 0 |  |
+| `cheminee-taverne.glb` | 1905 | 130565 | 0 |  |
+| `cheval.glb` | 252 | 12060 | 0 |  |
+| `coffre-classique.glb` | 234 | 22410 | 0 |  |
+| `couloir-pierre.glb` | 391 | 16078 | 0 |  |
 | `cristal-geant.glb` | 157 | 3999 | 0 |  |
 | `cristaux.glb` | 157 | 2318 | 0 | stalactite-a, stalactite-c, cristal-a, cristal-c, cristal-f |
-| `deco-salon-fee-pachie.glb` | 1140 | 28051 | 0 |  |
+| `deco-salon-fee-pachie.glb` | 901 | 28051 | 0 |  |
 | `eberien-walk.glb` | 76 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `eberien.glb` | 587 | 10368 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `emplacement-boss-ver-geant.glb` | 389 | 18606 | 0 |  |
-| `entree-berdesa.glb` | 645 | 22772 | 0 |  |
-| `entree-dassom-lod.glb` | 1151 | 22758 | 0 |  |
-| `entree-dassom.glb` | 3146 | 195078 | 0 |  |
+| `entree-berdesa.glb` | 511 | 22772 | 0 |  |
+| `entree-dassom-lod.glb` | 951 | 22758 | 0 |  |
+| `entree-dassom.glb` | 2181 | 195078 | 0 |  |
 | `entree-mine-lod.glb` | 539 | 30130 | 0 |  |
-| `entree-mine.glb` | 1974 | 125546 | 0 |  |
+| `entree-mine.glb` | 1475 | 125546 | 0 |  |
 | `etagere-potions.glb` | 273 | 4547 | 0 |  |
-| `etal-epices-bazar-lod.glb` | 876 | 38628 | 0 |  |
-| `etal-epices-bazar.glb` | 2796 | 160514 | 0 |  |
-| `etal-fruits-legumes-lod.glb` | 801 | 26478 | 0 |  |
-| `etal-fruits-legumes.glb` | 2579 | 123646 | 0 |  |
+| `etal-epices-bazar-lod.glb` | 813 | 38628 | 0 |  |
+| `etal-epices-bazar.glb` | 1820 | 160514 | 0 |  |
+| `etal-fruits-legumes-lod.glb` | 671 | 26478 | 0 |  |
+| `etal-fruits-legumes.glb` | 1417 | 123646 | 0 |  |
 | `fantome.glb` | 300 | 10430 | 0 |  |
-| `fiole-poussiere-fee.glb` | 705 | 17284 | 0 |  |
+| `fiole-poussiere-fee.glb` | 580 | 17284 | 0 |  |
 | `fontaine-majestueuse.glb` | 197 | 7141 | 0 |  |
-| `forgeron-marchand-lod.glb` | 691 | 26134 | 0 |  |
-| `forgeron-marchand.glb` | 2447 | 125494 | 0 |  |
+| `forgeron-marchand-lod.glb` | 587 | 26134 | 0 |  |
+| `forgeron-marchand.glb` | 1370 | 125494 | 0 |  |
 | `gardienne.glb` | 540 | 12494 | 1 | headfront, output_unwrapped, SmartRigArmature |
-| `griffon-dore.glb` | 841 | 48240 | 0 |  |
+| `griffon-dore.glb` | 776 | 48240 | 0 |  |
 | `grimgors-walk.glb` | 41 | 0 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
 | `grimgors.glb` | 437 | 10392 | 1 | headfront, Bone_035, Bone_036, output_unwrapped, SmartRigArmature |
-| `herbe-standard.glb` | 861 | 43700 | 0 |  |
+| `herbe-standard.glb` | 850 | 43700 | 0 |  |
 | `herboriste.glb` | 219 | 6830 | 0 |  |
 | `hilam.glb` | 484 | 10339 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `jhimm-walk.glb` | 58 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
@@ -377,97 +386,97 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 | `kala-walk.glb` | 73 | 0 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kala.glb` | 635 | 10238 | 1 | headfront, output_unwrapped, SmartRigArmature |
 | `kayla.glb` | 722 | 11840 | 1 | headfront, output_unwrapped, SmartRigArmature |
-| `lampe-fee-pachie.glb` | 1582 | 93146 | 0 |  |
-| `lampe-flottante-fee-pachie.glb` | 728 | 23364 | 0 |  |
+| `lampe-fee-pachie.glb` | 1061 | 93146 | 0 |  |
+| `lampe-flottante-fee-pachie.glb` | 642 | 23364 | 0 |  |
 | `lanterne-champignon-lod.glb` | 13 | 2974 | 0 |  |
-| `lanterne-champignon.glb` | 593 | 22624 | 0 |  |
+| `lanterne-champignon.glb` | 561 | 22624 | 0 |  |
 | `loup.glb` | 194 | 10426 | 0 |  |
-| `maison-arbre-brumes-b-lod.glb` | 837 | 38477 | 0 |  |
-| `maison-arbre-brumes-b.glb` | 2155 | 219082 | 0 |  |
-| `maison-arbre-brumes-lod.glb` | 792 | 39872 | 0 |  |
-| `maison-arbre-brumes.glb` | 3078 | 244032 | 0 |  |
-| `maison-arbre-myconides-lod.glb` | 1484 | 40847 | 0 |  |
-| `maison-arbre-myconides.glb` | 2815 | 249960 | 0 |  |
-| `maison-champignon-myconides-a.glb` | 427 | 27937 | 0 |  |
-| `maison-champignon-myconides-b-lod.glb` | 957 | 75658 | 0 |  |
-| `maison-champignon-myconides-b.glb` | 6020 | 278522 | 0 |  |
-| `maison-fee-pachie-lod.glb` | 2668 | 54224 | 0 |  |
-| `maison-fee-pachie.glb` | 4380 | 247494 | 0 |  |
-| `maison-forfalla-lod.glb` | 1126 | 63272 | 0 |  |
-| `maison-forfalla.glb` | 2436 | 115270 | 0 |  |
+| `maison-arbre-brumes-b-lod.glb` | 339 | 38477 | 0 |  |
+| `maison-arbre-brumes-b.glb` | 1766 | 219082 | 0 |  |
+| `maison-arbre-brumes-lod.glb` | 335 | 39872 | 0 |  |
+| `maison-arbre-brumes.glb` | 2809 | 244032 | 0 |  |
+| `maison-arbre-myconides-lod.glb` | 535 | 40847 | 0 |  |
+| `maison-arbre-myconides.glb` | 1981 | 249960 | 0 |  |
+| `maison-champignon-myconides-a.glb` | 411 | 27937 | 0 |  |
+| `maison-champignon-myconides-b-lod.glb` | 902 | 75658 | 0 |  |
+| `maison-champignon-myconides-b.glb` | 5483 | 278522 | 0 |  |
+| `maison-fee-pachie-lod.glb` | 1367 | 54224 | 0 |  |
+| `maison-fee-pachie.glb` | 3359 | 247494 | 0 |  |
+| `maison-forfalla-lod.glb` | 1139 | 63272 | 0 |  |
+| `maison-forfalla.glb` | 1599 | 115270 | 0 |  |
 | `maison-hacko.glb` | 279 | 7898 | 0 |  |
-| `maison-simple-brumes-lod.glb` | 890 | 27731 | 0 |  |
-| `maison-simple-brumes.glb` | 2653 | 99836 | 0 |  |
-| `maison-tour-campagne-lod.glb` | 940 | 42788 | 0 |  |
-| `maison-tour-campagne.glb` | 2660 | 129614 | 0 |  |
-| `maison-tour-lod.glb` | 668 | 17940 | 0 |  |
-| `maison-tour.glb` | 2677 | 167988 | 0 |  |
+| `maison-simple-brumes-lod.glb` | 747 | 27731 | 0 |  |
+| `maison-simple-brumes.glb` | 1449 | 99836 | 0 |  |
+| `maison-tour-campagne-lod.glb` | 933 | 42788 | 0 |  |
+| `maison-tour-campagne.glb` | 1618 | 129614 | 0 |  |
+| `maison-tour-lod.glb` | 559 | 17940 | 0 |  |
+| `maison-tour.glb` | 1664 | 167988 | 0 |  |
 | `manoir.glb` | 297 | 8882 | 0 |  |
-| `meuble-salon-fee-pachie-lod.glb` | 891 | 27180 | 0 |  |
-| `meuble-salon-fee-pachie.glb` | 2545 | 112388 | 0 |  |
+| `meuble-salon-fee-pachie-lod.glb` | 763 | 27180 | 0 |  |
+| `meuble-salon-fee-pachie.glb` | 1484 | 112388 | 0 |  |
 | `mineur.glb` | 639 | 8264 | 1 | headfront, Bone_029, Bone_024, Bone_025, Bone_030, Bone_019, Bone_020, output_unwrapped, SmartRigArmature |
 | `moulin.glb` | 232 | 8000 | 0 |  |
-| `mousse-verte-hi.glb` | 1058 | 34140 | 0 |  |
-| `mousse-verte.glb` | 339 | 10668 | 0 |  |
-| `mur-elegant-palais.glb` | 1489 | 155768 | 0 |  |
-| `mur-panneau.glb` | 1248 | 8093 | 0 |  |
-| `mur-pierre-ruine-lod.glb` | 610 | 21932 | 0 |  |
-| `mur-pierre-ruine.glb` | 2651 | 146200 | 0 |  |
-| `pack-arsenal-medieval.glb` | 2916 | 229394 | 0 |  |
-| `pack-glace-fantasy.glb` | 2915 | 217686 | 0 |  |
-| `pack-jardin-fantaisie.glb` | 3968 | 282786 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+40) |
-| `pack-objets-rustiques.glb` | 578 | 8322 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+15) |
-| `pack-pierres-desert-alisk.glb` | 3183 | 233254 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+66) |
-| `pack-reliques-donjon-violet.glb` | 2794 | 229268 | 0 |  |
-| `palais-des-sages-lod.glb` | 2501 | 37728 | 0 |  |
-| `palais-des-sages.glb` | 6657 | 282996 | 0 |  |
-| `paroi-caverne-myconides.glb` | 364 | 21414 | 0 |  |
-| `paroi-grotte-jumeaux.glb` | 972 | 20283 | 0 |  |
-| `paroi-roche-mine.glb` | 831 | 40294 | 0 |  |
-| `paroi-taverne.glb` | 462 | 13910 | 0 |  |
-| `pilier-roche-volcanique.glb` | 1636 | 4918 | 0 |  |
+| `mousse-verte-hi.glb` | 520 | 34140 | 0 |  |
+| `mousse-verte.glb` | 317 | 10668 | 0 |  |
+| `mur-elegant-palais.glb` | 1196 | 155768 | 0 |  |
+| `mur-panneau.glb` | 479 | 8093 | 0 |  |
+| `mur-pierre-ruine-lod.glb` | 566 | 21932 | 0 |  |
+| `mur-pierre-ruine.glb` | 1587 | 146200 | 0 |  |
+| `pack-arsenal-medieval.glb` | 1843 | 229394 | 0 |  |
+| `pack-glace-fantasy.glb` | 1979 | 217686 | 0 |  |
+| `pack-jardin-fantaisie.glb` | 3394 | 282786 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+40) |
+| `pack-objets-rustiques.glb` | 330 | 8322 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+15) |
+| `pack-pierres-desert-alisk.glb` | 2253 | 233254 | 0 | piece-001, piece-002, piece-003, piece-004, piece-005, piece-006, piece-007, piece-008, piece-009, piece-010, piece-011, piece-012, piece-013, piece-014 … (+66) |
+| `pack-reliques-donjon-violet.glb` | 2068 | 229268 | 0 |  |
+| `palais-des-sages-lod.glb` | 1280 | 37728 | 0 |  |
+| `palais-des-sages.glb` | 3817 | 282996 | 0 |  |
+| `paroi-caverne-myconides.glb` | 280 | 21414 | 0 |  |
+| `paroi-grotte-jumeaux.glb` | 458 | 20283 | 0 |  |
+| `paroi-roche-mine.glb` | 522 | 40294 | 0 |  |
+| `paroi-taverne.glb` | 294 | 13910 | 0 |  |
+| `pilier-roche-volcanique.glb` | 335 | 4918 | 0 |  |
 | `plantes-lumineuses-brumes-lod.glb` | 16 | 3563 | 0 |  |
-| `plantes-lumineuses-brumes.glb` | 368 | 23592 | 0 |  |
-| `pont-traversee-eau.glb` | 547 | 21674 | 0 |  |
-| `porche-mine.glb` | 642 | 5144 | 0 |  |
-| `portail-caleizis.glb` | 932 | 25028 | 0 |  |
-| `poule.glb` | 220 | 9645 | 0 |  |
+| `plantes-lumineuses-brumes.glb` | 371 | 23592 | 0 |  |
+| `pont-traversee-eau.glb` | 512 | 21674 | 0 |  |
+| `porche-mine.glb` | 412 | 5144 | 0 |  |
+| `portail-caleizis.glb` | 769 | 25028 | 0 |  |
+| `poule.glb` | 206 | 9645 | 0 |  |
 | `puits.glb` | 162 | 4948 | 0 |  |
-| `quartier-noble-dassom.glb` | 2212 | 79960 | 0 |  |
+| `quartier-noble-dassom.glb` | 1207 | 79960 | 0 |  |
 | `quartier-primes-griffon.glb` | 685 | 27042 | 0 |  |
 | `rails-pieces-lod.glb` | 295 | 10837 | 0 |  |
-| `rails-pieces.glb` | 619 | 27096 | 0 |  |
+| `rails-pieces.glb` | 426 | 27096 | 0 |  |
 | `rempart.glb` | 159 | 5316 | 0 |  |
-| `ressources-marchand-lod.glb` | 812 | 43956 | 0 |  |
-| `ressources-marchand.glb` | 2184 | 140454 | 0 |  |
-| `roche-standard.glb` | 263 | 15218 | 0 |  |
-| `salle1-grotte-jumeaux-lod.glb` | 983 | 56381 | 0 |  |
-| `salle1-grotte-jumeaux.glb` | 4267 | 398708 | 0 |  |
+| `ressources-marchand-lod.glb` | 819 | 43956 | 0 |  |
+| `ressources-marchand.glb` | 1576 | 140454 | 0 |  |
+| `roche-standard.glb` | 247 | 15218 | 0 |  |
+| `salle1-grotte-jumeaux-lod.glb` | 586 | 56381 | 0 |  |
+| `salle1-grotte-jumeaux.glb` | 4203 | 398708 | 0 |  |
 | `set-arbres-couleurs.glb` | 2397 | 386824 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
 | `set-arbres-doux.glb` | 201 | 29782 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
 | `set-arbres-far.glb` | 429 | 53956 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
 | `set-arbres-lod.glb` | 273 | 41734 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
 | `set-arbres-loin.glb` | 101 | 13056 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
 | `set-arbres-mid.glb` | 787 | 108184 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
-| `set-arbres.glb` | 3763 | 386824 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
-| `siege-trone-fee-pachie.glb` | 1019 | 20666 | 0 |  |
-| `sol-collection.glb` | 1346 | 11994 | 0 |  |
-| `sol-grotte-jumeaux.glb` | 408 | 14788 | 0 |  |
-| `sol-mine.glb` | 1954 | 16244 | 0 |  |
-| `sol-moussu.glb` | 1358 | 81508 | 0 |  |
+| `set-arbres.glb` | 3063 | 386824 | 0 | chene, erable-orange, saule, feuillu, cerisier, bouleau, buisson, sapin, buisson-fleuri, buisson-rochers, palmier, petit-arbre, arbre-mort, souche … (+1) |
+| `siege-trone-fee-pachie.glb` | 785 | 20666 | 0 |  |
+| `sol-collection.glb` | 414 | 11994 | 0 |  |
+| `sol-grotte-jumeaux.glb` | 123 | 3498 | 0 |  |
+| `sol-mine.glb` | 383 | 16244 | 0 |  |
+| `sol-moussu.glb` | 1365 | 81508 | 0 |  |
 | `sol-quartier-teintable-lod.glb` | 29 | 2718 | 0 |  |
-| `sol-quartier-teintable.glb` | 320 | 22660 | 0 |  |
-| `source-bubulle-a.glb` | 378 | 20000 | 0 |  |
-| `source-elementaire-b.glb` | 279 | 16526 | 0 |  |
-| `stalagmite-bleue.glb` | 229 | 12000 | 0 |  |
-| `stalagmite-glace.glb` | 345 | 14000 | 0 |  |
-| `structures-magiques.glb` | 1620 | 37888 | 0 |  |
-| `table-fee-pachie.glb` | 945 | 17785 | 0 |  |
-| `taverne-assets.glb` | 1592 | 25000 | 0 |  |
-| `taverne-pieces.glb` | 1746 | 24998 | 0 | cheminee, fourneau, comptoir, table-longue, tonneaux, etagere, escalier, table-haute, tabouret-a, tabouret-b, tabouret-c, tabouret-d |
-| `temple-standard-lod.glb` | 1592 | 39999 | 0 |  |
-| `temple-standard.glb` | 2774 | 209735 | 0 |  |
-| `tour-astronomie-brumes.glb` | 568 | 24324 | 0 |  |
+| `sol-quartier-teintable.glb` | 319 | 22660 | 0 |  |
+| `source-bubulle-a.glb` | 352 | 20000 | 0 |  |
+| `source-elementaire-b.glb` | 264 | 16526 | 0 |  |
+| `stalagmite-bleue.glb` | 217 | 12000 | 0 |  |
+| `stalagmite-glace.glb` | 332 | 14000 | 0 |  |
+| `structures-magiques.glb` | 910 | 37888 | 0 |  |
+| `table-fee-pachie.glb` | 723 | 17785 | 0 |  |
+| `taverne-assets.glb` | 563 | 25000 | 0 |  |
+| `taverne-pieces.glb` | 690 | 24998 | 0 | cheminee, fourneau, comptoir, table-longue, tonneaux, etagere, escalier, table-haute, tabouret-a, tabouret-b, tabouret-c, tabouret-d |
+| `temple-standard-lod.glb` | 935 | 39999 | 0 |  |
+| `temple-standard.glb` | 2228 | 209735 | 0 |  |
+| `tour-astronomie-brumes.glb` | 529 | 24324 | 0 |  |
 | `tour.glb` | 185 | 4836 | 0 |  |
 | `ven.glb` | 593 | 9303 | 1 | headfront, Bone_045, Bone_046, Bone_012, Bone_006, output_unwrapped, SmartRigArmature |
 | `wagonnet.glb` | 147 | 3992 | 0 |  |
@@ -853,11 +862,3 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 | `ogre.glb` | 15039 | 15638 | 0 |  |
 | `paladin femme animation.glb` | 15680 | 12000 | 7 | head_end, headfront, Head, neck, LeftHand, LeftForeArm, LeftArm, LeftShoulder, RightHand, RightForeArm, RightArm, RightShoulder, Spine, Spine01 … (+11) |
 | `ver géant.glb` | 15070 | 15412 | 0 |  |
-
-## Décor de rue v599 — quartiers de Dassom (aucun nouveau modèle)
-- Les longues rues pavées des quartiers des primes, marchand et des brumes étaient vides (18 m entre deux rangées de façades). `rueDecor()` (`dassom.js`) les habille avec de la géométrie légère, sans fichier de plus : **lampadaires** de fer (lanterne `lanterne-champignon`, version `-lod` au loin, halo chaud) alignés à ±3,2 m de l'axe tous les 8 m ; **guirlandes** de fanions triangulaires d'un lampadaire à l'autre (une seule géométrie à couleurs de sommets, une palette par quartier : rouge et or aux primes, vif au marché, violet et turquoise aux brumes) ; **jardinières** de pierre à feuillage vert vif et fleurs des mêmes couleurs, au pied des façades (x = ±5,5 m).
-- Les emplacements déjà pris (étals, puits, bancs, plantes, forge) sont listés dans `eviter` de chaque appel. Les fanions sont hors du plan de marche (`skipScan`) ; lampadaires et jardinières comptent comme des obstacles.
-- Les pièces du pack `pack-jardin-fantaisie` n'ont pas servi pour les jardinières : elles rendaient des touffes ternes et le pack pèse 3,4 Mo.
-- **Rues resserrées** : les façades sont à 6,6 m de l'axe (`RUE_X` dans `dassom.js`, 13 m de rue au lieu de 18) ; étals, forge et paniers du marché, plantes et bancs des brumes ont été rapprochés en conséquence (demande de Jo).
-- **Grotte des jumeaux** : l'ouverture des portes (`door()` dans `monde.js`) n'est plus un aplat noir mais un dégradé sombre avec une lueur lointaine (bleue pour la grotte, bleu glacé pour le lac rose), qui donne de la profondeur.
-- **Boules supprimées** : le `buisson-a` du décor semé du Bois tendre (touffe ronde) est remplacé par une fougère.

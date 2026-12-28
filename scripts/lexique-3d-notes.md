@@ -308,3 +308,4 @@ Pas de stalactites séparées dans ce zip. Rien n'est branché.
 - **Rues resserrées** : les façades sont à 6,6 m de l'axe (`RUE_X` dans `dassom.js`, 13 m de rue au lieu de 18) ; étals, forge et paniers du marché, plantes et bancs des brumes ont été rapprochés en conséquence (demande de Jo).
 - **Grotte des jumeaux** : l'ouverture des portes (`door()` dans `monde.js`) n'est plus un aplat noir mais un dégradé sombre avec une lueur lointaine (bleue pour la grotte, bleu glacé pour le lac rose), qui donne de la profondeur.
 - **Boules supprimées** : le `buisson-a` du décor semé du Bois tendre (touffe ronde) est remplacé par une fougère.
+- **Caméra des salles** (revue v599) : dans un lieu intérieur (taverne, Pachié, caverne), la caméra qui reculait contre un mur restait à 2,6 m au moins du héros, donc derrière le mur (écran noir) quand le héros longeait la paroi opposée à la caméra. Le minimum est maintenant 1,4 m : la caméra reste dans la salle.
