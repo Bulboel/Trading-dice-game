@@ -6,15 +6,17 @@ const g = Array.from({ length: ROWS }, () => Array(COLS).fill('f'));
 const rect = (c0, r0, c1, r1, ch) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (g[r]?.[c] !== undefined) g[r][c] = ch };
 const ell = (cc, rr, rx, ry, ch) => { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (((c + .5 - cc) / rx) ** 2 + ((r + .5 - rr) / ry) ** 2 < 1) g[r][c] = ch };
 let seed = 11; const R = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-rect(4, 18, 28, 44, '.'); ell(16, 10.5, 10, 6.2, 'm'); ell(24.6, 40.6, 4.6, 4.5, 'e'); ell(22.4, 43.4, 3.2, 2.6, 'e'); ell(26.6, 37.6, 2.4, 2.0, 'e');
-const marque = (cx, cy, rad) => { for (let r = Math.floor(cy - rad - 1); r <= cy + rad + 1; r++) for (let c = Math.floor(cx - rad - 1); c <= cx + rad + 1; c++) if (g[r]?.[c] !== undefined && g[r][c] !== 'e' && Math.hypot(c + .5 - cx, r + .5 - cy) < rad) g[r][c] = 't' };
+rect(4, 18, 28, 44, '.'); ell(16, 10.5, 10, 6.2, 'm'); ell(24.6, 41.9, 4.6, 4.2, 'e'); ell(22.4, 44.4, 3.0, 2.1, 'e'); ell(26.6, 39.2, 2.4, 1.9, 'e');
+const marque = (cx, cy, rad) => { for (let r = Math.floor(cy - rad - 1); r <= cy + rad + 1; r++) for (let c = Math.floor(cx - rad - 1); c <= cx + rad + 1; c++) if (g[r]?.[c] === '.' && Math.hypot(c + .5 - cx, r + .5 - cy) < rad) g[r][c] = 't' };
 const cr = (p0, p1, p2, p3, t) => [0, 1].map(k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t));
 // la rue principale ondule doucement du sud jusqu'à l'entrée de la mine, en s'amincissant
 const PTS = [[15.5, 46], [15.8, 41], [14.2, 36], [16.4, 31.5], [14.8, 26.5], [16.6, 21.5], [15.6, 17], [16, 12], [16, 8.3]], main = [];
 for (let i = 0; i < PTS.length - 1; i++) for (let t = 0; t < 1; t += .04) { const p = cr(PTS[Math.max(i - 1, 0)], PTS[i], PTS[i + 1], PTS[Math.min(i + 2, PTS.length - 1)], t); main.push(p); marque(p[0], p[1], p[1] < 13 ? 1.05 : 1.3) }
 // petit chemin droit de la rue jusqu'à une porte (x, y en unités du monde)
-const chemins = []; const spur = (x, y, l = 26) => { const tx = x / T, ty = y / T; let b = main[0]; for (const p of main) if (Math.hypot(p[0] - tx, p[1] - ty) < Math.hypot(b[0] - tx, b[1] - ty)) b = p;
-  for (let t = 0; t <= 1; t += .03) marque(b[0] + (tx - b[0]) * t, b[1] + (ty - b[1]) * t, .8); chemins.push({ pts: [[b[0] * T, b[1] * T], [x, y]], l }) };
+const chemins = []; const spur = (x, y, l = 26, bas = 36) => { const tx = x / T, ty = (y + bas) / T; let b = main[0]; for (const p of main) if (Math.hypot(p[0] - tx, p[1] - ty) < Math.hypot(b[0] - tx, b[1] - ty)) b = p;
+  // le chemin quitte la rue, longe la façade puis monte droit vers le seuil (perpendiculaire) et s'y arrête
+  chemins.push({ pts: [[b[0] * T, b[1] * T], [(b[0] * T + x) / 2, y + bas], [x, y + bas], [x, y]], l });
+  for (let t = 0; t <= 1; t += .03) marque(b[0] + (tx - b[0]) * t, b[1] + (ty - b[1]) * t, .8); for (let t = 0; t <= 1; t += .1) marque(tx, ty - (bas / T) * t, .8) };
 const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const sp = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'sprites.json'))).pieces;
 const objets = []; const o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]);
@@ -31,11 +33,11 @@ o('cabane', 130, 840, { f: 1 }); spur(130, 846);
 o('cabane', 508, 470, { f: 1 }); spur(508, 476);
 // dépôt de minerai au nord-ouest, contre la roche
 o('wagon-minerai', 112, 402); o('caisse-minerai', 166, 408); o('tas-or', 214, 404); o('rack-outils', 262, 398);
-o('puits', 392, 560); o('etal-fruits', 398, 404); o('banc', 232, 604); o('tonneau', 446, 560); o('caisse', 474, 566);
-o('charrette', 418, 622 - 6); o('foin-tas', 560, 566); o('brouette', 528, 566);
+o('puits', 392, 560); o('etal-fruits', 398, 404); o('banc', 232, 604); o('tonneau', 438, 462); o('caisse', 440, 494);
+o('charrette', 418, 622 - 6);
 // jardin clôturé sur ses quatre côtés (portillon côté rue)
 o('potager', 505, 662); o('cloture-h', 462, 626); o('cloture-h', 506, 626); o('cloture-h', 550, 626); o('cloture-v', 436, 668); o('cloture-v', 576, 668);
-o('cloture-h', 462, 690); o('portillon', 504, 690); o('cloture-h', 547, 690); spur(504, 722, 22);
+o('cloture-h', 462, 690); o('portillon', 504, 690); o('cloture-h', 547, 690); spur(504, 694, 22, 32);
 o('cerisier-rose', 232, 775); o('fleurs-roses', 226, 500, { n: 1 }); o('fleurs-roses', 98, 776, { n: 1 }); o('fleurs-jaunes', 96, 620, { n: 1 });
 // lac à l'est : ponton, barque, filet, roseaux, nénuphars
 o('ponton-lac', 408, 790); o('filet', 396, 744); o('barque-rive', 402, 850);
