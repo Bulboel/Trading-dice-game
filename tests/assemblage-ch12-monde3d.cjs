@@ -18,5 +18,5 @@ assert(d.includes('lodReg(')&&m.includes('getQ:()=>Q')&&m.includes('chestLo'),'n
  assert(/rayonFondu:\[6,15\]/.test(b)&&b.includes('BU.op.value=e.rayon*f*f*(3-2*f)'),'le rayon des bumpers s\'efface de près');
  assert(m.includes('c2p7:{at:[612,424]}')&&m.includes("[612,424,9]")&&m.includes("zone:'dnoble'")||m.includes('u:612,v:424'),'caverne : plate-forme devant la bouche sud');
  assert(d.includes("paveTiles(T,lib,root,cl)")&&d.includes('ground.position.set(0,-.3,19)'),'porte de Dassom : dalles du quartier noble');
- assert(d.includes("put('etal-epices-bazar',3,-7.8,5.5")&&d.includes("put('etal-epices-bazar',3,7.8,5.5"),'étals d\'épices contre les façades')}
+ assert(d.includes("put('etal-epices-bazar',3,-5.4,5.5")&&d.includes("put('etal-epices-bazar',3,5.4,5.5"),'étals d\'épices contre les façades')}
 console.log('assemblage chapitres I et II ok');
