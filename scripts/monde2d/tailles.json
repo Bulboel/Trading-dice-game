@@ -1,0 +1,121 @@
+{
+ "k_papier": 4,
+ "couleurs": 46,
+ "couleurs_fixes": [
+  "#1b1230",
+  "#fff6e0",
+  "#ffd23f",
+  "#ff5d8f",
+  "#8f6bff",
+  "#4bb8e8",
+  "#2c86c9",
+  "#7ed957",
+  "#4fb83c",
+  "#2f8f3a",
+  "#1f6a34",
+  "#e6c88a",
+  "#cfa86a",
+  "#c9b79c",
+  "#a8957a",
+  "#7d6b58",
+  "#8b5a2b",
+  "#5b3a1e",
+  "#ff8a3d",
+  "#e23d3d"
+ ],
+ "pieces": {
+  "taverne": {
+   "l": 228
+  },
+  "auberge": {
+   "l": 144,
+   "teinte": [
+    "#ff7a3a",
+    0.3
+   ]
+  },
+  "tour": {
+   "l": 101,
+   "teinte": [
+    "#f0a030",
+    0.35
+   ]
+  },
+  "chaumiere": {
+   "l": 120,
+   "teinte": [
+    "#e0683c",
+    0.75
+   ]
+  },
+  "cottage": {
+   "l": 110,
+   "teinte": [
+    "#2fa8c0",
+    0.7
+   ]
+  },
+  "blanche": {
+   "l": 106,
+   "teinte": [
+    "#ffb3cf",
+    0.55
+   ]
+  },
+  "manoir": {
+   "l": 180,
+   "teinte": [
+    "#6a5cff",
+    0.5
+   ]
+  },
+  "puits": {
+   "l": 67
+  },
+  "etal-epices": {
+   "l": 62
+  },
+  "etal-fruits": {
+   "l": 72
+  },
+  "banc": {
+   "l": 41
+  },
+  "haie": {
+   "l": 72
+  },
+  "chene": {
+   "l": 62
+  },
+  "erable": {
+   "l": 48
+  },
+  "cerisier": {
+   "l": 48
+  },
+  "bouleau": {
+   "l": 33
+  },
+  "sapin": {
+   "l": 37
+  },
+  "buisson": {
+   "l": 24
+  },
+  "fleurs": {
+   "l": 24
+  }
+ },
+ "persos": {
+  "eberien": {
+   "images": 4,
+   "h": 44,
+   "source": {
+    "bas": "eberien-face.png",
+    "haut": "eberien-dos.png",
+    "droite": "eberien-profil.png"
+   }
+  }
+ },
+ "sol": {}
+}

@@ -1,0 +1,28 @@
+{
+ "dossier": "assets/monde3d/m/",
+ "vues": {"a": {"el": 36, "az": 0}, "b": {"el": 9, "az": 0}},
+ "pieces": [
+  {"id": "taverne",   "glb": "griffon-dore"},
+  {"id": "auberge",   "glb": "auberge"},
+  {"id": "tour",      "glb": "maison-tour-campagne"},
+  {"id": "chaumiere", "glb": "chaumiere-bois"},
+  {"id": "cottage",   "glb": "chaumiere-pierre"},
+  {"id": "blanche",   "glb": "maison-forfalla"},
+  {"id": "manoir",    "glb": "manoir"},
+  {"id": "puits",     "glb": "puits"},
+  {"id": "etal-epices", "glb": "etal-epices-bazar"},
+  {"id": "etal-fruits", "glb": "etal-fruits-legumes"},
+  {"id": "banc",      "glb": "banc-quartier-noble"},
+  {"id": "haie",      "glb": "buisson-03"},
+  {"id": "chene",     "glb": "set-arbres-doux", "objet": "chene"},
+  {"id": "erable",    "glb": "set-arbres-doux", "objet": "erable-orange"},
+  {"id": "cerisier",  "glb": "set-arbres-doux", "objet": "cerisier"},
+  {"id": "bouleau",   "glb": "set-arbres-doux", "objet": "bouleau"},
+  {"id": "sapin",     "glb": "set-arbres-doux", "objet": "sapin"},
+  {"id": "buisson",   "glb": "set-arbres-doux", "objet": "buisson"},
+  {"id": "fleurs",    "glb": "set-arbres-doux", "objet": "buisson-fleuri"},
+  {"id": "poule",     "glb": "poule"},
+  {"id": "chat",      "glb": "chat"},
+  {"id": "cheval",    "glb": "cheval"}
+ ]
+}
