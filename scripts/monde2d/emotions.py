@@ -2,10 +2,9 @@
 # blender -b -P emotions.py
 import bpy, os, sys, json
 import numpy as np
-sys.argv = [sys.argv[0], '--', 'x', 'y', 'z']
-src = open(os.path.join(os.path.dirname(__file__), 'stylise.py'), encoding='utf8').read()
-exec(src[:src.index('# ---------- construction')])           # outils d'image (lire, ecrire, reduire, dilater…)
-exec(src[src.index('def detourer'):src.index('def feuille_dessin')])
+sys.path.insert(0, os.path.dirname(__file__))
+from outils import *
+
 R = os.path.join(racine, 'assets', 'monde2d'); S = os.path.join(R, 'sources')
 os.makedirs(os.path.join(R, 'emotions'), exist_ok=True)
 ECH = 0.62          # échelle commune des planches 1536 px (un mage debout ≈ 420 px de haut)
