@@ -21,12 +21,17 @@ decoupe('ch8-planche-neige.png', {
 for id_, c in (('rouge', 1), ('bleu', 1), ('vert', 1), ('jaune', 1)): meta['pieces']['ne-esprit-' + id_]['lueurs'] = [[.5, .45, 5.5]]
 neige = tuile('ch8-sol-neige.png', 'neige', 256, 'neige')
 # neige tassée du chemin : plus bleutée et un peu plus sombre, pour qu'on voie bien la route
-tuile('ch8-sol-neige.png', 'neige-chemin', 256, 'neige_chemin', teinte((.80, .87, .97), (-.012, -.004, .012)))
+def chemin_neige(r):   # neige tassée : plus grise et un peu chaude, vagues aplaties, pour qu'on lise un chemin (et non un cours d'eau)
+    m = r[..., :3].mean((0, 1)); c = (r[..., :3]*.4 + m*.6)*np.array([.97, .93, .86], np.float32)*.93
+    return np.concatenate([np.clip(c, 0, 1), r[..., 3:]], -1)
+tuile('ch8-sol-neige.png', 'neige-chemin', 256, 'neige_chemin', chemin_neige)
 
 # ------------------------------------------------------------------ chapitre 8 : Mirrhol (pierre bleu-gris, bois sombre, fenêtres chaudes)
 decoupe('ch8-village-mirrhol.png', {
     'mi-auberge': (10, 458, 15, 455, 170), 'mi-cartographe': (462, 812, 42, 455, 118), 'mi-maison-a': (816, 1172, 75, 458, 128), 'mi-tour': (1228, 1465, 12, 480, 84),
-    'mi-maison-b': (22, 414, 478, 830, 124), 'mi-puits': (455, 706, 458, 838, 54), 'mi-lanterne': (808, 988, 488, 835, 30), 'mi-portail': (1035, 1522, 518, 815, 150)})
+    'mi-maison-b': (22, 414, 478, 830, 124), 'mi-puits': (455, 706, 458, 838, 54), 'mi-lanterne': (808, 988, 488, 835, 30)})
+vil = cle_magenta(lire(os.path.join(S, 'ch8-village-mirrhol.png')))
+
 for id_, pts in {'mi-lanterne': [[.5, .5, 4]]}.items(): meta['pieces'][id_]['lueurs'] = pts
 meta['pieces']['mi-lanterne']['lueurs'] = [[.78, .74, 3.6]]
 
@@ -36,6 +41,7 @@ def piece(img, id_, box, w, pts=(), vide=()):
     x0, x1, y0, y1 = box; c = img[y0:y1, x0:x1].copy()
     for a, b, c0, c1 in vide: c[max(0, c0-y0):max(0, c1-y0), max(0, a-x0):max(0, b-x0), 3] = 0    # zones des pièces voisines qui dépassent dans la case
     finir(plus_gros(c), id_, w, pts, (x0, y0))
+piece(vil, 'mi-portail-g', (1035, 1278, 518, 815), 75); piece(vil, 'mi-portail-d', (1278, 1522, 518, 815), 75)   # la porte du village, coupée au milieu des deux battants : ouverte
 piece(al, 'al-dolmen', (5, 350, 50, 540), 132); piece(al, 'al-menhir', (350, 522, 72, 540), 50, [(435, 300, 120)]); piece(al, 'al-menhir-petit', (533, 672, 245, 540), 34, [(603, 430, 70)])
 piece(al, 'al-grotte', (683, 1010, 100, 545), 108); piece(al, 'al-cairn', (5, 228, 626, 968), 40); piece(al, 'al-ombres', (198, 478, 560, 970), 92)
 piece(al, 'al-dalle', (505, 756, 697, 956), 64, [(612, 820, 120)]); piece(al, 'al-brume', (752, 1012, 606, 975), 58)
@@ -80,7 +86,8 @@ depuis_histoire('bosco', ('bosco', {'neutre': 2, 'triste': 1, 'surpris': 3, 'ref
 depuis_histoire('vanessa', ('vanessa', {'neutre': 1, 'joyeux': 2, 'reflechit': 3, 'surpris': 4, 'peur': 5}), 400, 'neutre', 46)
 depuis_histoire('griselda', ('griselda', {'neutre': 1, 'fier': 2, 'colere': 3, 'triste': 4, 'peur': 5, 'etourdi': 6}), 380, 'fier', 46)
 depuis_histoire('soldat', ('soldat-de-lunargent', {'neutre': 2, 'joyeux': 1, 'tire': 3, 'triste': 4, 'peur': 5, 'etourdi': 6}), 420, 'neutre', 52)
-depuis_histoire('orcus', ('orcus', {'neutre': 1, 'parle': 2, 'furieux': 3, 'surpris': 4, 'fier': 5}), 520)
+depuis_histoire('orcus', ('orcus', {'neutre': 1, 'parle': 2, 'furieux': 3, 'surpris': 4, 'fier': 5}), 520, 'neutre', 68)
+pnj('pnj-caleizis', Image.open(os.path.join(HISTOIRE, 'caleizis-2.webp')).convert('RGBA'), 52)
 depuis_histoire('vent', ('elementaire-de-vent-majeur', {'neutre': 2, 'joyeux': 1, 'colere': 3, 'triste': 4, 'peur': 5}), 470, 'colere', 120)
 # Velmarys : seule la pose « neutre » existait ; on ajoute les autres poses sous le même identifiant
 vel = {'neutre': 2, 'parle': 1, 'tire': 3, 'furieux': 4, 'surpris': 7, 'etourdi': 8}
@@ -95,3 +102,22 @@ for nom, (x0, x1, y0, y1) in CASES.items():
     c = plus_gros(mp[y0:y1, x0:x1].copy()); im = Image.fromarray((np.clip(c, 0, 1)*255 + .5).astype(np.uint8), 'RGBA'); sauver_portrait('matrick', nom, im, 430)
     if nom == 'neutre': pnj('pnj-matrick', im, 46)
 liste_portraits('matrick', list(CASES))
+
+# ------------------------------------------------------------------ Jhimm aux cheveux bruns (Forfalla, du chapitre 9 au début du 12) : en attendant les vraies images de Jo, copies de Jhimm blond.
+# POUR REMPLACER : déposer les vraies images à la place de papier/perso-jhimm-brun*.webp et emotions/jhimm-brun-<pose>.webp (le script ne réécrit jamais un fichier déjà là).
+import shutil
+jb = json.loads(json.dumps(meta['persos']['jhimm']))
+if 'course' in jb: jb['course']['img'] = 'papier/perso-jhimm-brun-course.webp'
+meta['persos']['jhimm-brun'] = jb
+for a, b in (('perso-jhimm.webp', 'perso-jhimm-brun.webp'), ('perso-jhimm-course.webp', 'perso-jhimm-brun-course.webp')):
+    if not os.path.exists(os.path.join(OUT, b)): shutil.copy(os.path.join(OUT, a), os.path.join(OUT, b))
+for pose in json.load(open(os.path.join(EMO_DIR, 'jhimm-liste.json'))):
+    d = os.path.join(EMO_DIR, 'jhimm-brun-%s.webp' % pose)
+    if not os.path.exists(d): shutil.copy(os.path.join(EMO_DIR, 'jhimm-%s.webp' % pose), d)
+shutil.copy(os.path.join(EMO_DIR, 'jhimm-liste.json'), os.path.join(EMO_DIR, 'jhimm-brun-liste.json'))
+
+# ------------------------------------------------------------------ la grotte des ombres : la roche des grottes (grise-bleue) passée au gris-violet, comme les runes d'Aliam
+from PIL import Image as _I
+for src, cle, nom in (('roche-dessus-grotte', 'dessus_ombres', 'roche-dessus-ombres'), ('roche-face-grotte', 'face_ombres', 'roche-face-ombres'), ('plancher-grotte', 'plancher_ombres', 'plancher-ombres')):
+    t = lire(os.path.join(OUT, src + '.webp')); t[..., :3] = np.clip(t[..., :3]*np.array([1.02, .92, 1.06], np.float32)*.74, 0, 1)
+    ecrire(t, os.path.join(OUT, nom + '.webp'), 'WEBP'); meta['sol'][cle] = 'papier/%s.webp' % nom

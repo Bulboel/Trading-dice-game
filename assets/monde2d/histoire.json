@@ -499,6 +499,164 @@
           "dy": -36
         }
       ]
+    },
+    "c8p1": {
+      "lieu": "ch8-campement",
+      "x": 250,
+      "y": 392,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c8p2": {
+      "lieu": "ch8-reve",
+      "x": 192,
+      "y": 134,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-orcus",
+          "piece": "pnj-orcus",
+          "dx": -46,
+          "dy": -14
+        },
+        {
+          "id": "pnj-caleizis",
+          "piece": "pnj-caleizis",
+          "dx": 46,
+          "dy": -14
+        }
+      ]
+    },
+    "c8p3": {
+      "lieu": "ch8-route-neige",
+      "x": 170,
+      "y": 360,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-bosco",
+          "piece": "pnj-bosco",
+          "dx": 34,
+          "dy": -10
+        }
+      ]
+    },
+    "c8p4": {
+      "lieu": "ch8-route-brume",
+      "x": 210,
+      "y": 360,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-matrick",
+          "piece": "pnj-matrick",
+          "dx": 0,
+          "dy": -50
+        },
+        {
+          "id": "al-ombres",
+          "piece": "al-ombres",
+          "dx": -80,
+          "dy": -30
+        },
+        {
+          "id": "al-ombres",
+          "piece": "al-ombres",
+          "dx": 84,
+          "dy": -80
+        }
+      ]
+    },
+    "c8p5": {
+      "lieu": "mirrhol-auberge",
+      "x": 192,
+      "y": 176,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-vanessa",
+          "piece": "pnj-vanessa",
+          "dx": -46,
+          "dy": -6
+        },
+        {
+          "id": "pnj-matrick",
+          "piece": "pnj-matrick",
+          "dx": 46,
+          "dy": -6
+        }
+      ]
+    },
+    "c8p6": {
+      "lieu": "ch8-aliam",
+      "x": 230,
+      "y": 560,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "al-ombres",
+          "piece": "al-ombres",
+          "dx": -70,
+          "dy": -50
+        },
+        {
+          "id": "al-ombres",
+          "piece": "al-ombres",
+          "dx": 80,
+          "dy": -40
+        }
+      ]
+    },
+    "c8p7": {
+      "lieu": "ch8-aliam",
+      "x": 282,
+      "y": 318,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c8p8": {
+      "lieu": "ch8-grotte-ombres",
+      "x": 300,
+      "y": 360,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-vent",
+          "piece": "pnj-vent",
+          "dx": 0,
+          "dy": -96
+        }
+      ]
     }
   }
 }
