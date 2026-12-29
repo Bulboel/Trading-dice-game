@@ -46,9 +46,11 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
   const marcher = async (x, y, lieu) => { if (process.env.DEBUG) console.log('  marche', lieu, '→', x, y, 'depuis', JSON.stringify(await p.evaluate(() => ({ x: Math.round(window.m2.hero.x), y: Math.round(window.m2.hero.y) })))); const c = carte(lieu); for (let essai = 0; ; essai++) { try { await p.evaluate(([x, y, W, Hh]) => window.__marche(x, y, W, Hh), [x, y, c.largeur, c.hauteur]); break } catch (e) { if (essai >= 3 || !/inaccessible|aucun chemin/.test(e.message)) { console.log('DIAG3', await p.evaluate(() => window.m2.lieu + ' ' + JSON.stringify(window.m2.hero) + '\n' + [300,320,340,360,380,400,440,480,520].map(y => y + ' ' + [100,120,140,160,180,200,220,240].map(x => window.m2.libre(x, y) ? '.' : '#').join('')).join('\n'))); throw e } await p.waitForTimeout(1200) } }; if (false) await p.evaluate(([x, y, W, Hh]) => window.__marche(x, y, W, Hh), [x, y, c.largeur, c.hauteur]).catch(async e => { console.log('DIAG2', JSON.stringify(await p.evaluate(() => ({ h: window.m2.hero, parlant: window.m2.etat().parlant, revu: sessionStorage.getItem('hackenia-monde2d-revu'), d7: window.HackeniaStory.done('c10p7'), d8: window.HackeniaStory.done('c10p8'), ul8: window.HackeniaStory.unlocked('c10p8'), chap: localStorage.getItem('hackenia-monde2d-chap'), dlg: [...document.querySelectorAll('.m2 .dlg')].map(d => d.style.display), go: [...document.querySelectorAll('.m2 .go')].map(d => d.hidden) })))); await p.screenshot({ path: '/tmp/diag2.png' }); throw e }) };
   let lieu = null, n = 0, cartesVues = new Set();
   for (const id of parties) {
-    const d = H.parties[id]; assert(d, id + ' non placée dans histoire.json');
+    const D0 = H.parties[id]; assert(D0, id + ' non placée dans histoire.json'); const tps = PROFIL === 'fini' ? [D0] : [D0, ...(D0.suite || [])];   // en rejouant une partie finie, un seul bumper : toutes les répliques
     if (PROFIL !== 'fini') assert.strictEqual(await prochaine(), id, 'ordre de l\'histoire : on attendait ' + id);
     lieu = lieu || await p.evaluate(async () => { const r = await fetch('assets/monde2d/cartes/x'); return null }).catch(() => null);
+    for (let k = 0; k < tps.length; k++) {
+    const d = tps[k]; const sfx = k ? '-' + (k + 1) : '';
     // où est-on ? la carte courante est lue dans l'état du moteur (nom de la carte)
     let ici = await p.evaluate(() => window.m2.lieu || null); if (!ici) ici = lieu;
     assert(ici, 'lieu courant inconnu');
@@ -63,12 +65,13 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     ici = d.lieu; cartesVues.add(ici); await fermer();
     if (process.env.DEBUG) console.log('  partie', id, 'cible moteur', JSON.stringify(await p.evaluate(() => window.m2.cible())));
     await marcher(d.x, d.y + 10, ici); await p.waitForTimeout(500);
-    if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch${CH[0]}-partie-${id}.png` });
+    if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch${CH[0]}-partie-${id}${sfx}.png` });
     await p.waitForFunction(() => { const g = [...document.querySelectorAll('.m2 .go')].pop(); return !!g && !g.hidden }, null, { timeout: 5000 }).catch(() => { }); const go = await p.evaluate(() => { const g = [...document.querySelectorAll('.m2 .go')].pop(); return !!g && !g.hidden }); assert(go, id + ' : pas de bouton « Lancer la partie » (arrêt à ' + JSON.stringify(await p.evaluate(() => window.m2.etat())) + ')');
     if (process.env.DEBUG) console.log('  go', await p.evaluate(() => ({ n: document.querySelectorAll('.m2').length, go: [...document.querySelectorAll('.m2 .go')].map(g => g.hidden + ':' + g.textContent) })));
-    await p.evaluate(() => [...document.querySelectorAll('.m2 .go')].pop().click());
-    if (CAP) { await p.waitForTimeout(400); await p.screenshot({ path: `${CAP}/dialogue-ch${CH[0]}-${id}.png` }); for (let i = 0; i < 3; i++) { await p.evaluate(() => [...document.querySelectorAll('.m2 .dlg .box')].pop().click()); await p.waitForTimeout(100) } await p.screenshot({ path: `${CAP}/dialogue-ch${CH[0]}-${id}-b.png` }) }
-    const lignes = await dialogues(); if (process.env.DEBUG) console.log('  lignes', lignes); if (PROFIL === 'fini') await p.waitForFunction(i => (sessionStorage.getItem('hackenia-monde2d-revu') || '').includes(i), id, { timeout: 6000 }).catch(() => console.log('  (non marquée revue : ' + id + ')')); if (process.env.DEBUG) console.log('  revu', await p.evaluate(() => sessionStorage.getItem('hackenia-monde2d-revu'))); assert(lignes > 0 || CAP, id + ' : aucune réplique'); await p.waitForTimeout(600);
+    await p.evaluate(() => { window.__pre = window.m2; [...document.querySelectorAll('.m2 .go')].pop().click() });
+    if (CAP) { await p.waitForTimeout(400); await p.screenshot({ path: `${CAP}/dialogue-ch${CH[0]}-${id}${sfx}.png` }); for (let i = 0; i < 3; i++) { await p.evaluate(() => [...document.querySelectorAll('.m2 .dlg .box')].pop()?.click()); await p.waitForTimeout(100) } await p.screenshot({ path: `${CAP}/dialogue-ch${CH[0]}-${id}${sfx}-b.png` }) }
+    const lignes = await dialogues(); if (process.env.DEBUG) console.log('  lignes', lignes); if (k < tps.length - 1) { assert(lignes > 0 || CAP, id + ' : aucune réplique (temps ' + (k + 1) + ')'); await p.waitForFunction(() => window.m2 && window.m2 !== window.__pre && window.m2.libre, null, { timeout: 20000 }); await p.waitForTimeout(500); await fermer(); continue } if (PROFIL === 'fini') await p.waitForFunction(i => (sessionStorage.getItem('hackenia-monde2d-revu') || '').includes(i), id, { timeout: 6000 }).catch(() => console.log('  (non marquée revue : ' + id + ')')); if (process.env.DEBUG) console.log('  revu', await p.evaluate(() => sessionStorage.getItem('hackenia-monde2d-revu'))); assert(lignes > 0 || CAP, id + ' : aucune réplique'); await p.waitForTimeout(600);
+    }
     const duel = histoire.find(q => q.id === id).duel;
     if (duel) {
       await p.waitForSelector('#story-deck .sd-go', { timeout: 15000 }); await p.evaluate(() => document.querySelector('#story-deck .sd-go').click()); await p.waitForTimeout(1200);
@@ -76,6 +79,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
       await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { }); await dialogues().catch(() => 0);
     }
     if (PROFIL !== 'fini') assert.notStrictEqual(await prochaine(), id, id + ' : la partie n\'est pas terminée');
+    if (D0.apres) { await p.waitForFunction(l => window.m2 && window.m2.lieu === l && window.m2.libre, D0.apres.lieu, { timeout: 15000 }).catch(() => console.log('  (apres non atteint : ' + id + ')')); await p.waitForTimeout(800) }
     n++; await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { }); await fermer();
     if (!(await p.evaluate(() => !!document.querySelector('.m2')))) { await p.evaluate(() => window.openMonde2D()); await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 30000 }); await p.waitForTimeout(500) }
     lieu = await p.evaluate(() => window.m2.lieu);

@@ -179,5 +179,15 @@
  "c4p12.i2": "joyeux",
  "c4p12.i5": "parle",
  "c4p12.i9": "reflechit",
- "c4p12.i12": "reflechit"
+ "c4p12.i12": "reflechit",
+ "c10p4.i2": "joyeux",
+ "c10p7.i4": "parle",
+ "c10p2.i2": "parle",
+ "c10p3.i0": "reflechit",
+ "c11p4.i6": "reflechit",
+ "c12p1.i4": "parle",
+ "c12p7.i0": "reflechit",
+ "c12p7.i1": "parle",
+ "c12p8.i5": "clin",
+ "c10p6.i1": "tire"
 }

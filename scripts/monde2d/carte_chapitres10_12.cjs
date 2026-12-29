@@ -32,16 +32,17 @@ A.ecrire('forfalla-temple', { nom: 'Le temple de Forfalla', titre: 'Le temple de
   sol(G, 7, 19, 10, 27); sol(G, 3, 7, 14, 18); sol(G, 11, 0, 13, 6); eau(G, 3, 9, 5, 15); eau(G, 12, 9, 14, 15);
   O(o, 'eg-levier', 130, 146); O(o, 'eg-tuyau', 66, 148); O(o, 'eg-tuyau', 300, 148); lanterne(o, 186, 144); O(o, 'eg-echelle', 218, 146);
   egout('ch10-egouts-lamies', 'Les égouts : la salle du levier', G, o, { spawn: [180, 530], lim: [12, 20, G.W - 12, G.H - 8], quete: 'Lala n’est pas seule : approche-toi du levier.',
-    sorties: [{ r: [140, 538, 220, 556], vers: 'ch10-egouts-entree', depart: [160, 40], nom: 'L’entrée des égouts' }, { r: [222, 0, 262, 22], vers: 'ch11-egouts-gauche', depart: [60, 400], nom: 'Le carrefour' }] });
+    sorties: [{ r: [140, 538, 220, 556], vers: 'ch10-egouts-entree', depart: [160, 40], nom: 'L’entrée des égouts' }, { r: [222, 0, 262, 22], vers: 'ch11-egouts-gauche', depart: [140, 400], nom: 'Le carrefour' }] });
   A.controle('ch10-egouts-lamies', G, o);
 }
 // ------------------------------------------------------------------ 11.1 Le carrefour : « toujours à gauche » ; la galerie de droite est éboulée, le mur d'en face est plein
 {
-  const G = A.grille(18, 22, 'f'), o = [];
-  sol(G, 7, 13, 10, 21); sol(G, 2, 7, 15, 12); sol(G, 2, 0, 4, 6);
-  O(o, 'tas-pierres', 298, 244); O(o, 'eg-tuyau', 188, 148); O(o, 'eg-grille', 190, 360, { t: 'sol', n: 1 }); lanterne(o, 132, 144); lanterne(o, 252, 144);
-  egout('ch11-egouts-gauche', 'Les égouts : le carrefour', G, o, { spawn: [180, 410], lim: [12, 12, G.W - 12, G.H - 8], quete: 'Toujours à gauche : suis Krek et Krak.',
-    sorties: [{ r: [40, 0, 80, 20], vers: 'ch11-couloir-inonde', depart: [160, 600], nom: 'Le couloir (à gauche)' }, { r: [140, 422, 220, 440], vers: 'ch10-egouts-lamies', depart: [240, 40], nom: 'La salle du levier' }] });
+  const G = A.grille(14, 22, 'f'), o = [];
+  sol(G, 5, 13, 8, 21); sol(G, 2, 7, 10, 12); sol(G, 2, 0, 4, 6);
+  O(o, 'tas-pierres', 196, 212); O(o, 'poutres-cassees', 190, 244); O(o, 'eg-tuyau', 150, 148); O(o, 'eg-grille', 150, 360, { t: 'sol', n: 1 }); lanterne(o, 96, 144); lanterne(o, 192, 144);
+  O(o, 'tonneaux-pile', 62, 238); O(o, 'sac-voyage', 92, 246);
+  egout('ch11-egouts-gauche', 'Les égouts : le carrefour', G, o, { spawn: [140, 410], lim: [12, 12, G.W - 12, G.H - 8], quete: 'Toujours à gauche : suis Krek et Krak.',
+    sorties: [{ r: [40, 0, 80, 20], vers: 'ch11-couloir-inonde', depart: [160, 600], nom: 'Le couloir (à gauche)' }, { r: [100, 422, 180, 440], vers: 'ch10-egouts-lamies', depart: [240, 40], nom: 'La salle du levier' }] });
   A.controle('ch11-egouts-gauche', G, o);
 }
 // ------------------------------------------------------------------ 11.2 Le couloir inondé : l'eau monte des deux côtés, le mécanisme est au mur du fond
@@ -84,24 +85,26 @@ A.ecrire('forfalla-temple', { nom: 'Le temple de Forfalla', titre: 'Le temple de
 // ------------------------------------------------------------------ 11.8 La porte d'Égide : une immense porte magique au fond du palier ; à gauche, le chemin du retour
 {
   const G = A.grille(16, 24, 'f'), o = [];
-  sol(G, 6, 16, 9, 23); sol(G, 4, 7, 11, 15); sol(G, 0, 10, 3, 13);
-  O(o, 'eg-porte-egide', 160, 146); O(o, 'eg-statue-g', 102, 148); O(o, 'eg-statue-d', 220, 148);
+  sol(G, 6, 17, 9, 23); sol(G, 5, 8, 10, 16); sol(G, 0, 10, 4, 13);
+  O(o, 'eg-porte-egide', 160, 166); O(o, 'eg-statue-g', 112, 168); O(o, 'eg-statue-d', 208, 168);
+  O(o, 'squelette-assis', 208, 252); O(o, 'sac-voyage', 190, 258); O(o, 'tonneaux-pile', 112, 306);
   egout('ch11-porte-egide', 'La porte d’Égide', G, o, { spawn: [160, 450], lim: [4, 12, G.W - 12, G.H - 8], quete: 'Une immense porte magique : approche-toi, ensemble.', voile: { c: 'rgba(40,40,10,.12)' },
-    sorties: [{ r: [120, 458, 200, 472], vers: 'ch11-salle-dalles', depart: [160, 40], nom: 'La salle des dalles' }, { r: [138, 138, 184, 152], vers: 'temple-egide', depart: [192, 192], nom: 'Le temple d’Égide' }, { r: [0, 204, 12, 266], vers: 'ch12-egouts-retour', depart: [160, 600], nom: 'La sortie des égouts' }] });
+    sorties: [{ r: [120, 458, 200, 472], vers: 'ch11-salle-dalles', depart: [160, 40], nom: 'La salle des dalles' }, { r: [138, 158, 184, 172], vers: 'temple-egide', depart: [192, 192], nom: 'Le temple d’Égide' }, { r: [0, 204, 12, 266], vers: 'ch12-egouts-retour', depart: [160, 440], nom: 'La sortie des égouts' }] });
   A.controle('ch11-porte-egide', G, o);
 }
 // ------------------------------------------------------------------ 11.9 Le temple d'Égide : une image, le colosse de pierre sur son trône
 A.ecrire('temple-egide', { nom: 'Le temple d’Égide', titre: 'Le temple d’Égide', sol: 'fond', fond: 'temple-egide', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 200], porte: null, bumper: null,
   lim: [30, 184, 354, 208], groupe: GROUPE, solidesSup: [[0, 100, 26, 216], [358, 100, 384, 216], [120, 90, 264, 178]], objets: [], quete: 'Une immense salle à l’effigie d’Égide : avance.',
-  sorties: [{ r: [172, 206, 212, 216], vers: 'ch11-porte-egide', depart: [200, 150], nom: 'La porte d’Égide' }] });
+  sorties: [{ r: [172, 206, 212, 216], vers: 'ch11-porte-egide', depart: [160, 200], nom: 'La porte d’Égide' }] });
 // ------------------------------------------------------------------ 12.2 Le chemin du retour : deux statues de gladiateurs gardent le couloir, la porte de brindilles ferme la sortie
 {
-  const G = A.grille(16, 32, 'f'), o = [];
-  sol(G, 6, 22, 9, 31); sol(G, 4, 12, 11, 21); sol(G, 6, 4, 9, 11);
-  O(o, 'eg-statue-g', 104, 246); O(o, 'eg-statue-d', 216, 246); lanterne(o, 160, 242);
-  O(o, 'hy-porte-brindilles', 160, 90); lanterne(o, 112, 84); lanterne(o, 208, 84);
-  egout('ch12-egouts-retour', 'Le chemin du retour', G, o, { spawn: [160, 600], lim: [12, 24, G.W - 12, G.H - 8], quete: 'Cours vers la sortie : Dassom a besoin de vous.',
-    sorties: [{ r: [120, 614, 200, 632], vers: 'ch11-porte-egide', depart: [40, 236], nom: 'Le temple d’Égide' }, { r: [140, 92, 180, 106], vers: 'forfalla-hors-murs', depart: [200, 190], nom: 'La sortie des égouts' }] });
+  const G = A.grille(16, 24, 'f'), o = [];
+  sol(G, 6, 17, 9, 23); sol(G, 5, 9, 10, 16); sol(G, 6, 3, 9, 8);
+  O(o, 'eg-statue-g', 112, 350); O(o, 'eg-statue-d', 208, 350); lanterne(o, 160, 346);
+  O(o, 'squelette-allonge', 112, 262); O(o, 'sacoche', 128, 268); O(o, 'tas-pierres', 208, 232); O(o, 'poutres-cassees', 204, 262);
+  O(o, 'hy-porte-brindilles', 160, 70); lanterne(o, 112, 64); lanterne(o, 208, 64);
+  egout('ch12-egouts-retour', 'Le chemin du retour', G, o, { spawn: [160, 440], lim: [12, 24, G.W - 12, G.H - 8], quete: 'Cours vers la sortie : Dassom a besoin de vous.',
+    sorties: [{ r: [120, 454, 200, 472], vers: 'ch11-porte-egide', depart: [40, 236], nom: 'Le temple d’Égide' }, { r: [140, 72, 180, 86], vers: 'forfalla-hors-murs', depart: [200, 190], nom: 'La sortie des égouts' }] });
   A.controle('ch12-egouts-retour', G, o);
 }
 // ------------------------------------------------------------------ 10.7 et 12.3 Hors les murs de Forfalla (neige, soir) : l'arche des égouts au pied d'un talus de rochers, la grille de l'entrée, Yoris attend dans la clairière
@@ -114,7 +117,7 @@ A.ecrire('temple-egide', { nom: 'Le temple d’Égide', titre: 'Le temple d’É
   A.arbres(G, o, R, [['ne-sapin', 6], ['ne-sapin-petit', 4]]);
   A.ecrire('forfalla-hors-murs', { nom: 'La sortie des égouts', titre: 'La sortie des égouts', T: 20, sol: 'foret', herbe: 'neige', terre: 'neige_chemin', bord: [232, 224, 208], particules: 'neige', largeur: G.W, hauteur: G.H, grille: G.g.map(r => r.join('')), groupe: GROUPE, porte: null, bumper: null, solidesSup: [], objets: o,
     spawn: [200, 190], lim: [12, 20, G.W - 12, G.H - 8], quete: 'Hors les murs : l’entrée des égouts est au pied du talus.', voile: { c: 'rgb(150,155,210)', mode: 'multiply' },
-    sorties: [{ r: [182, 152, 218, 166], vers: 'ch12-egouts-retour', depart: [160, 100], nom: 'La sortie des égouts' }, { r: [104, 340, 144, 354], vers: 'ch10-egouts-entree', depart: [160, 560], nom: 'Les égouts de Forfalla' }, { r: [278, 312, 322, 328], vers: 'conseil', depart: [192, 190], nom: 'Le portail des jumeaux : Dassom' }, { r: [160, 500, 240, 520], vers: 'ch9-route-forfalla', depart: [396, 330], nom: 'La route de Forfalla' }] });
+    sorties: [{ r: [182, 152, 218, 166], vers: 'ch12-egouts-retour', depart: [160, 110], nom: 'La sortie des égouts' }, { r: [104, 340, 144, 354], vers: 'ch10-egouts-entree', depart: [160, 560], nom: 'Les égouts de Forfalla' }, { r: [278, 312, 322, 328], vers: 'conseil', depart: [192, 190], nom: 'Le portail des jumeaux : Dassom' }, { r: [160, 500, 240, 520], vers: 'ch9-route-forfalla', depart: [396, 330], nom: 'La route de Forfalla' }] });
   A.controle('forfalla-hors-murs', G, o);
 }
 // ------------------------------------------------------------------ 12.4 Le seuil de guérison (image) : l'arche lumineuse au fond, qui remet d'aplomb quiconque la traverse
