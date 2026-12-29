@@ -149,3 +149,8 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Salles à image fixe : seule la bande centrale (~100 unités de large autour de x=192) est visible sur téléphone ; y placer bumpers et PNJ entre x 150 et 235, et à plus de 30 unités les uns des autres (sinon « Lancer la partie » prend le mauvais).
 - Jhimm brun (chapitres 9 à 12) : `jhimm-brun-*` sont pour l'instant des copies de Jhimm blond (`papier/perso-jhimm-brun*.webp`, `emotions/jhimm-brun-*`). Remplacer ces fichiers par les vraies images suffit.
 - Test : `CHAPITRES=8|9 PROFIL=neuf|fini [CAPTURES=dossier] node tests/v603-monde2d-chapitres-8-9.cjs` (marche à pied avec les flèches simulées, A* sur grille de 8).
+
+## v604 — chapitres V à IX
+- Branches réunies : chapitre 5 (`d32kh8`), 6-7 (`fk3c5z`), 8-9 (`cv70cd`). Pour les fichiers communs, `histoire.json` et `sprites.json` se fusionnent clé par clé (en cas de conflit, la version la plus récente du fil du chapitre l'emporte), le moteur est repris à la main.
+- `ouvre.ch6-bois = ['c5p10']` : le bois s'ouvre dès la fin du chapitre V.
+- Tests : `tests/v603-monde2d-chapitre5.cjs`, `…-chapitres-6-7.cjs`, `…-chapitres-8-9.cjs` (à pied), `tests/v603-etiquettes-monde2d.cjs` (81 parties), `tests/v603-fidelite-monde2d.cjs`.
