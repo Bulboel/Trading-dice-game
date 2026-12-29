@@ -11,7 +11,7 @@ const parties = {
   // ------------------------------------------------------------ chapitre 13 : le siège de Dassom
   c13p1: { lieu: 'conseil', x: 96, y: 184, groupe: KGJ, presents: [P('soryan', 34, -32, 1)], objectif: 'Les plans de défense sont prêts : rejoins Soryan pour gagner le mur.',
     suite: [{ lieu: NEANT, x: 192, y: 172, depuis: 1, auto: true, reve: true, groupe: ['kala'], presents: [], objectif: 'Une vision : écoute les deux voix, dans le néant.' },
-      { lieu: FRONT, x: 540, y: 300, depuis: 4, auto: true, groupe: KGJ, presents: [P('soryan', -50, 6)], objectif: 'Une lumière vive : tu es revenu devant le mur de Dassom.' }] },
+      { lieu: FRONT, x: 540, y: 300, depuis: 4, auto: true, groupe: KGJ, presents: [P('soryan', -50, 6)], objectif: 'Une lumière vive : tu es revenu devant le mur de Dassom.' }], apres: { lieu: FRONT, x: 200, y: 292 } },
   c13p2: { lieu: FRONT, x: 200, y: 262, groupe: ['grimgors', 'bolduc', 'jhimm'], presents: [P('soryan', 46, 4, 1)], objectif: 'Monte la garde au pied du mur : pas un ennemi en vue.',
     suite: [{ lieu: FRONT, x: 360, y: 400, depuis: 2, objectif: 'La terre gronde : avance au front de terre, face au monstre.', presents: [P('soryan', -56, 6)] }] },
   c13p4: { lieu: FRONT, x: 240, y: 480, groupe: KGJ, presents: [P('soryan', 46, 0, 1), P('egide', -64, -10), P('caleizis', 104, -120, 1), P('chevelue', 70, -64), P('chevelue', 104, -40, 1), P('chevelue', -30, -70)], objectif: 'Au cœur de la bataille : tiens bon aux côtés de Soryan et d’Égide.' },

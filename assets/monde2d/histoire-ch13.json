@@ -54,7 +54,12 @@
      ],
      "objectif": "Une lumière vive : tu es revenu devant le mur de Dassom."
     }
-   ]
+   ],
+   "apres": {
+    "lieu": "ch13-front-de-terre",
+    "x": 200,
+    "y": 292
+   }
   },
   "c13p2": {
    "lieu": "ch13-front-de-terre",
