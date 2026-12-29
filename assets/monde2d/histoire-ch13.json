@@ -1,0 +1,877 @@
+{
+ "_": "Chapitres 13 à 15 (histoire_chapitre13.cjs) : fusionné avec histoire.json par histoire.js.",
+ "parties": {
+  "c13p1": {
+   "lieu": "conseil",
+   "x": 96,
+   "y": 184,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-soryan",
+     "dx": 34,
+     "dy": -32,
+     "f": 1
+    }
+   ],
+   "objectif": "Les plans de défense sont prêts : rejoins Soryan pour gagner le mur.",
+   "suite": [
+    {
+     "lieu": "ch13-neant",
+     "x": 192,
+     "y": 172,
+     "depuis": 1,
+     "auto": true,
+     "reve": true,
+     "groupe": [
+      "kala"
+     ],
+     "presents": [],
+     "objectif": "Une vision : écoute les deux voix, dans le néant."
+    },
+    {
+     "lieu": "ch13-front-de-terre",
+     "x": 540,
+     "y": 300,
+     "depuis": 4,
+     "auto": true,
+     "groupe": [
+      "kala",
+      "grimgors",
+      "jhimm"
+     ],
+     "presents": [
+      {
+       "piece": "pnj13-soryan",
+       "dx": -50,
+       "dy": 6,
+       "f": 0
+      }
+     ],
+     "objectif": "Une lumière vive : tu es revenu devant le mur de Dassom."
+    }
+   ]
+  },
+  "c13p2": {
+   "lieu": "ch13-front-de-terre",
+   "x": 200,
+   "y": 262,
+   "groupe": [
+    "grimgors",
+    "bolduc",
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-soryan",
+     "dx": 46,
+     "dy": 4,
+     "f": 1
+    }
+   ],
+   "objectif": "Monte la garde au pied du mur : pas un ennemi en vue.",
+   "suite": [
+    {
+     "lieu": "ch13-front-de-terre",
+     "x": 360,
+     "y": 400,
+     "depuis": 2,
+     "objectif": "La terre gronde : avance au front de terre, face au monstre.",
+     "presents": [
+      {
+       "piece": "pnj13-soryan",
+       "dx": -56,
+       "dy": 6,
+       "f": 0
+      }
+     ]
+    }
+   ]
+  },
+  "c13p4": {
+   "lieu": "ch13-front-de-terre",
+   "x": 240,
+   "y": 480,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-soryan",
+     "dx": 46,
+     "dy": 0,
+     "f": 1
+    },
+    {
+     "piece": "pnj13-egide",
+     "dx": -64,
+     "dy": -10,
+     "f": 0
+    },
+    {
+     "piece": "pnj13-caleizis",
+     "dx": 104,
+     "dy": -120,
+     "f": 1
+    },
+    {
+     "piece": "pnj13-chevelue",
+     "dx": 70,
+     "dy": -64,
+     "f": 0
+    },
+    {
+     "piece": "pnj13-chevelue",
+     "dx": 104,
+     "dy": -40,
+     "f": 1
+    },
+    {
+     "piece": "pnj13-chevelue",
+     "dx": -30,
+     "dy": -70,
+     "f": 0
+    }
+   ],
+   "objectif": "Au cœur de la bataille : tiens bon aux côtés de Soryan et d’Égide."
+  },
+  "c13p5": {
+   "lieu": "ch13-front-de-terre",
+   "x": 480,
+   "y": 480,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-soryan",
+     "dx": -46,
+     "dy": 0,
+     "f": 0
+    },
+    {
+     "piece": "pnj13-caleizis",
+     "dx": -104,
+     "dy": -120,
+     "f": 0
+    }
+   ],
+   "objectif": "Frappe le cœur de l’Hydrelithe majeure de terre.",
+   "apres": {
+    "lieu": "chambre-invites",
+    "x": 110,
+    "y": 196
+   }
+  },
+  "c13p6": {
+   "lieu": "chambre-invites",
+   "x": 110,
+   "y": 184,
+   "groupe": [
+    "kala"
+   ],
+   "presents": [],
+   "objectif": "La nuit tombe sur le palais : va dormir.",
+   "suite": [
+    {
+     "lieu": "toit",
+     "x": 190,
+     "y": 206,
+     "depuis": 0,
+     "auto": true,
+     "reve": true,
+     "nom": "Le rêve de Kala : la citadelle",
+     "groupe": [
+      "kala"
+     ],
+     "presents": [
+      {
+       "piece": "pnj13-caleizis",
+       "dx": 44,
+       "dy": -24,
+       "f": 1
+      }
+     ],
+     "objectif": "Le rêve de Kala : Caleïzis, en haut de la citadelle."
+    },
+    {
+     "lieu": "ch13-plaine-reve",
+     "x": 320,
+     "y": 250,
+     "depuis": 2,
+     "auto": true,
+     "reve": true,
+     "groupe": [
+      "kala"
+     ],
+     "presents": [
+      {
+       "id": "kayla",
+       "dx": 50,
+       "dy": 2
+      }
+     ],
+     "objectif": "Le rêve de Kala : la plaine, et Kayla."
+    }
+   ],
+   "apres": {
+    "lieu": "chambre-invites",
+    "x": 110,
+    "y": 196
+   }
+  },
+  "c13p7": {
+   "lieu": "bureau",
+   "x": 284,
+   "y": 186,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [],
+   "objectif": "Une porte bloquée par magie, chez les nouveaux jumeaux : défonce-la.",
+   "suite": [
+    {
+     "lieu": "chevet",
+     "x": 138,
+     "y": 188,
+     "depuis": 4,
+     "presents": [
+      {
+       "piece": "pnj13-max",
+       "dx": -56,
+       "dy": -32,
+       "f": 0
+      },
+      {
+       "piece": "pnj13-zackarie",
+       "dx": 56,
+       "dy": -32,
+       "f": 1
+      }
+     ],
+     "objectif": "Entre dans la chambre : Caleïzis a disparu."
+    }
+   ]
+  },
+  "c13p8": {
+   "lieu": "conseil",
+   "x": 192,
+   "y": 184,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [],
+   "objectif": "Rends hommage à Velmarys, dans le palais des sages."
+  },
+  "c13p9": {
+   "lieu": "ch13-nahakins",
+   "x": 84,
+   "y": 184,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-nekram",
+     "dx": -34,
+     "dy": -36,
+     "f": 0
+    },
+    {
+     "piece": "pnj13-makala",
+     "dx": 34,
+     "dy": -36,
+     "f": 1
+    }
+   ],
+   "objectif": "Va voir les Nahakins, Makala et Nekram, dans leur salle."
+  },
+  "c14p1": {
+   "lieu": "conseil",
+   "x": 288,
+   "y": 184,
+   "groupe": [
+    "kala",
+    "bolduc",
+    "grimgors"
+   ],
+   "presents": [],
+   "objectif": "Une alarme retentit dans tout le palais !",
+   "suite": [
+    {
+     "lieu": "chevet",
+     "x": 246,
+     "y": 188,
+     "depuis": 4,
+     "presents": [
+      {
+       "piece": "pnj13-max",
+       "dx": -70,
+       "dy": -34,
+       "f": 0
+      },
+      {
+       "piece": "pnj13-balai",
+       "dx": -30,
+       "dy": -28,
+       "f": 0
+      },
+      {
+       "piece": "pnj13-zackarie",
+       "dx": 62,
+       "dy": -34,
+       "f": 1
+      }
+     ],
+     "objectif": "Fonce vers la chambre des nouveaux jumeaux."
+    }
+   ],
+   "apres": {
+    "lieu": "ch13-nahakins",
+    "x": 162,
+    "y": 196
+   }
+  },
+  "c14p2": {
+   "lieu": "ch13-nahakins",
+   "x": 162,
+   "y": 184,
+   "groupe": [
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-makala-ko",
+     "dx": -34,
+     "dy": -26,
+     "f": 0
+    },
+    {
+     "piece": "pnj13-nekram-ko",
+     "dx": 34,
+     "dy": -28,
+     "f": 0
+    }
+   ],
+   "objectif": "Jhimm et Éberien courent voir les Nahakins : leur porte est entrouverte.",
+   "suite": [
+    {
+     "lieu": "chevet",
+     "x": 138,
+     "y": 188,
+     "depuis": 7,
+     "auto": true,
+     "groupe": [
+      "kala",
+      "bolduc",
+      "grimgors"
+     ],
+     "presents": [
+      {
+       "id": "hilam",
+       "dx": 56,
+       "dy": -34
+      }
+     ],
+     "objectif": "Pendant ce temps, Hilam arrive dans la chambre des jumeaux."
+    }
+   ],
+   "apres": {
+    "lieu": "ch13-nahakins",
+    "x": 240,
+    "y": 196
+   }
+  },
+  "c14p3": {
+   "lieu": "ch13-nahakins",
+   "x": 240,
+   "y": 184,
+   "groupe": [
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-nekram-ko",
+     "dx": -34,
+     "dy": -28,
+     "f": 0
+    },
+    {
+     "piece": "pnj13-makala-ko",
+     "dx": 34,
+     "dy": -26,
+     "f": 0
+    }
+   ],
+   "objectif": "Pose tes questions au Nahakin mort, grâce au parchemin.",
+   "apres": {
+    "lieu": "chevet",
+    "x": 84,
+    "y": 196
+   }
+  },
+  "c14p4": {
+   "lieu": "chevet",
+   "x": 84,
+   "y": 188,
+   "groupe": [
+    "kala",
+    "bolduc",
+    "grimgors"
+   ],
+   "presents": [],
+   "objectif": "Kala raconte ce qui est arrivé du côté de Jhimm et d’Éberien.",
+   "suite": [
+    {
+     "lieu": "ch13-nahakins",
+     "x": 318,
+     "y": 184,
+     "depuis": 1,
+     "auto": true,
+     "groupe": [
+      "jhimm"
+     ],
+     "presents": [
+      {
+       "piece": "pnj13-nekram-ko",
+       "dx": -40,
+       "dy": -28,
+       "f": 0
+      }
+     ],
+     "objectif": "Jhimm pose la dernière question au Nahakin."
+    },
+    {
+     "lieu": "ch13-neant",
+     "x": 192,
+     "y": 172,
+     "depuis": 5,
+     "auto": true,
+     "reve": true,
+     "nom": "Un plan obscur",
+     "groupe": [],
+     "presents": [
+      {
+       "piece": "pnj13-caleizis",
+       "dx": 46,
+       "dy": -30,
+       "f": 1
+      }
+     ],
+     "objectif": "Une main t’a entraîné dans un plan obscur."
+    }
+   ],
+   "apres": {
+    "lieu": "chevet",
+    "x": 192,
+    "y": 196
+   }
+  },
+  "c14p5": {
+   "lieu": "chevet",
+   "x": 192,
+   "y": 188,
+   "groupe": [
+    "kala",
+    "bolduc",
+    "grimgors"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-balai",
+     "dx": 50,
+     "dy": -28,
+     "f": 0
+    }
+   ],
+   "objectif": "Ébérien a disparu dans le parchemin : tente de le retrouver.",
+   "suite": [
+    {
+     "lieu": "conseil",
+     "x": 340,
+     "y": 184,
+     "depuis": 6,
+     "auto": true,
+     "groupe": [
+      "kala"
+     ],
+     "presents": [
+      {
+       "id": "hilam",
+       "dx": -50,
+       "dy": -30
+      }
+     ],
+     "objectif": "Des artefacts ont disparu de la salle du trésor : écoute Hilam."
+    }
+   ],
+   "apres": {
+    "lieu": "chevet",
+    "x": 300,
+    "y": 196
+   }
+  },
+  "c14p6": {
+   "lieu": "chevet",
+   "x": 300,
+   "y": 188,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [],
+   "objectif": "Ébérien est de retour, avec les cartes merveilleuses : sors du palais.",
+   "suite": [
+    {
+     "lieu": "dassom",
+     "x": 600,
+     "y": 352,
+     "depuis": 5,
+     "presents": [],
+     "objectif": "Un marchand insistant veut ces cartes : joue-le aux dés."
+    }
+   ],
+   "epilogue": {
+    "lieu": "conseil",
+    "x": 240,
+    "y": 160,
+    "depuis": 1
+   },
+   "apres": {
+    "lieu": "ecuries",
+    "x": 120,
+    "y": 196
+   }
+  },
+  "c14p7": {
+   "lieu": "ecuries",
+   "x": 120,
+   "y": 178,
+   "groupe": [
+    "kala",
+    "bolduc",
+    "grimgors"
+   ],
+   "presents": [
+    {
+     "piece": "pnj-maebril",
+     "dx": 52,
+     "dy": -30,
+     "f": 1
+    }
+   ],
+   "objectif": "Va voir aux écuries si vos chevaux sont revenus.",
+   "suite": [
+    {
+     "lieu": "taverne",
+     "x": 280,
+     "y": 180,
+     "depuis": 2,
+     "presents": [
+      {
+       "piece": "pnj13-zackarie",
+       "dx": -52,
+       "dy": -30,
+       "f": 0
+      }
+     ],
+     "objectif": "Dîne au Griffon Doré avec Zackarie."
+    },
+    {
+     "lieu": "salon",
+     "x": 192,
+     "y": 184,
+     "depuis": 7,
+     "auto": true,
+     "presents": [
+      {
+       "piece": "pnj13-zackarie",
+       "dx": -44,
+       "dy": -30,
+       "f": 0
+      }
+     ],
+     "objectif": "Avant de dormir, Zackarie veut parler à Bolduc."
+    }
+   ],
+   "apres": {
+    "lieu": "salle-a-manger",
+    "x": 110,
+    "y": 198
+   }
+  },
+  "c14p8": {
+   "lieu": "salle-a-manger",
+   "x": 110,
+   "y": 188,
+   "groupe": [
+    "jhimm",
+    "kala",
+    "grimgors"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-soryan",
+     "dx": 44,
+     "dy": -30,
+     "f": 1
+    }
+   ],
+   "objectif": "Soryan t’attend au réfectoire : montre-lui ta maîtrise, aux dés."
+  },
+  "c14p9": {
+   "lieu": "salle-a-manger",
+   "x": 274,
+   "y": 188,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [],
+   "objectif": "Au petit-déjeuner, raconte tes rêves à tes compagnons."
+  },
+  "c14p10": {
+   "lieu": "ch14-chambre-hilam",
+   "x": 200,
+   "y": 184,
+   "groupe": [
+    "kala",
+    "bolduc",
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "id": "hilam",
+     "dx": 52,
+     "dy": -34
+    }
+   ],
+   "objectif": "Va voir Hilam, dans sa chambre, pour parler du voyage.",
+   "suite": [
+    {
+     "lieu": "conseil",
+     "x": 340,
+     "y": 184,
+     "depuis": 5,
+     "presents": [
+      {
+       "piece": "pnj13-transporteur",
+       "dx": -52,
+       "dy": -30,
+       "f": 1
+      }
+     ],
+     "objectif": "Retrouve le transporteur, au palais des sages."
+    }
+   ]
+  },
+  "c14p11": {
+   "a_venir": true,
+   "lieu": "ch14-alentours-vox",
+   "x": 320,
+   "y": 360,
+   "groupe": [
+    "kala",
+    "grimgors",
+    "jhimm"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-naia",
+     "dx": 70,
+     "dy": -16,
+     "f": 1
+    }
+   ],
+   "objectif": "Naïa vous accueille aux alentours de Vox.",
+   "suite": [
+    {
+     "lieu": "rues-vox",
+     "x": 360,
+     "y": 400,
+     "depuis": 5,
+     "presents": [
+      {
+       "piece": "pnj13-naia",
+       "dx": 50,
+       "dy": -4,
+       "f": 0
+      }
+     ],
+     "objectif": "Naïa vous guide dans les rues de Vox."
+    },
+    {
+     "lieu": "ch14-auberge-vox",
+     "x": 192,
+     "y": 184,
+     "depuis": 8,
+     "objectif": "Passe à l’auberge, puis file à l’Académie."
+    }
+   ]
+  },
+  "c14p12": {
+   "a_venir": true,
+   "lieu": "ch14-hall-academie",
+   "x": 192,
+   "y": 190,
+   "groupe": [
+    "kala",
+    "bolduc",
+    "grimgors"
+   ],
+   "presents": [
+    {
+     "piece": "pnj13-garor",
+     "dx": -50,
+     "dy": -30,
+     "f": 0
+    }
+   ],
+   "objectif": "Garor te conduit à Rhydra, tout en haut de la tour.",
+   "suite": [
+    {
+     "lieu": "ch14-tour-rhydra",
+     "x": 192,
+     "y": 180,
+     "depuis": 3,
+     "presents": [
+      {
+       "piece": "pnj13-rhydra",
+       "dx": 50,
+       "dy": -30,
+       "f": 1
+      }
+     ],
+     "objectif": "Parle à Rhydra, au sommet de la tour."
+    },
+    {
+     "lieu": "ch14-auberge-vox",
+     "x": 192,
+     "y": 184,
+     "depuis": 9,
+     "presents": [
+      {
+       "piece": "pnj13-garor",
+       "dx": -50,
+       "dy": -30,
+       "f": 0
+      }
+     ],
+     "objectif": "Garor défie les aventuriers aux dés, à l’auberge."
+    }
+   ]
+  },
+  "c15p1": {
+   "a_venir": true,
+   "lieu": "rues-vox",
+   "x": 360,
+   "y": 440,
+   "groupe": [
+    "grimgors",
+    "kala"
+   ],
+   "presents": [],
+   "objectif": "Rhydra et Naïa se préparent : va faire des emplettes au quartier marchand.",
+   "suite": [
+    {
+     "lieu": "boutique-vox",
+     "x": 192,
+     "y": 184,
+     "depuis": 4,
+     "presents": [],
+     "objectif": "Entre dans la grande boutique de Vox."
+    }
+   ]
+  }
+ },
+ "noms": {
+  "ch13-front-de-terre": "Le front de terre",
+  "ch13-nahakins": "La salle des Nahakins",
+  "ch13-neant": "Le néant",
+  "ch13-plaine-reve": "Une plaine, en rêve",
+  "ch14-chambre-hilam": "La chambre de Hilam",
+  "ch14-hall-academie": "L’Académie de Vox",
+  "ch14-auberge-vox": "L’auberge de Vox",
+  "ch14-tour-rhydra": "La tour de Rhydra",
+  "ch14-alentours-vox": "Les alentours de Vox",
+  "chevet": "La chambre des nouveaux jumeaux"
+ },
+ "ouvre": {
+  "ch13-front-de-terre": [
+   "c13p1",
+   "c14p1"
+  ],
+  "ch13-neant": [
+   "c13p1"
+  ],
+  "ch13-plaine-reve": [
+   "c13p1",
+   "c14p1"
+  ],
+  "ch13-nahakins": [
+   "c13p9"
+  ],
+  "ch14-chambre-hilam": [
+   "c14p10"
+  ],
+  "ch14-alentours-vox": [
+   "c14p11"
+  ],
+  "ch14-hall-academie": [
+   "c14p12"
+  ],
+  "ch14-auberge-vox": [
+   "c14p11"
+  ],
+  "ch14-tour-rhydra": [
+   "c14p12"
+  ]
+ },
+ "liens": [
+  {
+   "de": "conseil",
+   "r": [
+    0,
+    172,
+    18,
+    206
+   ],
+   "vers": "ch13-nahakins",
+   "depart": [
+    30,
+    190
+   ]
+  },
+  {
+   "de": "bureau",
+   "r": [
+    0,
+    168,
+    26,
+    206
+   ],
+   "vers": "ch14-chambre-hilam",
+   "depart": [
+    40,
+    190
+   ]
+  }
+ ],
+ "ecartes": []
+}
