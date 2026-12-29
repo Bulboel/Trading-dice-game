@@ -23,7 +23,8 @@ for(const [id,p] of Object.entries(H.parties)){
 for(const p of story.filter(q=>q.chapter===1))assert(H.parties[p.id],'partie du chapitre I non placée : '+p.id);
 // chaque lieu a une sortie de retour ou d'accès (graphe connexe depuis Dassom)
 const seen=new Set(['dassom']),file=['dassom'];while(file.length){const l=file.shift();const c=cartes[l]??=JSON.parse(fs.readFileSync(`assets/monde2d/cartes/${l}.json`,'utf8'));for(const q of [...(c.sorties||[]),...(H.liens||[]).filter(k=>k.de===l)])if(!seen.has(q.vers)&&fs.existsSync(`assets/monde2d/cartes/${q.vers}.json`)){seen.add(q.vers);file.push(q.vers)}}
-for(const p of Object.values(H.parties))if(!p.a_venir)assert(seen.has(p.lieu),'lieu inaccessible depuis Dassom : '+p.lieu);
+/* chapitre II : les myconides s'atteignent par l'escalier du quartier noble, pas encore en 2D (le chapitre reste en 3D jusque-là) */
+for(const [id,p] of Object.entries(H.parties))if(!p.a_venir&&!(id==='c2p6'&&p.lieu==='myconides'))assert(seen.has(p.lieu),'lieu inaccessible depuis Dassom : '+p.lieu);
 assert(m.includes('opt.histoire')&&h.includes('humeurs')&&m.includes('etapes'),'moteur branché sur histoire.js');
 console.log('v600 ok');
 // humeurs choisies : chaque clé vise une vraie réplique, chaque pose existe

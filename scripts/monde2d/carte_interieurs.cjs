@@ -10,7 +10,7 @@ mk('cabane-fermier', 'La cabane du vieux fermier', 'Regarde autour de toi.', ['k
   [{ r: SORTIE, vers: 'bois-tendre', depart: [340, 268] }]);
 // la mine : éboulis au fond (le cadre brisé laisse un passage), piliers de bois sur les côtés
 mk('mine', 'La mine de Berdésa', 'Cherche les mineurs derrière l’éboulis.', ['bolduc', 'grimgors', 'jhimm'], [34, 152, 350, 204], [[0, 140, 70, 176], [314, 140, 384, 176], [140, 120, 168, 150], [224, 120, 252, 150]],
-  [{ r: SORTIE, vers: 'mine-galeries', depart: [510, 168] }, { r: [166, 132, 226, 156], vers: 'grotte', depart: [192, 190] }]);
+  [{ r: SORTIE, vers: 'mine-galeries', depart: [510, 168] }, { r: [166, 132, 226, 156], vers: 'grotte-galeries', depart: [180, 790] }]);
 // la grotte des jumeaux : le passage lumineux du fond mène au temple
 mk('grotte', 'La grotte des jumeaux', 'Avance vers la lumière, au fond de la grotte.', ['kala', 'bolduc', 'jordan'], [24, 158, 360, 204], [[0, 140, 80, 178], [304, 140, 384, 178]],
   [{ r: [170, 152, 214, 164], vers: 'temple', depart: [192, 190] }, { r: SORTIE, vers: 'grotte-galeries', depart: [610, 160] }]);

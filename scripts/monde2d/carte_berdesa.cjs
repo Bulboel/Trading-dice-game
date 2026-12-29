@@ -9,7 +9,7 @@ rect(14, 16, 17, 18, 't');   // passage entre le village et la mine (sans lui, l
 rect(13, 45, 18, 46, '.');   // ouverture au sud : arrivée et sortie vers le Bois Tendre (sans elle, le bas de la carte est bouché par la forêt)
 let seed = 11; const R = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 rect(4, 18, 28, 44, '.'); ell(16, 10.5, 10, 6.2, 'm'); ell(24.6, 41.9, 4.6, 4.2, 'e'); ell(22.4, 44.4, 3.0, 2.1, 'e'); ell(26.6, 39.2, 2.4, 1.9, 'e');
-const marque = (cx, cy, rad) => { for (let r = Math.floor(cy - rad - 1); r <= cy + rad + 1; r++) for (let c = Math.floor(cx - rad - 1); c <= cx + rad + 1; c++) if (g[r]?.[c] === '.' && Math.hypot(c + .5 - cx, r + .5 - cy) < rad) g[r][c] = 't' };
+const marque = (cx, cy, rad) => { for (let r = Math.floor(cy - rad - 1); r <= cy + rad + 1; r++) for (let c = Math.floor(cx - rad - 1); c <= cx + rad + 1; c++) if (Math.hypot(c + .5 - cx, r + .5 - cy) < rad) { if (g[r]?.[c] === '.') g[r][c] = 't'; else if (g[r]?.[c] === 'f') g[r][c] = 'm' } };
 const cr = (p0, p1, p2, p3, t) => [0, 1].map(k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t));
 // la rue principale ondule doucement du sud jusqu'à l'entrée de la mine, en s'amincissant
 const PTS = [[15.5, 46], [15.8, 41], [14.2, 36], [16.4, 31.5], [14.8, 26.5], [16.6, 21.5], [15.6, 17], [16, 12], [16, 8.3]], main = [];
