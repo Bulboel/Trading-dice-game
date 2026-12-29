@@ -69,9 +69,9 @@
       ]
     },
     "c1p5": {
-      "lieu": "mine",
-      "x": 192,
-      "y": 160,
+      "lieu": "mine-galeries",
+      "x": 510,
+      "y": 200,
       "groupe": [
         "kala",
         "jhimm",
@@ -117,9 +117,9 @@
       ]
     },
     "c1p7": {
-      "lieu": "grotte",
-      "x": 192,
-      "y": 172,
+      "lieu": "grotte-galeries",
+      "x": 610,
+      "y": 190,
       "groupe": [
         "kala",
         "jhimm",

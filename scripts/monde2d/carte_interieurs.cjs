@@ -22,5 +22,5 @@ mk('rituel', 'La salle de rituel', 'Approche de l’autel.', ['kala', 'bolduc', 
   [{ r: SORTIE, vers: 'temple', depart: [192, 188] }]);
 // le grand escalier : écran de descente vers les myconides (on monte l'escalier à l'écran pour arriver en bas)
 mk('escalier', 'Le grand escalier', 'Descends vers la lueur verte.', ['kala', 'bolduc', 'jhimm'], [168, 112, 216, 204], [[0, 0, 160, 216], [224, 0, 384, 216]],
-  [{ r: [168, 108, 216, 122], vers: 'myconides', depart: [460, 790] }, { r: SORTIE, vers: 'temple', depart: [192, 168] }], [192, 190]);
+  [{ r: [168, 108, 216, 122], vers: 'myconides', depart: [460, 790] }, { r: SORTIE, vers: 'temple', depart: [192, 194] }], [192, 190]);
 console.log('INTERIEURS OK');
