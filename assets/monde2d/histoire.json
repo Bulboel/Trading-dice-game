@@ -79,7 +79,7 @@
     "c1p1": {
       "lieu": "dassom",
       "x": 360,
-      "y": 314,
+      "y": 985,
       "groupe": [],
       "presents": [
         {
@@ -92,7 +92,8 @@
           "dx": 36,
           "dy": 8
         }
-      ]
+      ],
+      "objectif": "Retrouve Kayla et Hilam à la porte de Dassom."
     },
     "c1p2": {
       "lieu": "bois-tendre",
@@ -102,7 +103,8 @@
         "kala",
         "bolduc",
         "grimgors"
-      ]
+      ],
+      "objectif": "Entre dans le Bois Tendre et fais halte sous les arbres."
     },
     "c1p3": {
       "lieu": "bois-tendre",
@@ -112,7 +114,8 @@
         "kala",
         "bolduc",
         "grimgors"
-      ]
+      ],
+      "objectif": "Suis la fumée jusqu’à la cabane du fermier."
     },
     "c1p4": {
       "lieu": "berdesa",
@@ -122,7 +125,8 @@
         "kala",
         "jhimm",
         "grimgors"
-      ]
+      ],
+      "objectif": "Va voir Berdésa, le village des mines."
     },
     "c1p5": {
       "lieu": "mine-galeries",
@@ -132,7 +136,13 @@
         "kala",
         "jhimm",
         "bolduc"
-      ]
+      ],
+      "objectif": "Retourne au fond de la mine : une araignée blanche s’y est enfuie.",
+      "apres": {
+        "lieu": "berdesa",
+        "x": 318,
+        "y": 860
+      }
     },
     "c1p6": {
       "lieu": "bois-tendre",
@@ -142,7 +152,8 @@
         "kala",
         "jhimm",
         "grimgors"
-      ]
+      ],
+      "objectif": "Retourne à la cabane abandonnée."
     },
     "c1p6bis": {
       "lieu": "bois-tendre",
@@ -152,7 +163,8 @@
         "kala",
         "jhimm",
         "grimgors"
-      ]
+      ],
+      "objectif": "Des bruits de pas approchent dans le Bois Tendre."
     },
     "c1p6bonus": {
       "lieu": "bois-tendre",
@@ -170,7 +182,8 @@
           "dy": -34,
           "dir": 0
         }
-      ]
+      ],
+      "objectif": "Facultatif : parle au petit cheval noir."
     },
     "c1p7": {
       "lieu": "grotte-galeries",
@@ -180,7 +193,8 @@
         "kala",
         "jhimm",
         "bolduc"
-      ]
+      ],
+      "objectif": "Prends la route de la grotte des jumeaux."
     },
     "c1p8": {
       "lieu": "temple",
@@ -190,7 +204,8 @@
         "kala",
         "jhimm",
         "grimgors"
-      ]
+      ],
+      "objectif": "Avance jusqu’au portail de flammes."
     },
     "c1p8bis": {
       "lieu": "rituel",
@@ -200,7 +215,13 @@
         "kala",
         "jhimm",
         "bolduc"
-      ]
+      ],
+      "objectif": "Va voir la pièce à gauche : la salle de cérémonie.",
+      "apres": {
+        "lieu": "lac-rose",
+        "x": 310,
+        "y": 860
+      }
     },
     "c1p9": {
       "lieu": "lac-rose",
@@ -210,7 +231,8 @@
         "kala",
         "grimgors",
         "bolduc"
-      ]
+      ],
+      "objectif": "Installe le camp dans le petit bosquet du lac rose."
     },
     "c1p10": {
       "lieu": "lac-rose",
@@ -221,13 +243,7 @@
         "jhimm",
         "grimgors"
       ],
-      "presents": [
-        {
-          "id": "kayla",
-          "dx": -40,
-          "dy": 6
-        }
-      ]
+      "objectif": "Libère les nouveaux jumeaux prisonniers des lianes."
     },
     "c2p4": {
       "lieu": "dassom",
@@ -1103,5 +1119,167 @@
         "depuis": 3
       }
     }
+  },
+  "noms": {
+    "dassom": "Dassom",
+    "bois-tendre": "Le Bois Tendre",
+    "cabane-fermier": "La cabane du fermier",
+    "berdesa": "Berdésa",
+    "mine-galeries": "Les mines de Berdésa",
+    "mine": "La mine",
+    "grotte-galeries": "La grotte des jumeaux",
+    "grotte": "La grotte des jumeaux",
+    "temple": "Le temple des jumeaux",
+    "rituel": "La salle de cérémonie",
+    "lac-rose": "Le lac rose",
+    "palais-abords": "Les portes du palais",
+    "conseil": "La salle du conseil",
+    "salon": "Les quartiers des aventuriers",
+    "chambre-invites": "La chambre des aventuriers",
+    "salle-a-manger": "Le réfectoire du palais",
+    "brumes": "Les brumes féeriques",
+    "guilde": "La guilde des enchanteurs",
+    "reine-fees": "La reine des fées",
+    "escalier": "L’escalier du palais",
+    "myconides": "Le quartier myconide",
+    "cavernes": "Les cavernes humides",
+    "colisee": "Le Colisée de Dassom",
+    "hors-temps": "La zone hors du temps",
+    "labyrinthe": "Le labyrinthe des miroirs",
+    "bureau": "Le bureau des jumeaux",
+    "chevet": "Le chevet des nouveaux jumeaux",
+    "toit": "Le toit du palais",
+    "route": "La route du nord",
+    "bois-ecarte": "Le bois, à l’écart de la route",
+    "grotte-montagnes": "La grotte des montagnes",
+    "ruisseau": "Le ruisseau des Canours",
+    "collines-noires": "Les collines noires",
+    "ecuries": "Les écuries de Dassom",
+    "cave-griffon": "La cave du Griffon Doré",
+    "cauchemar": "Le cauchemar de Grimgors",
+    "taverne": "Le Griffon Doré"
+  },
+  "ouvre": {
+    "dassom": [
+      "c1p1"
+    ],
+    "bois-tendre": [
+      "c1p2",
+      "c2p1"
+    ],
+    "cabane-fermier": [
+      "c1p3",
+      "c2p1"
+    ],
+    "berdesa": [
+      "c1p4",
+      "c2p1"
+    ],
+    "mine-galeries": [
+      "c1p5",
+      "c2p1"
+    ],
+    "mine": [
+      "c1p5",
+      "c2p1"
+    ],
+    "grotte-galeries": [
+      "c1p7",
+      "c2p1"
+    ],
+    "grotte": [
+      "c1p7",
+      "c2p1"
+    ],
+    "temple": [
+      "c1p8",
+      "c2p1"
+    ],
+    "rituel": [
+      "c1p8bis",
+      "c2p1"
+    ],
+    "lac-rose": [
+      "c1p9",
+      "c2p1"
+    ],
+    "palais-abords": [
+      "c2p1"
+    ],
+    "conseil": [
+      "c2p1"
+    ],
+    "salon": [
+      "c2p3"
+    ],
+    "chambre-invites": [
+      "c2p3"
+    ],
+    "salle-a-manger": [
+      "c2p10"
+    ],
+    "brumes": [
+      "c2p5"
+    ],
+    "guilde": [
+      "c2p11"
+    ],
+    "reine-fees": [
+      "c2p11"
+    ],
+    "escalier": [
+      "c2p6"
+    ],
+    "myconides": [
+      "c2p6"
+    ],
+    "cavernes": [
+      "c2p7"
+    ],
+    "bureau": [
+      "c3p2"
+    ],
+    "chevet": [
+      "c3p2"
+    ],
+    "colisee": [
+      "c3p4"
+    ],
+    "hors-temps": [
+      "c3p5"
+    ],
+    "labyrinthe": [
+      "c3p6"
+    ],
+    "toit": [
+      "c3p10"
+    ],
+    "ecuries": [
+      "c4p2"
+    ],
+    "taverne": [
+      "c4p3"
+    ],
+    "route": [
+      "c4p3"
+    ],
+    "cave-griffon": [
+      "c4p6"
+    ],
+    "cauchemar": [
+      "c4p6"
+    ],
+    "bois-ecarte": [
+      "c4p8"
+    ],
+    "grotte-montagnes": [
+      "c4p10"
+    ],
+    "ruisseau": [
+      "c4p11"
+    ],
+    "collines-noires": [
+      "c4p13"
+    ]
   }
 }
