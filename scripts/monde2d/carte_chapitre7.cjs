@@ -39,7 +39,10 @@ salle('ch7-flammes', 'La salle des flammes', 'Rejoins le centre de la salle des 
   const rect = (c0, r0, c1, r1, ch = 'm') => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) g[r][c] = ch };
   rect(1, 5, 24, 15); rect(10, 8, 15, 11, 'e');
   const objets = [], O = (i, x, y, o) => objets.push(o ? [i, Math.round(x), Math.round(y), o] : [i, Math.round(x), Math.round(y)]);
-  O('banniere-rouge', 70, 120); O('banniere-violette', 450, 120); O('demon-portail', 260, 128); O('epees-plantees', 60, 290); O('lances-plantees', 462, 296); O('boucliers-brises', 140, 304, { n: 1 });
+  // le fond : le démon sort de son portail entre deux torches, bannières aux coins ; deux petites scènes de champ de bataille contre les murs, rien dans le passage
+  O('demon-portail', 260, 152); O('torche-egide', 196, 124); O('torche-egide', 324, 124); O('banniere-rouge', 62, 124); O('banniere-violette', 458, 124);
+  O('epees-plantees', 52, 168); O('squelette-assis', 90, 172, { n: 1 }); O('boucliers-brises', 56, 210, { n: 1 });
+  O('lances-plantees', 468, 300); O('squelette-allonge', 410, 306, { n: 1 }); O('tambour-brise', 350, 304);
   ecrire('ch7-grimgors', { nom: 'L’épreuve de Grimgors', titre: 'L’épreuve de Grimgors', groupe: GROUPE, sol: 'foret', roche: 'champ', eauSol: 'gouffre_champ', bergeEau: [60, 34, 54], faceW: 120, T, largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins: [], spawn: [60, 250], porte: null, bumper: null,
     lim: [12, 100, W - 12, H - 40], solidesSup: [], objets, quete: 'Avance dans l’épreuve de Grimgors.',
     sorties: [{ r: [14, 200, 28, 280], vers: 'ch7-bois', depart: [440, 410], nom: 'Les bois d’Erevan' }, { r: [W - 28, 200, W - 14, 280], vers: 'ch6-champ', depart: [500, 180], nom: 'Le champ de bataille d’Erevan' }] });

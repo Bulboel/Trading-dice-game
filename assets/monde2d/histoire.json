@@ -737,8 +737,8 @@
       "presents": [
         {
           "piece": "pnj-perroquet",
-          "dx": 8,
-          "dy": -62
+          "dx": 22,
+          "dy": 46
         }
       ]
     },
@@ -780,14 +780,22 @@
     },
     "c7p9": {
       "lieu": "ch6-champ",
-      "x": 480,
-      "y": 180,
+      "x": 260,
+      "y": 456,
       "groupe": [
         "kala",
         "jhimm",
         "bolduc"
       ],
-      "objectif": "Rejoins le sentier de l’est : Erevan arrête la partie, Ébérien revient."
+      "objectif": "Rejoins le sentier de l’est : Erevan arrête la partie, Ébérien revient.",
+      "presents": [
+        {
+          "piece": "pnj-erevan",
+          "dx": 64,
+          "dy": -24,
+          "f": 1
+        }
+      ]
     }
   },
   "noms": {
