@@ -55,7 +55,7 @@ function creer(GS, post) {
     etapes: lieu => parts.filter(p => D(p.id).lieu === lieu).map(p => ({ id: p.id, x: D(p.id).x, y: D(p.id).y })),
     // qui accompagne le héros : le groupe de la partie en cours (histoire.json), sinon celui de la carte
     groupe: lieu => { const n = suivante(); return n && D(n.id)?.groupe ? D(n.id).groupe : undefined },
-    presents: lieu => parts.filter(p => D(p.id).lieu === lieu && etat(p.id) === 'next').flatMap(p => (D(p.id).presents || []).map(q => ({ id: q.id, x: D(p.id).x + q.dx, y: D(p.id).y + q.dy, dir: q.dir ?? 0 }))),
+    presents: lieu => parts.filter(p => D(p.id).lieu === lieu && etat(p.id) === 'next').flatMap(p => (D(p.id).presents || []).map(q => ({ id: q.id, x: D(p.id).x + q.dx, y: D(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al }))),
     titre: () => { const n = suivante(); return n ? tr(sp(n.title)) : tr('Chapitre I terminé') },
     quete: lieu => { const n = suivante(); if (!n) return tr('Le chapitre I est terminé. Promène-toi, ou lance une partie dorée pour la revoir.');
       const d = D(n.id); if (!d) return tr('La suite de l’histoire se joue pour l’instant dans le monde 3D : quitte, puis choisis « Monde 3D ».');
