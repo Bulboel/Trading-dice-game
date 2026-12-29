@@ -193,6 +193,67 @@ for id_, fich in {'mine': 'meshy-interieur-mine.png', 'grotte': 'meshy-interieur
         im[..., :3] = sature(kuwahara(im[..., :3], 5), 1.05)
     im = reduire(im, 1152, 648); im[..., 3] = 1
     ecrire(im, os.path.join(OUT, f'fond-{id_}.webp'), 'WEBP'); meta['fonds'][id_] = {'image': f'papier/fond-{id_}.webp', 'w': 1152, 'h': 648, 'k': 3}
+# --- cartes à explorer : roche (dessus + face de paroi), sols, trésors, passages, cavernes, plantes lumineuses, maisons-champignons, myconides
+def coloriser(a, cible, mix=1.0):
+    """garde le relief (luminosité), impose la teinte : toute la roche d'un lieu a la même couleur"""
+    o = a.copy(); lum = a[..., :3].mean(-1, keepdims=True); o[..., :3] = np.clip(a[..., :3]*(1-mix) + lum*np.array(cible, np.float32)*mix, 0, 1); return o
+TEINTES = {'mine': ((.95, .72, .45), (.52, .40, .27)), 'grotte': ((.62, .72, .90), (.38, .46, .60)), 'myco': ((.52, .78, .50), (.28, .42, .28))}   # (face, dessus) : ocre / bleu-gris / vert sombre
+dessus = lire(os.path.join(S, 'meshy-dessus-roche.png')); dessus = reduire(dessus, 256, 256); dessus[..., 3] = 1
+face = lire(os.path.join(S, 'meshy-paroi-face.png'))[130:775]   # bandes blanches du haut et du bas rognées
+F = 150; Wf = face.shape[1]; wf = np.linspace(0, 1, F)[None, :, None]; fc = face[:, :Wf-F].copy(); fc[:, :F] = face[:, Wf-F:]*(1-wf) + face[:, :F]*wf   # raccord horizontal
+face = reduire(fc, 512, 214); face[..., 3] = 1
+for k_, (tf, td) in TEINTES.items():
+    d_ = coloriser(dessus, td, .9); d_[..., :3] = np.clip((d_[..., :3]-.5)*.85+.5, 0, 1)   # moins de contraste : on lit tout de suite où l'on marche
+    ecrire(d_, os.path.join(OUT, f'roche-dessus-{k_}.webp'), 'WEBP'); meta['sol'][f'dessus_{k_}'] = f'papier/roche-dessus-{k_}.webp'
+    ecrire(coloriser(face, tf, .85), os.path.join(OUT, f'roche-face-{k_}.webp'), 'WEBP'); meta['sol'][f'face_{k_}'] = f'papier/roche-face-{k_}.webp'
+meta['sol']['myco'] = sol_doux('meshy-sol-myconide.png', 'sol-myco.webp', 256, .6, .75, 1.25)   # sol de mousse adouci et éclairci
+# planchers des cartes à explorer : nettement plus clairs que la roche des parois, pour lire tout de suite où l'on marche
+for k_, (fich, cible, mix, gain) in {'mine': ('sol-mine.webp', (1.0, .84, .62), .6, 1.55), 'grotte': ('sol-grotte.webp', (.78, .88, 1.0), .5, 1.45), 'myco': ('sol-myco.webp', (.8, 1.0, .72), .45, 1.2)}.items():
+    t_ = lire(os.path.join(OUT, fich)); t_ = coloriser(t_, cible, mix); t_[..., :3] = np.clip(t_[..., :3]*gain, 0, 1); t_[..., 3] = 1
+    ecrire(t_, os.path.join(OUT, f'plancher-{k_}.webp'), 'WEBP'); meta['sol'][f'plancher_{k_}'] = f'papier/plancher-{k_}.webp'
+def plus_gros(a):
+    """ne garde que la pièce principale (retire les bouts des pièces voisines qui dépassent de la case)"""
+    m = a[..., 3] > .5; pm = m[::4, ::4]; pm = dilater(dilater(pm, 1), 1); ys, xs = np.nonzero(m[::4, ::4])
+    if len(ys) == 0: return a
+    cy, cx = ys.mean(), xs.mean(); k = np.argmin((ys-cy)**2 + (xs-cx)**2); lib = np.zeros_like(pm); lib[ys[k], xs[k]] = True
+    for _ in range(400):
+        p = np.pad(lib, 1); n = (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:] | lib) & pm
+        if (n == lib).all(): break
+        lib = n
+    gros = np.kron(lib, np.ones((4, 4), bool))[:m.shape[0], :m.shape[1]]; gros = np.pad(gros, ((0, m.shape[0]-gros.shape[0]), (0, m.shape[1]-gros.shape[1])))
+    o = a.copy(); o[..., 3] = m & dilater(gros, 6); return o
+def decoupe(fichier, table, cle=cle_magenta):
+    im = cle(lire(os.path.join(S, fichier)))
+    for id_, (x0, x1, y0, y1, w) in table.items(): finir(plus_gros(im[y0:y1, x0:x1].copy()), id_, w, [], (x0, y0))
+decoupe('meshy-tresors-magenta.png', {'coffre-ferme': (40, 320, 75, 335, 28), 'coffre-or': (370, 660, 30, 350, 32), 'sac-cuir': (735, 965, 80, 330, 20), 'cristaux-bleus': (35, 335, 365, 655, 32),
+    'fiole-etoiles': (410, 595, 375, 645, 13), 'dague-runes': (645, 995, 375, 650, 24), 'pendentif-colibri': (75, 280, 670, 930, 15), 'pieces-cuivre': (360, 630, 725, 945, 22), 'cle-argent': (725, 975, 665, 965, 15)})
+decoupe('meshy-cavernes-magenta.png', {'mare-verte': (40, 440, 25, 425, 64), 'campement': (485, 975, 35, 435, 92), 'squelette-allonge': (35, 555, 455, 670, 70), 'squelette-assis': (570, 950, 435, 720, 44),
+    'sacoche': (50, 455, 710, 965, 28), 'flaque-acide': (505, 965, 765, 985, 50)})
+decoupe('meshy-passages-mine-magenta.png', {'rail-pose': (100, 255, 30, 345, 20), 'rail-buttoir': (410, 615, 45, 340, 26), 'rail-bifurcation': (700, 985, 45, 340, 50), 'gouffre': (30, 310, 365, 660, 54),
+    'pont-h': (360, 660, 420, 605, 52), 'pont-v': (770, 910, 360, 655, 26), 'echelle-trou': (30, 315, 685, 955, 42), 'poutres-cassees': (370, 660, 715, 945, 40), 'caisse-croix': (760, 920, 740, 920, 24)})
+decoupe('meshy-plantes-lumineuses-magenta.png', {'champignons-verts': (25, 260, 30, 360, 38), 'lampadaire-champi': (290, 455, 25, 370, 24), 'clochettes-bleues': (465, 685, 35, 360, 30), 'fougere-lumineuse': (700, 1010, 25, 370, 46),
+    'lianes-lumineuses': (55, 300, 380, 725, 38), 'plante-carnivore': (350, 625, 360, 715, 36), 'spirale-spores': (665, 955, 385, 670, 44), 'potager-myco': (15, 380, 750, 1005, 58),
+    'panier-champis': (415, 645, 720, 970, 22), 'puits-champi': (690, 1005, 655, 990, 50)})
+decoupe('meshy-maisons-champignons-magenta.png', {'champi-orange': (65, 540, 20, 480, 92), 'champi-haute': (635, 900, 20, 570, 56), 'champi-rouge': (1005, 1470, 25, 485, 92), 'champi-brune': (245, 645, 440, 840, 78), 'champi-bleue': (855, 1270, 485, 820, 78)})
+decoupe('meshy-parois-pieces-magenta.png', {'tunnel-roche': (110, 485, 440, 770, 72), 'escalier-roche-haut': (575, 925, 440, 795, 70), 'escalier-roche-bas': (1005, 1425, 460, 795, 80)})
+# myconides : deux personnages (grand rouge, petit orange), six poses chacun, fond vert
+mc = cle_vert(lire(os.path.join(S, 'myconides-poses-vert.png'))); mc = sans_rose(mc) if False else mc
+POSES = ['neutre', 'parle', 'supplie', 'triste', 'intimide', 'serein']
+for ri, quoi in enumerate(['rouge', 'orange']):
+    for ci, pose in enumerate(POSES):
+        cel = mc[ri*432:(ri+1)*432, ci*256:(ci+1)*256].copy()
+        if pose == 'neutre': finir(cel, f'myconide-{quoi}', 34 if quoi == 'rouge' else 26, [], (ci*256, ri*432))
+        a_, _ = rogner(cel, .5); r_ = reduire(a_, max(1, round(a_.shape[1]*.62)), max(1, round(a_.shape[0]*.62))); r_[..., 3] = np.clip((r_[..., 3]-.15)/.7, 0, 1)
+        os.makedirs(os.path.join(R, 'emotions'), exist_ok=True); ecrire(np.pad(r_, ((3, 3), (3, 3), (0, 0))), os.path.join(R, 'emotions', f'myconide-{quoi}-{pose}.webp'), 'WEBP')
+    json.dump(POSES, open(os.path.join(R, 'emotions', f'myconide-{quoi}-liste.json'), 'w'))
+# grand escalier : écran de transition (descente vers la lueur verte)
+es = cle_magenta(lire(os.path.join(S, 'meshy-escalier-long-magenta.png')), True); finir(es, 'escalier-long', 120, [], (0, 0))
+# écran de descente : le grand escalier vers la lueur verte, au centre d'un fond sombre
+esc = cle_magenta(lire(os.path.join(S, 'meshy-escalier-long-magenta.png')), True); esc, _ = rogner(esc, .5); eh = 648; ew = round(esc.shape[1]*eh/esc.shape[0]); er_ = reduire(esc, ew, eh)
+bg = np.zeros((648, 1152, 4), np.float32); yy, xx = np.mgrid[0:648, 0:1152]; v = np.clip(1 - np.hypot((xx-576)/700, (yy-240)/500), 0, 1)[..., None]
+bg[..., :3] = np.array([.02, .05, .045], np.float32)*(1-v) + np.array([.07, .20, .16], np.float32)*v; bg[..., 3] = 1
+x0 = (1152-ew)//2; a_ = er_[..., 3:4]; bg[:, x0:x0+ew, :3] = bg[:, x0:x0+ew, :3]*(1-a_) + er_[..., :3]*a_
+ecrire(bg, os.path.join(OUT, 'fond-escalier.webp'), 'WEBP'); meta['fonds']['escalier'] = {'image': 'papier/fond-escalier.webp', 'w': 1152, 'h': 648, 'k': 3}
 # --- intérieur de la taverne (une seule image large : sol de marche devant, comptoir/cheminée/escalier derrière)
 it = lire(os.path.join(S, 'meshy-taverne-interieur-papier.png')); it[..., 3] = 1
 ecrire(it, os.path.join(OUT, 'taverne-interieur.webp'), 'WEBP'); meta['salle'] = {'image': 'papier/taverne-interieur.webp', 'w': it.shape[1], 'h': it.shape[0], 'k': K}

@@ -105,6 +105,7 @@ export async function start(opt = {}) {
       img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol.terre).then(i => cache.terre = i),
       img(meta.salle.image).then(i => cache.salle = i),
       carte.fond && img(meta.fonds[carte.fond].image).then(i => cache.fond = i), meta.sol.mine && img(meta.sol.mine).then(i => cache.mine = i),
+      carte.roche && img(meta.sol['dessus_' + carte.roche]).then(i => cache.dessus = i), carte.roche && img(meta.sol['face_' + carte.roche]).then(i => cache.face = i), carte.roche && img(meta.sol['plancher_' + carte.roche]).then(i => cache.plancher = i),
     ]);
   }
   const portraits = {};
@@ -127,6 +128,8 @@ export async function start(opt = {}) {
     else if (id === 'fleurs-rouges' || id === 'fleurs-jaunes' || id === 'buisson') solides.push([cx - cw / 2 + 7, bottom - 8, cx + cw / 2 - 7, bottom]);
     else if (id === 'panneau') solides.push([cx - 3, bottom - 4, cx + 3, bottom]);
     else if (id === 'lampadaire') solides.push([cx - 3, bottom - 5, cx + 3, bottom]);
+    else if (id.startsWith('champi-')) solides.push([cx - cw / 2 + 8, bottom - ch * .42, cx + cw / 2 - 8, bottom - 2]);
+    else if (/^(mare-verte|potager-myco|campement)/.test(id)) solides.push([cx - cw / 2 + 8, bottom - ch * .6, cx + cw / 2 - 8, bottom - 3]);
     else solides.push([cx - cw / 2 + 5, bottom - (id === 'puits' ? 16 : id === 'etal-fruits' ? 16 : 9), cx + cw / 2 - 5, bottom]);
   });
   carte.grille.forEach((ligne, r) => { for (let c = 0; c < ligne.length; c++) if (ligne[c] === 'e') solides.push([c * T0 + 2, r * T0 + 2 - 4, (c + 1) * T0 - 2, (r + 1) * T0 - 2 + 4]) });
@@ -165,7 +168,7 @@ export async function start(opt = {}) {
     const c = document.createElement('canvas'); c.width = W * G; c.height = H * G; const g = c.getContext('2d'); g.scale(G, G); const R = rng(17);
     const bandes = test => { const rects = []; carte.grille.forEach((ligne, r) => { for (let cc = 0; cc < ligne.length; cc++) if (test(ligne[cc])) { let c1 = cc; while (c1 + 1 < ligne.length && test(ligne[c1 + 1])) c1++; rects.push([cc * T0, r * T0, (c1 + 1) * T0, (r + 1) * T0]); cc = c1 } });
       const fus = []; for (const q of rects) { const p = fus.find(f => f[0] === q[0] && f[2] === q[2] && f[3] === q[1]); p ? p[3] = q[3] : fus.push(q.slice()) } return fus };
-    { const p = g.createPattern(cache.foret, 'repeat'), e = 140 / cache.foret.width; p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = p; g.fillRect(0, 0, W, H) }
+    { const base = carte.roche ? cache.dessus : cache.foret, p = g.createPattern(base, 'repeat'), e = (carte.roche ? 110 : 140) / base.width; p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); g.fillStyle = p; g.fillRect(0, 0, W, H) }
     const remplir = (m, image, taille, avant) => { // motif découpé par le contour, bord de papier avec ombre
       const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'), p = x.createPattern(image, 'repeat'), e = taille / image.width;
       p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(m.base, 0, 0);
@@ -173,7 +176,14 @@ export async function start(opt = {}) {
     const herbe = bandes(ch => ch === '.' || (carte.chemins && ch === 't')), terre = carte.chemins ? [] : bandes(ch => ch === 't');
     if (herbe.length) remplir(fabriquerEau(herbe, [0, 0, 0], [244, 232, 200], 8), cache.herbe, 118);
     const roche = bandes(ch => ch === 'm'), lac = bandes(ch => ch === 'e');
-    if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], [120, 100, 85], 8), cache.mine, 90);
+    if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], carte.roche === 'grotte' ? [70, 84, 104] : carte.roche === 'myco' ? [40, 70, 44] : [120, 100, 85], carte.roche ? 5 : 8), cache.plancher || cache.mine, 90);
+    if (carte.roche) { // face des parois : une bande de roche verticale sous chaque bord haut de couloir ou de salle
+      const fp = g.createPattern(cache.face, 'repeat'), e = 78 / cache.face.width, hf = cache.face.height * e;
+      carte.grille.forEach((ligne, r) => { for (let cc = 0; cc < ligne.length; cc++) { if (ligne[cc] !== 'f' || !carte.grille[r + 1] || carte.grille[r + 1][cc] === 'f' || carte.grille[r + 1][cc] === undefined) continue; let c1 = cc; while (c1 + 1 < ligne.length && ligne[c1 + 1] === 'f' && carte.grille[r + 1][c1 + 1] !== 'f') c1++;
+        const x0 = cc * T0, x1 = (c1 + 1) * T0, yb = (r + 1) * T0, y0 = yb - hf + 12; fp.setTransform(new DOMMatrix([e, 0, 0, e, 0, y0]));
+        g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = fp; g.fillRect(x0, y0, x1 - x0, hf); g.restore();
+        const gr = g.createLinearGradient(0, yb + 12, 0, yb + 26); gr.addColorStop(0, 'rgba(0,0,0,.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x0, yb + 12, x1 - x0, 14); cc = c1 } });
+    }
     if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], [244, 232, 200], 7), cache.eau, 96);
     if (terre.length || carte.chemins) remplir(fabriquerEau(terre, [0, 0, 0], [236, 214, 170], carte.chemins ? 3 : 7, carte.chemins), cache.terre, 70);
     for (let i = 0; i < 160; i++) { const x = R() * W, y = R() * H, ch = carte.grille[y / T0 | 0]?.[x / T0 | 0]; if (ch !== '.') continue; g.fillStyle = R() < .5 ? '#2f9a3a' : '#8be35a'; const s = 3 + R() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * .5, y - s * 1.6); g.lineTo(x + s, y); g.closePath(); g.fill() }
