@@ -1163,9 +1163,9 @@
       }
     },
     "c5p1": {
-      "lieu": "ch5-ferme",
-      "x": 350,
-      "y": 360,
+      "lieu": "collines-noires",
+      "x": 520,
+      "y": 310,
       "groupe": [
         "kala",
         "jhimm",
@@ -1233,8 +1233,8 @@
     },
     "c5p4": {
       "lieu": "ch5-kierzan",
-      "x": 400,
-      "y": 540,
+      "x": 340,
+      "y": 520,
       "groupe": [
         "kala",
         "grimgors",
@@ -1258,7 +1258,7 @@
     },
     "c5p5": {
       "lieu": "ch5-kierzan",
-      "x": 400,
+      "x": 340,
       "y": 420,
       "groupe": [
         "kala",
@@ -1269,19 +1269,19 @@
         {
           "piece": "kz-bete",
           "dx": 0,
-          "dy": -94,
+          "dy": -96,
           "f": 0
         },
         {
           "piece": "pnj5-squelette",
           "dx": -86,
-          "dy": -78,
+          "dy": -76,
           "f": 0
         },
         {
           "piece": "pnj5-squelette-b",
           "dx": 90,
-          "dy": -74,
+          "dy": -72,
           "f": 1
         },
         {
@@ -1300,8 +1300,8 @@
     },
     "c5p6": {
       "lieu": "ch5-kierzan",
-      "x": 250,
-      "y": 340,
+      "x": 130,
+      "y": 272,
       "groupe": [
         "kala",
         "bolduc",
@@ -1319,7 +1319,7 @@
     },
     "c5p7": {
       "lieu": "ch5-kierzan",
-      "x": 560,
+      "x": 590,
       "y": 340,
       "groupe": [
         "jhimm",
@@ -1329,20 +1329,20 @@
       "presents": [
         {
           "piece": "campement",
-          "dx": -4,
-          "dy": -26,
+          "dx": -2,
+          "dy": 46,
           "f": 0
         },
         {
           "piece": "pnj5-squelette",
-          "dx": 74,
-          "dy": -30,
+          "dx": 60,
+          "dy": -34,
           "f": 0
         },
         {
           "piece": "pnj5-squelette-b",
-          "dx": -80,
-          "dy": -34,
+          "dx": -60,
+          "dy": -30,
           "f": 1
         }
       ],
@@ -1350,8 +1350,8 @@
     },
     "c5p8": {
       "lieu": "ch5-kierzan",
-      "x": 400,
-      "y": 284,
+      "x": 350,
+      "y": 238,
       "groupe": [
         "jhimm",
         "bolduc",
@@ -1398,9 +1398,9 @@
       "objectif": "Prends la route maudite : Orven t’observe entre les arbres."
     },
     "c5p10": {
-      "lieu": "ch5-bois",
-      "x": 300,
-      "y": 250,
+      "lieu": "ch6-bois",
+      "x": 240,
+      "y": 400,
       "groupe": [
         "grimgors",
         "jhimm",
@@ -1409,35 +1409,35 @@
       "presents": [
         {
           "piece": "pnj5-ogre",
-          "dx": -64,
-          "dy": -56,
+          "dx": -70,
+          "dy": -60,
           "f": 0
         },
         {
           "piece": "pnj5-ogre",
-          "dx": 58,
-          "dy": -62,
+          "dx": 70,
+          "dy": -64,
           "f": 1
         },
         {
           "piece": "pnj5-licorne",
-          "dx": 2,
-          "dy": -70,
+          "dx": 0,
+          "dy": -72,
           "f": 0
         },
         {
           "piece": "pnj5-necromancienne",
           "dx": 0,
-          "dy": -120,
+          "dy": -112,
           "f": 0
         }
       ],
       "objectif": "Avance dans les bois : des ogres gardent une licorne."
     },
     "c5p11": {
-      "lieu": "ch5-bois",
-      "x": 500,
-      "y": 250,
+      "lieu": "ch6-bois",
+      "x": 240,
+      "y": 300,
       "groupe": [
         "jhimm",
         "grimgors",
@@ -1446,7 +1446,7 @@
       "presents": [
         {
           "piece": "pnj5-licorne-enrage",
-          "dx": 58,
+          "dx": 60,
           "dy": -48,
           "f": 1
         },
@@ -1510,11 +1510,10 @@
     "cave-griffon": "La cave du Griffon Doré",
     "cauchemar": "Le cauchemar de Grimgors",
     "taverne": "Le Griffon Doré",
-    "ch5-ferme": "La ferme des collines",
     "ch5-route": "La route de Mirrhol",
     "ch5-kierzan": "Kierzan",
     "ch5-mirrhol": "La route maudite de Mirrhol",
-    "ch5-bois": "Les bois des ogres"
+    "ch6-bois": "Les bois de la route de Mirrhol"
   },
   "ouvre": {
     "dassom": [
@@ -1639,10 +1638,6 @@
     "collines-noires": [
       "c4p13"
     ],
-    "ch5-ferme": [
-      "c5p1",
-      "c5p2"
-    ],
     "ch5-route": [
       "c5p2",
       "c5p5"
@@ -1654,7 +1649,7 @@
     "ch5-mirrhol": [
       "c5p9"
     ],
-    "ch5-bois": [
+    "ch6-bois": [
       "c5p10"
     ]
   }

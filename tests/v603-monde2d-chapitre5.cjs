@@ -16,7 +16,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
   const done = {}; for (const s of histoire) if (FINI || s.chapter <= 4) done[s.id] = true;
   const profil = JSON.parse(fs.readFileSync(R + '/saves-test/sauvegarde-sans-pack.json', 'utf8')); profil.story = { done, rewarded: {} };
   if (FINI) for (const id of ch5) delete profil.story.done[id];   // « tout fini » = tout sauf le chapitre qu'on rejoue ; le chapitre V est rejoué par ses parties dorées dans le test de Jo, ici on le rejoue de bout en bout
-  await p.goto(base); await p.evaluate(([pr]) => { localStorage.setItem('hackenia-dice-profile-v1', JSON.stringify(pr)); localStorage.setItem('hackenia-monde2d-pos', JSON.stringify({ lieu: 'ch5-ferme', x: 350, y: 500 })); localStorage.setItem('hackenia-story-view', 'monde') }, [profil]); await p.reload();
+  await p.goto(base); await p.evaluate(([pr]) => { localStorage.setItem('hackenia-dice-profile-v1', JSON.stringify(pr)); localStorage.setItem('hackenia-monde2d-pos', JSON.stringify({ lieu: 'collines-noires', x: 24, y: 310 })); localStorage.setItem('hackenia-story-view', 'monde') }, [profil]); await p.reload();
   const fermer = () => p.evaluate(() => { document.querySelectorAll('dialog,.modal,[class*=overlay]').forEach(d => { if (!d.closest('.m2')) d.remove() }); for (const t of ['Plus tard', 'J’ai compris', 'J\'ai compris']) document.querySelectorAll('button').forEach(x => { if (x.textContent.trim() === t) x.click() }) });
   await p.waitForTimeout(1500); await fermer(); await p.evaluate(() => window.openMonde2D()); await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 30000 }); await p.waitForTimeout(800);
   const prochaine = () => p.evaluate(() => { const GS = window.HackeniaStory; const q = GS.parts.find(x => !x.optional && !GS.done(x.id)); return q && q.id });
@@ -43,7 +43,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     }
     throw new Error(nom + ' : trop long à pied');
   };
-  let lieu = 'ch5-ferme', n = 0, pas = 0;
+  let lieu = 'collines-noires', n = 0, pas = 0;
   const sortir = async q => {   // marcher jusqu'à la sortie, laisser la carte suivante se charger
     await fermer(); await p.evaluate(() => { window.__ancien = window.m2 }); await marcher(q.r, 'sortie vers ' + q.vers, true);
     await p.waitForFunction(() => window.m2 !== window.__ancien && window.m2.libre, null, { timeout: 20000 }); await regler({}); await p.waitForTimeout(500); await fermer(); pas++;
