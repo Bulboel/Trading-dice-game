@@ -21,6 +21,6 @@ exports.arbres = (G, objets, R, ids, opt = {}) => {
       if (!libre(px, py) || !libre(px - 16, py - 26) || !libre(px + 16, py - 26) || !libre(px, py - 46) || !libre(px - 18, py) || !libre(px + 18, py)) continue;
       objets.push([choisir(), Math.round(px), Math.round(py), { t: 'arbre', b: 1 }]) } }
 };
-exports.ecrire = (id, c) => fs.writeFileSync(path.join(ROOT, 'cartes', id + '.json'), JSON.stringify(c));
+exports.ecrire = (id, c) => { delete c.panneaux; fs.writeFileSync(path.join(ROOT, "cartes", id + ".json"), JSON.stringify(c)) };   // les panneaux de sortie sont posés par le moteur (histoire.json « noms »)
 // contrôle : un objet (non marqué n) dont le pied tombe sur un chemin 't' ou dans l'eau = mal placé
 exports.controle = (id, G, objets) => { let n = 0; for (const p of objets) { if (p[3]?.t === 'arbre' || p[3]?.n) continue; const c = G.cell(p[1], p[2] - 2); if (c === 't' && !/panneau|lanterne|lampadaire/.test(p[0])) { console.log(id, 'MAL PLACÉ', p.slice(0, 3), c); n++ } } console.log(id.toUpperCase(), 'OK', objets.length, 'objets,', n, 'alerte(s)') };

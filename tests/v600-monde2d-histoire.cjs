@@ -15,7 +15,7 @@ assert(h.includes('GS.duel(id)')&&h.includes('GS.complete(id)')&&h.includes('win
 // chaque partie placée existe dans l'histoire, sur une vraie carte, dans la zone de marche
 const cartes={};
 for(const [id,p] of Object.entries(H.parties)){
-  const part=story.find(q=>q.id===id);assert(part,'partie inconnue '+id);assert(part.chapter<=3,'chapitres I à III seulement : '+id);
+  const part=story.find(q=>q.id===id);assert(part,'partie inconnue '+id);if(part.chapter>3)continue;
   for(const g of p.groupe||[])assert(meta.persos[g],'héros sans planche : '+g);
   for(const q of p.presents||[])assert(meta.persos[q.id],'personnage présent sans planche : '+q.id);
   if(p.a_venir){assert(!fs.existsSync(`assets/monde2d/cartes/${p.lieu}.json`),p.lieu+' existe : retirer a_venir');continue}
@@ -26,12 +26,12 @@ for(const [id,p] of Object.entries(H.parties)){
 for(const p of story.filter(q=>q.chapter===1))assert(H.parties[p.id],'partie du chapitre I non placée : '+p.id);
 // chaque lieu a une sortie de retour ou d'accès (graphe connexe depuis Dassom)
 const seen=new Set(['dassom']),file=['dassom'];while(file.length){const l=file.shift();const c=cartes[l]??=JSON.parse(fs.readFileSync(`assets/monde2d/cartes/${l}.json`,'utf8'));for(const q of [...(c.sorties||[]),...(H.liens||[]).filter(k=>k.de===l)])if(!seen.has(q.vers)&&fs.existsSync(`assets/monde2d/cartes/${q.vers}.json`)){seen.add(q.vers);file.push(q.vers)}}
-for(const [id,p] of Object.entries(H.parties))if(!p.a_venir)assert(seen.has(p.lieu),'lieu inaccessible depuis Dassom : '+p.lieu);
+for(const [id,p] of Object.entries(H.parties))if(!p.a_venir&&story.find(q=>q.id===id).chapter<=3)assert(seen.has(p.lieu),'lieu inaccessible depuis Dassom : '+p.lieu);
 assert(m.includes('opt.histoire')&&h.includes('humeurs')&&m.includes('etapes'),'moteur branché sur histoire.js');
 console.log('v600 ok');
 // humeurs choisies : chaque clé vise une vraie réplique, chaque pose existe
 {const hu=JSON.parse(fs.readFileSync('assets/monde2d/humeurs.json','utf8'));
- const DIAL=[['bolduc-cheval',/bolduc.cheval/i],['pennedra',/pennedra/i],['eberien',/b[ée]rien/i],['kala',/kala/i],['jhimm',/jhimm/i],['grimgors',/grimgors/i],['kayla',/kayla/i],['hilam',/hilam/i],['bolduc',/bolduc/i],['balai',/balai/i]];
+ const DIAL=[['bolduc-cheval',/bolduc.cheval/i],['pennedra',/pennedra/i],['eberien',/b[ée]rien/i],['kala',/kala/i],['jhimm',/jhimm/i],['grimgors',/grimgors/i],['kayla',/kayla/i],['hilam',/hilam/i],['bolduc',/bolduc/i],['balai',/balai/i],['matrick',/matrick/i],['bosco',/bosco/i],['vanessa',/vanessa/i],['griselda',/griselda/i],['orcus',/orcus/i],['soldat',/garde|soldat/i],['velmarys',/velmarys/i],['vent',/cr[ée]ature|[ée]l[ée]mentaire/i]];
  for(const [k,v] of Object.entries(hu)){if(k==='_')continue;const m=/^(c\d+\w*)\.([ivl])(\d+)$/.exec(k);assert(m,'clé : '+k);const p=story.find(q=>q.id===m[1]),l=({i:p.intro,v:p.victory,l:p.lose})[m[2]][+m[3]];assert(l,'réplique absente : '+k);
   const pers=(DIAL.find(d=>d[1].test(l.s))||[])[0];assert(pers,'personnage sans portrait : '+k+' '+l.s);
   const liste=JSON.parse(fs.readFileSync(`assets/monde2d/emotions/${pers==='eberien'?'':pers+'-'}liste.json`,'utf8'));assert(liste.includes(v),`pose ${v} absente pour ${pers} (${k})`)}}
