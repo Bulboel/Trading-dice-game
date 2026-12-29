@@ -40,7 +40,7 @@ o('cristal-turquoise', 190, 120); o('plateforme-bois', 330, 130);
 o('cristal-turquoise', 650, 392); o('cristal-turquoise', 756, 400); o('cristaux-bleus', 720, 472); o('roche-bleue-grosse', 664, 484); o('coffre-or', 744, 330); sol('pieces-cuivre', 700, 350);
 o('stalagmites', 640, 340);
 // E : salle finale, tunnel entre deux colonnes de cristaux
-o('tunnel-roche', 610, 108); o('cristal-turquoise', 536, 120); o('cristal-turquoise', 684, 120);
+o('tunnel-roche-grotte', 610, 108); o('cristal-turquoise', 536, 120); o('cristal-turquoise', 684, 120);
 o('champignons-lumineux', 520, 190, { n: 1 }); o('roche-bleue-petite', 710, 190); o('dague-runes', 650, 168, { n: 1 }); o('corde-poteaux', 520, 150);
 // G : petit recoin central
 o('sac-cuir', 456, 176); o('fiole-etoiles', 480, 204, { n: 1 }); o('champignons-lumineux', 420, 200, { n: 1 });

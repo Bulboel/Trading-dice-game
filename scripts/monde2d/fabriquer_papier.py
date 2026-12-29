@@ -254,6 +254,7 @@ bg = np.zeros((648, 1152, 4), np.float32); yy, xx = np.mgrid[0:648, 0:1152]; v =
 bg[..., :3] = np.array([.02, .05, .045], np.float32)*(1-v) + np.array([.07, .20, .16], np.float32)*v; bg[..., 3] = 1
 x0 = (1152-ew)//2; a_ = er_[..., 3:4]; bg[:, x0:x0+ew, :3] = bg[:, x0:x0+ew, :3]*(1-a_) + er_[..., :3]*a_
 ecrire(bg, os.path.join(OUT, 'fond-escalier.webp'), 'WEBP'); meta['fonds']['escalier'] = {'image': 'papier/fond-escalier.webp', 'w': 1152, 'h': 648, 'k': 3}
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fabriquer_ch2.py'), encoding='utf-8').read())   # chapitre 2 : palais, brumes féeriques
 # --- intérieur de la taverne (une seule image large : sol de marche devant, comptoir/cheminée/escalier derrière)
 it = lire(os.path.join(S, 'meshy-taverne-interieur-papier.png')); it[..., 3] = 1
 ecrire(it, os.path.join(OUT, 'taverne-interieur.webp'), 'WEBP'); meta['salle'] = {'image': 'papier/taverne-interieur.webp', 'w': it.shape[1], 'h': it.shape[0], 'k': K}

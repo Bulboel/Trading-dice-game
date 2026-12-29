@@ -23,7 +23,8 @@ for (const [, cx, b] of MAISONS) {
 for (let r = 20; r < 36; r++) for (let c = 20; c < 35; c++) { const e1 = ((c + .5 - 27.5) / 5.2) ** 2 + ((r + .5 - 29) / 5.4) ** 2, e2 = ((c + .5 - 30.2) / 3.2) ** 2 + ((r + .5 - 26.6) / 2.7) ** 2; if (e1 < 1 || e2 < 1) g[r][c] = 'e' }
 for (let r = 33; r < 48; r++) { const off = r < 41 ? Math.round(Math.sin((r - 33) * .8) * 1.4) : r > 43 ? Math.round(Math.sin((r - 44) * .8 + 1) * 1.4) : 0; for (const c of [22 + off, 23 + off]) g[r][c] = (r >= 41 && r <= 43) ? 'q' : 'e' }
 rect(20, 41, 21, 43, 'p'); rect(24, 41, 25, 49, 'p');
-rect(6, 16, 11, 18, 'p'); rect(24, 16, 29, 18, 'p'); // (les deux premières maisons rejoignent la place)
+rect(6, 16, 11, 18, 'p'); rect(24, 16, 29, 18, 'p');
+rect(2, 17, 5, 18, 'p'); rect(30, 17, 33, 18, 'p');   // deux sorties de part et d'autre de la place : brumes féeriques à l'ouest, palais à l'est // (les deux premières maisons rejoignent la place)
 const rows = g.map(r => r.join(''));
 const objets = [];
 const o = (id, x, y, opt) => objets.push(opt ? [id, x, y, opt] : [id, x, y]);
@@ -84,12 +85,13 @@ for (let y = 130; y < SUD - 110; y += 38) for (let x = 90; x < W - 80; x += 38) 
 }
 // aucun objet de berge ne doit cacher un banc
 for (let i = objets.length - 1; i >= 0; i--) { const [id, x, y] = objets[i]; if ((id === 'buisson' || id.startsWith('fleurs')) && objets.some(([b, bx, by]) => b === 'banc' && Math.hypot(bx - x, by - y) < 40)) objets.splice(i, 1) }
+for (let i = objets.length - 1; i >= 0; i--) { const [id, x, y] = objets[i]; if (y > 300 && y < 420 && (x < 100 || x > 620) && !/^(maison|taverne)/.test(id)) objets.splice(i, 1) }   // ouvre les deux sorties dans la lisière
 const carte = {
   nom: 'Dassom — le quartier des primes', groupe: ['kala', 'bolduc', 'jhimm'], T, largeur: W, hauteur: H, grille: rows,
   spawn: [360, H - 12], porte: [360, 270], bumper: [360, 314], lim: [44, 96, W - 44, H - 2],
   solidesSup: [[0, H - 18, 343, H], [377, H - 18, W, H]],   // remparts : seul le passage de la porte reste ouvert
   objets,
-  sorties: [{ r: [340, H - 12, 380, H], vers: 'bois-tendre', depart: [310, 1400] }],   // la porte de la ville mène au Bois Tendre
+  sorties: [{ r: [340, H - 12, 380, H], vers: 'bois-tendre', depart: [340, 1400] }, { r: [44, 340, 56, 380], vers: 'brumes', depart: [820, 970] }, { r: [664, 340, 676, 380], vers: 'palais-abords', depart: [326, 324] }],   // la porte de la ville mène au Bois Tendre
 };
 const sortie = path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'dassom.json');
 fs.writeFileSync(sortie, JSON.stringify(carte)); console.log('CARTE OK', objets.length, 'objets', rows.length + 'x' + COLS);

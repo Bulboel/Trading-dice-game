@@ -23,3 +23,15 @@ window.__walk = async function(vers, maxMs = 90000, lieu = location.search.match
   }
   set([]); return 'délai dépassé en ' + (m2.hero.x | 0) + ',' + (m2.hero.y | 0);
 };
+// marche vers une liste de points (x, y) du monde ; s'arrête si la scène change ou si le héros reste coincé
+window.__goto = async function(pts, ms = 60000) {
+  const key = (t, k) => window.dispatchEvent(new KeyboardEvent(t, { key: k, bubbles: true })), held = new Set(), set = ks => { for (const k of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']) { const on = ks.includes(k); if (on && !held.has(k)) { key('keydown', k); held.add(k) } if (!on && held.has(k)) { key('keyup', k); held.delete(k) } } };
+  const t0 = performance.now(); let i = 0, last = [m2.hero.x, m2.hero.y], lt = t0; const scene0 = document.querySelector('.quete b')?.textContent;
+  while (performance.now() - t0 < ms) {
+    await new Promise(r => setTimeout(r, 60)); if (document.querySelector('.quete b')?.textContent !== scene0) { set([]); return 'sorti' }
+    const [px, py] = pts[i], dx = px - m2.hero.x, dy = py - m2.hero.y; if (Math.hypot(dx, dy) < 6) { if (++i >= pts.length) { set([]); return 'arrivé en ' + (m2.hero.x | 0) + ',' + (m2.hero.y | 0) } continue }
+    const ks = []; if (Math.abs(dx) > 3) ks.push(dx > 0 ? 'ArrowRight' : 'ArrowLeft'); if (Math.abs(dy) > 3) ks.push(dy > 0 ? 'ArrowDown' : 'ArrowUp'); set(ks);
+    if (performance.now() - lt > 3000) { if (Math.hypot(m2.hero.x - last[0], m2.hero.y - last[1]) < 3) { set([]); return 'BLOQUÉ en ' + (m2.hero.x | 0) + ',' + (m2.hero.y | 0) + ' vers ' + (px | 0) + ',' + (py | 0) } last = [m2.hero.x, m2.hero.y]; lt = performance.now() }
+  }
+  set([]); return 'délai en ' + (m2.hero.x | 0) + ',' + (m2.hero.y | 0);
+};

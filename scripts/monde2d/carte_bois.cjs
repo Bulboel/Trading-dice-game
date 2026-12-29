@@ -12,7 +12,7 @@ let seed = 7; const R = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 42
 rect(5, 3, 26, 17, '.');   // prairie de la ferme, resserrée autour de la cabane
 [[8, 65, 4.5, 3.2], [25.5, 54, 4.5, 3.4], [14.5, 42, 4.6, 3.4], [4.5, 43, 3, 3.6], [24, 30, 4.6, 3.6], [11, 29, 3.6, 3]].forEach(a => ell(...a, '.'));
 // chemin de terre : courbe lissée (Catmull-Rom) qui serpente du sud jusqu'à la cabane, puis s'élargit en petite place devant la porte
-const PTS = [[15.5, 74], [15.5, 65], [17.5, 60.5], [21.5, 58.5], [23, 54], [22, 50], [18.5, 47.5], [13, 47.5], [9.5, 44.5], [9, 40], [11, 36.5], [14.5, 35], [16, 33], [18.3, 29.5], [16.3, 25.5], [18, 21.5], [16.6, 18], [17, 13], [17, 11]];
+const PTS = [[17, 74], [17, 11]];
 const cr = (p0, p1, p2, p3, t) => [0, 1].map(k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t));
 const trace = [];
 for (let i = 0; i < PTS.length - 1; i++) for (let t = 0; t < 1; t += .04) {
@@ -69,7 +69,7 @@ for (let r = 2; r < ROWS - 2; r++) for (let c = 1; c < COLS - 1; c++) if (g[r][c
 const CABANE_SORTIE = [324, 168 + DY - 2, 356, 168 + DY + 10];   // la porte de la cabane est ouverte : on entre en s'y collant
 const carte = {
   nom: 'Le Bois Tendre', groupe: ['kala', 'bolduc', 'jhimm'], titre: 'Chapitre 1 : le Bois Tendre', sol: 'foret', T, largeur: W, hauteur: H, grille: rows, chemins,
-  spawn: [310, H - 22], porte: null, bumper: null, lim: [12, 44, W - 12, H - 2], solidesSup: [], objets,
+  spawn: [340, H - 22], porte: null, bumper: null, lim: [12, 44, W - 12, H - 2], solidesSup: [], objets,
   quete: 'Suis le chemin de terre jusqu’à la ferme du vieux fermier.', 
   sorties: [{ r: [270, H - 8, 350, H], vers: 'dassom', depart: [360, 1118] }, { r: CABANE_SORTIE, vers: 'cabane-fermier', depart: [192, 190] }, { r: [0, 350, 20, 392], vers: 'berdesa', depart: [310, 912] }, { r: [620, 350, 640, 392], vers: 'grotte-galeries', depart: [180, 790] }],
 };

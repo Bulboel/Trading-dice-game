@@ -964,6 +964,126 @@
    "bh": 712,
    "bord": 8,
    "lueurs": []
+  },
+  "maison-pachie": {
+   "bw": 944,
+   "bh": 702,
+   "bord": 8,
+   "lueurs": []
+  },
+  "tour-guilde": {
+   "bw": 328,
+   "bh": 761,
+   "bord": 8,
+   "lueurs": []
+  },
+  "hobbit-vert": {
+   "bw": 384,
+   "bh": 275,
+   "bord": 8,
+   "lueurs": []
+  },
+  "hobbit-rose": {
+   "bw": 352,
+   "bh": 341,
+   "bord": 8,
+   "lueurs": []
+  },
+  "champi-bleus-feerie": {
+   "bw": 176,
+   "bh": 233,
+   "bord": 8,
+   "lueurs": []
+  },
+  "champi-violet": {
+   "bw": 224,
+   "bh": 272,
+   "bord": 8,
+   "lueurs": []
+  },
+  "bouquet-feerique": {
+   "bw": 200,
+   "bh": 176,
+   "bord": 8,
+   "lueurs": []
+  },
+  "lanterne-liane": {
+   "bw": 136,
+   "bh": 255,
+   "bord": 8,
+   "lueurs": []
+  },
+  "brume-nuage": {
+   "bw": 352,
+   "bh": 305,
+   "bord": 8,
+   "lueurs": []
+  },
+  "arbre-lumieres": {
+   "bw": 448,
+   "bh": 499,
+   "bord": 8,
+   "lueurs": []
+  },
+  "anneau-champis": {
+   "bw": 296,
+   "bh": 260,
+   "bord": 8,
+   "lueurs": []
+  },
+  "pas-japonais": {
+   "bw": 152,
+   "bh": 241,
+   "bord": 8,
+   "lueurs": []
+  },
+  "fontaine-feerique": {
+   "bw": 344,
+   "bh": 364,
+   "bord": 8,
+   "lueurs": []
+  },
+  "arbre-cristal": {
+   "bw": 400,
+   "bh": 474,
+   "bord": 8,
+   "lueurs": []
+  },
+  "tunnel-roche-grotte": {
+   "bw": 304,
+   "bh": 267,
+   "bord": 8,
+   "lueurs": []
+  },
+  "tunnel-roche-myco": {
+   "bw": 304,
+   "bh": 267,
+   "bord": 8,
+   "lueurs": []
+  },
+  "escalier-roche-haut-grotte": {
+   "bw": 296,
+   "bh": 301,
+   "bord": 8,
+   "lueurs": []
+  },
+  "escalier-roche-haut-myco": {
+   "bw": 296,
+   "bh": 301,
+   "bord": 8,
+   "lueurs": []
+  },
+  "escalier-roche-bas-grotte": {
+   "bw": 336,
+   "bh": 263,
+   "bord": 8,
+   "lueurs": []
+  },
+  "escalier-roche-bas-myco": {
+   "bw": 336,
+   "bh": 263,
+   "bord": 8,
+   "lueurs": []
   }
  },
  "persos": {
@@ -1100,7 +1220,9 @@
   "myco": "papier/sol-myco.webp",
   "plancher_mine": "papier/plancher-mine.webp",
   "plancher_grotte": "papier/plancher-grotte.webp",
-  "plancher_myco": "papier/plancher-myco.webp"
+  "plancher_myco": "papier/plancher-myco.webp",
+  "lavande": "papier/prairie-lavande.webp",
+  "creme": "papier/sentier-creme.webp"
  },
  "fonds": {
   "mine": {
@@ -1138,6 +1260,24 @@
    "w": 1152,
    "h": 648,
    "k": 3
+  },
+  "guilde": {
+   "image": "papier/fond-guilde.webp",
+   "w": 1152,
+   "h": 648,
+   "k": 3
+  },
+  "reine-fees": {
+   "image": "papier/fond-reine-fees.webp",
+   "w": 1152,
+   "h": 648,
+   "k": 3
+  },
+  "palais-abords": {
+   "image": "papier/fond-palais-abords.webp",
+   "w": 1536,
+   "h": 2240,
+   "k": 4
   }
  },
  "salle": {
