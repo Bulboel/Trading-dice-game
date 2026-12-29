@@ -361,14 +361,14 @@
    "presents": [
     {
      "piece": "pnj13-makala-ko",
-     "dx": -34,
-     "dy": -26,
+     "dx": -30,
+     "dy": -42,
      "f": 0
     },
     {
      "piece": "pnj13-nekram-ko",
-     "dx": 34,
-     "dy": -28,
+     "dx": 32,
+     "dy": -44,
      "f": 0
     }
    ],
@@ -498,8 +498,8 @@
    "presents": [
     {
      "piece": "pnj13-balai",
-     "dx": 50,
-     "dy": -28,
+     "dx": 26,
+     "dy": -36,
      "f": 0
     }
    ],
@@ -575,8 +575,8 @@
    "presents": [
     {
      "piece": "pnj-maebril",
-     "dx": 52,
-     "dy": -30,
+     "dx": 28,
+     "dy": -34,
      "f": 1
     }
    ],

@@ -45,11 +45,11 @@ function plein(id, o) {
       O('gouffre', 126, 372, { t: 'sol', n: 1 }); O('gouffre', 586, 432, { t: 'sol', n: 1 });
       // les défenseurs se sont barricadés contre le mur, de chaque côté de la porte : tonneaux, caisses et chariot à gauche, pierres de rempart brisées à droite
       O('tonneaux-pile', 128, 238); O('caisse', 176, 242); O('caisse', 194, 240); O('charrette', 262, 244); O('pelle-terre', 300, 240);
-      O('tas-pierres', 566, 242); O('rocher-petit', 610, 248); O('sac-voyage', 520, 244);
+      O('tas-pierres', 566, 222); O('rocher-petit', 600, 228); O('sac-voyage', 536, 226);
       // traces de bataille près des failles : armes plantées et boucliers brisés, adossés à la terre retournée
       O('epees-plantees', 150, 340); O('boucliers-brises', 98, 404); O('lances-plantees', 560, 396); O('boucliers-brises', 618, 470);
       // quelques pierres remontées de la terre, contre la lisière
-      O('rocher-gros', 612, 318); O('tas-pierres', 100, 300); O('rocher-petit', 108, 506); O('rocher-petit', 616, 520);
+      O('rocher-gros', 612, 318); O('rocher-petit', 600, 346); O('tas-pierres', 100, 300); O('rocher-petit', 120, 314);
       O('herbe-haute', 92, 456, { n: 1 }); O('herbe-haute', 630, 380, { n: 1 });
     },
     sorties: [{ r: [310, 628, 410, 640], vers: 'route', depart: [330, 1360], nom: 'La route du nord' }] });
