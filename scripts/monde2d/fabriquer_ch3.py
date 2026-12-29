@@ -45,8 +45,8 @@ from PIL import Image, ImageFilter
 _sa = lire(os.path.join(S, 'meshy-sable-colisee.png'))[..., :3]; _h, _w = _sa.shape[:2]
 def _flou(a, r):
     big = np.tile(a, (3, 3, 1)); im = Image.fromarray((np.clip(big, 0, 1)*255).astype('uint8')).filter(ImageFilter.GaussianBlur(r)); return np.asarray(im, dtype='float32')[_h:2*_h, _w:2*_w]/255.
-_bas = _flou(_sa, 46); _fin = _sa - _flou(_sa, 5)
-_sable = np.clip(_bas*.5 + _sa.mean((0, 1))*.5 + _fin*1.1 + np.array([.05, .05, .03]), 0, 1)
+_bas = _flou(_sa, 46); _moy = _flou(_sa, 90); _fin = _sa - _flou(_sa, 4)
+_sable = np.clip(_moy*.5 + _sa.mean((0, 1))*.5 + _fin*1.1 + np.array([.05, .05, .03]), 0, 1)
 _t = np.concatenate([_sable, np.ones((_h, _w, 1), 'float32')], 2); r = reduire(_t, 256, 256); r[..., 3] = 1; ecrire(r, os.path.join(OUT, 'plancher-colisee.webp'), 'WEBP'); meta['sol']['plancher_colisee'] = 'papier/plancher-colisee.webp'
 tr = lire(os.path.join(S, 'meshy-tribunes.png'))
 f = raccord_h(tr[18:864], 70); f = reduire(f, 768, 420); f[..., 3] = 1; ecrire(f, os.path.join(OUT, 'roche-face-colisee.webp'), 'WEBP'); meta['sol']['face_colisee'] = 'papier/roche-face-colisee.webp'
