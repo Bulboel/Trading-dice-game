@@ -70,6 +70,6 @@ const carte = {
   nom: 'Berdésa — la mine', titre: 'Chapitre 1 : Berdésa', T, sol: 'foret', largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins, groupe: ['grimgors', 'jhimm', 'kala'],
   spawn: [310, H - 24], porte: null, bumper: null, lim: [12, 40, W - 12, H - 2], solidesSup: [], objets,
   quete: 'Des mineurs sont en danger : entre dans la mine.',
-  sorties: [{ r: [270, H - 8, 350, H], vers: 'bois-tendre', depart: [60, 372] }, { r: [EX - 12, EY - ch * .5 - 2, EX + 12, EY - ch * .5 + 24], vers: 'mine', depart: [192, 190] }],
+  sorties: [{ r: [270, H - 8, 350, H], vers: 'bois-tendre', depart: [60, 372] }, { r: [EX - 12, EY - ch * .5 - 2, EX + 12, EY - ch * .5 + 24], vers: 'mine-galeries', depart: [500, 722] }],
 };
 fs.writeFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'berdesa.json'), JSON.stringify(carte)); console.log('BERDESA OK', objets.length, 'objets');

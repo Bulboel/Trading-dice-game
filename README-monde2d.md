@@ -76,3 +76,9 @@ Planches de marche et de course (profil, face, dos) et portraits intégrés par 
 - Portraits : `scripts/monde2d/portraits_histoire.py` fabrique `emotions/<id>-<pose>.webp` + `<id>-liste.json` pour Caleïzis (5 poses), Messire Balai (4), le vieux fermier, la gardienne du lac (références du fil des décors), puis, en une seule pose provisoire, Ven, Jordan, Frolgor, Dédé (chibis de `assets/story/`), l'araignée, le loup et le guerrier fantôme (médaillons de `assets/characters/`). Pour remplacer un portrait : déposer les nouvelles poses dans `emotions/` et mettre à jour la liste. Sans portrait : Violette, la voix de la torche, Charles, Alfred, les liens élémentaires (texte seul).
 - Humeurs : `humeurs.json` donne la pose des répliques que l'histoire n'indique pas (clé `<partie>.<i|v|l><n°>`), sans toucher aux textes ; l'humeur de l'histoire reste prioritaire. Contrôlé par `tests/v600-monde2d-histoire.cjs`.
 - Lac rose : `scripts/monde2d/carte_lac_rose.cjs` (cases `s` sable beige, `r` eau rose). On y arrive par le côté droit du temple (champ `liens` de histoire.json, sans toucher aux cartes) ; retour par le bas.
+
+## Cartes à explorer (mine, grotte, myconides)
+- Champs de carte ajoutés (moteur) : `roche` ('mine' | 'grotte' | 'myco') = roche de grotte avec dessus sombre, face de paroi sous chaque bord nord, plancher clair ; `chemins` = chemins de terre tracés en courbes (liste de {pts, l}) au lieu des cases 't'.
+- Lieux : `mine-galeries` (8 salles, rails, raccourci, tunnel → `mine` = salle finale en image), `grotte-galeries` (cavernes bleu-gris → `grotte` en image → temple → rituel), `myconides` (village de 5 maisons-champignons, entrée par `escalier`, écran de descente).
+- Les trésors sont du décor pour l'instant (pas de ramassage) ; l'intégration histoire pourra les relier.
+- Temporaire : la sortie basse de `escalier` renvoie au temple, à raccorder selon l'histoire.
