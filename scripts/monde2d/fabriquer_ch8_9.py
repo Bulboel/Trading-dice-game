@@ -74,33 +74,33 @@ def sauver_portrait(id_, pose, im, hauteur):
     bb = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox(); im = im.crop(bb)
     im.resize((max(1, round(im.width*hauteur/im.height)), hauteur), Image.LANCZOS).save(os.path.join(EMO_DIR, '%s-%s.webp' % (id_, pose)), 'WEBP', quality=88, method=6)
 def liste_portraits(id_, poses): json.dump(poses, open(os.path.join(EMO_DIR, id_ + '-liste.json'), 'w'), ensure_ascii=False)
-def pnj(id_, im_rgba, hauteur):   # pièce statique : le personnage debout, à la taille d'un héros (hauteur en unités du monde)
-    a = np.asarray(im_rgba, dtype=np.float32) / 255; ys, xs = np.nonzero(a[..., 3] > .5); cw, ch = xs.max()-xs.min()+1, ys.max()-ys.min()+1
-    finir(a, id_, max(8, int(round(hauteur*cw/ch))))
-def depuis_histoire(id_, poses, hauteur, pnj_pose=None, hauteur_pnj=48):   # poses = {nom: numéro de l'image assets/story/emo/<fichier>-<n>.webp}
+sys.path.insert(0, ICI); import detourer_pnj
+def pnj(id_, im, hauteur, peler=None):   # pièce statique : le personnage debout, détouré et bordé comme les héros (detourer_pnj.py, depuis la plus grande source)
+    r, m = detourer_pnj.sprite_pnj(im, hauteur, peler=peler); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP'); meta['pieces'][id_] = m
+def depuis_histoire(id_, poses, hauteur, pnj_pose=None, hauteur_pnj=48, peler=None, nom_pnj=None):   # poses = {nom: numéro de l'image assets/story/emo/<fichier>-<n>.webp}
     fichier, table = poses
     for nom, n in table.items(): sauver_portrait(id_, nom, Image.open(os.path.join(HISTOIRE, '%s-%d.webp' % (fichier, n))).convert('RGBA'), hauteur)
     liste_portraits(id_, list(table))
-    if pnj_pose: pnj('pnj-' + id_, Image.open(os.path.join(HISTOIRE, '%s-%d.webp' % (fichier, table[pnj_pose]))).convert('RGBA'), hauteur_pnj)
-depuis_histoire('bosco', ('bosco', {'neutre': 2, 'triste': 1, 'surpris': 3, 'reflechit': 4}), 380, 'neutre', 30)
+    if pnj_pose: pnj(nom_pnj or 'pnj-' + id_, Image.open(os.path.join(HISTOIRE, '%s-%d.webp' % (fichier, table[pnj_pose]))).convert('RGBA'), hauteur_pnj, peler)
+depuis_histoire('bosco', ('bosco', {'neutre': 2, 'triste': 1, 'surpris': 3, 'reflechit': 4}), 380, 'neutre', 30, peler=0)
 depuis_histoire('vanessa', ('vanessa', {'neutre': 1, 'joyeux': 2, 'reflechit': 3, 'surpris': 4, 'peur': 5}), 400, 'neutre', 46)
 depuis_histoire('griselda', ('griselda', {'neutre': 1, 'fier': 2, 'colere': 3, 'triste': 4, 'peur': 5, 'etourdi': 6}), 380, 'fier', 46)
-depuis_histoire('soldat', ('soldat-de-lunargent', {'neutre': 2, 'joyeux': 1, 'tire': 3, 'triste': 4, 'peur': 5, 'etourdi': 6}), 420, 'neutre', 52)
+depuis_histoire('soldat', ('soldat-de-lunargent', {'neutre': 2, 'joyeux': 1, 'tire': 3, 'triste': 4, 'peur': 5, 'etourdi': 6}), 420, 'neutre', 52, nom_pnj='pnj-garde-lunargent')
 depuis_histoire('orcus', ('orcus', {'neutre': 1, 'parle': 2, 'furieux': 3, 'surpris': 4, 'fier': 5}), 520, 'neutre', 68)
 pnj('pnj-caleizis', Image.open(os.path.join(HISTOIRE, 'caleizis-2.webp')).convert('RGBA'), 52)
-depuis_histoire('vent', ('elementaire-de-vent-majeur', {'neutre': 2, 'joyeux': 1, 'colere': 3, 'triste': 4, 'peur': 5}), 470, 'colere', 120)
+depuis_histoire('vent', ('elementaire-de-vent-majeur', {'neutre': 2, 'joyeux': 1, 'colere': 3, 'triste': 4, 'peur': 5}), 470, 'colere', 120, peler=0)
 # Velmarys : seule la pose « neutre » existait ; on ajoute les autres poses sous le même identifiant
 vel = {'neutre': 2, 'parle': 1, 'tire': 3, 'furieux': 4, 'surpris': 7, 'etourdi': 8}
 for nom, n in vel.items():
     if nom != 'neutre': sauver_portrait('velmarys', nom, Image.open(os.path.join(HISTOIRE, 'velmarys-%d.webp' % n)).convert('RGBA'), 420)
-liste_portraits('velmarys', list(vel)); pnj('pnj-velmarys', Image.open(os.path.join(HISTOIRE, 'velmarys-2.webp')).convert('RGBA'), 52)
+liste_portraits('velmarys', list(vel)); pnj('pnj-velmarys', Image.open(os.path.join(racine, 'assets', 'story', 'velmarys-chibi.webp')).convert('RGBA'), 52)
 # Matrick (planche de Jo : 3 x 3, fond magenta)
 mp = cle_magenta(lire(os.path.join(S, 'ch8-matrick-chibi.png')))
 CASES = {'neutre': (30, 330, 0, 335), 'parle': (370, 680, 0, 335), 'reflechit': (715, 1000, 0, 335), 'surpris': (30, 330, 335, 665), 'joyeux': (370, 680, 335, 665), 'triste': (715, 1000, 335, 665),
          'colere': (30, 330, 665, 1000), 'peur': (370, 680, 665, 1000), 'clin': (715, 1000, 665, 1000)}
 for nom, (x0, x1, y0, y1) in CASES.items():
     c = plus_gros(mp[y0:y1, x0:x1].copy()); im = Image.fromarray((np.clip(c, 0, 1)*255 + .5).astype(np.uint8), 'RGBA'); sauver_portrait('matrick', nom, im, 430)
-    if nom == 'neutre': pnj('pnj-matrick', im, 46)
+    if nom == 'neutre': pnj('pnj-matrick', im, 46, peler=0)
 liste_portraits('matrick', list(CASES))
 
 # ------------------------------------------------------------------ Jhimm aux cheveux bruns (Forfalla, du chapitre 9 au début du 12) : en attendant les vraies images de Jo, copies de Jhimm blond.
