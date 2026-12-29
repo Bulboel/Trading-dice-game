@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     const p = await b.newPage({ locale: 'fr-FR', viewport: { width: 390, height: 844 } }), done = {};
     for (const s of histoire) { if (s.chapter <= 3 && nom === 'chapitre IV' || fin.includes(s.id)) done[s.id] = true }
     const profil = JSON.parse(fs.readFileSync(R + '/saves-test/sauvegarde-sans-pack.json', 'utf8')); profil.story = { done, rewarded: {} };
-    await p.goto(base); await p.evaluate(([pr]) => { localStorage.setItem('hackenia-dice-profile-v1', JSON.stringify(pr)); localStorage.setItem('hackenia-monde2d-pos', JSON.stringify({ lieu: 'dassom', x: 235, y: 215 })); localStorage.setItem('hackenia-story-view', 'monde') }, [profil]); await p.reload(); await p.waitForTimeout(1500);
+    await p.goto(base); await p.evaluate(([pr]) => { localStorage.setItem('hackenia-dice-profile-v1', JSON.stringify(pr)); localStorage.setItem('hackenia-monde2d-pos', JSON.stringify({ lieu: 'dassom', x: 205, y: 374 })); localStorage.setItem('hackenia-story-view', 'monde') }, [profil]); await p.reload(); await p.waitForTimeout(1500);
     await p.evaluate(() => { document.querySelectorAll('dialog,.modal,[class*=overlay]').forEach(d => { if (!d.closest('.m2')) d.remove() }); for (const t of ['Plus tard', 'J’ai compris']) document.querySelectorAll('button').forEach(x => { if (x.textContent.trim() === t) x.click() }) });
     await p.evaluate(() => window.openMonde2D()); await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 30000 }); await p.waitForTimeout(800);
     assert.strictEqual(await p.evaluate(() => window.m2.lieu), 'dassom');

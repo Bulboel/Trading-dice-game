@@ -416,7 +416,7 @@ export async function start(opt = {}) {
     if (enPassage) return; enPassage = true; const v = $('.voile'); v.style.opacity = 1;
     setTimeout(() => {
       scene = vers; taille();
-      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = 324; hero.dir = 0 }
+      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = PORTE.y + 54; hero.dir = 0 }
       amorcer(); v.style.opacity = 0; setTimeout(() => enPassage = false, 300);
     }, 300);
   }
