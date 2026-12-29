@@ -499,6 +499,134 @@
           "dy": -36
         }
       ]
+    },
+    "c6p1": {
+      "lieu": "ch6-bois",
+      "x": 300,
+      "y": 440,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "presents": [
+        {
+          "id": "eberien",
+          "dx": -44,
+          "dy": 6
+        }
+      ]
+    },
+    "c6p2": {
+      "lieu": "ch6-bois",
+      "x": 300,
+      "y": 390,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p3": {
+      "lieu": "ch6-bois",
+      "x": 300,
+      "y": 340,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p4": {
+      "lieu": "ch6-domaine",
+      "x": 250,
+      "y": 270,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p5": {
+      "lieu": "ch6-pied",
+      "x": 200,
+      "y": 250,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p6": {
+      "lieu": "ch6-salle-armes",
+      "x": 192,
+      "y": 176,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p7": {
+      "lieu": "ch6-fromage",
+      "x": 220,
+      "y": 270,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p8": {
+      "lieu": "ch6-arene",
+      "x": 200,
+      "y": 680,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p9": {
+      "lieu": "ch6-champ",
+      "x": 310,
+      "y": 580,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p10": {
+      "lieu": "ch6-champ",
+      "x": 280,
+      "y": 250,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
+    },
+    "c6p11": {
+      "lieu": "ch6-champ",
+      "x": 280,
+      "y": 150,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc"
     }
   }
 }
