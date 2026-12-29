@@ -7,14 +7,23 @@ const BASE = new URL('./', import.meta.url);
 const SAUVE = 'hackenia-monde2d-pos', VUE = 'hackenia-story-view', CHAP = 'hackenia-monde2d-chap', REVU = 'hackenia-monde2d-revu', SEG = 'hackenia-monde2d-seg';   // SEG : segment en cours des parties qui se jouent dans plusieurs lieux (histoire.json : `suite`)
 const sp = t => { const m = /^(.*?)\s*:\s*(.+)$/.exec(t); return m ? m[2] : t };
 const tr = x => { try { return window.HackeniaI18n?.t?.(x) ?? x } catch { return x } };
+// fichiers ajoutés par les fils de chapitre (une partie de l'histoire dans un fichier à part, sans toucher à histoire.json) : mêmes clés que histoire.json / humeurs.json, fusionnées au chargement
+const SUPP_HISTOIRE = ['histoire-ch13.json'], SUPP_HUMEURS = ['humeurs-ch13.json'];
+async function lireHistoire() {
+  const d = await (await fetch(new URL('histoire.json', BASE))).json();
+  for (const f of SUPP_HISTOIRE) { const e = await fetch(new URL(f, BASE)).then(r => r.ok ? r.json() : null).catch(() => null); if (!e) continue;
+    Object.assign(d.parties, e.parties || {}); d.noms = { ...(d.noms || {}), ...(e.noms || {}) }; d.ouvre = { ...(d.ouvre || {}), ...(e.ouvre || {}) }; d.liens = [...(d.liens || []), ...(e.liens || [])]; d.ecartes = [...(d.ecartes || []), ...(e.ecartes || [])] }
+  return d;
+}
 let donnees = null, cartes = {}, humeurs = {};
 
 // sorties d'une carte + passages ajoutés dans histoire.json (« liens ») sans toucher aux cartes
 const voisines = id => [...(cartes[id]?.sorties || []), ...(donnees.liens || []).filter(q => q.de === id)];
 async function charger() {
   if (donnees) return;
-  donnees = await (await fetch(new URL('histoire.json', BASE))).json();
+  donnees = await lireHistoire();
   humeurs = await fetch(new URL('humeurs.json', BASE)).then(r => r.json()).catch(() => ({}));
+  for (const f of SUPP_HUMEURS) Object.assign(humeurs, await fetch(new URL(f, BASE)).then(r => r.ok ? r.json() : {}).catch(() => ({})));
   for (const [id, p] of Object.entries(donnees.parties)) if (p.a_venir) delete donnees.parties[id];   // lieu pas encore dessiné : « a_venir » à retirer du JSON quand la carte existe
   const lieux = [...new Set(Object.values(donnees.parties).map(p => p.lieu))];
   // tous les lieux voisins (pour savoir quelle sortie prendre)
@@ -44,7 +53,7 @@ function prochaine(GS) {   // la partie à laquelle mène la flèche : la vraie 
 let legere = null;
 export async function chapitres() {
   const GS = window.HackeniaStory; if (!GS?.parts) return { chapitres: [], soon: false };
-  legere = legere || await fetch(new URL('histoire.json', BASE)).then(r => r.json()).catch(() => ({ parties: {} }));
+  legere = legere || await lireHistoire().catch(() => ({ parties: {} }));
   const ok = p => legere.parties[p.id] && !legere.parties[p.id].a_venir, n = reelle(GS);
   const cs = [...new Set(GS.parts.filter(ok).map(p => p.chapter))].sort((a, b) => a - b).filter(c => !n || c < n.chapter);
   return { chapitres: cs, soon: !!n && !ok(n) };   // soon : la vraie suite n'a pas encore de lieu en 2D
@@ -104,10 +113,10 @@ function creer(GS, post) {
       return obj || tr('Avance jusqu’au bumper arc-en-ciel.') },
     cible: lieu => { const n = suivante(), d = n && D(n.id) && posDe(n.id); if (!d) return null; if (d.lieu === lieu) return { x: d.x, y: d.y }; const c = sortieVers(lieu, d.lieu); return c ? { x: (c.r[0] + c.r[2]) / 2, y: (c.r[1] + c.r[3]) / 2 } : null },
     ouvert: libre,
-    nom: nomDe,
+    nom: lieu => { const n = suivante(), d = n && D(n.id) && posDe(n.id); return d && d.lieu === lieu && d.nom ? d.nom : nomDe(lieu) },   // un temps du récit peut renommer le lieu (`nom`), ex. « Le rêve de Kala »
     // passages fermés pour l'instant : le héros ne peut pas y entrer, et aucun panneau ne les annonce
     fermees: lieu => { const v = voisines(lieu); return v.filter(q => !libre(q.vers) && !v.some(o => libre(o.vers) && o.r.join() === q.r.join())).map(q => ({ r: q.r })) },   // deux destinations sur le même passage (selon la partie) : fermé seulement si aucune n'est ouverte
-    panneaux: lieu => voisines(lieu).filter(q => libre(q.vers) && !(donnees.ecartes || []).includes(lieu + '>' + q.vers)).map(q => ({ r: q.r, nom: nomDe(q.vers) })),
+    panneaux: lieu => (() => { const n = suivante(), d = n && D(n.id) && posDe(n.id); return d && d.lieu === lieu && d.reve })() ? [] : voisines(lieu).filter(q => libre(q.vers) && !(donnees.ecartes || []).includes(lieu + '>' + q.vers)).map(q => ({ r: q.r, nom: nomDe(q.vers) })),
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, posDe(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
     lignes: (id, genre, kp = 0) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
       if (!src?.length) return genre === 'victory' ? [] : [{ s: 'Voix off', t: 'Ce duel est perdu… Reprenez votre souffle et retentez votre chance.' }];

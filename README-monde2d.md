@@ -164,3 +164,11 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Bas-quartiers : carte `forfalla-bas-quartiers` (pavés `paves_taudis` de la planche Slum Cobblestone, lien depuis le bord est de Forfalla). Chambre des nouveaux jumeaux = la carte `chevet` du chapitre 3 (lien du seuil de guérison). Chambre de Grimgors : image à demander.
 - Sans image : homme du temple et Mela (places réservées, ignorées tant que la pièce manque), Jhimm brun (copie du blond), image d'Égide.
 - Test : `CHAPITRES=10,11,12 PROFIL=neuf|fini [CAPTURES=dossier] node tests/v604-monde2d-chapitres-10-12.cjs` (en profil fini, lancer un chapitre à la fois).
+## Chapitres 13 à 15 (fil « Construire les chapitres 13 à 15 en 2D »)
+- Tableau partie par partie : `/mnt/project-files/monde2d-histoire/chapitres-13-15-tableau.md` (textes extraits : `textes-chapitres-13-15.txt`).
+- Données : `assets/monde2d/histoire-ch13.json` et `humeurs-ch13.json`, **lus en plus** de `histoire.json` / `humeurs.json` (liste `SUPP_HISTOIRE` et `SUPP_HUMEURS` en haut de `histoire.js`) ; générés par `node scripts/monde2d/histoire_chapitre13.cjs`. Pour les fondre dans `histoire.json`, copier les clés `parties`, `noms`, `ouvre`, `liens` et retirer la liste.
+- Cartes : `node scripts/monde2d/carte_chapitre13.cjs` (front de terre, plaine en rêve, néant, salle des Nahakins, chambre de Hilam, hall de l'Académie, auberge de Vox, tour de Rhydra, alentours de Vox). Images et personnages : `python3 -I scripts/monde2d/lancer_ch13.py` (pièces `pnj13-*`, portraits `nekram`, `makala`, `max`, `naia`, `garor`, `rhydra`, `transporteur`, `egide`, `orcus`).
+- Nouveautés du moteur : `reve: true` sur un temps de `suite` = aucun panneau de sortie (rêves et visions), `nom` = nom du lieu affiché pour ce temps.
+- Parties `a_venir: true` (14.11, 14.12, 15.1) : lieux construits ou prévus, mais les rues de Vox et la boutique de Vox attendent les images de Jo ; retirer `a_venir` quand `rues-vox` et `boutique-vox` existent (les temps sont déjà écrits dans `histoire-ch13.json`).
+- Provisoires (images d'origine de l'histoire, à remplacer par des images de Jo) : le néant, l'auberge de Vox, la tour de Rhydra (`lancer_ch13.py`, fonction `fond`).
+- Test : `tests/v603-monde2d-chapitres-13-15.cjs` (accès à pied, 18 parties jouées ; `MODE=tout` : profil qui a tout fini, chapitre 13 rejoué en revisite).
