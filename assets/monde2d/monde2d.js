@@ -566,7 +566,7 @@ export async function start(opt = {}) {
   function detruire() { fin = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', taille); el.remove() }
   function quitter() { detruire(); opt.onQuit?.() }
   // tolérance de 2 px au bord d'un passage seulement quand le passage touche à peine la zone de marche (rectangle collé à la limite) : sinon on le franchit à la lettre
-  const tolSortie = q => (Math.min(q.r[2], LIM.x1) - Math.max(q.r[0], LIM.x0) >= 3 && Math.min(q.r[3], LIM.y1) - Math.max(q.r[1], LIM.y0) >= 3) ? 0 : 2;
+  const tolSortie = q => (Math.min(q.r[2], LIM.x1) - Math.max(q.r[0], LIM.x0) >= 1 && Math.min(q.r[3], LIM.y1) - Math.max(q.r[1], LIM.y0) >= 1) ? 0 : 2;
   function aller(vers, depart, post) {
     if (enPassage) return; enPassage = true; $('.voile').style.opacity = 1;
     setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: post || null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
