@@ -2,7 +2,8 @@
   "_": "Où se joue chaque partie du chapitre I dans le monde 2D. lieu = cartes/<lieu>.json ; x, y = place du bumper sur cette carte ; groupe = compagnons visibles pendant cette partie ; presents = personnages posés près du bumper (dx, dy). Un lieu sans carte (lac-rose) : « a_venir »: true, ses parties restent en 3D ; retirer ce champ quand la carte existe.",
   "ecartes": [
     "mine>grotte",
-    "cave-griffon>cauchemar"
+    "cave-griffon>cauchemar",
+    "cauchemar>cave-griffon"
   ],
   "liens": [
     {
@@ -794,7 +795,12 @@
           "presents": [],
           "auto": true
         }
-      ]
+      ],
+      "apres": {
+        "lieu": "taverne",
+        "x": 70,
+        "y": 198
+      }
     },
     "c4p7": {
       "lieu": "taverne",
