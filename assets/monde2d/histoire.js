@@ -105,7 +105,7 @@ function creer(GS, post) {
     ouvert: libre,
     nom: nomDe,
     // passages fermés pour l'instant : le héros ne peut pas y entrer, et aucun panneau ne les annonce
-    fermees: lieu => [...voisines(lieu).filter(q => !libre(q.vers)).map(q => ({ r: q.r }))],
+    fermees: lieu => { const v = voisines(lieu); return v.filter(q => !libre(q.vers) && !v.some(o => libre(o.vers) && o.r.join() === q.r.join())).map(q => ({ r: q.r })) },   // deux destinations sur le même passage (selon la partie) : fermé seulement si aucune n'est ouverte
     panneaux: lieu => voisines(lieu).filter(q => libre(q.vers) && !(donnees.ecartes || []).includes(lieu + '>' + q.vers)).map(q => ({ r: q.r, nom: nomDe(q.vers) })),
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, posDe(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
     lignes: (id, genre, kp = 0) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
@@ -125,7 +125,10 @@ function creer(GS, post) {
   // où commencer : après un duel, devant le bumper de la partie ; sinon la dernière position enregistrée ; sinon le lieu de la prochaine étape
   H.demarrage = () => {
     if (post && D(post.id)?.epilogue && post.suite) { const d = D(post.id).epilogue; return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
-    if (post && D(post.id)) { const d = posDe(post.id, nbSeg(post.id) - 1); return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
+    if (post && D(post.id)) { const d = posDe(post.id, nbSeg(post.id) - 1), ex = voisines(d.lieu).map(q => q.r), dedans = ([x, y]) => ex.some(r => x > r[0] - 6 && x < r[2] + 6 && y > r[1] - 6 && y < r[3] + 6);
+      // le héros reprend devant le bumper, jamais dans le rectangle d'une sortie (sinon il quitterait la carte aussitôt)
+      const depart = [[d.x, d.y + 34], [d.x - 40, d.y + 20], [d.x + 40, d.y + 20], [d.x, d.y - 34], [d.x - 40, d.y], [d.x + 40, d.y]].find(c => !dedans(c)) || [d.x, d.y + 34];
+      return { lieu: d.lieu, depart } }
     const c = chapVoulu(), vraie = reelle(GS), rev = c && !(vraie && vraie.chapter === c);   // revisite : on repart du début du chapitre choisi
     let s = null; try { s = JSON.parse(localStorage.getItem(SAUVE) || 'null') } catch { }
     if (!rev && s && cartes[s.lieu] && libre(s.lieu) && Number.isFinite(s.x) && Number.isFinite(s.y)) return { lieu: s.lieu, depart: [s.x, s.y] };

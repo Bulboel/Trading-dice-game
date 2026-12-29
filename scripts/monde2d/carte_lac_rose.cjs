@@ -7,25 +7,25 @@ const g = Array.from({ length: ROWS }, () => Array(COLS).fill('f'));
 const ell = (cc, rr, rx, ry, ch) => { for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (((c + .5 - cc) / rx) ** 2 + ((r + .5 - rr) / ry) ** 2 < 1) g[r][c] = ch };
 const rect = (c0, r0, c1, r1, ch) => { for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (g[r]?.[c] !== undefined) g[r][c] = ch };
 let seed = 23; const R = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-// prairie, bosquet à l'ouest, rive de sable, lac
-ell(16, 30, 11.5, 11, '.'); ell(7.4, 29.5, 4.2, 4.6, '.'); rect(13, 40, 18, 46, '.');
+// prairie, bosquet à l'EST (le texte : « le petit bosquet à l'est »), rive de sable, lac
+ell(16, 30, 11.5, 11, '.'); ell(24.6, 29.5, 4.2, 4.6, '.'); rect(13, 40, 18, 46, '.');
 ell(16, 14.5, 14.6, 8.2, 's');
 ell(16.5, 8.2, 12.2, 6.6, 'r');
 // chemins droits (règle de Jo : tracés simples, horizontaux ou verticaux) : du sud (arrivée du temple) jusqu'à la rive, avec une branche vers le bosquet
-const chemins = [{ pts: [[320, H], [320, 340]], l: 44 }, { pts: [[320, 600], [150, 600]], l: 36 }];
+const chemins = [{ pts: [[320, H], [320, 340]], l: 44 }, { pts: [[320, 600], [490, 600]], l: 36 }];
 const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const sp = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'sprites.json'))).pieces;
 const objets = []; const o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]);
 // --- le bosquet : cerisiers autour du coin où l'on dort, fleurs, pierre plate
-o('cerisier-rose', 96, 540); o('cerisier-rose', 172, 534); o('cerisier-rose', 90, 656);
-o('fleurs-roses', 70, 640, { n: 1 }); o('fleurs-roses', 226, 650, { n: 1 }); o('pierre-plate', 226, 646, { n: 1 }); o('champignons-rouges', 120, 700, { n: 1 });
+o('cerisier-rose', 544, 540); o('cerisier-rose', 468, 534); o('cerisier-rose', 550, 656);
+o('fleurs-roses', 570, 640, { n: 1 }); o('fleurs-roses', 414, 650, { n: 1 }); o('pierre-plate', 414, 646, { n: 1 }); o('champignons-rouges', 520, 700, { n: 1 });
 // --- rive : ponton qui avance dans l'eau, barque, filet, roseaux et nénuphars
 o('ponton-lac', 344, 322); o('barque-rive', 452, 336); o('filet', 240, 336); o('bois-flotte', 500, 346, { n: 1 });
 o('roseaux', 560, 330, { n: 1 }); o('roseaux', 96, 232, { n: 1 });
 o('nenuphars', 250, 200, { n: 1 }); o('nenuphar-fleur', 430, 150, { n: 1 }); o('nenuphars', 380, 250, { n: 1 }); o('nenuphar-fleur', 300, 120, { n: 1 });
 // --- prairie : quelques fleurs et un panneau contre la lisière, jamais sur le chemin
 // un coin de sous-bois contre la lisière est : souche, fougère, champignons ensemble ; un massif de fleurs sur la prairie
-o('souche', 500, 690); o('fougere', 468, 700, { n: 1 }); o('champignons-rouges', 530, 704, { n: 1 }); o('fleurs-roses', 450, 580, { n: 1 });
+o('souche', 140, 690); o('fougere', 172, 700, { n: 1 }); o('champignons-rouges', 110, 704, { n: 1 }); o('fleurs-roses', 190, 580, { n: 1 });
 o('panneau', 396, 760);
 // --- arbres : rangées serrées sur la forêt
 const libre = (x, y) => cell(x, y) === 'f';
