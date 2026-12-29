@@ -17,7 +17,7 @@ const cartes={};
 for(const [id,p] of Object.entries(H.parties)){
   const part=story.find(q=>q.id===id);assert(part,'partie inconnue '+id);assert(part.chapter<=15,"chapitre inconnu : "+id);
   for(const g of p.groupe||[])assert(meta.persos[g],'héros sans planche : '+g);
-  for(const q of p.presents||[])assert(meta.persos[q.id],'personnage présent sans planche : '+q.id);
+  for(const q of p.presents||[])assert(q.piece?meta.pieces[q.piece]:meta.persos[q.id],'personnage présent sans planche : '+(q.piece||q.id));
   if(p.a_venir){assert(!fs.existsSync(`assets/monde2d/cartes/${p.lieu}.json`),p.lieu+' existe : retirer a_venir');continue}
   const f=`assets/monde2d/cartes/${p.lieu}.json`;assert(fs.existsSync(f),'carte absente : '+p.lieu);const c=cartes[p.lieu]??=JSON.parse(fs.readFileSync(f,'utf8'));
   assert(p.x>c.lim[0]&&p.x<c.lim[2]&&p.y>c.lim[1]&&p.y<c.lim[3],'bumper hors de la zone de marche : '+id);

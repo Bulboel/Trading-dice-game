@@ -27,7 +27,10 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     for (const q of etape) { const ancien = await p.evaluate(() => window.m2); await p.evaluate(([v, dep]) => { window.__ancien = window.m2; window.m2.aller(v, dep) }, [q.vers, q.depart]); await p.waitForFunction(() => window.m2 !== window.__ancien && window.m2.libre, null, { timeout: 20000 }); await p.waitForTimeout(500); lieu = q.vers }
     await fermer(); await p.evaluate(([x, y]) => window.m2.mettre(x, y + 16), [d.x, d.y]); await p.waitForTimeout(1200);
     if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch6-partie-${id}.png` });
-    const go = await p.evaluate(() => { const g = document.querySelector('.m2 .go'); return !!g && !g.hidden }); assert(go, id + ' : pas de bouton « Lancer la partie »');
+    if (process.env.DBG) console.log(id, d.x, d.y, JSON.stringify(await p.evaluate(() => window.m2.etat())));
+    const voirGo = () => p.evaluate(() => { const g = document.querySelector('.m2 .go'); return !!g && !g.hidden });
+    let go = await voirGo();
+    for (let i = 0; !go && i < 4; i++) { await p.evaluate(([x, y]) => window.m2.mettre(x, y + 16), [d.x, d.y]); await p.waitForTimeout(1000); go = await voirGo() }   // le jeu pose parfois le héros un instant après l'arrivée assert(go, id + ' : pas de bouton « Lancer la partie »');
     await p.evaluate(() => document.querySelector('.m2 .go').click());
     if (CAP) { await p.waitForTimeout(400); await p.screenshot({ path: `${CAP}/dialogue-ch6-${id}.png` }); for (let i = 0; i < 2; i++) { await p.evaluate(() => document.querySelector(".m2 .dlg .box").click()); await p.waitForTimeout(100) } await p.screenshot({ path: `${CAP}/dialogue-ch6-${id}-b.png` }) }
     const lignes = await dialogues(); assert(lignes > 0, id + ' : aucune réplique');

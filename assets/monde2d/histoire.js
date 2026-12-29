@@ -74,11 +74,11 @@ function creer(GS, post) {
     // qui accompagne le héros : le groupe de la partie en cours (histoire.json), sinon celui de la carte
     groupe: lieu => { const n = suivante(); return n && D(n.id)?.groupe ? D(n.id).groupe : undefined },
     heros: lieu => { const n = suivante(); return n && D(n.id)?.heros },   // chapitres VI et VII : Bolduc mène le groupe (Ébérien est parti)
-    presents: lieu => parts.filter(p => D(p.id).lieu === lieu && (etat(p.id) === 'next' || p.id === suivante()?.id)).flatMap(p => (D(p.id).presents || []).map(q => ({ id: q.id, x: D(p.id).x + q.dx, y: D(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al }))),
+    presents: lieu => parts.filter(p => D(p.id).lieu === lieu && (etat(p.id) === 'next' || p.id === suivante()?.id)).flatMap(p => (D(p.id).presents || []).map(q => ({ id: q.id, x: D(p.id).x + q.dx, y: D(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al, piece: q.piece, f: q.f, pour: p.id }))),
     titre: () => { const n = suivante(); return n ? tr(sp(n.title)) : tr('Chapitre terminé') },
     quete: lieu => { const n = suivante(); if (!n) return tr('Ce chapitre est terminé. Promène-toi, ou lance une partie dorée pour la revoir.');
       const d = D(n.id); if (!d) return tr('Le monde en 2D de la suite arrive bientôt : quitte pour jouer les prochaines parties dans l’écran Histoire.');
-      if (d.lieu === lieu) return tr('Avance jusqu’au bumper arc-en-ciel.');
+      if (d.lieu === lieu) return tr(d.objectif || 'Avance jusqu’au bumper arc-en-ciel.');   // objectif tiré du récit (histoire.json : objectif)
       const c = sortieVers(lieu, d.lieu); const nom = tr(cartes[d.lieu].nom.split(' — ')[0]); return tr('Prochaine étape : ') + nom + (c ? tr('. Suis la flèche.') : '') },
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, D(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
     lignes: (id, genre) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;

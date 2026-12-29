@@ -99,6 +99,7 @@ export async function start(opt = {}) {
     const p = GS?.parts?.find(q => q.id === (opt.etape || 'c2p5'));
     return p || { id: 'demo', title: 'Partie 6 : Maebril et le quartier des brumes féeriques', demo: true, intro: DEMO };
   })();
+  if (HIS) HIS.presents(lieu).filter(q => q.piece && meta.pieces[q.piece]).forEach(q => DECOR.push([q.piece, q.x, q.y, { n: 1, f: q.f ? 1 : 0, al: q.al, pour: q.pour }]));   // personnages posés comme des pièces (Orven, la licorne…), présents pendant leur partie
   const etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
   const etatDe = id => HIS ? HIS.etat(id) : etat();
   const presents = HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id]).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
@@ -126,7 +127,7 @@ export async function start(opt = {}) {
   const dimsDe = id => { const m = meta.pieces[id]; return { w: m.bw / K, h: m.bh / K, b: m.bord / K } };
   const props = [], solides = [...REMPART_SOLIDES];
   DECOR.forEach(([id, cx, bottom, o = {}], n) => {
-    const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, al: o.al, fl: o.fl, w: cw, h: ch, ph: n * 1.7 };
+    const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, al: o.al, fl: o.fl, pour: o.pour, w: cw, h: ch, ph: n * 1.7 };
     props.push(p);
     if (o.t === 'rempart' || o.t === 'sol' || o.n) return;
     if (o.t === 'taverne') solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx - 16, bottom], [cx + 16, bottom - ch * .8, cx + cw / 2 - 8, bottom], [cx - 16, bottom - ch * .8, cx + 16, bottom - 40]);
@@ -200,7 +201,7 @@ export async function start(opt = {}) {
         g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = fp; g.fillRect(x0, y0, x1 - x0, hf); g.restore();
         const gr = g.createLinearGradient(0, yb + 12, 0, yb + 26); gr.addColorStop(0, 'rgba(0,0,0,.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x0, yb + 12, x1 - x0, 14); cc = c1 } });
     }
-    if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], [244, 232, 200], 7), cache.eau, 96);
+    if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], carte.bergeEau || [244, 232, 200], carte.bergeEau ? 3 : 7), cache.eau, 96);
     const sable = bandes(ch => ch === 's'), rose = bandes(ch => ch === 'r');   // rive de sable presque beige et lac rose
     if (sable.length) remplir(fabriquerEau(sable, [0, 0, 0], [240, 228, 205], 8), cache.sable, 80, 'rgba(226,210,176,.5)');   // sable : on garde un beige doux
     if (rose.length) remplir(fabriquerEau(rose, [0, 0, 0], [244, 232, 200], 7), cache.eaurose, 96);
@@ -262,14 +263,14 @@ export async function start(opt = {}) {
     for (const q of carte.panneaux) {
       if (q.x < cam.x - 70 || q.x > cam.x + vwu() + 70 || q.y < cam.y - 10 || q.y - 70 > cam.y + vhu()) continue;
       const mots = tr(q.t).split(' '), lignes = []; let cur = ''; for (const m of mots) { if (cur && ctx.measureText(cur + ' ' + m).width > 58 * ec) { lignes.push(cur); cur = m } else cur = cur ? cur + ' ' + m : m } lignes.push(cur);
-      const w = Math.max(...lignes.map(l => ctx.measureText(l).width)) + 10 * ec, h = lignes.length * (fs + 1.6) + 6 * ec, x = clamp(q.x, cam.x + w / 2 + 3, cam.x + vwu() - w / 2 - 3), y = q.y - 40 * ec - h / 2;
+      const w = Math.max(...lignes.map(l => ctx.measureText(l).width)) + 10 * ec, h = lignes.length * (fs + 1.6) + 6 * ec, x = clamp(q.x, cam.x + w / 2 + 3, cam.x + vwu() - w / 2 - 3), y = Math.max(q.y - 40 * ec - h / 2, cam.y + 86 / S + h / 2);   // jamais sous la barre du haut (consigne, « Quitter »)
       ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - w / 2 + 1.2, y - h / 2 + 1.6, w, h); ctx.fillStyle = '#fff6e0'; ctx.strokeStyle = '#7a5a2c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 3); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#3a2a1c'; lignes.forEach((l, i) => ctx.fillText(l, x, y - h / 2 + 3 + (fs + 1.6) * (i + .5) + .5));
     }
     ctx.restore();
   }
   function sprite(p) {
-    if (!vu(p)) return;
+    if (!vu(p) || (p.pour && etatDe(p.pour) === 'done')) return;   // un personnage posé pour une partie disparaît quand elle est jouée (Orven, la licorne, Ébérien au chapitre VI)
     const d = dimsDe(p.id), cx = cam.x + vwu() / 2, sk = clamp(-(cx - p.cx) * .0005, -.04, .04); // relief de livre animé : les décors se penchent un peu selon la caméra
     ctx.save(); ctx.translate(p.cx, p.bottom + d.b * .4 - (p.fl ? 3 + Math.sin(T * 1.6 + p.ph) * 2.2 : 0)); if (p.al) ctx.globalAlpha = p.al * (p.fl ? .86 + .14 * Math.sin(T * 2.1 + p.ph) : 1);   // spectres : translucides, ils flottent
     if (p.t !== 'rempart' && p.id !== 'banc') ctx.transform(1, 0, sk, 1, 0, 0);
@@ -282,6 +283,7 @@ export async function start(opt = {}) {
     m.lueurs.forEach(([fx, fy, r], i) => { const x = p.cx + ((p.f ? 1 - fx : fx) - .5) * p.w, y = p.bottom - (1 - fy) * p.h; if (Math.abs(x - cam.x - vwu() / 2) > vwu() / 2 + 40 || Math.abs(y - cam.y - vhu() / 2) > vhu() / 2 + 40) return; lueur(x, y, r * 3.4, .34 * vacille(i, p.ph)) });
   }
   function ombreProp(p) {
+    if (p.pour && etatDe(p.pour) === 'done') return;
     if (p.fl) return;
     if (p.t === 'rempart') return ombreDouce(p.cx + 4, p.bottom + 1, p.w * .58, 7, .3);
     ombreDouce(p.cx + (p.f ? -5 : 5), p.bottom + 2, p.w * .56, p.w > 90 ? 9 : p.id === 'lampadaire' ? 3.5 : 5.5, .36);
@@ -295,7 +297,7 @@ export async function start(opt = {}) {
     ctx.rotate(pas * (cs ? .06 : .045)); ctx.scale(1 + Math.abs(pas) * .015, 1 - Math.abs(pas) * .02);
     ctx.drawImage(im, fr * C.bw, a.dir * C.bh, C.bw, C.bh, -w / 2, -(h - b), w, h); ctx.restore();
   }
-  const acteurs = () => [hero, ...equipe, ...(scene === 'rue' ? presents : [])].sort((a, b) => a.y - b.y);
+  const acteurs = () => [hero, ...equipe, ...(scene === 'rue' ? presents.filter(q => !q.pour || etatDe(q.pour) !== 'done') : [])].sort((a, b) => a.y - b.y);
   // les compagnons (Kala, Jhimm…) suivent Éberien à la queue leu leu : chacun reprend sa piste avec un peu de retard,
   // l'un à gauche, l'autre à droite, pour ne jamais le cacher ; à l'arrêt ils se rangent de part et d'autre de lui.
   const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] },

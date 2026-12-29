@@ -29,17 +29,22 @@ decoupe('ch6-planche-champ-bataille.png', {'epees-plantees': (10, 305, 10, 360, 
     'boucliers-brises': (1155, 1525, 150, 365, 72), 'statue-archere': (10, 352, 365, 855, 120), 'oeil-geant': (320, 615, 365, 705, 70), 'drone-pentagone': (1125, 1400, 365, 645, 44), 'tambour-brise': (630, 1000, 580, 815, 62), 'charrette-brisee': (1055, 1515, 505, 835, 86)})
 piece_tournee('ch6-planche-champ-bataille.png', 'pont-lumiere', (630, 1100, 435, 600), 36, 1)   # couché dans l'image : on le met debout pour franchir un gouffre vers le nord
 # --- sols et parois : trois familles de roche (domaine sombre bleu-vert, fromage, champ de bataille pourpre)
-tuile6('ch6-sol-sombre-domaine.png', 'plancher-domaine', 256, 1.55)
-teinter_tuile('roche-dessus-grotte.webp', 'roche-dessus-domaine.webp', (.34, .52, .58), 1.9)
-teinter_tuile('roche-face-grotte.webp', 'roche-face-domaine.webp', (.34, .58, .64), 1.5)
+_t = lire(os.path.join(S, 'ch6-sol-sombre-domaine.png')); _t = reduire(_t, 256, 256); _m = _t[..., :3].mean((0, 1)); _t[..., :3] = np.clip((_m + (_t[..., :3] - _m) * .55) * 1.5, 0, 1); _t[..., 3] = 1   # relief adouci : plus de « tapis » ondulé
+ecrire(_t, os.path.join(OUT, 'plancher-domaine.webp'), 'WEBP')
+teinter_tuile('plancher-domaine.webp', 'roche-dessus-domaine.webp', (.5, .62, .66), .62)   # le dessus des parois : le même sol, plus sombre
+teinter_tuile('roche-face-grotte.webp', 'roche-face-domaine.webp', (.26, .40, .46), 1.15)
 tuile6('ch6-sol-champ-bataille.png', 'plancher-champ', 256, 1.18)
-teinter_tuile('roche-dessus-grotte.webp', 'roche-dessus-champ.webp', (.62, .40, .52), 2.0)
-teinter_tuile('roche-face-grotte.webp', 'roche-face-champ.webp', (.80, .48, .60), 1.5)
+teinter_tuile('roche-dessus-grotte.webp', 'roche-dessus-champ.webp', (.56, .36, .48), 1.7)
+teinter_tuile('roche-face-grotte.webp', 'roche-face-champ.webp', (.46, .30, .40), 1.05)
 t = tuile6('ch6-dessus-fromage.png', 'plancher-fromage', 256, 1.0)
 o = t.copy(); o[..., :3] = np.clip(t[..., :3] * np.array([.62, .42, .20], np.float32), 0, 1); ecrire(o, os.path.join(OUT, 'roche-dessus-fromage.webp'), 'WEBP')   # le dessus des parois : fromage plus orangé, pour ressortir du sol
 f = lire(os.path.join(S, 'ch6-face-paroi-fromage.png'))[34:830]; f = reduire(f, 768, 400); f[..., 3] = 1; ecrire(f, os.path.join(OUT, 'roche-face-fromage.webp'), 'WEBP')
-for r, bg in (('domaine', [30, 44, 50]), ('champ', [110, 64, 86]), ('fromage', [214, 150, 50])):
+for r, bg in (('domaine', [30, 44, 50]), ('champ', [70, 40, 58]), ('fromage', [214, 150, 50])):
     meta['sol']['dessus_' + r] = 'papier/roche-dessus-%s.webp' % r; meta['sol']['face_' + r] = 'papier/roche-face-%s.webp' % r; meta['sol']['plancher_' + r] = 'papier/plancher-%s.webp' % r; meta['sol']['berge_' + r] = bg
 # --- le gouffre du champ de bataille : le sol fissuré rougeoyant, assombri (cases 'e' de la carte, carte.eauSol = 'gouffre_champ')
 _c = lire(os.path.join(S, 'ch6-sol-champ-bataille.png')); _c = reduire(_c, 256, 256); _lueur = np.clip(_c[..., 0] - np.maximum(_c[..., 1], _c[..., 2]) * 1.0, 0, 1)[..., None]
 _g = np.concatenate([np.clip(_c[..., :3] * np.array([.26, .12, .24], np.float32) + _lueur * np.array([1., .22, .08], np.float32) * .95, 0, 1), np.ones_like(_lueur)], -1); ecrire(_g, os.path.join(OUT, 'gouffre-champ.webp'), 'WEBP'); meta['sol']['gouffre_champ'] = 'papier/gouffre-champ.webp'
+# --- personnages posés (chibis de l'histoire, liseré blanc de papier découpé) : Orven et la licorne, présents à la partie 1
+def pnj(chemin, id_, largeur):
+    a = lire(os.path.join(R, chemin)); m = a[..., 3] > .5; anneau = dilater(m, 4) & ~m; a[anneau, :3] = 1; a[anneau, 3] = 1; finir(a, id_, largeur)
+pnj('../../assets/story/emo/orven-1.webp', 'pnj-orven', 40); pnj('../../assets/story/emo/licorne-2.webp', 'pnj-licorne', 52)

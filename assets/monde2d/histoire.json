@@ -515,8 +515,20 @@
           "id": "eberien",
           "dx": -44,
           "dy": 6
+        },
+        {
+          "piece": "pnj-orven",
+          "dx": -60,
+          "dy": -22
+        },
+        {
+          "piece": "pnj-licorne",
+          "dx": 70,
+          "dy": -30,
+          "f": 1
         }
-      ]
+      ],
+      "objectif": "Rejoins le groupe, près du chemin : Orven, la licorne et Ébérien vont partir."
     },
     "c6p2": {
       "lieu": "ch6-bois",
@@ -527,7 +539,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Installe le pique-nique près du feu de camp."
     },
     "c6p3": {
       "lieu": "ch6-bois",
@@ -538,7 +551,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Réponds à la voix qui tonne dans le ciel."
     },
     "c6p4": {
       "lieu": "ch6-domaine",
@@ -549,7 +563,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Suis le sentier jusqu’au talon d’Égide, et ne touche à rien."
     },
     "c6p5": {
       "lieu": "ch6-pied",
@@ -560,7 +575,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Entre dans le pied d’Égide : six stèles vont s’ouvrir."
     },
     "c6p6": {
       "lieu": "ch6-salle-armes",
@@ -571,7 +587,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Rejoins le vieux maître d’armes, au milieu de la salle d’armes."
     },
     "c6p7": {
       "lieu": "ch6-fromage",
@@ -582,7 +599,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Entre dans la meule et remets les huit meules dans l’ordre d’affinage."
     },
     "c6p8": {
       "lieu": "ch6-arene",
@@ -593,7 +611,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Rejoins le haut de la pente et lance les dix-huit meules."
     },
     "c6p9": {
       "lieu": "ch6-champ",
@@ -604,7 +623,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Rejoins la statue de l’archère : c’est l’épreuve de Kala."
     },
     "c6p10": {
       "lieu": "ch6-champ",
@@ -615,7 +635,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Traverse le pont de lumière : les drones gardent l’autre rive."
     },
     "c6p11": {
       "lieu": "ch6-champ",
@@ -626,7 +647,8 @@
         "jhimm",
         "grimgors"
       ],
-      "heros": "bolduc"
+      "heros": "bolduc",
+      "objectif": "Fais le point, puis suis le sentier au nord, de l’autre côté du champ."
     }
   }
 }

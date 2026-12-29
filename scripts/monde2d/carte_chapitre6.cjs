@@ -30,7 +30,7 @@ function carteRoche(id, o) {
     solidesSup.forEach(r => { r[1] = dec(r[1]); r[3] = dec(r[3]) });
     o.sorties.forEach(q => { q.r[1] = dec(q.r[1]); q.r[3] = dec(q.r[3]) }); o.spawn[1] = dec(o.spawn[1]); H -= d; o.rows -= d / T;
   }
-  const carte = { nom: o.nom, titre: o.nom, T, sol: 'foret', roche: o.roche, eauSol: o.eauSol, faceW: o.faceW, largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins: [], groupe: o.groupe || GROUPE, spawn: o.spawn, porte: null, bumper: null,
+  const carte = { nom: o.nom, titre: o.nom, T, sol: 'foret', roche: o.roche, eauSol: o.eauSol, bergeEau: o.bergeEau, faceW: o.faceW, largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins: [], groupe: o.groupe || GROUPE, spawn: o.spawn, porte: null, bumper: null,
     lim: [12, 20, W - 12, H - 2], solidesSup, objets, quete: o.quete, sorties: o.sorties, panneaux };
   recaler(carte, o.exceptions || LIBRE);
   ecrire(id, carte); console.log(id.toUpperCase(), 'OK', objets.length, 'objets');
@@ -52,10 +52,10 @@ const salle = (id, nom, quete, lim, solides, sorties, panneaux, spawn = [192, 20
     O(R() < .62 ? 'arbre-rond' : 'sapin', px, py, { t: 'arbre', b: 1, a: R() < .3 ? 1 : 0 });
   }
   // le pique-nique : un feu de camp et un panier côte à côte, des bottes de foin pour s'asseoir ; Bosco guette dans l'arbre du fond
-  O('campement', 190, 330); O('panier-champis', 240, 336); O('foin-botte', 150, 352); O('sac-cuir', 228, 358);
+  O('campement', 140, 340); O('panier-champis', 176, 350); O('foin-botte', 108, 366); O('sac-cuir', 150, 376);
   O('arbre', 350, 214, { t: 'arbre', b: 1 }); O('fougere', 322, 222, { n: 1 }); O('champignons-rouges', 380, 226, { n: 1 });
   O('souche', 92, 262); O('mures', 116, 276, { n: 1 }); O('rocher-gros', 408, 380); O('herbe-haute', 386, 392, { n: 1 });
-  P(214, 700, 'Route de Mirrhol'); P(268, 40, 'Grotte du domaine d’Erevan');
+  P(214, 690, 'Route de Mirrhol'); P(268, 110, 'Grotte du domaine d’Erevan');
   ecrire('ch6-bois', { nom: 'Les bois de la route de Mirrhol', titre: 'Les bois de la route de Mirrhol', groupe: GROUPE, sol: 'foret', T, largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins: [{ pts: [[240, H], [240, 0]], l: 50 }], spawn: [240, H - 30], porte: null, bumper: null,
     lim: [12, 20, W - 12, H - 2], solidesSup: [], objets, quete: 'Retrouve le groupe dans la clairière.', panneaux,
     sorties: [{ r: [220, 6, 260, 20], vers: 'ch6-domaine', depart: dep('ch6-domaine', [250, 960]), nom: 'Grotte du domaine d’Erevan' }] });
@@ -81,7 +81,7 @@ carteRoche('ch6-pied', { nom: 'Le pied de la statue', roche: 'grotte', faceW: 10
     [76, 104, 132, 268, 296, 324].forEach(x => O('stele-egide', x, 130));   // trois stèles de chaque côté de l'escalier : elles s'ouvrent au combat
     O('torche-egide', 160, 138); O('torche-egide', 240, 138);
     O('chevalier-egide', 92, 340); O('chevalier-egide', 308, 340); O('dalle-egide', 84, 250);
-    P(166, 430, 'Domaine d’Erevan'); P(234, 156, 'Escalier : l’intérieur de la jambe');
+    P(160, 420, 'Domaine d’Erevan'); P(240, 160, 'Escalier : l’intérieur de la jambe');
   },
   sorties: [{ r: [182, 428, 218, 440], vers: 'ch6-domaine', depart: [253, 214], nom: 'Domaine d’Erevan' }, { r: [180, 118, 220, 132], vers: 'ch6-jambe', depart: [140, 516], nom: 'L’intérieur de la jambe' }] });
 // ---------------------------------------------------------------- 4. l'intérieur de la jambe : escaliers, couloir lumineux, alcôves tentantes (début de la partie 6)
@@ -92,12 +92,12 @@ carteRoche('ch6-jambe', { nom: 'L’intérieur de la jambe d’Égide', roche: '
     [[96, 270], [96, 440], [184, 350], [184, 500]].forEach(([x, y]) => O('stele-egide-ouverte', x, y));   // les alcôves, deux à gauche, deux à droite
     O('tas-or', 122, 286); O('coffre-or', 160, 512);                                                   // de quoi tenter Bosco
     O('torche-egide', 96, 210); O('torche-egide', 184, 290); O('torche-egide', 96, 370); O('torche-egide', 184, 430); O('torche-egide', 96, 500);
-    P(104, 534, 'Pied de la statue'); P(176, 150, 'Salle d’armes');
+    P(104, 534, 'Pied de la statue'); P(176, 170, 'Salle d’armes');
   },
   sorties: [{ r: [100, 530, 180, 538], vers: 'ch6-pied', depart: [200, 150], nom: 'Pied de la statue' }, { r: [118, 118, 162, 132], vers: 'ch6-salle-armes', depart: [192, 200], nom: 'Salle d’armes' }] });
 // ---------------------------------------------------------------- 5. la salle d'armes d'Égide : le vieux maître d'armes et ses quatre chevaliers (suite de la partie 6)
 salle('ch6-salle-armes', 'La salle d’armes d’Égide', 'Approche du vieux maître d’armes.', [22, 168, 362, 206], [], [{ r: [150, 200, 234, 208], vers: 'ch6-jambe', depart: [140, 150], nom: 'L’intérieur de la jambe' }, { r: [358, 168, 384, 206], vers: 'ch6-champignons', depart: dep('ch6-champignons', [240, 890]), nom: 'Lueur d’Erevan' }],
-  [{ x: 110, y: 207, t: 'Escalier de la jambe' }, { x: 352, y: 206, t: 'Lueur d’Erevan : les champignons de métal' }], [192, 200], [['panneau', 110, 207], ['panneau', 352, 206]]);
+  [{ x: 60, y: 206, t: 'Escalier de la jambe' }, { x: 352, y: 206, t: 'Lueur d’Erevan : les champignons de métal' }], [192, 200], [['panneau', 60, 206], ['panneau', 352, 206]]);
 // ---------------------------------------------------------------- 6. les champignons de métal : sentier jusqu'à la meule géante (début de la partie 7)
 carteRoche('ch6-champignons', { nom: 'Les champignons de métal', roche: 'domaine', faceW: 110, cols: 24, rows: 46, spawn: [240, 890], quete: 'Suis le sentier jusqu’à la meule de fromage.',
   sol(rect) { rect(9, 16, 14, 44); rect(4, 22, 19, 31); rect(5, 3, 18, 15) },
@@ -108,7 +108,7 @@ carteRoche('ch6-champignons', { nom: 'Les champignons de métal', roche: 'domain
     O('champi-metal-trio', 122, 590); O('cristaux-metal', 142, 620); O('fougere-rouille', 96, 570, { n: 1 });
     O('champi-metal-geant', 372, 560); O('engrenage-rouille', 370, 628); S('cercle-champis-metal', 250, 540);
     O('fougere-rouille', 330, 330, { n: 1 });
-    P(198, 905, 'Salle d’armes d’Égide'); P(300, 208, 'La meule géante');
+    P(198, 905, 'Salle d’armes d’Égide'); P(300, 220, 'La meule géante');
   },
   sorties: [{ r: [200, 904, 280, 914], vers: 'ch6-salle-armes', depart: [330, 190], nom: 'Salle d’armes d’Égide' }, { r: [232, 178, 254, 192], vers: 'ch6-fromage', depart: dep('ch6-fromage', [220, 740]), nom: 'La meule géante' }] });
 // ---------------------------------------------------------------- 7. dans la meule géante : bleu d'Auvergne, couloirs, pièce des huit meules (fin de la partie 7)
@@ -116,9 +116,9 @@ carteRoche('ch6-fromage', { nom: 'Dans la meule géante', roche: 'fromage', face
   sol(rect) { rect(6, 32, 15, 37); rect(10, 18, 12, 31); rect(5, 5, 16, 17); rect(10, 1, 11, 4) },
   decor(O, S, solides, P) {
     O('myconide-orange', 176, 668); O('myconide-rouge', 264, 668); O('ver-blanc', 140, 730);
-    O('rack-meules', 150, 150); O('rack-meules', 290, 150); O('meule-roulante', 208, 146); O('meule-roulante', 236, 150);
+    O('rack-meules', 134, 150); O('rack-meules', 326, 150); O('meule-roulante', 186, 168); O('meule-roulante', 250, 170);
     O('vers-blancs', 128, 310); O('barriere-fromage', 300, 330);
-    P(188, 756, 'Champignons de métal'); P(250, 112, 'Arène des meules');
+    P(268, 752, 'Champignons de métal'); P(274, 140, 'Arène des meules');
   },
   sorties: [{ r: [180, 750, 260, 758], vers: 'ch6-champignons', depart: [243, 214], nom: 'Champignons de métal' }, { r: [204, 24, 236, 36], vers: 'ch6-arene', depart: dep('ch6-arene', [200, 1050]), nom: 'L’arène des meules' }] });
 // ---------------------------------------------------------------- 8. l'arène des meules : une pente creusée dans le fromage, les vers au fond (partie 8, duel)
@@ -128,11 +128,11 @@ carteRoche('ch6-arene', { nom: 'L’arène des meules', roche: 'fromage', faceW:
     O('rack-meules', 110, 975); O('rack-meules', 290, 975); O('meule-roulante', 170, 962); O('meule-roulante', 232, 966);
     for (let y = 300; y <= 860; y += 140) { O('echelle-fromage', 128, y, { n: 1 }); O('echelle-fromage', 272, y, { n: 1 }) }   // les rambardes le long de la pente
     O('ver-blanc', 130, 160); O('vers-blancs', 270, 170); O('vers-blancs', 112, 230); O('cuillere-fromage', 200, 170);
-    P(150, 1070, 'La meule géante'); P(236, 60, 'Lueur d’Erevan : le champ de bataille');
+    P(104, 1068, 'La meule géante'); P(300, 150, 'Lueur d’Erevan : le champ de bataille');
   },
   sorties: [{ r: [160, 1090, 240, 1100], vers: 'ch6-fromage', depart: [220, 60], nom: 'La meule géante' }, { r: [182, 22, 218, 34], vers: 'ch6-champ', depart: dep('ch6-champ', [280, 1140]), nom: 'Lueur d’Erevan' }] });
 // ---------------------------------------------------------------- 9. le champ de bataille d'Erevan : sentier, statue de l'archère, gouffre et pont de lumière, drones (parties 9 à 11)
-carteRoche('ch6-champ', { nom: 'Le champ de bataille d’Erevan', roche: 'champ', eauSol: 'gouffre_champ', faceW: 120, cols: 28, rows: 60, spawn: [280, 1140], quete: 'Suis le sentier jusqu’à la statue de l’archère.',
+carteRoche('ch6-champ', { nom: 'Le champ de bataille d’Erevan', roche: 'champ', eauSol: 'gouffre_champ', bergeEau: [60, 34, 54], faceW: 120, cols: 28, rows: 60, spawn: [280, 1140], quete: 'Suis le sentier jusqu’à la statue de l’archère.',
   sol(rect, eau) { rect(8, 40, 19, 57); rect(11, 26, 16, 39); rect(6, 20, 21, 31); eau(6, 14, 21, 19); rect(13, 14, 14, 19); rect(8, 5, 19, 13); rect(12, 1, 15, 4); rect(20, 7, 27, 10) },
   decor(O, S, solides, P) {
     O('epees-plantees', 178, 960); O('lances-plantees', 388, 930); O('banniere-rouge', 178, 860); O('banniere-violette', 384, 860); O('hache-souche', 190, 1090); O('boucliers-brises', 384, 1100); O('tambour-brise', 340, 1030);
@@ -143,6 +143,6 @@ carteRoche('ch6-champ', { nom: 'Le champ de bataille d’Erevan', roche: 'champ'
     [[266, 322], [296, 322]].forEach(() => 0);
     O('drone-pentagone', 200, 200, { n: 1 }); O('drone-pentagone', 280, 170, { n: 1 }); O('drone-pentagone', 360, 200, { n: 1 });
     O('banniere-rouge', 190, 120); O('banniere-violette', 380, 120);
-    P(322, 1148, 'Lueur d’Erevan : l’arène des meules'); P(330, 90, 'Sentier vers les bois d’Erevan'); P(404, 232, 'L’épreuve de Grimgors');
+    P(330, 1112, 'Lueur d’Erevan : l’arène des meules'); P(336, 180, 'Sentier vers les bois d’Erevan'); P(476, 224, 'L’épreuve de Grimgors');
   },
   sorties: [{ r: [240, 1150, 320, 1158], vers: 'ch6-arene', depart: [200, 60], nom: 'L’arène des meules' }, { r: [248, 22, 312, 34], vers: 'ch7-bois', depart: [250, 1040], nom: 'Les bois d’Erevan' }, { r: [540, 150, 556, 210], vers: 'ch7-grimgors', depart: [300, 190], nom: 'L’épreuve de Grimgors' }] });
