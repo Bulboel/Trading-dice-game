@@ -76,7 +76,7 @@ export async function start(opt = {}) {
   const HIS = opt.histoire || null;   // branchement sur la vraie histoire (histoire.js) : étapes, groupe et dialogues viennent de là ; sans lui, démo d'une seule partie
   if (HIS) { carte.groupe = HIS.groupe(lieu) ?? carte.groupe; carte.quete = HIS.quete(lieu) ?? carte.quete; if (!opt.depart && HIS.depart) SPAWN_HIS = HIS.depart(lieu) }
   ({ largeur: W, hauteur: H } = carte); SPAWN = opt.depart || SPAWN_HIS || carte.spawn; SPAWN_HIS = null; PORTE = carte.porte ? { x: carte.porte[0], y: carte.porte[1] } : null; BUMPER = carte.bumper ? { x: carte.bumper[0], y: carte.bumper[1], r: 30 } : null;
-  LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets;
+  LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets.filter(o => o[0] !== 'panneau');   // les anciens panneaux de bois sans texte sont remplacés par les panneaux de sortie
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
   const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), ...Object.fromEntries(await Promise.all(['caleizis', 'balai', 'fermier', 'gardienne', 'ven', 'jordan', 'frolgor', 'maebril', 'georges', 'myconide-rouge', 'myconide-orange', 'dede', 'araignee', 'loup', 'fantome'].map(async id => [id, await listeEmo(`emotions/${id}-liste.json`)]))), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
   const GS = opt.gs ?? window.HackeniaStory ?? null;
@@ -365,9 +365,10 @@ export async function start(opt = {}) {
     for (const p of props) if (p.t === 'sol') sprite(p);
     for (const e of etapes) if (etatDe(e.id) !== 'locked') bumper(e.x, e.y, T, etatDe(e.id));
     for (const p of props) if (p.t !== 'sol' && vu(p)) ombreProp(p);
+    for (const q of panneaux) panneau(q);   // les panneaux de sortie sont posés au sol : les personnages passent devant
     const ac = acteurs(); let k = 0;
     for (const p of props) { if (p.t === 'sol') continue; if (!vu(p) && p.bottom < hero.y - 400) continue; while (k < ac.length && p.bottom > ac[k].y) acteur(ac[k++]); sprite(p) } while (k < ac.length) acteur(ac[k++]);
-    panneauxEcrits();
+    /* panneaux écrits remplacés par les panneaux de sortie communs (histoire.json noms) */
     if (sortieCap) fleche(sortieCap);
     for (const p of props) if (p.t !== 'sol' && vu(p)) lueursDe(p);
     for (let i = 0; i < 18; i++) { // pétales qui tombent
@@ -399,7 +400,7 @@ export async function start(opt = {}) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#10131f'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(S * dpr, 0, 0, S * dpr, -cam.x * S * dpr, -cam.y * S * dpr); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     scene === 'rue' ? dessinerRue() : dessinerSalle();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); repere(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   const ecran = (x, y) => [(x - cam.x) * S, (y - cam.y) * S];
 
@@ -417,12 +418,14 @@ export async function start(opt = {}) {
     if (Math.abs(ax) > Math.abs(ay) * .8) hero.dir = ax < 0 ? 1 : 3; else hero.dir = ay < 0 ? 2 : 0;
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
-    if (!touche(liste, nx, hero.y)) hero.x = nx; if (!touche(liste, hero.x, ny)) hero.y = ny;
-    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x > q.r[0] && hero.x < q.r[2] && hero.y > q.r[1] && hero.y < q.r[3]) aller(q.vers, q.depart);
+    const ici = bloque(hero.x, hero.y), nonBloque = (x, y) => ici || !bloque(x, y);   // un passage fermé arrête le héros ; s'il y est déjà (ancienne sauvegarde), il peut en sortir
+    if (!touche(liste, nx, hero.y) && nonBloque(nx, hero.y)) hero.x = nx; else if (!ici && bloque(nx, hero.y)) refus(); if (!touche(liste, hero.x, ny) && nonBloque(hero.x, ny)) hero.y = ny; else if (!ici && bloque(hero.x, ny)) refus();
+    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x > q.r[0] && hero.x < q.r[2] && hero.y > q.r[1] && hero.y < q.r[3] && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
     if (scene === 'rue' && carte.porteFermee) { const [px, py] = carte.porteFermee; if (hero.y <= py + 14 && Math.abs(hero.x - px) < 16 && hero.y > py - 6 && T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('La porte est fermée.') } }
     if (scene === 'rue' && PORTE && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
     if (scene === 'salle' && hero.y >= SALLE_LIM.y1 - 2 && Math.abs(hero.x - 192) < 26) passer('rue');
   }
+  const refus = () => { if (T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('Ce chemin ne mène pas à ton objectif, pour l’instant.') } };
   let enPassage = false;
   function passer(vers) {
     if (enPassage) return; enPassage = true; const v = $('.voile'); v.style.opacity = 1;
@@ -437,10 +440,41 @@ export async function start(opt = {}) {
   // flèche de papier sur la sortie qui mène à la prochaine étape
   const calculerCap = () => { const cap = HIS && HIS.cap(lieu); return cap ? (() => { const [x0, y0, x1, y1] = cap.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ax = cx < 30 ? [1, 0] : cx > W - 30 ? [-1, 0] : cy < 80 ? [0, 1] : [0, -1]; return { x: cx + ax[0] * 26, y: cy + ax[1] * 26, ax: [-ax[0], -ax[1]], q: cap.nom } })() : null };
   let sortieCap = calculerCap();
-  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
+  let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [];
+  const dansR = (r, x, y, m = 2) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
+  const bloque = (x, y) => scene === 'rue' && fermees.some(f => dansR(f.r, x, y));
+  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
   function fleche(f) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  // panneau de papier planté devant chaque passage ouvert : le nom du lieu, lisible sur téléphone
+  function panneau(q) {
+    const [x0, y0, x1, y1] = q.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, t = tr(q.nom), pm = 9;
+    ctx.font = 'bold 9px "Trebuchet MS",system-ui,sans-serif'; const w = Math.ceil(ctx.measureText(t).width) + 20, h = 17;
+    const bas = y1 >= H - 6, haut = y0 <= 6, gauche = x0 <= 6, droite = x1 >= W - 6;
+    let px = cx, py = cy, dir = '▼';
+    if (bas) { py = y0 - 30; dir = '▼' } else if (haut) { py = y1 + 30; dir = '▲' } else if (gauche) { px = x1 + w / 2 + 16; dir = '◀' } else if (droite) { px = x0 - w / 2 - 16; dir = '▶' } else { py = y1 + 22; dir = '▲' }
+    px = clamp(px, w / 2 + 4, W - w / 2 - 4); const top = py - h / 2;
+    if (Math.abs(hero.x - px) > vwu() || Math.abs(hero.y - py) > vhu()) return;
+    ctx.save(); ctx.fillStyle = 'rgba(40,28,16,.28)'; ctx.beginPath(); ctx.ellipse(px, py + h / 2 + 9, 9, 2.6, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8a6238'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1; ctx.fillRect(px - 1.8, py + h / 2 - 1, 3.6, 10); ctx.strokeRect(px - 1.8, py + h / 2 - 1, 3.6, 10);
+    ctx.fillStyle = '#f7ebcb'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(px - w / 2, top, w, h, 4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#c9a15a'; ctx.beginPath(); ctx.arc(px - w / 2 + 4, top + 4, 1, 0, TAU); ctx.arc(px + w / 2 - 4, top + 4, 1, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, px, py + .5); ctx.restore();
+    // petite flèche qui montre de quel côté part le chemin
+    ctx.save(); ctx.fillStyle = '#b3402a'; ctx.font = 'bold 8px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const ax = gauche ? px - w / 2 - 7 : droite ? px + w / 2 + 7 : px, ay = bas ? py - h / 2 - 6 : haut ? py + h / 2 + 6 : py;
+    ctx.fillText(gauche ? '◀' : droite ? '▶' : bas ? '▲' : haut ? '▼' : '▼', ax, ay + Math.sin(T * 4) * 1.2); ctx.restore();
+  }
+  // repère d'objectif : quand la cible est hors de l'écran, une flèche sur le bord de l'écran montre la direction
+  function repere() {
+    if (!HIS || scene !== 'rue' || parlant) return; const c = HIS.cible?.(lieu); if (!c) return;
+    const [sx, sy] = ecran(c.x, c.y), mx = 34, top = 96, bot = vh - 118;
+    if (sx > mx && sx < vw - mx && sy > top && sy < bot) return;
+    const cx = vw / 2, cy = (top + bot) / 2, dx = sx - cx, dy = sy - cy, k = Math.min((vw / 2 - mx) / (Math.abs(dx) || 1e-6), ((bot - top) / 2) / (Math.abs(dy) || 1e-6)), ex = cx + dx * k, ey = cy + dy * k;
+    const a = Math.atan2(dy, dx), b = Math.sin(T * 5) * 3; ctx.save(); ctx.translate(ex + Math.cos(a) * b, ey + Math.sin(a) * b); ctx.rotate(a);
+    ctx.fillStyle = 'rgba(255,250,235,.95)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-4, -14); ctx.lineTo(-4, -5); ctx.lineTo(-16, -5); ctx.lineTo(-16, 5); ctx.lineTo(-4, 5); ctx.lineTo(-4, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
   function interface_() {
     const b = $('.go'); etapeProche = scene === 'rue' && !parlant ? etapes.filter(e => Math.abs(hero.x - e.x) < 30 && Math.abs(hero.y - e.y) < 24 && etatDe(e.id) !== 'locked').sort((a, b) => (etatDe(a.id) === 'next' ? 0 : 1) - (etatDe(b.id) === 'next' ? 0 : 1))[0] || null : null;   // si deux parties se partagent un bumper (partie 1 et partie 8 du chapitre II), c'est la prochaine qui part, pas celle déjà faite
@@ -510,8 +544,8 @@ export async function start(opt = {}) {
   // arrivée dans un obstacle (carte retouchée) : on se range sur la case libre la plus proche plutôt que de rester coincé
   if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
   amorcer(); if (!carte.fond) annonce(carte.nom); requestAnimationFrame(boucle);
-  if (HIS && opt.post) { const q = opt.post, t = HIS.lignes(q.id, q.kind); t.length ? dialogue(t, () => HIS.finPost(q.id)) : HIS.finPost(q.id) }
-  const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
+  if (HIS && opt.post) { const q = opt.post, t = HIS.lignes(q.id, q.kind); t.length ? dialogue(t, () => HIS.finPost(q.id)) : HIS.finPost(q.id, q.kind) }
+  const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
 }
 window.HackeniaMonde2D = { enter: opt => import('./monde2d.js').then(m => m.start({ quit: true, ...opt })) };

@@ -57,15 +57,29 @@ export async function peutJouer() {
   return !!n && !!donnees.parties[n.id];
 }
 
+// ce que le joueur a le droit de voir : un lieu n'existe qu'à partir de la partie qui y mène (histoire.json « ouvre »), un lieu du chapitre I se ferme quand le chapitre II commence
+const ordre = (GS, id) => (GS?.parts || []).findIndex(p => p.id === id);
+function frontiere(GS) {   // rang de la partie en cours (ou, en revisite, de la partie visée)
+  const n = prochaine(GS); if (n) return ordre(GS, n.id);
+  const c = chapVoulu(); if (c) { let m = -1; (GS?.parts || []).forEach((p, i) => { if (p.chapter === c) m = i }); return m + .5 }
+  return Infinity;
+}
+function ouvert(GS, lieu) {
+  const o = donnees.ouvre?.[lieu]; if (!o) return true; const F = frontiere(GS), a = ordre(GS, o[0]), b = o[1] ? ordre(GS, o[1]) : -1;
+  return (a < 0 || a <= F) && (b < 0 || F < b);
+}
+const nomDe = l => donnees.noms?.[l] || (cartes[l]?.nom || l).split(' — ')[0];
+
 function creer(GS, post) {
   const parts = ligneDe(GS), P = id => GS.parts.find(p => p.id === id), D = id => donnees.parties[id];
   const etat = id => fait(GS, id) ? 'done' : GS.unlocked(id) === false ? 'locked' : 'next';
   const suivante = () => prochaine(GS) || null;
+  const libre = l => ouvert(GS, l);
   // chemin le plus court entre deux lieux (largeur d'abord), sans les passages écartés dans histoire.json
   function sortieVers(depuis, vers) {
     if (depuis === vers) return null; const vu = new Set([depuis]), file = [[depuis, null]];
     while (file.length) { const [l, premiere] = file.shift();
-      for (const q of voisines(l)) { if (vu.has(q.vers) || (donnees.ecartes || []).includes(l + '>' + q.vers) || !cartes[q.vers]) continue; vu.add(q.vers); const f = premiere || q; if (q.vers === vers) return f; file.push([q.vers, f]) } }
+      for (const q of voisines(l)) { if (vu.has(q.vers) || (donnees.ecartes || []).includes(l + '>' + q.vers) || !cartes[q.vers] || !libre(q.vers)) continue; vu.add(q.vers); const f = premiere || q; if (q.vers === vers) return f; file.push([q.vers, f]) } }
     return null;
   }
   const H = {
@@ -78,14 +92,20 @@ function creer(GS, post) {
     titre: () => { const n = suivante(); return n ? tr(sp(n.title)) : tr('Chapitre terminé') },
     quete: lieu => { const n = suivante(); if (!n) return tr('Ce chapitre est terminé. Promène-toi, ou lance une partie dorée pour la revoir.');
       const d = D(n.id); if (!d) return tr('Le monde en 2D de la suite arrive bientôt : quitte pour jouer les prochaines parties dans l’écran Histoire.');
-      if (d.lieu === lieu) return tr(d.objectif || 'Avance jusqu’au bumper arc-en-ciel.');   // objectif tiré du récit (histoire.json : objectif)
-      const c = sortieVers(lieu, d.lieu); const nom = tr(cartes[d.lieu].nom.split(' — ')[0]); return tr('Prochaine étape : ') + nom + (c ? tr('. Suis la flèche.') : '') },
+      const obj = d.objectif ? tr(d.objectif) : '';   // l'objectif est écrit avec les mots de l'histoire (histoire.json)
+      return obj || tr('Avance jusqu’au bumper arc-en-ciel.') },
+    cible: lieu => { const n = suivante(), d = n && D(n.id); if (!d) return null; if (d.lieu === lieu) return { x: d.x, y: d.y }; const c = sortieVers(lieu, d.lieu); return c ? { x: (c.r[0] + c.r[2]) / 2, y: (c.r[1] + c.r[3]) / 2 } : null },
+    ouvert: libre,
+    nom: nomDe,
+    // passages fermés pour l'instant : le héros ne peut pas y entrer, et aucun panneau ne les annonce
+    fermees: lieu => [...voisines(lieu).filter(q => !libre(q.vers)).map(q => ({ r: q.r }))],
+    panneaux: lieu => voisines(lieu).filter(q => libre(q.vers) && !(donnees.ecartes || []).includes(lieu + '>' + q.vers)).map(q => ({ r: q.r, nom: nomDe(q.vers) })),
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, D(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
     lignes: (id, genre) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
       if (!src?.length) return genre === 'victory' ? [] : [{ s: 'Voix off', t: 'Ce duel est perdu… Reprenez votre souffle et retentez votre chance.' }];
       return src.map((l, i) => humeurs[`${id}.${k}${i}`] ? { ...l, e: humeurs[`${id}.${k}${i}`] } : l) },   // humeur lue dans humeurs.json, sans toucher au texte
-    finIntro(id, sortir) { const p = P(id); if (fait(GS, id)) marquerRevu(id); try { if (p.duel) { window.__m2Duel = id; sortir(); GS.duel(id) } else GS.complete(id) } catch (e) { console.error(e) } },
-    finPost() {},
+    finIntro(id, sortir) { const p = P(id); if (fait(GS, id)) marquerRevu(id); try { if (p.duel) { window.__m2Duel = id; sortir(); GS.duel(id) } else { GS.complete(id); const a = D(id)?.apres; if (a) setTimeout(() => window.m2?.aller?.(a.lieu, [a.x, a.y]), 50) } } catch (e) { console.error(e) } },
+    finPost(id, kind) { const a = D(id)?.apres; if (a && kind !== 'lose') setTimeout(() => window.m2?.aller?.(a.lieu, [a.x, a.y]), 50) },
     sorties: lieu => (donnees.liens || []).filter(q => q.de === lieu),
     pos(lieu, x, y) { try { localStorage.setItem(SAUVE, JSON.stringify({ lieu, x: Math.round(x), y: Math.round(y) })) } catch { } },
     onQuit() { try { localStorage.setItem(VUE, 'map') } catch { } window.HackeniaPortal?.open('story') },
@@ -95,7 +115,7 @@ function creer(GS, post) {
     if (post && D(post.id)) { const d = D(post.id); return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
     const c = chapVoulu(), vraie = reelle(GS), rev = c && !(vraie && vraie.chapter === c);   // revisite : on repart du début du chapitre choisi
     let s = null; try { s = JSON.parse(localStorage.getItem(SAUVE) || 'null') } catch { }
-    if (!rev && s && cartes[s.lieu] && Number.isFinite(s.x) && Number.isFinite(s.y)) return { lieu: s.lieu, depart: [s.x, s.y] };
+    if (!rev && s && cartes[s.lieu] && libre(s.lieu) && Number.isFinite(s.x) && Number.isFinite(s.y)) return { lieu: s.lieu, depart: [s.x, s.y] };
     const n = suivante(); return { lieu: n && D(n.id) ? D(n.id).lieu : 'dassom', depart: undefined };
   };
   return H;
