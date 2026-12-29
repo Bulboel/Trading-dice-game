@@ -53,9 +53,10 @@ o('squelette-assis', 868, 190, { f: 1 }); o('sacoche', 818, 182); o('sac-cuir', 
 o('fiole-etoiles', 272, 604, { n: 1 }); o('caisse-croix', 340, 636); o('tonneau', 300, 640); o('cristal-jaune', 262, 646, { n: 1 });
 // H : recoin sud-est
 o('tas-or', 690, 690); o('caisse-minerai', 650, 688); o('poutres-cassees', 716, 678, { n: 1 });
+const recaler = require('./recaler.cjs');
 const carte = {
   nom: 'La mine de Berdésa', titre: 'Chapitre 1 : la mine', T, sol: 'foret', roche: 'mine', largeur: W, hauteur: H, grille: g.map(r => r.join('')), groupe: ['bolduc', 'grimgors', 'jhimm'],
   spawn: [500, 724], porte: null, bumper: null, lim: [12, 40, W - 12, H - 2], solidesSup, objets, quete: 'Explore la mine : les mineurs sont au fond.',
   sorties: [{ r: [470, H - 10, 530, H], vers: 'berdesa', depart: [320, 176] }, { r: [488, 140, 532, 156], vers: 'mine', depart: [192, 190] }],
 };
-fs.writeFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'mine-galeries.json'), JSON.stringify(carte)); console.log('MINE OK', objets.length, 'objets');
+recaler(carte); fs.writeFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'mine-galeries.json'), JSON.stringify(carte)); console.log('MINE OK', objets.length, 'objets');
