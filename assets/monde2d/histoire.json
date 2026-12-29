@@ -499,6 +499,293 @@
           "dy": -36
         }
       ]
+    },
+    "c4p1": {
+      "lieu": "toit",
+      "x": 350,
+      "y": 268,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -34,
+          "dy": -30
+        },
+        {
+          "id": "hilam",
+          "dx": 34,
+          "dy": -30
+        }
+      ]
+    },
+    "c4p2": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 760,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "jordan",
+          "dx": 48,
+          "dy": 8
+        }
+      ]
+    },
+    "c4p3": {
+      "lieu": "dassom",
+      "x": 300,
+      "y": 330,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-maebril",
+          "dx": -50,
+          "dy": 6,
+          "f": 0
+        }
+      ]
+    },
+    "c4p4": {
+      "lieu": "route",
+      "x": 330,
+      "y": 1000,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-sanschiffres",
+          "dx": -56,
+          "dy": -36,
+          "f": 0
+        },
+        {
+          "piece": "pnj-sanschiffres",
+          "dx": 58,
+          "dy": -34,
+          "f": 1
+        },
+        {
+          "piece": "pnj-sanschiffres",
+          "dx": 0,
+          "dy": -60,
+          "f": 0
+        }
+      ]
+    },
+    "c4p5": {
+      "lieu": "route",
+      "x": 330,
+      "y": 740,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-sanschiffres",
+          "dx": 0,
+          "dy": -44,
+          "f": 0
+        },
+        {
+          "id": "jordan",
+          "dx": 58,
+          "dy": -6
+        }
+      ]
+    },
+    "c4p6": {
+      "lieu": "dassom",
+      "x": 240,
+      "y": 345,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-maebril",
+          "dx": 50,
+          "dy": 6,
+          "f": 1
+        }
+      ]
+    },
+    "c4p7": {
+      "lieu": "route",
+      "x": 330,
+      "y": 380,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-maebril",
+          "dx": 52,
+          "dy": 6,
+          "f": 1
+        }
+      ]
+    },
+    "c4p8": {
+      "lieu": "bois-ecarte",
+      "x": 310,
+      "y": 890,
+      "groupe": [
+        "jhimm",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c4p9": {
+      "lieu": "bois-ecarte",
+      "x": 310,
+      "y": 640,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-canarduc",
+          "dx": 52,
+          "dy": 0,
+          "f": 1
+        },
+        {
+          "piece": "pnj-harpe",
+          "dx": -54,
+          "dy": 6,
+          "f": 0
+        }
+      ]
+    },
+    "c4p10": {
+      "lieu": "grotte-montagnes",
+      "x": 180,
+      "y": 500,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-canarduc",
+          "dx": 50,
+          "dy": -4,
+          "f": 1
+        },
+        {
+          "piece": "pnj-harpe",
+          "dx": -50,
+          "dy": 0,
+          "f": 0
+        }
+      ]
+    },
+    "c4p11": {
+      "lieu": "ruisseau",
+      "x": 250,
+      "y": 290,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-bulbalina",
+          "dx": -6,
+          "dy": -50,
+          "f": 0
+        },
+        {
+          "piece": "pnj-canours",
+          "dx": 62,
+          "dy": -46,
+          "f": 1
+        },
+        {
+          "piece": "pnj-canourson",
+          "dx": 30,
+          "dy": -26,
+          "f": 0
+        },
+        {
+          "piece": "pnj-maestro",
+          "dx": -46,
+          "dy": -30,
+          "f": 0
+        },
+        {
+          "piece": "pnj-harpe",
+          "dx": -84,
+          "dy": -34,
+          "f": 0
+        }
+      ]
+    },
+    "c4p12": {
+      "lieu": "ruisseau",
+      "x": 640,
+      "y": 290,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-pelerin",
+          "dx": -2,
+          "dy": -50,
+          "f": 0
+        },
+        {
+          "piece": "pnj-bulbalina",
+          "dx": -48,
+          "dy": -36,
+          "f": 0
+        },
+        {
+          "piece": "pnj-harpe",
+          "dx": -84,
+          "dy": -30,
+          "f": 0
+        }
+      ]
+    },
+    "c4p13": {
+      "lieu": "collines-noires",
+      "x": 320,
+      "y": 900,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "a_venir": true
     }
   }
 }
