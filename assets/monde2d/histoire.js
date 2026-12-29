@@ -111,7 +111,10 @@ function creer(GS, post) {
   };
   // où commencer : après un duel, devant le bumper de la partie ; sinon la dernière position enregistrée ; sinon le lieu de la prochaine étape
   H.demarrage = () => {
-    if (post && D(post.id)) { const d = D(post.id); return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
+    if (post && D(post.id)) { const d = D(post.id), ex = voisines(d.lieu).map(q => q.r), dedans = ([x, y]) => ex.some(r => x > r[0] - 6 && x < r[2] + 6 && y > r[1] - 6 && y < r[3] + 6);
+      // le héros reprend devant le bumper, jamais dans le rectangle d'une sortie (sinon il quitterait la carte aussitôt)
+      const depart = [[d.x, d.y + 34], [d.x - 40, d.y + 20], [d.x + 40, d.y + 20], [d.x, d.y - 34], [d.x - 40, d.y], [d.x + 40, d.y]].find(c => !dedans(c)) || [d.x, d.y + 34];
+      return { lieu: d.lieu, depart } }
     const c = chapVoulu(), vraie = reelle(GS), rev = c && !(vraie && vraie.chapter === c);   // revisite : on repart du début du chapitre choisi
     let s = null; try { s = JSON.parse(localStorage.getItem(SAUVE) || 'null') } catch { }
     if (!rev && s && cartes[s.lieu] && libre(s.lieu) && Number.isFinite(s.x) && Number.isFinite(s.y)) return { lieu: s.lieu, depart: [s.x, s.y] };

@@ -26,7 +26,7 @@ o('torche-murale', 458, 640); o('torche-murale', 542, 640);
 o('tonneau-pioches', 400, 730); o('caisse-minerai', 436, 732); o('wagon-minerai', 566, 734); o('panneau-mine', 590, 700);
 for (let y = 700; y >= 520; y -= 36) sol('rail-pose', 500, y);
 // couloir sud-nord : poutres de soutien
-o('lanterne-mine', 476, 590); o('lanterne-mine', 524, 590);
+o('lanterne-mine', 464, 590); o('lanterne-mine', 536, 590);   // v603 : posées contre les parois, le couloir reste franchissable
 // B : carrefour à rails, lanternes, caisse et tonneau contre les murs
 sol('rail-bifurcation', 500, 484); o('torche-murale', 410, 432); o('torche-murale', 592, 432);
 o('caisse-croix', 664, 510); o('tonneau', 352, 508); o('cristal-bleu', 654, 440, { n: 1 }); o('tas-pierres', 372, 440);
