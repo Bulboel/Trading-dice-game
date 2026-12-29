@@ -91,3 +91,12 @@ Planches de marche et de course (profil, face, dos) et portraits intégrés par 
 - Roche : `tunnel-roche-grotte` / `-myco` et escaliers de roche teintés par lieu (une famille de teintes par lieu).
 - Pièces : maison-pachie, tour-guilde, hobbit-vert, hobbit-rose, fontaine-feerique, arbre-lumieres, arbre-cristal, champi-bleus-feerie, champi-violet, bouquet-feerique, lanterne-liane, brume-nuage, anneau-champis, pas-japonais.
 - Captures de contrôle : dossier `captures-monde2d/`. Outil de marche pour les tests : `assets/monde2d/_walker.js` (à retirer avant la mise en ligne).
+
+## Chapitre III (v601)
+Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `meshy-hors-temps` (fonds d'une image) ; `meshy-primes-oisillons-magenta`, `meshy-colisee-magenta`, `meshy-labyrinthe-magenta`, `meshy-toit-magenta`, `meshy-spectres-magenta` (planches, fond magenta) ; sols et parois : `meshy-sol-labyrinthe`, `meshy-verre-violet`, `meshy-miroirs-paroi`, `meshy-sable-colisee`, `meshy-tribunes`, `meshy-toit-sol`.
+- Fabrication : `python3 -I scripts/monde2d/lancer_ch3.py` (PIL + numpy, **sans Blender** ; le même code `fabriquer_ch3.py` est aussi lancé par `fabriquer_papier.py`). Il ajoute les pièces, les sols (`dessus_/face_/plancher_` de `labyrinthe`, `colisee`, `toit`) et les fonds à `sprites.json` sans toucher au reste.
+- Cartes : `node scripts/monde2d/carte_chapitre3.cjs` (après `carte_dassom.cjs` : il ajoute à Dassom le tableau de primes, le nid et le sentier ouest vers le Colisée). Cartes à grille de roche (`roche`, `faceW` = largeur de la face de paroi) : `labyrinthe` (couloirs et murs de 3 cases), `colisee` (tribunes au nord), `toit`. Intérieurs d'une image : `bureau`, `chevet`, `hors-temps`.
+- Parcours : Dassom → (sentier ouest) Colisée → (cercle de six cristaux) zone hors du temps → labyrinthe → (porte de pierre) Colisée → Dassom → palais ; palais : salon → petite porte de gauche = bureau (puis chevet), petite porte de droite = toit (`liens` dans `histoire.json`).
+- Doubles d'argile : `presents` avec `"argile": true` (mêmes sprites que les héros, teinte de terre). Spectres : objets avec `al` (opacité) et `fl` (flottement), ex. `spectre-jumeau`, `spectre-soldat`.
+- Test : `node tests/v601-monde2d-chapitre3.cjs` (Playwright ; `CAPTURES=dossier` enregistre une capture par partie et le premier dialogue).
+- Pas fait : l'enseigne du colibri (`enseigne-colibri`, fabriquée mais non posée), le tableau de primes doré (`tableau-primes-or`, pour l'animation de la partie 1), les humeurs par réplique du chapitre III.

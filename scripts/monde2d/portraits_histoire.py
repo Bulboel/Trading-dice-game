@@ -44,7 +44,7 @@ planche('messire-balai-chibi-emotions-blanc.png', 'balai', ['joyeux', 'peur', 'p
 unique(REF + 'vieux-fermier-ref-blanc.png', 'fermier', 'neutre', 400)
 unique(REF + 'gardienne-du-lac-ref-blanc.png', 'gardienne', 'neutre', 480)
 S = os.path.join(RACINE, 'assets/story/'); C = os.path.join(RACINE, 'assets/characters/')
-for id, f in [('ven', 'ven-chibi'), ('jordan', 'jordan-chibi'), ('frolgor', 'frolgor-chibi'), ('maebril', 'maebril-story-chibi'), ('georges', 'georges-chibi')]: unique(S + f + '.webp', id, 'neutre', 420, False)
+for id, f in [('ven', 'ven-chibi'), ('jordan', 'jordan-chibi'), ('frolgor', 'frolgor-chibi'), ('maebril', 'maebril-story-chibi'), ('georges', 'georges-chibi'), ('soryan', 'soryan-chibi'), ('zackarie', 'zackarie-chibi-v2'), ('sameron', 'sameron-chibi-v2'), ('velmarys', 'velmarys-chibi')]: unique(S + f + '.webp', id, 'neutre', 420, False)
 unique(S + 'dede-neutral-chibi-v2.webp', 'dede', 'neutre', 420, False); unique(S + 'dede-happy-chibi-v2.webp', 'dede', 'joyeux', 420, False); liste('dede', ['neutre', 'joyeux'])
 for id, f in [('araignee', 'araignee'), ('loup', 'loup'), ('fantome', 'guerrier-fantome')]: unique(C + f + '-512.webp', id, 'neutre', 400, False)
 print('ok')

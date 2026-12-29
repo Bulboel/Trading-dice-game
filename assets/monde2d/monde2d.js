@@ -40,7 +40,7 @@ const DEMO = [
 ];
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
 const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, kayla: { colere: 'surpris', degout: 'surpris', etourdi: 'surpris', endormi: 'epuisee', fier: 'joyeux', colere2: 'surpris' }, bolduc: { colere: 'furieux', degout: 'peur', etourdi: 'peur', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, hilam: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
-const DIALOGUE = [{ id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /araign[ée]e/i }, { id: 'loup', re: /^loups?$|horde de loups/i }, { id: 'fantome', re: /fant[ôo]m/i }, { id: 'fermier', re: /fermier/i }, { id: 'frolgor', re: /frolgor/i }, { id: 'dede', re: /d[ée]d[ée]/i }, { id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'maebril', re: /maebril/i }, { id: 'myconide-rouge', re: /myconide/i }, { id: 'georges', re: /georges/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
+const DIALOGUE = [{ id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /araign[ée]e/i }, { id: 'loup', re: /^loups?$|horde de loups/i }, { id: 'fantome', re: /fant[ôo]m/i }, { id: 'fermier', re: /fermier/i }, { id: 'frolgor', re: /frolgor/i }, { id: 'dede', re: /d[ée]d[ée]/i }, { id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'maebril', re: /maebril/i }, { id: 'myconide-rouge', re: /myconide/i }, { id: 'georges', re: /georges/i }, { id: 'soryan', re: /soryan/i }, { id: 'zackarie', re: /zackarie/i }, { id: 'sameron', re: /sameron/i }, { id: 'velmarys', re: /velmarys/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
 const REPLI = { joyeux: ['parle'], rit: ['joyeux', 'parle'], neutre: ['parle', 'joyeux'], fier: ['joyeux', 'parle'], peur: ['surpris'], surpris: ['peur'], tire: ['furieux', 'parle'], reflechit: ['parle'], colere: ['furieux'], furieux: ['colere'], triste: ['peur'] };
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', thinking: 'reflechit', friendly: 'joyeux', surprised: 'surpris', fight: 'tire', embarrassed: 'surpris', shy: 'triste', haughty: 'fier', 'blasé': 'neutre', ko: 'triste', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 
@@ -123,7 +123,7 @@ export async function start(opt = {}) {
   const dimsDe = id => { const m = meta.pieces[id]; return { w: m.bw / K, h: m.bh / K, b: m.bord / K } };
   const props = [], solides = [...REMPART_SOLIDES];
   DECOR.forEach(([id, cx, bottom, o = {}], n) => {
-    const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, w: cw, h: ch, ph: n * 1.7 };
+    const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, al: o.al, fl: o.fl, w: cw, h: ch, ph: n * 1.7 };
     props.push(p);
     if (o.t === 'rempart' || o.t === 'sol' || o.n) return;
     if (o.t === 'taverne') solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx - 16, bottom], [cx + 16, bottom - ch * .8, cx + cw / 2 - 8, bottom], [cx - 16, bottom - ch * .8, cx + 16, bottom - 40]);
@@ -189,9 +189,9 @@ export async function start(opt = {}) {
     const herbe = bandes(ch => ch === '.' || (carte.chemins && ch === 't')), terre = carte.chemins ? [] : bandes(ch => ch === 't');
     if (herbe.length) { const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'), p = x.createPattern(cache.herbe, 'repeat'), e = (carte.herbe ? 170 : 118) / cache.herbe.width; p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(fabriquerEau(herbe, [0, 0, 0], [244, 232, 200], 8).base, 0, 0); g.drawImage(t, 0, 0, W, H) }   // clairières : herbe claire sans bord, un seul bord propre au chemin
     const roche = bandes(ch => ch === 'm'), lac = bandes(ch => ch === 'e');
-    if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], carte.roche === 'grotte' ? [70, 84, 104] : carte.roche === 'myco' ? [40, 70, 44] : carte.roche === 'caverne' ? [66, 82, 60] : [120, 100, 85], carte.roche ? 5 : 8), cache.plancher || cache.mine, 90);
+    if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], carte.roche === 'grotte' ? [70, 84, 104] : carte.roche === 'labyrinthe' ? [96, 90, 160] : carte.roche === 'colisee' ? [150, 112, 66] : carte.roche === 'toit' ? [190, 170, 120] : carte.roche === 'myco' ? [40, 70, 44] : carte.roche === 'caverne' ? [66, 82, 60] : [120, 100, 85], carte.roche ? 5 : 8), cache.plancher || cache.mine, 90);
     if (carte.roche) { // face des parois : une bande de roche verticale sous chaque bord haut de couloir ou de salle
-      const fp = g.createPattern(cache.face, 'repeat'), e = 78 / cache.face.width, hf = cache.face.height * e;
+      const fp = g.createPattern(cache.face, 'repeat'), e = (carte.faceW || 78) / cache.face.width, hf = cache.face.height * e;
       carte.grille.forEach((ligne, r) => { for (let cc = 0; cc < ligne.length; cc++) { if (ligne[cc] !== 'f' || !carte.grille[r + 1] || carte.grille[r + 1][cc] === 'f' || carte.grille[r + 1][cc] === undefined) continue; let c1 = cc; while (c1 + 1 < ligne.length && ligne[c1 + 1] === 'f' && carte.grille[r + 1][c1 + 1] !== 'f') c1++;
         const x0 = cc * T0, x1 = (c1 + 1) * T0, yb = (r + 1) * T0, y0 = yb - hf + 12; fp.setTransform(new DOMMatrix([e, 0, 0, e, 0, y0]));
         g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = fp; g.fillRect(x0, y0, x1 - x0, hf); g.restore();
@@ -256,7 +256,7 @@ export async function start(opt = {}) {
   function sprite(p) {
     if (!vu(p)) return;
     const d = dimsDe(p.id), cx = cam.x + vwu() / 2, sk = clamp(-(cx - p.cx) * .0005, -.04, .04); // relief de livre animé : les décors se penchent un peu selon la caméra
-    ctx.save(); ctx.translate(p.cx, p.bottom + d.b * .4);
+    ctx.save(); ctx.translate(p.cx, p.bottom + d.b * .4 - (p.fl ? 3 + Math.sin(T * 1.6 + p.ph) * 2.2 : 0)); if (p.al) ctx.globalAlpha = p.al * (p.fl ? .86 + .14 * Math.sin(T * 2.1 + p.ph) : 1);   // spectres : translucides, ils flottent
     if (p.t !== 'rempart' && p.id !== 'banc') ctx.transform(1, 0, sk, 1, 0, 0);
     if (p.a) ctx.rotate(Math.sin(T * (p.id === 'lampadaire' ? 1 : 1.3) + p.ph) * (p.t === 'arbre' ? .018 : p.t === 'rempart' ? .006 : .01));
     if (p.f) ctx.scale(-1, 1);
@@ -267,6 +267,7 @@ export async function start(opt = {}) {
     m.lueurs.forEach(([fx, fy, r], i) => { const x = p.cx + ((p.f ? 1 - fx : fx) - .5) * p.w, y = p.bottom - (1 - fy) * p.h; if (Math.abs(x - cam.x - vwu() / 2) > vwu() / 2 + 40 || Math.abs(y - cam.y - vhu() / 2) > vhu() / 2 + 40) return; lueur(x, y, r * 3.4, .34 * vacille(i, p.ph)) });
   }
   function ombreProp(p) {
+    if (p.fl) return;
     if (p.t === 'rempart') return ombreDouce(p.cx + 4, p.bottom + 1, p.w * .58, 7, .3);
     ombreDouce(p.cx + (p.f ? -5 : 5), p.bottom + 2, p.w * .56, p.w > 90 ? 9 : p.id === 'lampadaire' ? 3.5 : 5.5, .36);
   }
@@ -274,7 +275,8 @@ export async function start(opt = {}) {
     const P = meta.persos[a.id], cs = P.course && a.marche === 2 && cache.persos[a.id + '/course'], C = cs ? P.course : P, im = cs || cache.persos[a.id].marche;
     const KP = P.k || K, fr = a.marche ? Math.floor(a.t * (cs ? 11 : a.marche === 2 ? 12 : 8)) % C.n : 1, E = (carte.fond ? 1.0 : scene === 'rue' ? 1.08 : .95) * (a.ech || 1), w = C.bw / KP * E, h = C.bh / KP * E, b = C.bord / KP * E;
     ombreDouce(a.x + 2, a.y + 1, scene === 'rue' ? 16 : 12, 5, .42);
-    ctx.save(); ctx.translate(a.x, a.y + b * .4); const pas = a.marche ? Math.sin(a.t * (cs ? 22 : a.marche === 2 ? 22 : 16)) : 0;
+    ctx.save(); if (a.argile) ctx.filter = 'grayscale(.8) sepia(.55) brightness(.93)'; if (a.al) ctx.globalAlpha = a.al;   // doubles d'argile : même personnage, teinte de terre
+ ctx.translate(a.x, a.y + b * .4); const pas = a.marche ? Math.sin(a.t * (cs ? 22 : a.marche === 2 ? 22 : 16)) : 0;
     ctx.rotate(pas * (cs ? .06 : .045)); ctx.scale(1 + Math.abs(pas) * .015, 1 - Math.abs(pas) * .02);
     ctx.drawImage(im, fr * C.bw, a.dir * C.bh, C.bw, C.bh, -w / 2, -(h - b), w, h); ctx.restore();
   }

@@ -17,6 +17,34 @@
         310,
         904
       ]
+    },
+    {
+      "de": "salon",
+      "r": [
+        92,
+        128,
+        122,
+        146
+      ],
+      "vers": "bureau",
+      "depart": [
+        192,
+        190
+      ]
+    },
+    {
+      "de": "salon",
+      "r": [
+        180,
+        128,
+        208,
+        146
+      ],
+      "vers": "toit",
+      "depart": [
+        92,
+        140
+      ]
     }
   ],
   "parties": {
@@ -317,6 +345,164 @@
         "kala",
         "bolduc",
         "jhimm"
+      ]
+    },
+    "c3p1": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 314,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c3p2": {
+      "lieu": "bureau",
+      "x": 192,
+      "y": 186,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -44,
+          "dy": -16
+        },
+        {
+          "id": "hilam",
+          "dx": 44,
+          "dy": -16
+        }
+      ]
+    },
+    "c3p4": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 560,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c3p5": {
+      "lieu": "hors-temps",
+      "x": 192,
+      "y": 158,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "id": "kala",
+          "dx": -60,
+          "dy": -12,
+          "dir": 0,
+          "argile": true
+        },
+        {
+          "id": "grimgors",
+          "dx": -30,
+          "dy": -16,
+          "dir": 0,
+          "argile": true
+        },
+        {
+          "id": "eberien",
+          "dx": 0,
+          "dy": -18,
+          "dir": 0,
+          "argile": true
+        },
+        {
+          "id": "jhimm",
+          "dx": 30,
+          "dy": -16,
+          "dir": 0,
+          "argile": true
+        },
+        {
+          "id": "bolduc",
+          "dx": 60,
+          "dy": -12,
+          "dir": 0,
+          "argile": true
+        }
+      ]
+    },
+    "c3p6": {
+      "lieu": "labyrinthe",
+      "x": 350,
+      "y": 380,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ]
+    },
+    "c3p7": {
+      "lieu": "labyrinthe",
+      "x": 690,
+      "y": 200,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ]
+    },
+    "c3p8": {
+      "lieu": "colisee",
+      "x": 260,
+      "y": 284,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ]
+    },
+    "c3p9": {
+      "lieu": "palais-abords",
+      "x": 192,
+      "y": 262,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "jordan",
+          "dx": 60,
+          "dy": 0
+        }
+      ]
+    },
+    "c3p10": {
+      "lieu": "toit",
+      "x": 250,
+      "y": 262,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -34,
+          "dy": -36
+        },
+        {
+          "id": "hilam",
+          "dx": 34,
+          "dy": -36
+        }
       ]
     }
   }
