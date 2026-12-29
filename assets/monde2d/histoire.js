@@ -113,7 +113,8 @@ function creer(GS, post) {
   H.demarrage = () => {
     if (post && D(post.id)) { const d = D(post.id), ex = voisines(d.lieu).map(q => q.r), dedans = ([x, y]) => ex.some(r => x > r[0] - 6 && x < r[2] + 6 && y > r[1] - 6 && y < r[3] + 6);
       // le héros reprend devant le bumper, jamais dans le rectangle d'une sortie (sinon il quitterait la carte aussitôt)
-      const depart = [[d.x, d.y + 34], [d.x - 40, d.y + 20], [d.x + 40, d.y + 20], [d.x, d.y - 34], [d.x - 40, d.y], [d.x + 40, d.y]].find(c => !dedans(c)) || [d.x, d.y + 34];
+      const lim = cartes[d.lieu]?.lim || [0, 0, 9999, 9999], dans = ([x, y]) => [Math.min(Math.max(x, lim[0]), lim[2]), Math.min(Math.max(y, lim[1]), lim[3])];
+      const depart = [[d.x, d.y + 34], [d.x - 40, d.y + 20], [d.x + 40, d.y + 20], [d.x, d.y - 34], [d.x - 40, d.y], [d.x + 40, d.y], [d.x - 70, d.y], [d.x + 70, d.y]].map(dans).find(c => !dedans(c)) || dans([d.x, d.y + 34]);
       return { lieu: d.lieu, depart } }
     const c = chapVoulu(), vraie = reelle(GS), rev = c && !(vraie && vraie.chapter === c);   // revisite : on repart du début du chapitre choisi
     let s = null; try { s = JSON.parse(localStorage.getItem(SAUVE) || 'null') } catch { }

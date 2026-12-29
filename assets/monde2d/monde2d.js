@@ -100,7 +100,8 @@ export async function start(opt = {}) {
   })();
   const etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
   const etatDe = id => HIS ? HIS.etat(id) : etat();
-  const presents = HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id]).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
+  const lirePresents = () => HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id]).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
+  const presents = lirePresents();   // relu à chaque changement de partie (rafraichir) : les personnages de la partie suivante apparaissent, ceux de la précédente partent
   const etat = () => partie.demo ? 'next' : (GS?.done?.(partie.id) || window.HackeniaPortal?.profile?.()?.story?.done?.[partie.id]) ? 'done' : (GS?.unlocked?.(partie.id) === false ? 'locked' : 'next');
 
   // ------------------------------------------------------------ images
@@ -109,7 +110,7 @@ export async function start(opt = {}) {
     const ids = [...new Set(DECOR.map(d => d[0]))];
     await Promise.all([
       ...ids.map(id => img(`papier/${id}.webp`).then(i => cache[id] = i)),
-      ...Object.entries(meta.persos).filter(([id]) => id === 'eberien' || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id) || presents.some(q => q.id === id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
+      ...Object.entries(meta.persos).filter(([id]) => HIS || id === 'eberien' || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id) || presents.some(q => q.id === id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
       img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol[carte.herbe] || meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol[carte.terre] || meta.sol.terre).then(i => cache.terre = i), meta.sol.sable && img(meta.sol.sable).then(i => cache.sable = i), meta.sol.eau_rose && img(meta.sol.eau_rose).then(i => cache.eaurose = i),
       img(meta.salle.image).then(i => cache.salle = i),
       carte.fond && img(meta.fonds[carte.fond].image).then(i => cache.fond = i), meta.sol.mine && img(meta.sol.mine).then(i => cache.mine = i),
@@ -288,8 +289,9 @@ export async function start(opt = {}) {
     { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] },
     { id: 'jordan', dist: 64, lat: 20, repos: [34, 10] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
   const EMPLACEMENTS = [{ dist: 46, lat: -22, repos: [-28, 8] }, { dist: 84, lat: 22, repos: [28, 8] }, { dist: 122, lat: -22, repos: [-50, 14] }, { dist: 150, lat: 22, repos: [52, 14] }];
-  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
-    .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));   // chacun prend la place suivante : deux compagnons ne se superposent jamais
+  const bateEquipe = () => opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
+    .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
+  const equipe = bateEquipe();   // chacun prend la place suivante : deux compagnons ne se superposent jamais
   const ecartSalle = () => clamp(vwu() / 200, .62, 1.7);   // salle zoomée sur téléphone : le groupe reste dans l'écran
   let piste = [];
   function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; c.dir = hero.dir; c.marche = 0;
@@ -402,7 +404,7 @@ export async function start(opt = {}) {
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
     const ici = bloque(hero.x, hero.y), nonBloque = (x, y) => ici || !bloque(x, y);   // un passage fermé arrête le héros ; s'il y est déjà (ancienne sauvegarde), il peut en sortir
     if (!touche(liste, nx, hero.y) && nonBloque(nx, hero.y)) hero.x = nx; else if (!ici && bloque(nx, hero.y)) refus(); if (!touche(liste, hero.x, ny) && nonBloque(hero.x, ny)) hero.y = ny; else if (!ici && bloque(hero.x, ny)) refus();
-    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x > q.r[0] && hero.x < q.r[2] && hero.y > q.r[1] && hero.y < q.r[3] && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
+    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x >= q.r[0] - 2 && hero.x <= q.r[2] + 2 && hero.y >= q.r[1] - 2 && hero.y <= q.r[3] + 2 && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
     if (scene === 'rue' && carte.porteFermee) { const [px, py] = carte.porteFermee; if (hero.y <= py + 14 && Math.abs(hero.x - px) < 16 && hero.y > py - 6 && T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('La porte est fermée.') } }
     if (scene === 'rue' && PORTE && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
     if (scene === 'salle' && hero.y >= SALLE_LIM.y1 - 2 && Math.abs(hero.x - 192) < 26) passer('rue');
@@ -425,7 +427,7 @@ export async function start(opt = {}) {
   let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [];
   const dansR = (r, x, y, m = 2) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
   const bloque = (x, y) => scene === 'rue' && fermees.some(f => dansR(f.r, x, y));
-  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
+  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); presents.splice(0, presents.length, ...lirePresents()); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
   function fleche(f) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -441,7 +443,7 @@ export async function start(opt = {}) {
       : [[cx + cs * lat, base], [cx - cs * lat, base], [cx + cs * lat, base + 2 * h], [cx - cs * lat, base + 2 * h], [cx + cs * lat, base - 2 * h], [cx - cs * lat, base - 2 * h], [cx, base + 3 * h]];
     const acteursXY = [hero, ...equipe, ...presents];
     const clampX = x => clamp(x, w / 2 + 3, W - w / 2 - 3);
-    const libreP = (x, y, strict) => { x = clampX(x); return ![[x, y + h / 2], [x - w / 2, y + h / 2], [x + w / 2, y + h / 2], [x, y - h / 2]].some(([a, b]) => touche(solides, a, b)) && !etapes.some(e => Math.abs(e.x - x) < w / 2 + 26 && Math.abs(e.y - y) < h + 30)
+    const libreP = (x, y, strict) => { x = clampX(x); return !(sortieCap && Math.abs(sortieCap.x - x) < w / 2 + 18 && Math.abs(sortieCap.y - y) < h / 2 + 18) && ![[x, y + h / 2], [x - w / 2, y + h / 2], [x + w / 2, y + h / 2], [x, y - h / 2]].some(([a, b]) => touche(solides, a, b)) && !etapes.some(e => Math.abs(e.x - x) < w / 2 + 26 && Math.abs(e.y - y) < h + 30)
       && !panneaux.some(o => o !== q && o.pos && Math.abs(o.pos[0] - x) < w / 2 + o.pw / S / 2 + 4 && Math.abs(o.pos[1] - y) < h + 4)
       && (!strict || !acteursXY.some(a => Math.abs(a.x - x) < w / 2 + 12 && a.y > y - h / 2 - 8 && a.y < y + h / 2 + 34)) };   // un personnage dessus ou juste devant : on décale
     q.pw = pw; q.fixe ??= cand.find(c => libreP(...c)) || cand[0];
@@ -537,7 +539,7 @@ export async function start(opt = {}) {
   if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
   amorcer(); if (!carte.fond && !HIS) annonce(carte.nom); requestAnimationFrame(boucle);
   if (HIS && opt.post) { const q = opt.post, t = HIS.lignes(q.id, q.kind); t.length ? dialogue(t, () => HIS.finPost(q.id)) : HIS.finPost(q.id, q.kind) }
-  const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
+  const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, sorties: () => [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])].map(q => q.r), zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
 }
 window.HackeniaMonde2D = { enter: opt => import('./monde2d.js').then(m => m.start({ quit: true, ...opt })) };
