@@ -81,3 +81,6 @@ perso('rat', 'rat-a-forfalla', {'neutre': 2, 'joyeux': 1, 'tire': 3, 'triste': 4
 STORY = os.path.join(racine, 'assets', 'story')
 for id_, fich in (('soryan', 'soryan-chibi.webp'), ('zackarie', 'zackarie-chibi-v2.webp'), ('sameron', 'sameron-chibi-v2.webp')):
     pnj('pnj-' + id_, Image.open(os.path.join(STORY, fich)).convert('RGBA'), 48)
+
+# bas-quartiers de Forfalla : pavés sombres et moussus (planche de Jo : Slum Cobblestone) 
+tuile('ch10-paves-taudis.png', 'paves-taudis', 256, 'paves_taudis')

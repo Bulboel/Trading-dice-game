@@ -93,7 +93,7 @@ A.ecrire('forfalla-temple', { nom: 'Le temple de Forfalla', titre: 'Le temple de
   A.controle('ch11-porte-egide', G, o);
 }
 // ------------------------------------------------------------------ 11.9 Le temple d'Égide : une image, le colosse de pierre sur son trône
-A.ecrire('temple-egide', { nom: 'Le temple d’Égide', titre: 'Le temple d’Égide', sol: 'fond', fond: 'temple-egide', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 200], porte: null, bumper: null,
+A.ecrire('temple-egide', { nom: 'Le temple d’Égide', titre: 'Le temple d’Égide', sol: 'fond', fond: 'temple-egide', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 190], porte: null, bumper: null,
   lim: [30, 184, 354, 208], groupe: GROUPE, solidesSup: [[0, 100, 26, 216], [358, 100, 384, 216], [120, 90, 264, 178]], objets: [], quete: 'Une immense salle à l’effigie d’Égide : avance.',
   sorties: [{ r: [172, 206, 212, 216], vers: 'ch11-porte-egide', depart: [160, 200], nom: 'La porte d’Égide' }] });
 // ------------------------------------------------------------------ 12.2 Le chemin du retour : deux statues de gladiateurs gardent le couloir, la porte de brindilles ferme la sortie
@@ -123,5 +123,18 @@ A.ecrire('temple-egide', { nom: 'Le temple d’Égide', titre: 'Le temple d’É
 // ------------------------------------------------------------------ 12.4 Le seuil de guérison (image) : l'arche lumineuse au fond, qui remet d'aplomb quiconque la traverse
 A.ecrire('seuil-guerison', { nom: 'Le seuil de guérison', titre: 'Le seuil de guérison', sol: 'fond', fond: 'seuil-guerison', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 200], porte: null, bumper: null,
   lim: [14, 166, 370, 208], groupe: ['kala', 'bolduc', 'grimgors'], solidesSup: [[0, 60, 56, 166], [328, 60, 384, 166], [52, 134, 92, 166], [292, 134, 332, 166]], objets: [], quete: 'Franchis le seuil magique : il remet d’aplomb.',
-  sorties: [{ r: [150, 206, 234, 216], vers: 'conseil', depart: [40, 190], nom: 'La salle du conseil' }] });
+  sorties: [{ r: [150, 206, 234, 216], vers: 'conseil', depart: [40, 190], nom: 'La salle du conseil' }, { r: [366, 170, 384, 206], vers: 'chevet', depart: [192, 190], nom: 'Le chevet des nouveaux jumeaux' }] });
+// ------------------------------------------------------------------ 10.3 La ruelle des bas-quartiers (Forfalla) : pavés sombres, hôtels serrés, un rat guide jusqu'aux égouts condamnés
+{
+  const G = A.grille(16, 28, 'f'), R = A.rng(103), o = [];
+  G.rect(1, 3, 14, 26, '.'); G.rect(6, 3, 9, 27, 't'); G.rect(4, 22, 11, 23, 't');
+  O(o, 'fo-hotel-b', 58, 250); O(o, 'fo-hotel-a', 246, 250); O(o, 'fo-tente-a', 56, 430); O(o, 'fo-etal', 252, 430);
+  O(o, 'fo-lampadaire', 112, 330); O(o, 'fo-lampadaire', 208, 330); O(o, 'fo-sacs', 66, 350, { n: 1 }); O(o, 'tonneau', 242, 356); O(o, 'caisse', 262, 362);
+  O(o, 'tonneaux-pile', 70, 500); O(o, 'brouette', 236, 508);
+  A.arbres(G, o, R, [['arbre-rond-sombre', 6], ['sapin-sombre', 4]]);
+  A.ecrire('forfalla-bas-quartiers', { nom: 'Les bas-quartiers', titre: 'Les bas-quartiers', T: 20, sol: 'foret', herbe: 'paves_taudis', terre: 'paves_taudis', bord: [64, 70, 60], largeur: G.W, hauteur: G.H, grille: G.g.map(r => r.join('')), groupe: ['kala', 'grimgors', 'jhimm-brun'], porte: null, bumper: null, solidesSup: [], objets: o,
+    spawn: [160, 530], lim: [12, 20, G.W - 12, G.H - 4], quete: 'Les bas-quartiers : le rat connaît les entrées des égouts.', voile: { c: 'rgb(138,146,178)', mode: 'multiply' },
+    sorties: [{ r: [120, 536, 200, G.H], vers: 'forfalla', depart: [470, 680], nom: 'Forfalla' }] });
+  A.controle('forfalla-bas-quartiers', G, o);
+}
 console.log('CHAPITRES 10 A 12 : CARTES OK');
