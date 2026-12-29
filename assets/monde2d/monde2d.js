@@ -44,6 +44,9 @@ const DIALOGUE = [{ id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /
 // chapitres 8 et 9 : personnages qui n'ont qu'un portrait (emotions/<id>-liste.json) ; les plus précis passent avant les noms de héros
 DIALOGUE.unshift({ id: 'matrick', re: /matrick/i }, { id: 'bosco', re: /bosco/i }, { id: 'vanessa', re: /vanessa/i }, { id: 'griselda', re: /griselda/i }, { id: 'orcus', re: /orcus/i }, { id: 'soldat', re: /(garde|soldats?) de lunargent/i }, { id: 'vent', re: /^la cr[ée]ature$|[ée]l[ée]mentaire de vent/i });
 const PORTRAITS_CH89 = ['matrick', 'bosco', 'vanessa', 'griselda', 'orcus', 'soldat', 'vent', 'velmarys', 'jhimm-brun'];
+// chapitres 10 à 12 : Forfalla, les égouts, Dassom (portraits de emotions/<id>-liste.json)
+DIALOGUE.unshift({ id: 'krak', re: /^krak$/i }, { id: 'krek', re: /^krek$/i }, { id: 'lala', re: /^lala$|^les lamies$/i }, { id: 'mimie', re: /^mimie$/i }, { id: 'yoris', re: /^yoris$/i }, { id: 'necromancienne', re: /n[ée]cromanci/i }, { id: 'max', re: /^max$/i }, { id: 'rat', re: /^le rat$/i }, { id: 'soldat', re: /faux garde/i }, { id: 'soryan', re: /^soryan$/i }, { id: 'zackarie', re: /^zackarie$/i }, { id: 'sameron', re: /^sameron$/i });
+const PORTRAITS_CH1012 = ['krak', 'krek', 'lala', 'mimie', 'yoris', 'necromancienne', 'max', 'rat', 'soryan', 'zackarie', 'sameron'];
 const REPLI = { joyeux: ['parle'], rit: ['joyeux', 'parle'], neutre: ['parle', 'joyeux'], fier: ['joyeux', 'parle'], peur: ['surpris'], surpris: ['peur'], tire: ['furieux', 'parle'], reflechit: ['parle'], colere: ['furieux'], furieux: ['colere'], triste: ['peur'] };
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', thinking: 'reflechit', friendly: 'joyeux', surprised: 'surpris', fight: 'tire', embarrassed: 'surpris', shy: 'triste', haughty: 'fier', 'blasé': 'neutre', ko: 'triste', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 
@@ -81,7 +84,7 @@ export async function start(opt = {}) {
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets.filter(o => o[0] !== 'panneau');   // les anciens panneaux de bois sans texte sont remplacés par les panneaux de sortie
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
   const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), ...Object.fromEntries(await Promise.all(['caleizis', 'balai', 'fermier', 'gardienne', 'ven', 'jordan', 'frolgor', 'maebril', 'georges', 'myconide-rouge', 'myconide-orange', 'dede', 'araignee', 'loup', 'fantome'].map(async id => [id, await listeEmo(`emotions/${id}-liste.json`)]))), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
-  for (const id of PORTRAITS_CH89) emotions[id] ??= await listeEmo(`emotions/${id}-liste.json`);
+  for (const id of [...PORTRAITS_CH89, ...PORTRAITS_CH1012]) emotions[id] ??= await listeEmo(`emotions/${id}-liste.json`);
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 

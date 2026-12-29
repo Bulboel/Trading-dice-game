@@ -76,3 +76,8 @@ json.dump(['neutre', 'fier', 'colere', 'tire', 'triste', 'peur', 'etourdi'], ope
 perso('necromancienne', 'necromancienne', {'neutre': 2, 'joyeux': 1, 'tire': 3, 'colere': 3, 'triste': 4, 'peur': 5, 'etourdi': 6}, 420, 'neutre', 48)
 perso('max', 'max', {'neutre': 1, 'joyeux': 2, 'surpris': 3, 'fier': 4, 'colere': 5, 'tire': 6, 'peur': 7, 'etourdi': 8}, 420, 'neutre', 46)
 perso('rat', 'rat-a-forfalla', {'neutre': 2, 'joyeux': 1, 'tire': 3, 'triste': 4, 'peur': 5}, 300, 'neutre', 26)
+
+# les trois sages du chapitre 12 : portraits déjà faits (portraits_histoire.py), ici seulement la pièce posée sur la carte
+STORY = os.path.join(racine, 'assets', 'story')
+for id_, fich in (('soryan', 'soryan-chibi.webp'), ('zackarie', 'zackarie-chibi-v2.webp'), ('sameron', 'sameron-chibi-v2.webp')):
+    pnj('pnj-' + id_, Image.open(os.path.join(STORY, fich)).convert('RGBA'), 48)
