@@ -11,13 +11,8 @@ let seed = 23; const R = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4
 ell(16, 30, 11.5, 11, '.'); ell(7.4, 29.5, 4.2, 4.6, '.'); rect(13, 40, 18, 46, '.');
 ell(16, 14.5, 14.6, 8.2, 's');
 ell(16.5, 8.2, 12.2, 6.6, 'r');
-const marque = (cx, cy, rad) => { for (let r = Math.floor(cy - rad - 1); r <= cy + rad + 1; r++) for (let c = Math.floor(cx - rad - 1); c <= cx + rad + 1; c++) if (g[r]?.[c] === '.' && Math.hypot(c + .5 - cx, r + .5 - cy) < rad) g[r][c] = 't' };
-const cr = (p0, p1, p2, p3, t) => [0, 1].map(k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t));
-// chemin qui serpente du sud (arrivée du temple) jusqu'à la rive, avec une branche vers le bosquet
-const PTS = [[15.5, 46], [15.8, 42], [14.4, 38], [16.6, 34], [15, 30], [16.4, 25.5], [16, 21.5]], main = [];
-for (let i = 0; i < PTS.length - 1; i++) for (let t = 0; t < 1; t += .04) { const p = cr(PTS[Math.max(i - 1, 0)], PTS[i], PTS[i + 1], PTS[Math.min(i + 2, PTS.length - 1)], t); main.push(p); marque(p[0], p[1], 1.3) }
-const branche = [[15, 30], [11.5, 29.2], [8.8, 29.8], [7.6, 30.6]]; for (let i = 0; i < branche.length - 1; i++) for (let t = 0; t < 1; t += .06) { const p = cr(branche[Math.max(i - 1, 0)], branche[i], branche[i + 1], branche[Math.min(i + 2, branche.length - 1)], t); marque(p[0], p[1], 1.0) }
-const chemins = [{ pts: main.filter((_, i) => i % 2 === 0).map(p => [p[0] * T, p[1] * T]), l: 44 }, { pts: branche.map(p => [p[0] * T, p[1] * T]), l: 36 }];
+// chemins droits (règle de Jo : tracés simples, horizontaux ou verticaux) : du sud (arrivée du temple) jusqu'à la rive, avec une branche vers le bosquet
+const chemins = [{ pts: [[320, H], [320, 340]], l: 44 }, { pts: [[320, 600], [150, 600]], l: 36 }];
 const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const sp = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'sprites.json'))).pieces;
 const objets = []; const o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]);

@@ -421,7 +421,7 @@ export async function start(opt = {}) {
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
   function interface_() {
-    const b = $('.go'); etapeProche = scene === 'rue' && !parlant ? etapes.find(e => Math.abs(hero.x - e.x) < 30 && Math.abs(hero.y - e.y) < 24 && etatDe(e.id) !== 'locked') : null;
+    const b = $('.go'); etapeProche = scene === 'rue' && !parlant ? etapes.filter(e => Math.abs(hero.x - e.x) < 30 && Math.abs(hero.y - e.y) < 24 && etatDe(e.id) !== 'locked').sort((a, b) => (etatDe(a.id) === 'next' ? 0 : 1) - (etatDe(b.id) === 'next' ? 0 : 1))[0] || null : null;   // si deux parties se partagent un bumper (partie 1 et partie 8 du chapitre II), c'est la prochaine qui part, pas celle déjà faite
     if (etapeProche) {
       const et = etatDe(etapeProche.id);
       b.hidden = false; const lib = tr(et === 'done' ? 'Revoir la partie' : 'Lancer la partie'); if (b.textContent !== lib) b.textContent = lib;
