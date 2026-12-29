@@ -59,9 +59,9 @@ EMO_DIR = os.path.join(R, 'emotions'); HISTOIRE = os.path.join(racine, 'assets',
 def sauver_portrait(id_, pose, im, hauteur):
     bb = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox(); im = im.crop(bb)
     im.resize((max(1, round(im.width*hauteur/im.height)), hauteur), Image.LANCZOS).save(os.path.join(EMO_DIR, '%s-%s.webp' % (id_, pose)), 'WEBP', quality=88, method=6)
+import detourer_pnj   # détourage commun (même bord que les héros)
 def pnj(id_, im_rgba, hauteur):
-    a = np.asarray(im_rgba, dtype=np.float32) / 255; ys, xs = np.nonzero(a[..., 3] > .5); cw, ch = xs.max()-xs.min()+1, ys.max()-ys.min()+1
-    finir(a, id_, max(8, int(round(hauteur*cw/ch))))
+    r, m = detourer_pnj.sprite_pnj(im_rgba, hauteur); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP'); meta['pieces'][id_] = m
 def perso(id_, fichier, poses, hauteur, pnj_pose, hauteur_pnj):   # poses = {nom français: numéro de assets/story/emo/<fichier>-<n>.webp}
     for nom, n in poses.items(): sauver_portrait(id_, nom, Image.open(os.path.join(HISTOIRE, '%s-%s.webp' % (fichier, n))).convert('RGBA'), hauteur)
     json.dump(list(poses), open(os.path.join(EMO_DIR, id_ + '-liste.json'), 'w'), ensure_ascii=False)

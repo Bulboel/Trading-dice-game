@@ -128,3 +128,12 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Salles à image fixe : seule la bande centrale (~100 unités de large autour de x=192) est visible sur téléphone ; y placer bumpers et PNJ entre x 150 et 235, et à plus de 30 unités les uns des autres (sinon « Lancer la partie » prend le mauvais).
 - Jhimm brun (chapitres 9 à 12) : `jhimm-brun-*` sont pour l'instant des copies de Jhimm blond (`papier/perso-jhimm-brun*.webp`, `emotions/jhimm-brun-*`). Remplacer ces fichiers par les vraies images suffit.
 - Test : `CHAPITRES=8|9 PROFIL=neuf|fini [CAPTURES=dossier] node tests/v603-monde2d-chapitres-8-9.cjs` (marche à pied avec les flèches simulées, A* sur grille de 8).
+
+## Chapitres 10 à 12 (fil « chapitres 10 à 12 », branche claude/project-thread-d25log)
+- Tableau d'après la narration : `/mnt/project-files/monde2d-histoire/tableau-chapitres-10-12.md`. 24 parties (c10p2–p9, c11p1–p9 sans p6, c12p1–p9 sans p6 : les ids ont un cran de décalage).
+- Lancer dans l'ordre : `python3 scripts/monde2d/lancer_ch10_12.py` (images : égouts, temples, seuil, personnages détourés par `detourer_pnj.py`), `node scripts/monde2d/carte_chapitres10_12.cjs` (14 cartes), `python3 scripts/monde2d/histoire_ch10_12.py` (parties, `noms`, `ouvre`, `liens` dans histoire.json). Captures : `node scripts/monde2d/capturer_ch10_12.cjs <dossier> <lieu…>`.
+- Égouts : `roche:'egout'` et `eauSol:'egout'` (eau verte), `bergeEau` (bord de l'eau). Forfalla hors les murs = carte de neige.
+- Les cartes de Forfalla (fil 8-9) ne sont pas modifiées : les passages ajoutés passent par `liens` (chapelle → temple, route de Forfalla → hors les murs, conseil → seuil de guérison).
+- Pièges : (1) le bumper `y+10` ne doit pas toucher un rectangle de sortie ; (2) deux parties du même lieu à moins de 30 en x et 24 en y se confondent en revisite (le moteur prend la première) : les écarter ; (3) au retour d'un duel le héros reprend à `y+34`, ou à côté, hors des rectangles de sortie : laisser de la place dans `lim` ; (4) une partie jouée en plusieurs lieux (`suite`) n'existe que sur la branche du chapitre 4 : ici chaque partie a un seul lieu, le texte qui passe par d'autres lieux est noté dans le tableau.
+- Sans image : homme du temple et Mela (places réservées, ignorées tant que la pièce manque), Jhimm brun (copie du blond), image d'Égide.
+- Test : `CHAPITRES=10,11,12 PROFIL=neuf|fini [CAPTURES=dossier] node tests/v604-monde2d-chapitres-10-12.cjs` (en profil fini, lancer un chapitre à la fois).

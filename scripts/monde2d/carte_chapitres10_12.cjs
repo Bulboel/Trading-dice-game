@@ -15,7 +15,7 @@ const faits = [];
 // ------------------------------------------------------------------ Forfalla : le temple (image) ; on y entre par la rue (lien dans histoire.json)
 A.ecrire('forfalla-temple', { nom: 'Le temple de Forfalla', titre: 'Le temple de Forfalla', sol: 'fond', fond: 'temple-forfalla', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 200], porte: null, bumper: null,
   lim: [56, 154, 328, 208], groupe: ['jhimm-brun'], solidesSup: [[0, 100, 66, 216], [318, 100, 384, 216], [150, 96, 236, 150]], objets: [], quete: 'Un temple ouvert à tous les fidèles : avance vers l’autel.',
-  sorties: [{ r: [150, 200, 234, 216], vers: 'forfalla', depart: [92, 280], nom: 'La rue de Forfalla' }] });
+  sorties: [{ r: [150, 206, 234, 216], vers: 'forfalla', depart: [92, 280], nom: 'La rue de Forfalla' }] });
 // ------------------------------------------------------------------ 10.7 Les égouts, première galerie : entrée par l'échelle, une salle avec deux bassins sous des tuyaux, Lala attend au fond
 {
   const G = A.grille(16, 30, 'f'), o = [];
@@ -93,7 +93,7 @@ A.ecrire('forfalla-temple', { nom: 'Le temple de Forfalla', titre: 'Le temple de
 // ------------------------------------------------------------------ 11.9 Le temple d'Égide : une image, le colosse de pierre sur son trône
 A.ecrire('temple-egide', { nom: 'Le temple d’Égide', titre: 'Le temple d’Égide', sol: 'fond', fond: 'temple-egide', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 200], porte: null, bumper: null,
   lim: [30, 184, 354, 208], groupe: GROUPE, solidesSup: [[0, 100, 26, 216], [358, 100, 384, 216], [120, 90, 264, 178]], objets: [], quete: 'Une immense salle à l’effigie d’Égide : avance.',
-  sorties: [{ r: [160, 206, 224, 216], vers: 'ch11-porte-egide', depart: [200, 150], nom: 'La porte d’Égide' }] });
+  sorties: [{ r: [172, 206, 212, 216], vers: 'ch11-porte-egide', depart: [200, 150], nom: 'La porte d’Égide' }] });
 // ------------------------------------------------------------------ 12.2 Le chemin du retour : deux statues de gladiateurs gardent le couloir, la porte de brindilles ferme la sortie
 {
   const G = A.grille(16, 32, 'f'), o = [];
@@ -120,5 +120,5 @@ A.ecrire('temple-egide', { nom: 'Le temple d’Égide', titre: 'Le temple d’É
 // ------------------------------------------------------------------ 12.4 Le seuil de guérison (image) : l'arche lumineuse au fond, qui remet d'aplomb quiconque la traverse
 A.ecrire('seuil-guerison', { nom: 'Le seuil de guérison', titre: 'Le seuil de guérison', sol: 'fond', fond: 'seuil-guerison', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 200], porte: null, bumper: null,
   lim: [14, 166, 370, 208], groupe: ['kala', 'bolduc', 'grimgors'], solidesSup: [[0, 60, 56, 166], [328, 60, 384, 166], [52, 134, 92, 166], [292, 134, 332, 166]], objets: [], quete: 'Franchis le seuil magique : il remet d’aplomb.',
-  sorties: [{ r: [150, 200, 234, 216], vers: 'conseil', depart: [40, 190], nom: 'La salle du conseil' }] });
+  sorties: [{ r: [150, 206, 234, 216], vers: 'conseil', depart: [40, 190], nom: 'La salle du conseil' }] });
 console.log('CHAPITRES 10 A 12 : CARTES OK');
