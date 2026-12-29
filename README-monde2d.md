@@ -107,3 +107,8 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Le dépôt garde tout le code et les modèles 3D (`assets/monde3d/`, `README-monde3d-assets.md`), mais ils ne sont plus chargés par le jeu, ni mis en cache hors ligne (`scripts/build-offline.py`), ni dans l'application Android (`scripts/build-www.mjs`).
 - La 3D telle qu'elle était à la v600 est conservée sur la branche `archive/monde3d-v600` (rien n'y a été supprimé).
 - Pour la ressortir un jour : rétablir `import('./monde3d/monde.js')` et les boutons dans `story-v193.js` / `story-map-v337.js` (voir la branche d'archive), et retirer `monde3d` des exclusions de `build-offline.py` et `build-www.mjs`.
+
+## v602 — revisiter un chapitre en 2D
+- Écran Histoire classique : barre « 🌍 Explorer le monde en 2D » avec un bouton par chapitre déjà atteint qui a un lieu en 2D (`chapitres()` dans `histoire.js`, `barreMonde()` dans `story-v193.js`). Marche aussi à 137/137 ; le message « arrive bientôt » n'apparaît que si la vraie suite n'a pas de lieu 2D.
+- Mode revisite : `revisiter(c)` mémorise le chapitre (`hackenia-monde2d-chap`) ; `prochaine()` renvoie alors la première partie du chapitre pas encore revue (session, `hackenia-monde2d-revu`) : la flèche et la quête guident dans l'ordre. Les bumpers de parties faites restent dorés (« Revoir la partie »). Rien n'est écrit dans la progression : `complete()` ne paie qu'une fois.
+- Test : `tests/v602-revisite-monde2d.cjs` (profils 137/137 et chapitre IV, téléphone, vrai menu).
