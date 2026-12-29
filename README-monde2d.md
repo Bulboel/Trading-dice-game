@@ -172,3 +172,10 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Parties `a_venir: true` (14.11, 14.12, 15.1) : lieux construits ou prévus, mais les rues de Vox et la boutique de Vox attendent les images de Jo ; retirer `a_venir` quand `rues-vox` et `boutique-vox` existent (les temps sont déjà écrits dans `histoire-ch13.json`).
 - Provisoires (images d'origine de l'histoire, à remplacer par des images de Jo) : le néant, l'auberge de Vox, la tour de Rhydra (`lancer_ch13.py`, fonction `fond`).
 - Test : `tests/v603-monde2d-chapitres-13-15.cjs` (accès à pied, 18 parties jouées ; `MODE=tout` : profil qui a tout fini, chapitre 13 rejoué en revisite).
+
+## v605 — chapitres X à XV
+- Branches réunies : chapitres 10-12 (`d25log`) et 13-15 (`comxm6`). `histoire-ch13.json` / `humeurs-ch13.json` s'ajoutent à `histoire.json` au chargement (voir `lireHistoire` dans `histoire.js`).
+- Le passage du conseil de Dassom vers le seuil de guérison (chapitre XII) et vers la salle des Nahakins (chapitre XIII) est le MÊME rectangle : une sortie, deux destinations selon le chapitre.
+- La tolérance de 2 px aux sorties ne vaut que pour un passage posé juste hors de la zone de marche.
+- Les nouveaux jumeaux ont la même chambre (`chevet`) aux chapitres XII et XIV.
+- Tests : `tests/v604-monde2d-chapitres-10-12.cjs`, `tests/v603-monde2d-chapitres-13-15.cjs` (à pied).

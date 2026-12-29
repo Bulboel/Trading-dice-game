@@ -113,12 +113,12 @@ function barreMonde(box,h){h.chapitres().then(({chapitres,soon})=>{box.querySele
   if(zone.childNodes.length)box.prepend(zone)}).catch(()=>{})}
 const SOON='Le monde en 2D de ce chapitre arrive bientôt. En attendant, joue les parties ici.';
 function classique(box,h){if(window.HackeniaStoryMap&&getView()!=='list')window.HackeniaStoryMap.render(box,{parts:PARTS,chapters:CHAPTERS,prog,mainline,unlocked,start,thumb,splitTitle,setView:v=>{try{localStorage.setItem(VIEWKEY,v)}catch{}render(box)}});else renderList(box);
- if(h)barreMonde(box,h);else import('./monde2d/histoire.js?v=20270102-v604').then(m=>barreMonde(box,m)).catch(()=>{})}
+ if(h)barreMonde(box,h);else import('./monde2d/histoire.js?v=20270102-v605').then(m=>barreMonde(box,m)).catch(()=>{})}
 function openMonde(box){const back=()=>{try{localStorage.setItem(VIEWKEY,'map')}catch{}render(box)},v=getView(),rev=!!window.__m2Revisite;window.__m2Revisite=false;
- try{import('./monde2d/histoire.js?v=20270102-v604').then(async h=>{if(!rev&&!window.__m2Post)h.revisiter(0);   /* entrée normale : on reprend la vraie suite ; la revisite d'un chapitre ne vit que pendant son parcours */
+ try{import('./monde2d/histoire.js?v=20270102-v605').then(async h=>{if(!rev&&!window.__m2Post)h.revisiter(0);   /* entrée normale : on reprend la vraie suite ; la revisite d'un chapitre ne vit que pendant son parcours */
   if(v==='monde'&&!rev&&!window.__m2Post&&!(await h.peutJouer())){box.innerHTML='';return classique(box,h)}return h.entrer()}).catch(e=>{console.error(e);P()?.toast?.('Le monde en 2D ne peut pas se charger sur cet appareil.');back()})}catch(e){back()}}
 /* essai du monde 2D seul (démo d’une partie) : depuis la console, openMonde2D(). */
-window.openMonde2D=()=>import('./monde2d/histoire.js?v=20270102-v604').then(h=>h.entrer());
+window.openMonde2D=()=>import('./monde2d/histoire.js?v=20270102-v605').then(h=>h.entrer());
 function render(box){if(getView()==='monde'){box.innerHTML='';openMonde(box);return}classique(box)}
 function renderList(box){const d=prog(),line=mainline(),doneCount=line.filter(p=>d.done[p.id]).length,nextPart=line.find(p=>!d.done[p.id]),pct=Math.round(doneCount/Math.max(1,line.length)*100);
  box.innerHTML=`<div class="portal-title story-head compact"><h2 class="story-sr">Histoire</h2><div class="story-progress" aria-label="${doneCount} parties terminées sur ${line.length}"><span><b>${doneCount}</b> / ${line.length} parties</span><i><em style="width:${pct}%"></em></i></div></div><p class="story-intro">Revivez l’histoire de la Triade d’Hackénia, avec ses dialogues et ses illustrations. Chaque duel se joue aux dés. Première réussite d’une partie : <b>+${REWARD} Bubulles</b>, et <b>+${CHAPTER_REWARD}</b> pour un chapitre terminé.</p><div class="story-list-tools"><button type="button" class="story-view-toggle" data-view="map">🗺 Voir la carte</button> <button type="button" class="story-view-toggle" data-view="monde">🌍 Explorer le monde</button> </div><div class="story-chapters">`+
