@@ -31,8 +31,9 @@ function plein(id, o) {
 {
   const W = 720, MUR = 196;   // pied du mur
   plein('ch13-front-de-terre', { nom: 'Le front de terre', titre: 'Chapitre 13 : le siège de Dassom', cols: 36, rows: 32, spawn: [360, 560], groupe: ['kala', 'grimgors', 'jhimm'], sapins: .45,
-    quete: 'Tiens la ligne, devant le mur de Dassom.', lim: [40, MUR + 16, 680, 636],
-    sol({ rect }) { rect(0, 0, 35, 9, '.'); rect(3, 10, 32, 28, '.'); rect(0, 10, 2, 31, 'f'); rect(33, 10, 35, 31, 'f'); rect(0, 29, 35, 31, 'f'); rect(15, 29, 20, 31, 't'); rect(15, 25, 20, 28, 't'); },
+    quete: 'Tiens la ligne, devant le mur de Dassom.', lim: [84, MUR + 16, 636, 636],
+    // clairière resserrée (forêt dense tout autour), chemin de terre droit de la porte à la route du nord, terre retournée autour des deux failles
+    sol({ rect, ell }) { rect(0, 0, 35, 9, '.'); rect(4, 10, 31, 27, '.'); rect(16, 10, 19, 31, 't'); ell(6, 18, 3, 2.4, 't'); ell(29, 21, 2.6, 2.2, 't'); rect(16, 28, 19, 31, 't'); },
     // le mur : seul l'espace devant lui se parcourt ; la porte est close pendant le siège
     solides: [[0, 0, W, MUR + 4]],
     decor(O) {
@@ -40,12 +41,14 @@ function plein(id, o) {
       [100, 176, 252].forEach((x, i) => O('rempart-mur', x, MUR, i % 2 ? { f: 1, t: 'rempart' } : { t: 'rempart' }));
       [468, 544, 620].forEach((x, i) => O('rempart-mur', x, MUR, i % 2 ? { t: 'rempart' } : { f: 1, t: 'rempart' }));
       O('rempart-tour', 32, MUR, { a: 1, t: 'rempart' }); O('rempart-tour', 688, MUR, { a: 1, f: 1, t: 'rempart' });
-      // la terre se fend : deux failles, de part et d'autre du champ de bataille, et des cailloux de ce qui a jailli
-      O('gouffre', 110, 372, { t: 'sol', n: 1 }); O('gouffre', 580, 470, { t: 'sol', n: 1 }); O('gouffre', 330, 330, { t: 'sol', n: 1 });
-      // les défenseurs se sont barricadés contre le mur, de chaque côté de la porte : tonneaux et caisses à gauche, pierres de rempart brisées à droite
-      O('tonneaux-pile', 150, 244); O('caisse', 196, 246); O('caisse', 214, 244); O('tas-pierres', 566, 244); O('rocher-petit', 610, 250);
-      O('rocher-gros', 600, 400); O('tas-pierres', 112, 340); O('rocher-petit', 96, 520); O('rocher-petit', 624, 540);
-      O('herbe-haute', 262, 232, { n: 1 }); O('herbe-haute', 464, 232, { n: 1 }); O('herbe-haute', 90, 580, { n: 1 }); O('herbe-haute', 640, 590, { n: 1 });
+      // la terre se fend : deux failles de part et d'autre du chemin, entourées de terre retournée
+      O('gouffre', 126, 372, { t: 'sol', n: 1 }); O('gouffre', 586, 432, { t: 'sol', n: 1 });
+      // les défenseurs se sont barricadés contre le mur, de chaque côté de la porte : tonneaux, caisses et chariot à gauche, pierres de rempart brisées à droite
+      O('tonneaux-pile', 128, 238); O('caisse', 176, 242); O('caisse', 194, 240); O('charrette', 262, 244); O('pelle-terre', 300, 240);
+      O('tas-pierres', 566, 242); O('rocher-petit', 610, 248); O('sac-voyage', 520, 244);
+      // quelques pierres remontées de la terre, contre la lisière
+      O('rocher-gros', 612, 318); O('tas-pierres', 100, 300); O('rocher-petit', 108, 506); O('rocher-petit', 616, 520);
+      O('herbe-haute', 92, 456, { n: 1 }); O('herbe-haute', 630, 380, { n: 1 });
     },
     sorties: [{ r: [310, 628, 410, 640], vers: 'route', depart: [330, 1360], nom: 'La route du nord' }] });
 }
@@ -77,3 +80,10 @@ plein('ch14-alentours-vox', { nom: 'Les alentours de Vox', titre: 'Chapitre 14 :
   chemins: [{ pts: [[320, 440], [320, 44]], l: 50 }],
   sorties: [] });   // la route mènera aux rues de Vox (image de Jo manquante) : sortie à brancher quand la carte existera
 console.log('CHAPITRES 13-15 : cartes OK');
+
+// ---------------------------------------------------------------- retouche du chevet des jumeaux (chapitre 3) : une seule sortie vers le bureau (la porte de gauche), sinon le panneau s'affiche deux fois
+{
+  const f = path.join(dir, 'chevet.json'), c = JSON.parse(fs.readFileSync(f, 'utf8'));
+  c.sorties = c.sorties.filter(q => !(q.vers === 'bureau' && q.r[0] === 150));
+  fs.writeFileSync(f, JSON.stringify(c)); console.log('CHEVET : une seule sortie vers le bureau');
+}

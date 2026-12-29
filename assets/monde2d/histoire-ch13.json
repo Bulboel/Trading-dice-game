@@ -13,8 +13,8 @@
    "presents": [
     {
      "piece": "pnj13-soryan",
-     "dx": 34,
-     "dy": -32,
+     "dx": 26,
+     "dy": -38,
      "f": 1
     }
    ],
@@ -325,20 +325,20 @@
      "presents": [
       {
        "piece": "pnj13-max",
-       "dx": -62,
-       "dy": -34,
+       "dx": -32,
+       "dy": -40,
        "f": 0
       },
       {
        "piece": "pnj13-balai",
-       "dx": -26,
-       "dy": -28,
+       "dx": -2,
+       "dy": -34,
        "f": 0
       },
       {
        "piece": "pnj13-zackarie",
-       "dx": 44,
-       "dy": -34,
+       "dx": 32,
+       "dy": -42,
        "f": 1
       }
      ],
@@ -388,8 +388,8 @@
      "presents": [
       {
        "id": "hilam",
-       "dx": 56,
-       "dy": -34
+       "dx": 28,
+       "dy": -38
       }
      ],
      "objectif": "Pendant ce temps, Hilam arrive dans la chambre des jumeaux."
@@ -517,8 +517,8 @@
      "presents": [
       {
        "id": "hilam",
-       "dx": -50,
-       "dy": -30
+       "dx": -28,
+       "dy": -38
       }
      ],
      "objectif": "Des artefacts ont disparu de la salle du trésor : écoute Hilam."
@@ -632,8 +632,8 @@
    "presents": [
     {
      "piece": "pnj13-soryan",
-     "dx": 44,
-     "dy": -30,
+     "dx": 28,
+     "dy": -38,
      "f": 1
     }
    ],
@@ -663,8 +663,8 @@
    "presents": [
     {
      "id": "hilam",
-     "dx": 52,
-     "dy": -34
+     "dx": 28,
+     "dy": -38
     }
    ],
    "objectif": "Va voir Hilam, dans sa chambre, pour parler du voyage.",
@@ -677,8 +677,8 @@
      "presents": [
       {
        "piece": "pnj13-transporteur",
-       "dx": -52,
-       "dy": -30,
+       "dx": -28,
+       "dy": -38,
        "f": 1
       }
      ],
