@@ -112,3 +112,12 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Écran Histoire classique : barre « 🌍 Explorer le monde en 2D » avec un bouton par chapitre déjà atteint qui a un lieu en 2D (`chapitres()` dans `histoire.js`, `barreMonde()` dans `story-v193.js`). Marche aussi à 137/137 ; le message « arrive bientôt » n'apparaît que si la vraie suite n'a pas de lieu 2D.
 - Mode revisite : `revisiter(c)` mémorise le chapitre (`hackenia-monde2d-chap`) ; `prochaine()` renvoie alors la première partie du chapitre pas encore revue (session, `hackenia-monde2d-revu`) : la flèche et la quête guident dans l'ordre. Les bumpers de parties faites restent dorés (« Revoir la partie »). Rien n'est écrit dans la progression : `complete()` ne paie qu'une fois.
 - Test : `tests/v602-revisite-monde2d.cjs` (profils 137/137 et chapitre IV, téléphone, vrai menu).
+
+## Chapitres 8 et 9 (fil « chapitres 8 et 9 »)
+- Cartes : `node scripts/monde2d/carte_chapitre8.cjs` puis `carte_chapitre9.cjs` (aides communes : `aide_cartes.cjs`). Images : `python3 scripts/monde2d/lancer_ch8_9.py` (PIL, sans Blender, 3 à 4 minutes, idempotent : ne réécrit pas un fichier existant).
+- Options de carte ajoutées au moteur : `bord` (couleur du bord des chemins), `particules` (`neige` ou `poussiere`), `voile {c, mode}` (ambiance : soir `multiply`, brume…).
+- `presents` d'une partie peut contenir `piece` (pièce fixe sans animation : PNJ immobiles comme `pnj-matrick`, `ne-esprit-*`).
+- histoire.json : `objectif` (aller au lieu) et `ici` (une fois dans le lieu), `apres`, `noms`, `ouvre`, `ecartes` (« ch8-reve>ch8-campement » : pas de panneau dans le rêve).
+- Salles à image fixe : seule la bande centrale (~100 unités de large autour de x=192) est visible sur téléphone ; y placer bumpers et PNJ entre x 150 et 235, et à plus de 30 unités les uns des autres (sinon « Lancer la partie » prend le mauvais).
+- Jhimm brun (chapitres 9 à 12) : `jhimm-brun-*` sont pour l'instant des copies de Jhimm blond (`papier/perso-jhimm-brun*.webp`, `emotions/jhimm-brun-*`). Remplacer ces fichiers par les vraies images suffit.
+- Test : `CHAPITRES=8|9 PROFIL=neuf|fini [CAPTURES=dossier] node tests/v603-monde2d-chapitres-8-9.cjs` (marche à pied avec les flèches simulées, A* sur grille de 8).

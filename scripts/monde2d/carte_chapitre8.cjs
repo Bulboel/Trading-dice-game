@@ -70,7 +70,7 @@ const SAPINS = [['ne-sapin', 6], ['ne-sapin-petit', 4]];
   A.ecrire('mirrhol', base('Le village de Mirrhol', G, objets, { ...NEIGE, spawn: [230, 640], lim: [12, 10, G.W - 8, G.H - 4], quete: 'Mirrhol : suis Matrick jusqu’à l’auberge.', voile: { c: 'rgba(205,200,235,.12)' },
     panneaux: [{ x: 286, y: 668, texte: 'La route de la brume', d: 's' }, { x: 286, y: 46, texte: 'La pierre d’Aliam', d: 'n' }, { x: 412, y: 456, texte: 'L’auberge de Mirrhol', d: 'n' }, { x: 438, y: 538, texte: 'Route de Forfalla', d: 'e' }, { x: 60, y: 478, texte: 'Vanessa, cartographe', d: '-' }],
     sorties: [{ r: [200, 668, 260, G.H], vers: 'ch8-route-brume', depart: [210, 40], nom: 'La route de la brume' }, { r: [200, 0, 260, 24], vers: 'ch8-aliam', depart: [230, 770], nom: 'La pierre d’Aliam' },
-      { r: [354, 424, 390, 442], vers: 'mirrhol-auberge', depart: [192, 200], nom: 'L’auberge de Mirrhol' }, { r: [470, 540, 480, 580], vers: 'ch9-route-forfalla', depart: [30, 530], nom: 'Route de Forfalla' }] }));
+      { r: [354, 424, 390, 442], vers: 'mirrhol-auberge', depart: [192, 200], nom: 'L’auberge de Mirrhol' }, { r: [462, 540, 480, 580], vers: 'ch9-route-forfalla', depart: [30, 530], nom: 'Route de Forfalla' }] }));
   A.controle('mirrhol', G, objets);
 }
 // ------------------------------------------------------------ 8.5 L'auberge de Mirrhol (fond d'une image) : comptoir à gauche, cheminée au fond, escalier à droite

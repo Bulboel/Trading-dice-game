@@ -730,8 +730,8 @@
     },
     "c9p2": {
       "lieu": "mirrhol-auberge",
-      "x": 162,
-      "y": 192,
+      "x": 158,
+      "y": 170,
       "groupe": [
         "kala",
         "jhimm",
@@ -750,8 +750,8 @@
     },
     "c9p3": {
       "lieu": "mirrhol-auberge",
-      "x": 224,
-      "y": 192,
+      "x": 226,
+      "y": 170,
       "groupe": [
         "kala",
         "jhimm",
@@ -834,7 +834,7 @@
     },
     "c9p6": {
       "lieu": "forfalla-boutique",
-      "x": 172,
+      "x": 184,
       "y": 194,
       "groupe": [
         "kala",
@@ -845,8 +845,8 @@
         {
           "id": "pnj-griselda",
           "piece": "pnj-griselda",
-          "dx": 46,
-          "dy": -26
+          "dx": 30,
+          "dy": -30
         }
       ],
       "objectif": "Entre dans la boutique de Griselda, à côté de l’auberge.",
@@ -870,13 +870,13 @@
         {
           "id": "pnj-soldat",
           "piece": "pnj-soldat",
-          "dx": -34,
+          "dx": -27,
           "dy": -42
         },
         {
           "id": "pnj-soldat",
           "piece": "pnj-soldat",
-          "dx": 34,
+          "dx": 27,
           "dy": -42
         }
       ],
