@@ -141,3 +141,11 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Cartes : `scripts/monde2d/carte_chapitre7.cjs` (ch7-bois, ch7-tour, ch7-destinee, ch7-dragons, ch7-flammes, ch7-grimgors) ; images : `fabriquer_ch7.py` (`python3 scripts/monde2d/lancer_ch6_7.py ch7`). Les parties c7p2 à c7p9 sont dans histoire.json (c7pN = partie N−1 ; c7p9 : Ébérien revient au champ de bataille).
 - histoire.json : `objectif` par partie (texte de la consigne), `presents` accepte `{piece, dx, dy, f}` (pièce posée, ex. Orven, licorne, perroquet) qui disparaît quand la partie est jouée (`pour`). `noms` et `ouvre` : voir le panneau commun.
 - Les parties du chapitre 6 et 7 se testent avec `node tests/v603-monde2d-chapitres-6-7.cjs` (CHAPITRES=6 pour le seul chapitre 6) et `tests/v603-revisite-monde2d-6-7.cjs` (profil 137/137).
+## Chapitres 8 et 9 (fil « chapitres 8 et 9 »)
+- Cartes : `node scripts/monde2d/carte_chapitre8.cjs` puis `carte_chapitre9.cjs` (aides communes : `aide_cartes.cjs`). Images : `python3 scripts/monde2d/lancer_ch8_9.py` (PIL, sans Blender, 3 à 4 minutes, idempotent : ne réécrit pas un fichier existant).
+- Options de carte ajoutées au moteur : `bord` (couleur du bord des chemins), `particules` (`neige` ou `poussiere`), `voile {c, mode}` (ambiance : soir `multiply`, brume…).
+- `presents` d'une partie peut contenir `piece` (pièce fixe sans animation : PNJ immobiles comme `pnj-matrick`, `ne-esprit-*`).
+- histoire.json : `objectif` (aller au lieu) et `ici` (une fois dans le lieu), `apres`, `noms`, `ouvre`, `ecartes` (« ch8-reve>ch8-campement » : pas de panneau dans le rêve).
+- Salles à image fixe : seule la bande centrale (~100 unités de large autour de x=192) est visible sur téléphone ; y placer bumpers et PNJ entre x 150 et 235, et à plus de 30 unités les uns des autres (sinon « Lancer la partie » prend le mauvais).
+- Jhimm brun (chapitres 9 à 12) : `jhimm-brun-*` sont pour l'instant des copies de Jhimm blond (`papier/perso-jhimm-brun*.webp`, `emotions/jhimm-brun-*`). Remplacer ces fichiers par les vraies images suffit.
+- Test : `CHAPITRES=8|9 PROFIL=neuf|fini [CAPTURES=dossier] node tests/v603-monde2d-chapitres-8-9.cjs` (marche à pied avec les flèches simulées, A* sur grille de 8).

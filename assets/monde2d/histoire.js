@@ -100,7 +100,7 @@ function creer(GS, post) {
     titre: () => { const n = suivante(); return n ? tr(sp(n.title)) : tr('Chapitre terminé') },
     quete: lieu => { const n = suivante(); if (!n) return tr('Ce chapitre est terminé. Promène-toi, ou lance une partie dorée pour la revoir.');
       const d = D(n.id); if (!d) return tr('Le monde en 2D de la suite arrive bientôt : quitte pour jouer les prochaines parties dans l’écran Histoire.');
-      const obj = posDe(n.id).objectif ? tr(posDe(n.id).objectif) : '';   // l'objectif est écrit avec les mots de l'histoire (histoire.json)
+      const pd = posDe(n.id), obj = (pd.lieu === lieu && pd.ici) ? tr(pd.ici) : pd.objectif ? tr(pd.objectif) : '';   // l'objectif est écrit avec les mots de l'histoire (histoire.json)
       return obj || tr('Avance jusqu’au bumper arc-en-ciel.') },
     cible: lieu => { const n = suivante(), d = n && D(n.id) && posDe(n.id); if (!d) return null; if (d.lieu === lieu) return { x: d.x, y: d.y }; const c = sortieVers(lieu, d.lieu); return c ? { x: (c.r[0] + c.r[2]) / 2, y: (c.r[1] + c.r[3]) / 2 } : null },
     ouvert: libre,

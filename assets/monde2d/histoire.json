@@ -3,7 +3,8 @@
   "ecartes": [
     "mine>grotte",
     "cave-griffon>cauchemar",
-    "cauchemar>cave-griffon"
+    "cauchemar>cave-griffon",
+    "ch8-reve>ch8-campement"
   ],
   "liens": [
     {
@@ -1492,6 +1493,381 @@
           "dy": -6
         }
       ]
+    },
+    "c8p1": {
+      "lieu": "ch8-campement",
+      "x": 250,
+      "y": 392,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Approche-toi du feu : Ébérien est de retour au campement."
+    },
+    "c8p2": {
+      "lieu": "ch8-reve",
+      "x": 192,
+      "y": 140,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-orcus",
+          "piece": "pnj-orcus",
+          "dx": -28,
+          "dy": -36
+        },
+        {
+          "id": "pnj-caleizis",
+          "piece": "pnj-caleizis",
+          "dx": 28,
+          "dy": -36
+        }
+      ],
+      "objectif": "Entre dans la tente : le rêve t’attend.",
+      "apres": {
+        "lieu": "ch8-campement",
+        "x": 168,
+        "y": 312
+      },
+      "ici": "Approche-toi des deux ombres qui parlent."
+    },
+    "c8p3": {
+      "lieu": "ch8-route-neige",
+      "x": 170,
+      "y": 360,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-bosco",
+          "piece": "pnj-bosco",
+          "dx": 30,
+          "dy": -34
+        }
+      ],
+      "objectif": "Prends la route de neige vers Mirrhol, jusqu’à la clairière.",
+      "ici": "Rejoins Bosco dans la clairière : il fait de plus en plus froid."
+    },
+    "c8p4": {
+      "lieu": "ch8-route-brume",
+      "x": 210,
+      "y": 360,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-matrick",
+          "piece": "pnj-matrick",
+          "dx": 0,
+          "dy": -50
+        },
+        {
+          "id": "al-ombres",
+          "piece": "al-ombres",
+          "dx": -80,
+          "dy": -30
+        },
+        {
+          "id": "al-ombres",
+          "piece": "al-ombres",
+          "dx": 84,
+          "dy": -80
+        }
+      ],
+      "objectif": "Suis la route dans la brume : Matrick t’attend.",
+      "ici": "Approche-toi de Matrick, dans la brume."
+    },
+    "c8p5": {
+      "lieu": "mirrhol-auberge",
+      "x": 192,
+      "y": 192,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-vanessa",
+          "piece": "pnj-vanessa",
+          "dx": -30,
+          "dy": -44
+        },
+        {
+          "id": "pnj-matrick",
+          "piece": "pnj-matrick",
+          "dx": 30,
+          "dy": -44
+        }
+      ],
+      "objectif": "Entre dans l’auberge de Mirrhol.",
+      "ici": "Approche-toi de la cheminée : Vanessa et Matrick t’attendent."
+    },
+    "c8p6": {
+      "lieu": "ch8-aliam",
+      "x": 230,
+      "y": 560,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "al-ombres",
+          "piece": "al-ombres",
+          "dx": -70,
+          "dy": -50
+        },
+        {
+          "id": "al-ombres",
+          "piece": "al-ombres",
+          "dx": 80,
+          "dy": -40
+        }
+      ],
+      "objectif": "Prends la route de la pierre d’Aliam, au nord du village.",
+      "ici": "Les formes approchent dans la brume : avance."
+    },
+    "c8p7": {
+      "lieu": "ch8-aliam",
+      "x": 282,
+      "y": 318,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Avance vers le mégalithe d’Aliam.",
+      "ici": "Approche-toi du mégalithe, entre la pierre et la grotte."
+    },
+    "c8p8": {
+      "lieu": "ch8-grotte-ombres",
+      "x": 300,
+      "y": 360,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-vent",
+          "piece": "pnj-vent",
+          "dx": 0,
+          "dy": -96
+        }
+      ],
+      "objectif": "Entre dans la grotte des ombres.",
+      "ici": "Avance dans la salle : le gardien du vent t’attend."
+    },
+    "c9p1": {
+      "lieu": "ch8-grotte-ombres",
+      "x": 300,
+      "y": 230,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Retourne dans la grotte des ombres.",
+      "ici": "Avance vers le gardien du vent."
+    },
+    "c9p2": {
+      "lieu": "mirrhol-auberge",
+      "x": 158,
+      "y": 170,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-bosco",
+          "piece": "pnj-bosco",
+          "dx": 0,
+          "dy": -44
+        }
+      ],
+      "objectif": "Quitte la grotte et rejoins l’auberge de Mirrhol pour la nuit.",
+      "ici": "Approche-toi de Bosco, près de la cheminée.",
+      "apres": {
+        "lieu": "mirrhol-auberge",
+        "x": 190,
+        "y": 196
+      }
+    },
+    "c9p3": {
+      "lieu": "mirrhol-auberge",
+      "x": 226,
+      "y": 170,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-matrick",
+          "piece": "pnj-matrick",
+          "dx": 0,
+          "dy": -44
+        }
+      ],
+      "objectif": "Retrouve Matrick à l’auberge de Mirrhol.",
+      "ici": "Approche-toi de Matrick : il a un cadeau pour vous."
+    },
+    "c9p4": {
+      "lieu": "ch9-route-forfalla",
+      "x": 310,
+      "y": 330,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "ne-esprit-rouge",
+          "piece": "ne-esprit-rouge",
+          "dx": -34,
+          "dy": -46
+        },
+        {
+          "id": "ne-esprit-bleu",
+          "piece": "ne-esprit-bleu",
+          "dx": 30,
+          "dy": -60
+        },
+        {
+          "id": "ne-esprit-vert",
+          "piece": "ne-esprit-vert",
+          "dx": -14,
+          "dy": -92
+        },
+        {
+          "id": "ne-esprit-jaune",
+          "piece": "ne-esprit-jaune",
+          "dx": 40,
+          "dy": -104
+        }
+      ],
+      "objectif": "Prends la route de Forfalla, à l’est de Mirrhol.",
+      "ici": "Des lumières colorées dansent dans la neige : approche-toi."
+    },
+    "c9p5": {
+      "lieu": "forfalla",
+      "x": 280,
+      "y": 596,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-garde-lunargent",
+          "piece": "pnj-garde-lunargent",
+          "dx": -58,
+          "dy": -8
+        },
+        {
+          "id": "pnj-garde-lunargent",
+          "piece": "pnj-garde-lunargent",
+          "dx": 58,
+          "dy": -8
+        }
+      ],
+      "objectif": "Continue sur la route jusqu’à Forfalla.",
+      "ici": "Approche-toi des gardes de Lunargent, à l’entrée de la ville."
+    },
+    "c9p6": {
+      "lieu": "forfalla-boutique",
+      "x": 184,
+      "y": 194,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-griselda",
+          "piece": "pnj-griselda",
+          "dx": 30,
+          "dy": -30
+        }
+      ],
+      "objectif": "Entre dans la boutique de Griselda, à côté de l’auberge.",
+      "ici": "Approche-toi de Griselda, derrière son comptoir.",
+      "apres": {
+        "lieu": "forfalla",
+        "x": 140,
+        "y": 480
+      }
+    },
+    "c9p7": {
+      "lieu": "forfalla-taverne",
+      "x": 192,
+      "y": 192,
+      "groupe": [
+        "kala",
+        "jhimm-brun",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-garde-lunargent",
+          "piece": "pnj-garde-lunargent",
+          "dx": -27,
+          "dy": -42
+        },
+        {
+          "id": "pnj-garde-lunargent",
+          "piece": "pnj-garde-lunargent",
+          "dx": 27,
+          "dy": -42
+        }
+      ],
+      "objectif": "Entre dans la taverne de Forfalla.",
+      "ici": "Approche-toi de la table des gardes de Lunargent.",
+      "apres": {
+        "lieu": "forfalla",
+        "x": 140,
+        "y": 640
+      }
+    },
+    "c9p8": {
+      "lieu": "forfalla",
+      "x": 280,
+      "y": 350,
+      "groupe": [
+        "kala",
+        "jhimm-brun",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-velmarys",
+          "piece": "pnj-velmarys",
+          "dx": 0,
+          "dy": -50
+        }
+      ],
+      "objectif": "Retourne dans la rue : la nuit tombe sur Forfalla.",
+      "ici": "Approche-toi de Velmarys, sur la place."
     }
   },
   "noms": {
@@ -1546,7 +1922,19 @@
     "ch7-tour": "La tour de Kala",
     "ch7-destinee": "La salle de destinée",
     "ch7-dragons": "La salle aux dragons",
-    "ch7-flammes": "La salle des flammes"
+    "ch7-flammes": "La salle des flammes",
+    "ch8-campement": "Le campement",
+    "ch8-reve": "Le rêve partagé",
+    "ch8-route-neige": "La route de neige",
+    "ch8-route-brume": "La route de Mirrhol",
+    "mirrhol": "Le village de Mirrhol",
+    "mirrhol-auberge": "L’auberge de Mirrhol",
+    "ch8-aliam": "La pierre d’Aliam",
+    "ch8-grotte-ombres": "La grotte des ombres",
+    "ch9-route-forfalla": "La route de Forfalla",
+    "forfalla": "Forfalla",
+    "forfalla-boutique": "La boutique de Griselda",
+    "forfalla-taverne": "La taverne de Forfalla"
   },
   "ouvre": {
     "dassom": [
@@ -1715,6 +2103,42 @@
     ],
     "ch7-grimgors": [
       "c7p7"
+    ],
+    "ch8-campement": [
+      "c8p1"
+    ],
+    "ch8-reve": [
+      "c8p2"
+    ],
+    "ch8-route-neige": [
+      "c8p3"
+    ],
+    "ch8-route-brume": [
+      "c8p4"
+    ],
+    "mirrhol": [
+      "c8p4"
+    ],
+    "mirrhol-auberge": [
+      "c8p5"
+    ],
+    "ch8-aliam": [
+      "c8p6"
+    ],
+    "ch8-grotte-ombres": [
+      "c8p8"
+    ],
+    "ch9-route-forfalla": [
+      "c9p4"
+    ],
+    "forfalla": [
+      "c9p5"
+    ],
+    "forfalla-boutique": [
+      "c9p6"
+    ],
+    "forfalla-taverne": [
+      "c9p7"
     ]
   }
 }
