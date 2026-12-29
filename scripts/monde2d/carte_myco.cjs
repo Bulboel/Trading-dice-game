@@ -21,7 +21,7 @@ const maison = (id, x, y) => { o(id, x, y); chemins.push({ pts: [[x, y + 40], [x
 maison('champi-orange', 240, 336); maison('champi-haute', 440, 286); maison('champi-rouge', 650, 336); maison('champi-brune', 270, 506); maison('champi-bleue', 630, 500);
 // place : puits, étal de champignons, potager, plantes lumineuses autour (jamais au milieu du passage)
 o('puits-champi', 440, 440); o('panier-champis', 392, 452); o('myconide-rouge', 500, 466); o('myconide-orange', 410, 420);
-o('potager-myco', 280, 616, {}); o('lampadaire-champi', 330, 600); o('lampadaire-champi', 596, 590); o('champignons-verts', 560, 640, { n: 1 }); o('clochettes-bleues', 350, 650, { n: 1 });
+o('potager-myco', 356, 628, {}); o('lampadaire-champi', 296, 596); o('lampadaire-champi', 596, 590); o('champignons-verts', 560, 640, { n: 1 }); o('clochettes-bleues', 420, 664, { n: 1 });
 o('fougere-lumineuse', 146, 400); o('fougere-lumineuse', 760, 420); o('lianes-lumineuses', 410, 168, { n: 1 }); o('lianes-lumineuses', 520, 168, { n: 1 });
 o('champignons-verts', 190, 580, { n: 1 }); o('clochettes-bleues', 710, 560, { n: 1 }); o('champignons-verts', 740, 280, { n: 1 });
 // entrée

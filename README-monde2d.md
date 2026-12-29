@@ -65,3 +65,9 @@ Planches de marche et de course (profil, face, dos) et portraits intégrés par 
 - Héros plus nets : planches rendues à K=6 (×1,5) avec bord lissé ; taille propre à chaque planche (`k` dans `meta.persos`). Seuls les héros du lieu sont chargés (`carte.groupe`). Les compagnons arrivent à l'arrêt, tournés vers le fond.
 - Cabane ouverte : la porte mène à `cabane-fermier`. Berdésa resserrée : maisons, puits, étal, jardin clôturé, chemins ondulés.
 - Mesure : ~1,4 ms de calcul JS par image (254 appels de dessin) ; les 1 image/s du navigateur de test venaient du panneau, pas du jeu.
+
+## Cartes à explorer (mine, grotte, myconides)
+- Champs de carte ajoutés (moteur) : `roche` ('mine' | 'grotte' | 'myco') = roche de grotte avec dessus sombre, face de paroi sous chaque bord nord, plancher clair ; `chemins` = chemins de terre tracés en courbes (liste de {pts, l}) au lieu des cases 't'.
+- Lieux : `mine-galeries` (8 salles, rails, raccourci, tunnel → `mine` = salle finale en image), `grotte-galeries` (cavernes bleu-gris → `grotte` en image → temple → rituel), `myconides` (village de 5 maisons-champignons, entrée par `escalier`, écran de descente).
+- Les trésors sont du décor pour l'instant (pas de ramassage) ; l'intégration histoire pourra les relier.
+- Temporaire : la sortie basse de `escalier` renvoie au temple, à raccorder selon l'histoire.

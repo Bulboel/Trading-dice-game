@@ -208,7 +208,7 @@ for k_, (tf, td) in TEINTES.items():
     ecrire(coloriser(face, tf, .85), os.path.join(OUT, f'roche-face-{k_}.webp'), 'WEBP'); meta['sol'][f'face_{k_}'] = f'papier/roche-face-{k_}.webp'
 meta['sol']['myco'] = sol_doux('meshy-sol-myconide.png', 'sol-myco.webp', 256, .6, .75, 1.25)   # sol de mousse adouci et éclairci
 # planchers des cartes à explorer : nettement plus clairs que la roche des parois, pour lire tout de suite où l'on marche
-for k_, (fich, cible, mix, gain) in {'mine': ('sol-mine.webp', (1.0, .84, .62), .6, 1.55), 'grotte': ('sol-grotte.webp', (.78, .88, 1.0), .5, 1.45), 'myco': ('sol-myco.webp', (.8, 1.0, .72), .45, 1.2)}.items():
+for k_, (fich, cible, mix, gain) in {'mine': ('sol-mine.webp', (1.0, .84, .62), .6, 1.55), 'grotte': ('sol-grotte.webp', (.78, .88, 1.0), .5, 1.45), 'myco': ('sol-myco.webp', (.8, 1.0, .72), .45, 1.65)}.items():
     t_ = lire(os.path.join(OUT, fich)); t_ = coloriser(t_, cible, mix); t_[..., :3] = np.clip(t_[..., :3]*gain, 0, 1); t_[..., 3] = 1
     ecrire(t_, os.path.join(OUT, f'plancher-{k_}.webp'), 'WEBP'); meta['sol'][f'plancher_{k_}'] = f'papier/plancher-{k_}.webp'
 def plus_gros(a):
