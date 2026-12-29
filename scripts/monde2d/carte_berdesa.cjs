@@ -30,23 +30,23 @@ o('wagon-minerai', 470, 205); o('tas-or', 512, 240); o('caisse-minerai', 520, 19
 o('cristal-bleu', 120, 262, { n: 1 }); o('cristal-jaune', 536, 270, { n: 1 });
 // --- village de mineurs : cabanes variées (taille, sens, décalage) le long de la rue, chacune avec son chemin qui s'arrête au seuil
 o('cabane', 138, 540); spur(138, 546);
-o('cabane-simple', 164, 690, { f: 1 }); spur(164, 694);
-o('cabane', 130, 840, { f: 1 }); spur(130, 846);
+o('cabane-simple', 164, 722, { f: 1 }); spur(164, 726);
+o('cabane', 130, 896, { f: 1 }); spur(130, 902);
 o('cabane', 508, 470, { f: 1 }); spur(508, 476);
 // dépôt de minerai au nord-ouest, contre la roche
 o('wagon-minerai', 112, 402); o('caisse-minerai', 166, 408); o('tas-or', 214, 404); o('rack-outils', 262, 398);
-o('puits', 396, 604); o('etal-fruits', 398, 404); o('banc', 232, 604); o('tonneau', 438, 462); o('caisse', 440, 494);
+o('puits', 396, 604); o('etal-fruits', 398, 404); o('banc', 262, 656); o('tonneau', 438, 462); o('caisse', 440, 494);
 o('charrette', 418, 622 - 6);
 // jardin clôturé sur ses quatre côtés (portillon côté rue)
 o('potager', 505, 662); o('cloture-h', 462, 626); o('cloture-h', 506, 626); o('cloture-h', 550, 626); o('cloture-v', 436, 668); o('cloture-v', 576, 668);
 o('cloture-h', 462, 690); o('portillon', 504, 690); o('cloture-h', 547, 690); spur(504, 694, 22, 32);
-o('cerisier-rose', 232, 775); o('fleurs-roses', 226, 500, { n: 1 }); o('fleurs-roses', 98, 776, { n: 1 }); o('fleurs-jaunes', 96, 620, { n: 1 });
+o('cerisier-rose', 244, 812); o('fleurs-roses', 226, 500, { n: 1 }); o('fleurs-roses', 98, 776, { n: 1 }); o('fleurs-jaunes', 96, 620, { n: 1 });
 // lac à l'est : ponton, barque, filet, roseaux, nénuphars
-o('ponton-lac', 408, 790); o('filet', 396, 744); o('barque-rive', 402, 850);
+o('ponton-lac', 408, 790); o('barque-rive', 402, 850);
 o('roseaux', 432, 880, { n: 1 }); o('roseaux', 568, 704, { n: 1 }); o('roseaux', 578, 856, { n: 1 });
 o('nenuphars', 492, 770, { n: 1 }); o('nenuphar-fleur', 540, 816, { n: 1 }); o('nenuphars', 476, 836, { n: 1 });
 o('pierre-plate', 560, 735, { n: 1 }); o('bois-flotte', 470, 892, { n: 1 });
-o('panneau', 262, 888); o('buisson', 96, 880, { n: 1 }); o('fleurs-jaunes', 330, 905, { n: 1 });
+o('panneau', 280, 900); o('buisson', 96, 880, { n: 1 }); o('fleurs-jaunes', 330, 905, { n: 1 });
 // --- arbres autour
 const libre = (x, y) => cell(x, y) === 'f';
 for (let y = 36; y < H + 60; y += 22) { const row = (y / 22) | 0;

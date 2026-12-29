@@ -16,12 +16,12 @@ const sp = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'assets',
 const objets = [], solidesSup = []; const o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]);
 const sol = (id, x, y, opt = {}) => o(id, x, y, { t: 'sol', n: 1, ...opt });
 // chemins de terre : tracés droits, horizontaux ou verticaux, angles nets (le héros marche en ligne droite)
-const chemins = [{ pts: [[460, 840], [460, 326]], l: 40 }, { pts: [[240, 440], [650, 440]], l: 30 }, { pts: [[270, 590], [630, 590]], l: 30 }];
+const chemins = [{ pts: [[460, 840], [460, 326]], l: 40 }, { pts: [[240, 440], [650, 440]], l: 30 }, { pts: [[270, 626], [630, 626]], l: 30 }];
 const maison = (id, x, y, ligne) => { o(id, x, y); chemins.push({ pts: [[x, ligne], [x, y + 4]], l: 24 }) };
-maison('champi-orange', 240, 336, 440); maison('champi-haute', 460, 286, 440); maison('champi-rouge', 650, 336, 440); maison('champi-brune', 270, 506, 590); maison('champi-bleue', 630, 500, 590);
+maison('champi-orange', 240, 336, 440); maison('champi-haute', 460, 286, 440); maison('champi-rouge', 650, 336, 440); maison('champi-brune', 270, 546, 626); maison('champi-bleue', 630, 540, 626);
 // place : puits, étal de champignons et myconides de part et d'autre de l'axe, jamais sur un chemin
-o('puits-champi', 360, 500); o('panier-champis', 320, 530); o('myconide-rouge', 540, 506); o('myconide-orange', 404, 530);
-o('potager-myco', 330, 700, {}); o('lampadaire-champi', 392, 640); o('lampadaire-champi', 540, 640); o('champignons-verts', 560, 700, { n: 1 }); o('clochettes-bleues', 400, 700, { n: 1 });
+o('puits-champi', 360, 528); o('panier-champis', 320, 556); o('myconide-rouge', 540, 506); o('myconide-orange', 404, 530);
+o('potager-myco', 330, 740, {}); o('lampadaire-champi', 392, 690); o('lampadaire-champi', 540, 690); o('champignons-verts', 560, 720, { n: 1 }); o('clochettes-bleues', 400, 730, { n: 1 });
 o('fougere-lumineuse', 146, 400); o('fougere-lumineuse', 760, 420); o('lianes-lumineuses', 410, 168, { n: 1 }); o('lianes-lumineuses', 520, 168, { n: 1 });
 o('champignons-verts', 190, 580, { n: 1 }); o('clochettes-bleues', 710, 560, { n: 1 }); o('champignons-verts', 740, 280, { n: 1 });
 // entrée
