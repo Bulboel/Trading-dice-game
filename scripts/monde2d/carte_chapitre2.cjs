@@ -17,30 +17,33 @@ const GROUPE = ['kala', 'bolduc', 'jhimm'];
 }
 // ---------------------------------------------------------------- les brumes féeriques
 {
-  const T = 20, COLS = 44, ROWS = 54, W = COLS * T, H = ROWS * T, g = Array.from({ length: ROWS }, () => Array(COLS).fill('.'));
+  const T = 20, COLS = 32, ROWS = 34, W = COLS * T, H = ROWS * T, g = Array.from({ length: ROWS }, () => Array(COLS).fill('.'));
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (r < 2 || c < 2 || c > COLS - 3 || r > ROWS - 3) g[r][c] = 'f';
-  for (let r = 46; r <= 49; r++) for (let c = COLS - 3; c < COLS; c++) g[r][c] = '.';   // ouverture à l'est : la sortie vers Dassom est sur le chemin
+  for (let r = 29; r <= 31; r++) for (let c = COLS - 3; c < COLS; c++) g[r][c] = '.';   // ouverture à l'est : la sortie vers Dassom est sur le chemin
   const objets = [], o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]), flat = (id, x, y) => o(id, x, y, { t: 'sol', n: 1 });
-  // sentiers droits, horizontaux ou verticaux (crème, jamais de dalles brunes)
-  const chemins = [{ pts: [[880, 970], [560, 970], [560, 232]], l: 38 }, { pts: [[300, 450], [730, 450]], l: 30 }, { pts: [[180, 700], [560, 700]], l: 30 }, { pts: [[180, 920], [560, 920]], l: 30 },
-    { pts: [[300, 450], [300, 410]], l: 26 }, { pts: [[730, 450], [730, 366]], l: 26 }, { pts: [[180, 700], [180, 648]], l: 24 }, { pts: [[180, 920], [180, 868]], l: 24 }];
-  o('maison-pachie', 300, 400); o('tour-guilde', 730, 362); o('hobbit-vert', 180, 644); o('hobbit-rose', 180, 864); o('arbre-lumieres', 560, 226);
-  o('fontaine-feerique', 440, 600); o('bouquet-feerique', 396, 640); o('bouquet-feerique', 486, 640);
-  o('lanterne-liane', 520, 530); o('lanterne-liane', 600, 530); o('lanterne-liane', 520, 800); o('lanterne-liane', 600, 800); o('lanterne-liane', 370, 520); o('lanterne-liane', 250, 520);
-  o('bouquet-feerique', 150, 480); o('bouquet-feerique', 126, 876); o('champi-bleus-feerie', 120, 980);   // chaque massif au pied d'un arbre, d'une maison ou de la fontaine
-  o('bouquet-feerique', 196, 414); o('bouquet-feerique', 404, 414);
-  o('arbre-cristal', 780, 700); o('arbre-lumieres', 110, 470); o('arbre-cristal', 780, 880); o('bouquet-feerique', 742, 884); o('champi-violet', 744, 706);
-  o('bouquet-feerique', 690, 372); o('arbre-cristal', 820, 220);
-  flat('anneau-champis', 360, 860); flat('anneau-champis', 690, 960 - 90); flat('pas-japonais', 640, 600); flat('pas-japonais', 470, 780); flat('brume-nuage', 260, 160); flat('brume-nuage', 780, 560); flat('brume-nuage', 150, 1030);
-  for (let x = 30; x < W - 20; x += 36) { if (x > 800) continue; o(R() < .85 ? 'arbre-rond' : 'arbre-cristal', x + (R() - .5) * 10, 36 + R() * 6, { t: 'arbre', b: 1 }); if (x < 770 || x > 860) o('arbre-rond', x + 8, H - 20 + R() * 5, { t: 'arbre', b: 1 }) }
-  for (let y = 70; y < H - 30; y += 36) { o('arbre-rond', 24 + R() * 6, y, { t: 'arbre', b: 1 }); if (y < 920 || y > 1020) o('arbre-rond', W - 26 - R() * 6, y, { t: 'arbre', b: 1 }) }
+  // petit village serré : une place dallée de crème autour de la fontaine, la maison de Pachié au nord, la tour à l'est, la reine à l'ouest ; sentiers droits
+  const chemins = [{ pts: [[640, 600], [110, 600]], l: 38 }, { pts: [[320, 600], [320, 480]], l: 30 },
+    { pts: [[240, 480], [400, 480], [400, 310], [240, 310], [240, 480]], l: 28 }, { pts: [[320, 310], [320, 268]], l: 26 },
+    { pts: [[400, 380], [520, 380], [520, 314]], l: 26 }, { pts: [[240, 360], [110, 360], [110, 228]], l: 26 },
+    { pts: [[110, 600], [110, 508]], l: 24 }, { pts: [[540, 600], [540, 568]], l: 24 }];
+  o('maison-pachie', 320, 260); o('tour-guilde', 520, 306); o('hobbit-vert', 110, 500); o('hobbit-rose', 540, 560); o('arbre-lumieres', 110, 220);
+  o('fontaine-feerique', 320, 400); o('bouquet-feerique', 276, 440); o('bouquet-feerique', 364, 440);
+  // lampadaires : au bord des chemins, aux carrefours et devant les portes, la lanterne tournée vers le chemin (à gauche d'un chemin : sens normal ; à droite : retournée)
+  o('lanterne-liane', 292, 560, { n: 1 }); o('lanterne-liane', 348, 560, { n: 1, f: 1 });
+  o('lanterne-liane', 296, 326, { n: 1 }); o('lanterne-liane', 344, 326, { n: 1, f: 1 });
+  o('lanterne-liane', 496, 330, { n: 1 }); o('lanterne-liane', 86, 580, { n: 1 }); o('lanterne-liane', 566, 584, { n: 1, f: 1 });
+  o('bouquet-feerique', 190, 268); o('bouquet-feerique', 450, 268); o('bouquet-feerique', 146, 232); o('bouquet-feerique', 500, 570);
+  o('arbre-cristal', 590, 470); o('arbre-cristal', 590, 250); o('champi-violet', 556, 476);
+  flat('anneau-champis', 190, 540); flat('brume-nuage', 200, 140); flat('brume-nuage', 560, 360);
+  for (let x = 30; x < W - 20; x += 36) { o(R() < .85 ? 'arbre-rond' : 'arbre-cristal', x + (R() - .5) * 10, 36 + R() * 6, { t: 'arbre', b: 1 }); o('arbre-rond', x + 8, H - 20 + R() * 5, { t: 'arbre', b: 1 }) }
+  for (let y = 70; y < H - 30; y += 36) { o('arbre-rond', 24 + R() * 6, y, { t: 'arbre', b: 1 }); if (y < 570 || y > 630) o('arbre-rond', W - 26 - R() * 6, y, { t: 'arbre', b: 1 }) }
   const recaler = null; let al = 0; for (const [id, x, y, op] of objets) { if (op && (op.t === 'sol' || op.n || op.t === 'arbre')) continue; for (const { pts, l } of chemins) for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1]; if (x > Math.min(x0, x1) - l / 2 - 12 && x < Math.max(x0, x1) + l / 2 + 12 && y > Math.min(y0, y1) - 4 && y < Math.max(y0, y1) + 12 && !/^(maison|tour|hobbit|arbre-lum)/.test(id)) { console.log('SUR LE CHEMIN', id, x, y); al++ } } } console.log(al, 'alerte(s) brumes');
   ecrire('brumes', { nom: 'Les brumes féeriques', titre: 'Chapitre 2 : les brumes féeriques', sol: 'foret', herbe: 'lavande', terre: 'creme', T, largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins, groupe: GROUPE,
-    spawn: [820, 970], porte: null, bumper: null, lim: [28, 60, W - 6, H - 28], quete: 'Cherche la maison de Pachié.', solidesSup: [], objets,
-    sorties: [{ r: [W - 12, 940, W, 1000], vers: 'dassom', depart: [70, 360] }, { r: [712, 338, 748, 358], vers: 'guilde', depart: [192, 190] }, { r: [540, 226, 580, 242], vers: 'reine-fees', depart: [192, 190] }] });   // porte de la maison de Pachié : à brancher
+    spawn: [590, 600], porte: null, bumper: null, lim: [28, 60, W - 6, H - 28], quete: 'Cherche la maison de Pachié.', solidesSup: [], objets,
+    sorties: [{ r: [W - 12, 580, W, 620], vers: 'dassom', depart: [70, 360] }, { r: [502, 288, 538, 308], vers: 'guilde', depart: [192, 190] }, { r: [90, 204, 130, 222], vers: 'reine-fees', depart: [192, 190] }] });   // porte de la maison de Pachié : à brancher
 }
 // ---------------------------------------------------------------- intérieurs
 const mk = (id, nom, quete, lim, solides, sorties) => ecrire(id, { nom, titre: nom, sol: 'fond', fond: id, T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 190], porte: null, bumper: null, lim, solidesSup: solides, objets: [], quete, sorties, groupe: GROUPE });
-mk('guilde', 'La guilde des mages', 'Regarde autour de toi.', [40, 156, 344, 206], [[0, 0, 56, 216], [328, 0, 384, 216], [122, 112, 262, 152]], [{ r: [150, 198, 234, 207], vers: 'brumes', depart: [730, 376] }]);
-mk('reine-fees', 'La demeure de la reine des fées', 'Approche du trône.', [40, 168, 344, 206], [[0, 0, 70, 216], [314, 0, 384, 216], [118, 120, 266, 166]], [{ r: [150, 198, 234, 207], vers: 'brumes', depart: [560, 250] }]);
+mk('guilde', 'La guilde des mages', 'Regarde autour de toi.', [40, 156, 344, 206], [[0, 0, 56, 216], [328, 0, 384, 216], [122, 112, 262, 152]], [{ r: [150, 198, 234, 207], vers: 'brumes', depart: [520, 352] }]);
+mk('reine-fees', 'La demeure de la reine des fées', 'Approche du trône.', [40, 168, 344, 206], [[0, 0, 70, 216], [314, 0, 384, 216], [118, 120, 266, 166]], [{ r: [150, 198, 234, 207], vers: 'brumes', depart: [110, 260] }]);
 console.log('CHAPITRE 2 OK');
