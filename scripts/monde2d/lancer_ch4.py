@@ -79,14 +79,11 @@ def portraits(fichier, id_, poses, hauteur):
     for p, im in zip(poses, poses_auto(fichier, len(poses))): rogner_h(im, hauteur).save(f'{EMO}/{id_}-{p}.webp', 'WEBP', quality=88, method=6)
     json.dump(poses, open(f'{EMO}/{id_}-liste.json', 'w'), ensure_ascii=False)
 
-def piece(im, id_, hauteur):
-    im = nettoyer(im)
-    """Une pose debout -> pièce de décor (hauteur en unités du monde) avec le liseré blanc du papier découpé."""
-    a = np.asarray(im.convert('RGBA'), dtype=np.float32)/255; a, _ = rogner(a, .3); a[..., 3] = a[..., 3] > .45
-    h = hauteur*K; w = max(1, round(h*a.shape[1]/a.shape[0])); r = reduire(a, w, h); m = r[..., 3] > .5
-    ring = dilater(m, 3) & ~m; r[..., :3] = np.where(ring[..., None], 1., r[..., :3]); r[..., 3] = (m | ring)
-    r = np.pad(r, ((BORD, BORD), (BORD, BORD), (0, 0))); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP')
-    meta['pieces'][id_] = {'bw': r.shape[1], 'bh': r.shape[0], 'bord': BORD, 'lueurs': []}
+sys.path.insert(0, ICI); import detourer_pnj
+def piece(im, id_, hauteur=None, largeur=None, **kw):
+    """Un personnage ou un animal debout -> pièce de décor, détourée et bordée comme les héros (scripts/monde2d/detourer_pnj.py)."""
+    if not isinstance(im, Image.Image): im = Image.fromarray((np.clip(im, 0, 1)*255 + .5).astype('uint8'), 'RGBA')
+    r, m = detourer_pnj.sprite_pnj(im, hauteur, largeur=largeur, **kw); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP'); meta['pieces'][id_] = m
 
 def pose_de(fichier, n, i): return poses_auto(fichier, n)[i]
 
@@ -126,13 +123,12 @@ for ((x0, x1), (y0, y1)), (n_, w_) in zip(cases, noms): finir(plus_gros(im[y0:y1
 meta['pieces']['feu-camp']['lueurs'] = [[.5, .66, 9]]
 # chevaux (4 colonnes x 3 lignes : face, profil debout, profil au pas, tête) : on garde le profil debout, tourné vers la droite
 im = cle_magenta(lire(os.path.join(S, 'meshy-chevaux-magenta.png')), True)
-for i_, n_ in enumerate(['pimprenelle', 'figar', 'erve']): finir(plus_gros(im[i_*288:(i_+1)*288, 384:768].copy()), 'cheval-' + n_, 30, [], (384, i_*288))
+for i_, n_ in enumerate(['pimprenelle', 'figar', 'erve']): piece(plus_gros(im[i_*288:(i_+1)*288, 384:768].copy()), 'cheval-' + n_, largeur=30, peler=0)
 # harpe de Bulbalina : 4 poses (au repos, timide derrière un arbre, joue, inquiète), pièces et portraits
 hm = cle_magenta(lire(os.path.join(S, 'meshy-harpe-magenta.png')))
 bornes = [(0, 400), (400, 770), (770, 1150), (1150, 1536)]
 for (x0, x1), n_, h_ in zip(bornes, ['harpe', 'harpe-arbre', 'harpe-joue', 'harpe-inquiete'], [24, 30, 26, 24]):
-    a = plus_gros(hm[:, x0:x1].copy()); a, _ = rogner(a, .3); hh = h_*K; ww = max(1, round(hh*a.shape[1]/a.shape[0])); r = reduire(a, ww, hh); r[..., 3] = r[..., 3] > .5
-    r = np.pad(r, ((BORD, BORD), (BORD, BORD), (0, 0))); ecrire(r, os.path.join(OUT, 'pnj-' + n_ + '.webp'), 'WEBP'); meta['pieces']['pnj-' + n_] = {'bw': r.shape[1], 'bh': r.shape[0], 'bord': BORD, 'lueurs': []}
+    a = plus_gros(hm[:, x0:x1].copy()); a, _ = rogner(a, .3); piece(a, 'pnj-' + n_, h_, peler=0)
     if n_ != 'harpe-arbre' or True:
         pose = {'harpe': 'neutre', 'harpe-arbre': 'timide', 'harpe-joue': 'joyeux', 'harpe-inquiete': 'peur'}[n_]; pa = Image.fromarray((np.clip(a, 0, 1)*255).astype('uint8'), 'RGBA'); rogner_h(pa, 220).save(f'{EMO}/harpe-{pose}.webp', 'WEBP', quality=88, method=6)
 json.dump(['neutre', 'timide', 'joyeux', 'peur'], open(f'{EMO}/harpe-liste.json', 'w'))
