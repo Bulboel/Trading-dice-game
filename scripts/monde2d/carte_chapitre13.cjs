@@ -22,8 +22,8 @@ function plein(id, o) {
       if (!libre(px, py) || !libre(px - 16, py - 26) || !libre(px + 16, py - 26) || !libre(px, py - 46) || !libre(px - 18, py) || !libre(px + 18, py)) continue;
       objets.push([(R() < (o.sapins ?? .38) ? 'sapin' : 'arbre-rond'), Math.round(px), Math.round(py), { t: 'arbre', b: 1, a: R() < .3 ? 1 : 0 }]);
     } }
-  const carte = { nom: o.nom, groupe: o.groupe || ['kala', 'grimgors', 'jhimm'], titre: o.titre, sol: 'foret', T, largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins: o.chemins || [], spawn: o.spawn, porte: null, bumper: null,
-    lim: o.lim || [12, 44, W - 12, H - 2], solidesSup: o.solides || [], objets, quete: o.quete, sorties: o.sorties || [] }; if (o.herbe) carte.herbe = o.herbe; if (o.terre) carte.terre = o.terre;
+  const carte = { nom: o.nom, groupe: o.groupe || ['kala', 'grimgors', 'jhimm'], titre: o.titre, sol: 'foret', T, largeur: W, hauteur: H, grille: g.map(r => r.join('')), spawn: o.spawn, porte: null, bumper: null,
+    lim: o.lim || [12, 44, W - 12, H - 2], solidesSup: o.solides || [], objets, quete: o.quete, sorties: o.sorties || [] }; if (o.chemins) carte.chemins = o.chemins; if (o.herbe) carte.herbe = o.herbe; if (o.terre) carte.terre = o.terre;
   ecrire(id, carte); console.log(id.toUpperCase(), 'OK', objets.length, 'objets', ROWS + 'x' + COLS);
 }
 
