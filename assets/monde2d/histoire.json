@@ -746,7 +746,12 @@
         }
       ],
       "objectif": "Quitte la grotte et rejoins l’auberge de Mirrhol pour la nuit.",
-      "ici": "Approche-toi de Bosco, près de la cheminée."
+      "ici": "Approche-toi de Bosco, près de la cheminée.",
+      "apres": {
+        "lieu": "mirrhol-auberge",
+        "x": 190,
+        "y": 196
+      }
     },
     "c9p3": {
       "lieu": "mirrhol-auberge",
@@ -809,7 +814,7 @@
     "c9p5": {
       "lieu": "forfalla",
       "x": 280,
-      "y": 700,
+      "y": 596,
       "groupe": [
         "kala",
         "jhimm",
@@ -946,7 +951,7 @@
     "mirrhol-auberge": "L’auberge de Mirrhol",
     "ch8-aliam": "La pierre d’Aliam",
     "ch8-grotte-ombres": "La grotte des ombres",
-    "ch9-route-forfalla": "Forfalla",
+    "ch9-route-forfalla": "La route de Forfalla",
     "forfalla": "Forfalla",
     "forfalla-boutique": "La boutique de Griselda",
     "forfalla-taverne": "La taverne de Forfalla"
