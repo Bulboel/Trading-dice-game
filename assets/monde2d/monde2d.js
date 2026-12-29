@@ -237,7 +237,7 @@ export async function start(opt = {}) {
   const vwu = () => vw / S, vhu = () => vh / S;
   function taille() {
     vw = innerWidth; vh = innerHeight; dpr = Math.min(3, devicePixelRatio || 1);
-    S = Sfixe ? Sfixe : scene === 'rue' ? (carte.fond ? Math.max(vw / W, vh / H) : Math.max(vw / W, .8, Math.min(vw / 330, vh / 420))) : Math.max(vw / SW, vh / SH); // intérieur : on remplit l'écran, la caméra suit le héros
+    S = Sfixe ? Sfixe : scene === 'rue' ? (carte.fond ? Math.max(vw / W, vh / H) : Math.max(vw / W, vh / H, .8, Math.min(vw / 330, vh / 420))) : Math.max(vw / SW, vh / SH); // intérieur : on remplit l'écran, la caméra suit le héros
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
   }
   addEventListener('resize', taille);
