@@ -4,8 +4,11 @@ const st=fs.readFileSync('assets/story-v193.js','utf8'),mp=fs.readFileSync('asse
 global.window={};require('../assets/story-data-v193.js');const story=window.HACKENIA_STORY;
 const H=JSON.parse(fs.readFileSync('assets/monde2d/histoire.json','utf8')),meta=JSON.parse(fs.readFileSync('assets/monde2d/sprites.json','utf8'));
 // boutons : monde (2D là où il existe) et monde 3D (retour à l'ancien affichage), dans la liste et sur la carte
-for(const s of [st,mp])assert(s.includes('data-view="monde"')&&s.includes('data-view="monde3d"'),'boutons 2D / 3D');
-assert(st.includes("monde2d/histoire.js")&&st.includes("'monde3d'")&&st.includes('peutJouer'),'openMonde choisit 2D ou 3D');
+// v601 : plus que la 2D pour les joueurs : aucun bouton ni chargement de la 3D ; une ancienne préférence « monde3d » devient la 2D ; sans lieu 2D : écran Histoire classique + message
+for(const s of [st,mp])assert(s.includes('data-view="monde"')&&!s.includes('data-view="monde3d"')&&!/Monde 3D/.test(s),'bouton 2D seulement');
+assert(st.includes("monde2d/histoire.js")&&st.includes('peutJouer')&&st.includes('function classique')&&st.includes('story-soon')&&!st.includes("import('./monde3d")&&!st.includes('m3()'),'openMonde : 2D, sinon écran classique avec message');
+assert(st.includes("v==='monde3d'")&&st.includes("setItem(VIEWKEY,'monde')"),'ancienne préférence 3D → 2D');
+{const sw=fs.readFileSync('sw.js','utf8'),bw=fs.readFileSync('scripts/build-www.mjs','utf8');assert(!sw.includes('assets/monde3d'),'monde 3D hors du cache hors ligne');assert(/monde2d\\\/sources\|monde3d/.test(bw),'monde 3D hors de l’app Android')}
 // après un duel lancé depuis la 2D, on revient dans la 2D
 assert(st.includes("window.__m2Post={id:part.id,kind:'victory'}")&&st.includes("window.__m2Post={id:part.id,kind:'lose'}")&&h.includes('window.__m2Post'),'retour après duel');
 assert(h.includes('GS.duel(id)')&&h.includes('GS.complete(id)')&&h.includes('window.__m2Duel'),'duel et fin de partie comme dans la 3D');

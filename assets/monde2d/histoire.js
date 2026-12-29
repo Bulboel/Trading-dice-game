@@ -23,7 +23,7 @@ async function charger() {
     cartes[id] = await fetch(new URL(`cartes/${id}.json`, BASE)).then(r => r.ok ? r.json() : null).catch(() => null);   // carte absente : ce lieu n'existe pas encore en 2D
     for (const q of voisines(id)) if (!lieux.includes(q.vers)) lieux.push(q.vers);
   }
-  for (const [id, p] of Object.entries(donnees.parties)) if (!cartes[p.lieu]) delete donnees.parties[id];   // parties dont le lieu n'a pas de carte : restent en 3D
+  for (const [id, p] of Object.entries(donnees.parties)) if (!cartes[p.lieu]) delete donnees.parties[id];   // parties dont le lieu n'a pas de carte : restent dans l'écran Histoire classique
 }
 
 function ligneDe(GS) { // parties principales dans l'ordre de l'histoire (celles du monde 2D seulement)
@@ -32,7 +32,7 @@ function ligneDe(GS) { // parties principales dans l'ordre de l'histoire (celles
 const fait = (GS, id) => !!(GS?.done ? GS.done(id) : window.HackeniaPortal?.profile?.()?.story?.done?.[id]);
 function prochaine(GS) { return GS?.parts ? GS.parts.find(p => !p.optional && !fait(GS, p.id)) || null : null }   // la vraie prochaine partie de l'histoire, jouable en 2D ou non
 
-// vrai si le monde 2D sait afficher la prochaine partie de l'histoire (sinon on garde la 3D)
+// vrai si le monde 2D sait afficher la prochaine partie de l'histoire (sinon : écran Histoire classique, avec un message)
 export async function peutJouer() {
   const GS = window.HackeniaStory; if (!GS?.parts) return false; await charger();
   const n = prochaine(GS);
@@ -58,7 +58,7 @@ function creer(GS, post) {
     presents: lieu => parts.filter(p => D(p.id).lieu === lieu && etat(p.id) === 'next').flatMap(p => (D(p.id).presents || []).map(q => ({ id: q.id, x: D(p.id).x + q.dx, y: D(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al }))),
     titre: () => { const n = suivante(); return n ? tr(sp(n.title)) : tr('Chapitre I terminé') },
     quete: lieu => { const n = suivante(); if (!n) return tr('Le chapitre I est terminé. Promène-toi, ou lance une partie dorée pour la revoir.');
-      const d = D(n.id); if (!d) return tr('La suite de l’histoire se joue pour l’instant dans le monde 3D : quitte, puis choisis « Monde 3D ».');
+      const d = D(n.id); if (!d) return tr('Le monde en 2D de la suite arrive bientôt : quitte pour jouer les prochaines parties dans l’écran Histoire.');
       if (d.lieu === lieu) return tr('Avance jusqu’au bumper arc-en-ciel.');
       const c = sortieVers(lieu, d.lieu); const nom = tr(cartes[d.lieu].nom.split(' — ')[0]); return tr('Prochaine étape : ') + nom + (c ? tr('. Suis la flèche.') : '') },
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, D(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
