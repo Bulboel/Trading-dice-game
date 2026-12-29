@@ -1,3 +1,5 @@
+> **v601 : monde 3D rangé.** Il n'est plus chargé par le jeu, ni mis en cache hors ligne, ni dans l'application Android. Le code et les modèles restent dans le dépôt, et la version v600 complète est sur la branche `archive/monde3d-v600`. Voir `README-monde2d.md`.
+
 # Lexique des assets 3D du monde de Hackénia
 
 Ce fichier est la référence unique des modèles 3D : ce que l'on possède, à quoi chacun sert, et comment les marier sans qu'ils jurent.

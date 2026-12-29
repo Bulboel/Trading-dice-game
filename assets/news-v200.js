@@ -3,7 +3,8 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
- {id:'v600',d:'2026-12-28',title:'L’Histoire en papier découpé',items:['Le monde de l’Histoire change de style : le chapitre I se parcourt maintenant en 2D, façon livre animé, de Dassom à la salle de rituel.','Les dialogues changent d’expression selon le texte, et le bumper arc-en-ciel lance la partie.','Le monde 3D reste disponible : bouton « Monde 3D » sur l’écran Histoire.']},
+ {id:'v601',d:'2026-12-29',title:'L’Histoire se vit en 2D',items:['Les chapitres I, II et III se parcourent maintenant à pied en 2D, façon livre animé : palais, brumes féeriques, cavernes, Colisée, labyrinthe…','Le monde 3D est rangé de côté : il n’y a plus que la version 2D dans l’Histoire.','À partir du chapitre IV, les parties se jouent depuis l’écran Histoire, en attendant leur monde en 2D.']},
+ {id:'v600',d:'2026-12-28',title:'L’Histoire en papier découpé',items:['Le monde de l’Histoire change de style : le chapitre I se parcourt maintenant en 2D, façon livre animé, de Dassom à la salle de rituel.','Les dialogues changent d’expression selon le texte, et le bumper arc-en-ciel lance la partie.']},
  {id:'v598',d:'2026-12-28',label:'v576 – v598',title:'Explorer l’Histoire en 3D',items:['Nouveau : parcourez les chapitres I et II à pied, en 3D, depuis l’écran Histoire (bouton « Explorer en 3D »).','Des trésors sont cachés dans le monde : à vous de les trouver.','Le monde 3D est plus léger, pour mieux tourner sur téléphone.','Les entrées de la grotte et du lac rose sont mieux décorées, et la mine est plus lumineuse.']},
  {id:'v574',d:'2026-12-19',title:'Des livres volants',items:['Des livres volent désormais dans l’Académie de Vox.']},
  {id:'v572',d:'2026-12-19',title:'Chapitre XV',items:['Le chapitre XV de l’Histoire commence : « Retrouvailles et Marais de Filandrin ».']},
