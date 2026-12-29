@@ -27,10 +27,10 @@ const sol = (id, x, y, opt = {}) => o(id, x, y, { t: 'sol', n: 1, ...opt });
 const dim = id => { const d = sp[id]; return [d.bw / 4 - 4, d.bh / 4 - 4] };
 const trou = (id, x, y) => { sol(id, x, y); const [w, h] = dim(id); solidesSup.push([x - w / 2 + 8, y - h + 8, x + w / 2 - 8, y - 6]) };
 // A : entrée, quelques roches contre la paroi
-o('roche-bleue-grosse', 120, 750); o('stalagmites', 210, 712); o('champignons-lumineux', 80, 700, { n: 1 }); o('roche-bleue-petite', 232, 764);
+o('roche-bleue-grosse', 120, 750); o('stalagmites', 210, 712); o('champignons-lumineux', 80, 700, { n: 1 }); o('roche-bleue-petite', 150, 770);
 // B : caverne de la mare : la mare au nord, un campement abandonné au sud
-trou('mare-grotte', 440, 520); o('champignons-lumineux', 392, 466, { n: 1 }); o('cristal-turquoise', 500, 470); o('squelette-assis', 340, 630); o('sacoche', 384, 636); o('fiole-etoiles', 360, 660, { n: 1 });
-o('stalagmite', 540, 640); o('roche-bleue-petite', 520, 650); sol('flaque-acide', 440, 626);
+trou('mare-grotte', 440, 520); o('champignons-lumineux', 392, 466, { n: 1 }); o('cristal-turquoise', 500, 470); o('squelette-assis', 520, 604); o('sacoche', 560, 600); o('fiole-etoiles', 540, 576, { n: 1 });
+o('stalagmite', 588, 548); o('roche-bleue-petite', 572, 574); sol('flaque-acide', 450, 612);
 // C : bosquet lumineux (champignons, fougères), coffre dans le fond
 o('champignons-verts', 118, 322, { n: 1 }); o('lampadaire-champi', 188, 330); o('coffre-ferme', 96, 318); o('stalagmites', 100, 396); o('roche-bleue-grosse', 186, 400);
 sol('pieces-cuivre', 150, 368);

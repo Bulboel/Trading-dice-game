@@ -69,7 +69,7 @@ const carte = {
   nom: 'Le Bois Tendre', groupe: ['kala', 'bolduc', 'jhimm'], titre: 'Chapitre 1 : le Bois Tendre', sol: 'foret', T, largeur: W, hauteur: H, grille: rows, chemins,
   spawn: [310, H - 22], porte: null, bumper: null, lim: [12, 44, W - 12, H - 2], solidesSup: [], objets,
   quete: 'Suis le chemin de terre jusqu’à la ferme du vieux fermier.', 
-  sorties: [{ r: [270, H - 8, 350, H], vers: 'dassom', depart: [360, 1118] }, { r: CABANE_SORTIE, vers: 'cabane-fermier', depart: [192, 190] }, { r: [0, 350, 20, 392], vers: 'berdesa', depart: [310, 960] }, { r: [620, 350, 640, 392], vers: 'grotte-galeries', depart: [180, 790] }],
+  sorties: [{ r: [270, H - 8, 350, H], vers: 'dassom', depart: [360, 1118] }, { r: CABANE_SORTIE, vers: 'cabane-fermier', depart: [192, 190] }, { r: [0, 350, 20, 392], vers: 'berdesa', depart: [310, 912] }, { r: [620, 350, 640, 392], vers: 'grotte-galeries', depart: [180, 790] }],
 };
 const sortie = path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'bois-tendre.json');
 fs.writeFileSync(sortie, JSON.stringify(carte)); console.log('BOIS OK', objets.length, 'objets', rows.length + 'x' + COLS);

@@ -10,7 +10,7 @@ mk('cabane-fermier', 'La cabane du vieux fermier', 'Regarde autour de toi.', ['k
   [{ r: SORTIE, vers: 'bois-tendre', depart: [340, 268] }]);
 // la mine : éboulis au fond (le cadre brisé laisse un passage), piliers de bois sur les côtés
 mk('mine', 'La mine de Berdésa', 'Cherche les mineurs derrière l’éboulis.', ['bolduc', 'grimgors', 'jhimm'], [34, 152, 350, 204], [[0, 140, 70, 176], [314, 140, 384, 176], [140, 120, 168, 150], [224, 120, 252, 150]],
-  [{ r: SORTIE, vers: 'mine-galeries', depart: [510, 168] }, { r: [166, 132, 226, 156], vers: 'grotte', depart: [192, 190] }]);
+  [{ r: SORTIE, vers: 'mine-galeries', depart: [510, 168] }, { r: [166, 132, 226, 156], vers: 'grotte-galeries', depart: [180, 790] }]);
 // la grotte des jumeaux : le passage lumineux du fond mène au temple
 mk('grotte', 'La grotte des jumeaux', 'Avance vers la lumière, au fond de la grotte.', ['kala', 'bolduc', 'jordan'], [24, 158, 360, 204], [[0, 140, 80, 178], [304, 140, 384, 178]],
   [{ r: [170, 152, 214, 164], vers: 'temple', depart: [192, 190] }, { r: SORTIE, vers: 'grotte-galeries', depart: [610, 160] }]);
@@ -22,5 +22,5 @@ mk('rituel', 'La salle de rituel', 'Approche de l’autel.', ['kala', 'bolduc', 
   [{ r: SORTIE, vers: 'temple', depart: [192, 188] }]);
 // le grand escalier : écran de descente vers les myconides (on monte l'escalier à l'écran pour arriver en bas)
 mk('escalier', 'Le grand escalier', 'Descends vers la lueur verte.', ['kala', 'bolduc', 'jhimm'], [168, 112, 216, 204], [[0, 0, 160, 216], [224, 0, 384, 216]],
-  [{ r: [168, 108, 216, 122], vers: 'myconides', depart: [460, 790] }, { r: SORTIE, vers: 'temple', depart: [192, 168] }], [192, 190]);
+  [{ r: [168, 108, 216, 122], vers: 'myconides', depart: [460, 790] }, { r: SORTIE, vers: 'temple', depart: [192, 194] }], [192, 190]);
 console.log('INTERIEURS OK');
