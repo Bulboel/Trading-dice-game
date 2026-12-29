@@ -1233,6 +1233,265 @@
         "y": 310,
         "depuis": 3
       }
+    },
+    "c6p1": {
+      "lieu": "ch6-bois",
+      "x": 300,
+      "y": 440,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "presents": [
+        {
+          "id": "eberien",
+          "dx": -44,
+          "dy": 6
+        },
+        {
+          "piece": "pnj-orven",
+          "dx": -60,
+          "dy": -22
+        },
+        {
+          "piece": "pnj-licorne",
+          "dx": 70,
+          "dy": -30,
+          "f": 1
+        }
+      ],
+      "objectif": "Rejoins le groupe, près du chemin : Orven, la licorne et Ébérien vont partir."
+    },
+    "c6p2": {
+      "lieu": "ch6-bois",
+      "x": 300,
+      "y": 390,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Installe le pique-nique près du feu de camp."
+    },
+    "c6p3": {
+      "lieu": "ch6-bois",
+      "x": 300,
+      "y": 340,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Réponds à la voix qui tonne dans le ciel."
+    },
+    "c6p4": {
+      "lieu": "ch6-domaine",
+      "x": 250,
+      "y": 270,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Suis le sentier jusqu’au talon d’Égide, et ne touche à rien."
+    },
+    "c6p5": {
+      "lieu": "ch6-pied",
+      "x": 200,
+      "y": 250,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Entre dans le pied d’Égide : six stèles vont s’ouvrir."
+    },
+    "c6p6": {
+      "lieu": "ch6-salle-armes",
+      "x": 192,
+      "y": 176,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Rejoins le vieux maître d’armes, au milieu de la salle d’armes."
+    },
+    "c6p7": {
+      "lieu": "ch6-fromage",
+      "x": 220,
+      "y": 270,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Entre dans la meule et remets les huit meules dans l’ordre d’affinage."
+    },
+    "c6p8": {
+      "lieu": "ch6-arene",
+      "x": 200,
+      "y": 680,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Rejoins le haut de la pente et lance les dix-huit meules."
+    },
+    "c6p9": {
+      "lieu": "ch6-champ",
+      "x": 310,
+      "y": 580,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Rejoins la statue de l’archère : c’est l’épreuve de Kala."
+    },
+    "c6p10": {
+      "lieu": "ch6-champ",
+      "x": 280,
+      "y": 250,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Traverse le pont de lumière : les drones gardent l’autre rive."
+    },
+    "c6p11": {
+      "lieu": "ch6-champ",
+      "x": 280,
+      "y": 150,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "heros": "bolduc",
+      "objectif": "Fais le point, puis suis le sentier au nord, de l’autre côté du champ."
+    },
+    "c7p2": {
+      "lieu": "ch7-bois",
+      "x": 250,
+      "y": 610,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Approche le nid des licornes, au bord du sentier."
+    },
+    "c7p3": {
+      "lieu": "ch7-tour",
+      "x": 192,
+      "y": 178,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Monte jusqu’au dernier étage de la tour de Kala."
+    },
+    "c7p4": {
+      "lieu": "ch7-destinee",
+      "x": 305,
+      "y": 186,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Avance jusqu’au piédestal : Kala va connaître sa destinée."
+    },
+    "c7p5": {
+      "lieu": "ch7-bois",
+      "x": 240,
+      "y": 290,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Suis le perroquet : il connaît le chemin de l’épreuve de Bosco.",
+      "presents": [
+        {
+          "piece": "pnj-perroquet",
+          "dx": 26,
+          "dy": 56
+        }
+      ]
+    },
+    "c7p6": {
+      "lieu": "ch7-flammes",
+      "x": 192,
+      "y": 184,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Rejoins le centre de la salle des flammes : c’est l’épreuve de Bosco."
+    },
+    "c7p7": {
+      "lieu": "ch7-grimgors",
+      "x": 120,
+      "y": 250,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Entre dans l’épreuve de Grimgors, sans te laisser gagner par la violence."
+    },
+    "c7p8": {
+      "lieu": "ch7-grimgors",
+      "x": 400,
+      "y": 250,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Traverse la salle jusqu’à la sortie : les vieux démons de Grimgors t’attendent."
+    },
+    "c7p9": {
+      "lieu": "ch6-champ",
+      "x": 370,
+      "y": 450,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ],
+      "objectif": "Rejoins le sentier de l’est : Erevan arrête la partie, Ébérien revient.",
+      "presents": [
+        {
+          "piece": "pnj-erevan",
+          "dx": -86,
+          "dy": -6
+        }
+      ]
     }
   },
   "noms": {
@@ -1272,7 +1531,22 @@
     "ecuries": "Les écuries de Dassom",
     "cave-griffon": "La cave du Griffon Doré",
     "cauchemar": "Le cauchemar de Grimgors",
-    "taverne": "Le Griffon Doré"
+    "taverne": "Le Griffon Doré",
+    "ch6-bois": "Le bois du campement",
+    "ch6-domaine": "Le domaine d’Erevan",
+    "ch6-pied": "Le pied d’Égide",
+    "ch6-jambe": "L’escalier de la jambe",
+    "ch6-salle-armes": "La salle d’armes d’Égide",
+    "ch6-champignons": "Les champignons de métal",
+    "ch6-fromage": "La meule géante",
+    "ch6-arene": "L’arène des meules",
+    "ch6-champ": "Le champ de bataille d’Erevan",
+    "ch7-bois": "Les bois d’Erevan",
+    "ch7-grimgors": "L’épreuve de Grimgors",
+    "ch7-tour": "La tour de Kala",
+    "ch7-destinee": "La salle de destinée",
+    "ch7-dragons": "La salle aux dragons",
+    "ch7-flammes": "La salle des flammes"
   },
   "ouvre": {
     "dassom": [
@@ -1396,6 +1670,51 @@
     ],
     "collines-noires": [
       "c4p13"
+    ],
+    "ch6-bois": [
+      "c6p1"
+    ],
+    "ch6-domaine": [
+      "c6p4"
+    ],
+    "ch6-pied": [
+      "c6p5"
+    ],
+    "ch6-jambe": [
+      "c6p5"
+    ],
+    "ch6-salle-armes": [
+      "c6p6"
+    ],
+    "ch6-champignons": [
+      "c6p7"
+    ],
+    "ch6-fromage": [
+      "c6p7"
+    ],
+    "ch6-arene": [
+      "c6p8"
+    ],
+    "ch6-champ": [
+      "c6p9"
+    ],
+    "ch7-bois": [
+      "c6p11"
+    ],
+    "ch7-tour": [
+      "c7p3"
+    ],
+    "ch7-destinee": [
+      "c7p4"
+    ],
+    "ch7-dragons": [
+      "c7p6"
+    ],
+    "ch7-flammes": [
+      "c7p6"
+    ],
+    "ch7-grimgors": [
+      "c7p7"
     ]
   }
 }

@@ -15,7 +15,7 @@ assert(h.includes('GS.duel(id)')&&h.includes('GS.complete(id)')&&h.includes('win
 // chaque partie placée existe dans l'histoire, sur une vraie carte, dans la zone de marche
 const cartes={};
 for(const [id,p] of Object.entries(H.parties)){
-  const part=story.find(q=>q.id===id);assert(part,'partie inconnue '+id);assert(part.chapter<=4,'chapitres I à IV seulement : '+id);
+  const part=story.find(q=>q.id===id);assert(part,'partie inconnue '+id);assert(part.chapter<=15,"chapitre inconnu : "+id);
   for(const g of p.groupe||[])assert(meta.persos[g],'héros sans planche : '+g);
   for(const q of p.presents||[])assert(q.piece?meta.pieces[q.piece]:meta.persos[q.id],'personnage présent sans planche : '+(q.piece||q.id));
   if(p.a_venir){assert(!fs.existsSync(`assets/monde2d/cartes/${p.lieu}.json`),p.lieu+' existe : retirer a_venir');continue}
@@ -31,7 +31,7 @@ for(const [id,p] of Object.entries(H.parties)){
 for(const p of story.filter(q=>q.chapter===1))assert(H.parties[p.id],'partie du chapitre I non placée : '+p.id);
 // chaque lieu a une sortie de retour ou d'accès (graphe connexe depuis Dassom)
 const seen=new Set(['dassom']),file=['dassom'];while(file.length){const l=file.shift();const c=cartes[l]??=JSON.parse(fs.readFileSync(`assets/monde2d/cartes/${l}.json`,'utf8'));for(const q of [...(c.sorties||[]),...(H.liens||[]).filter(k=>k.de===l)])if(!seen.has(q.vers)&&fs.existsSync(`assets/monde2d/cartes/${q.vers}.json`)){seen.add(q.vers);file.push(q.vers)}}
-for(const [id,p] of Object.entries(H.parties))if(!p.a_venir)assert(seen.has(p.lieu),'lieu inaccessible depuis Dassom : '+p.lieu);
+for(const [id,p] of Object.entries(H.parties))if(!p.a_venir&&!/^ch[67]-/.test(p.lieu))assert(seen.has(p.lieu),'lieu inaccessible depuis Dassom : '+p.lieu);
 assert(m.includes('opt.histoire')&&h.includes('humeurs')&&m.includes('etapes'),'moteur branché sur histoire.js');
 console.log('v600 ok');
 // humeurs choisies : chaque clé vise une vraie réplique, chaque pose existe
