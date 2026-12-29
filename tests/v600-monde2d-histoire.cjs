@@ -29,7 +29,7 @@ console.log('v600 ok');
 // humeurs choisies : chaque clé vise une vraie réplique, chaque pose existe
 {const hu=JSON.parse(fs.readFileSync('assets/monde2d/humeurs.json','utf8'));
  const DIAL=[['bolduc-cheval',/bolduc.cheval/i],['pennedra',/pennedra/i],['eberien',/b[ée]rien/i],['kala',/kala/i],['jhimm',/jhimm/i],['grimgors',/grimgors/i],['kayla',/kayla/i],['hilam',/hilam/i],['bolduc',/bolduc/i],['balai',/balai/i]];
- for(const [k,v] of Object.entries(hu)){if(k==='_')continue;const m=/^(c1\w+)\.([ivl])(\d+)$/.exec(k);assert(m,'clé : '+k);const p=story.find(q=>q.id===m[1]),l=({i:p.intro,v:p.victory,l:p.lose})[m[2]][+m[3]];assert(l,'réplique absente : '+k);
+ for(const [k,v] of Object.entries(hu)){if(k==='_')continue;const m=/^(c\d+\w*)\.([ivl])(\d+)$/.exec(k);assert(m,'clé : '+k);const p=story.find(q=>q.id===m[1]),l=({i:p.intro,v:p.victory,l:p.lose})[m[2]][+m[3]];assert(l,'réplique absente : '+k);
   const pers=(DIAL.find(d=>d[1].test(l.s))||[])[0];assert(pers,'personnage sans portrait : '+k+' '+l.s);
   const liste=JSON.parse(fs.readFileSync(`assets/monde2d/emotions/${pers==='eberien'?'':pers+'-'}liste.json`,'utf8'));assert(liste.includes(v),`pose ${v} absente pour ${pers} (${k})`)}}
 console.log('v600 humeurs ok');
