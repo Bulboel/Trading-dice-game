@@ -12,7 +12,7 @@ assert(h.includes('GS.duel(id)')&&h.includes('GS.complete(id)')&&h.includes('win
 // chaque partie placée existe dans l'histoire, sur une vraie carte, dans la zone de marche
 const cartes={};
 for(const [id,p] of Object.entries(H.parties)){
-  const part=story.find(q=>q.id===id);assert(part,'partie inconnue '+id);assert(part.chapter<=2,'chapitres I et II seulement : '+id);
+  const part=story.find(q=>q.id===id);assert(part,'partie inconnue '+id);assert(part.chapter<=3,'chapitres I à III seulement : '+id);
   for(const g of p.groupe||[])assert(meta.persos[g],'héros sans planche : '+g);
   for(const q of p.presents||[])assert(meta.persos[q.id],'personnage présent sans planche : '+q.id);
   if(p.a_venir){assert(!fs.existsSync(`assets/monde2d/cartes/${p.lieu}.json`),p.lieu+' existe : retirer a_venir');continue}
@@ -29,7 +29,7 @@ console.log('v600 ok');
 // humeurs choisies : chaque clé vise une vraie réplique, chaque pose existe
 {const hu=JSON.parse(fs.readFileSync('assets/monde2d/humeurs.json','utf8'));
  const DIAL=[['bolduc-cheval',/bolduc.cheval/i],['pennedra',/pennedra/i],['eberien',/b[ée]rien/i],['kala',/kala/i],['jhimm',/jhimm/i],['grimgors',/grimgors/i],['kayla',/kayla/i],['hilam',/hilam/i],['bolduc',/bolduc/i],['balai',/balai/i]];
- for(const [k,v] of Object.entries(hu)){if(k==='_')continue;const m=/^(c1\w+)\.([ivl])(\d+)$/.exec(k);assert(m,'clé : '+k);const p=story.find(q=>q.id===m[1]),l=({i:p.intro,v:p.victory,l:p.lose})[m[2]][+m[3]];assert(l,'réplique absente : '+k);
+ for(const [k,v] of Object.entries(hu)){if(k==='_')continue;const m=/^(c\d+\w*)\.([ivl])(\d+)$/.exec(k);assert(m,'clé : '+k);const p=story.find(q=>q.id===m[1]),l=({i:p.intro,v:p.victory,l:p.lose})[m[2]][+m[3]];assert(l,'réplique absente : '+k);
   const pers=(DIAL.find(d=>d[1].test(l.s))||[])[0];assert(pers,'personnage sans portrait : '+k+' '+l.s);
   const liste=JSON.parse(fs.readFileSync(`assets/monde2d/emotions/${pers==='eberien'?'':pers+'-'}liste.json`,'utf8'));assert(liste.includes(v),`pose ${v} absente pour ${pers} (${k})`)}}
 console.log('v600 humeurs ok');

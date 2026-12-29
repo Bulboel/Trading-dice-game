@@ -305,7 +305,9 @@ export async function start(opt = {}) {
       // au repos : de part et d'autre du héros, mais jamais dans un obstacle (haie, mur, eau)
       const sl = scene === 'salle', lg = sl || carte.fond, rx = hero.x + (c.repos[0] + (carte.fond ? 12 : 0)) * (carte.fond ? ecartSalle() : lg ? 1.7 : 1), ry = hero.y + (lg ? 0 : c.repos[1]), ok = !touche(sl ? SALLE_SOLIDES : solides, rx, ry);
       c.rep = clamp(c.rep + (hero.marche || !ok ? -4 : 1.6) * dt, 0, 1);
-      tx += c.lat * (1 - c.rep); tx += (rx - tx) * c.rep; ty += (ry - ty) * c.rep;
+      let lat = c.lat * (1 - c.rep);   // en marche, chacun se décale de côté, mais seulement si le sol est libre : sur un passage étroit (pont, couloir, chemin entre deux murs) ils suivent le héros en file
+      if (scene === 'rue' && !carte.fond) for (const k of [1, .6, .3, 0]) { if (k === 0 || (!touche(solides, tx + lat * k, ty) && tx + lat * k > LIM.x0 && tx + lat * k < LIM.x1)) { lat *= k; break } }
+      tx += lat; tx += (rx - tx) * c.rep; ty += (ry - ty) * c.rep;
       const dx = tx - c.x, dy = ty - c.y, v = Math.hypot(dx, dy) / Math.max(dt, .001);
       c.marche = v > 12 ? (hero.marche === 2 ? 2 : 1) : 0; if (c.marche) { c.t += dt; c.dir = Math.abs(dx) > Math.abs(dy) * .8 ? (dx < 0 ? 1 : 3) : (dy < 0 ? 2 : 0) }
       if (scene === 'salle') { tx = clamp(tx, SALLE_LIM.x0, SALLE_LIM.x1); ty = Math.min(ty, SALLE_LIM.y1 - 4) } else if (carte.fond) { tx = clamp(tx, LIM.x0, LIM.x1); ty = clamp(ty, LIM.y0, LIM.y1) }
