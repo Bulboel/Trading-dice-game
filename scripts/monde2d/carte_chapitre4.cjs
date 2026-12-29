@@ -56,7 +56,7 @@ foret('route', { nom: 'La route hors de Dassom', titre: 'Chapitre 4 : la route d
     O('panneau', 600, 198);   // au bout du sentier de l'est : ce n'est pas une impasse
   },
   chemins: [{ pts: [[330, 1400], [330, 108]], l: 50 }, { pts: [[330, 140], [640, 140]], l: 50 }, { pts: [[0, 1240], [330, 1240]], l: 46 }],
-  sorties: [{ r: [280, 1392, 380, 1400], vers: 'dassom', depart: [360, 1118], nom: 'Dassom : la porte nord' }, { r: [0, 1200, 12, 1260], vers: 'bois-tendre', depart: [340, 1440], nom: 'Le Bois tendre : la ferme du vieux fermier' }, { r: [628, 120, 640, 162], vers: 'bois-ecarte', depart: [24, 1000], nom: 'Le Bois tendre, à l’écart de la route' }] });
+  sorties: [{ r: [280, 1392, 380, 1400], vers: 'dassom', depart: [235, 210], nom: 'Dassom : la porte nord' }, { r: [0, 1200, 12, 1260], vers: 'bois-tendre', depart: [340, 1440], nom: 'Le Bois tendre : la ferme du vieux fermier' }, { r: [628, 120, 640, 162], vers: 'bois-ecarte', depart: [24, 1000], nom: 'Le Bois tendre, à l’écart de la route' }] });
 
 // ---------------------------------------------------------------- 2. le Bois tendre, à l'écart de la route : sentier d'ouest, puis chemin droit vers le nord et l'entrée de la grotte
 foret('bois-ecarte', { nom: 'Le Bois tendre, à l’écart de la route', titre: 'Chapitre 4 : le Bois tendre', cols: 32, rows: 56, spawn: [24, 1000], groupe: ['kala', 'jhimm', 'bolduc'], quete: 'Suis le chemin dans les bois.',
@@ -147,9 +147,8 @@ console.log('INTERIEURS ch4 OK');
 const d = lire('dassom');
 d.objets = d.objets.filter(q => !(q[0] === 'echelle-trou' || (q[0] === 'tonneau' && q[1] === 226 && q[2] === 358)));
 d.objets.push(['echelle-trou', 190, 362, { t: 'sol', n: 1 }], ['tonneau', 226, 358]);   // la trappe de la cave du Griffon Doré, entre deux tonneaux contre la façade
-// la porte nord du récit est faite par le fil « Intégrer le monde 2D au jeu » ; en attendant, la porte unique de la ville (sud) mène à la route
-d.sorties = d.sorties.filter(q => q.vers !== 'taverne' && q.vers !== 'route');
-d.sorties.unshift({ r: [340, d.hauteur - 12, 380, d.hauteur], vers: 'route', depart: [330, 1380], nom: 'La route du nord' });
+// la porte nord de la ville (scripts/monde2d/porte_nord_dassom.py, à lancer ensuite) mène au Bois Tendre au chapitre I et à la route au chapitre IV (histoire.json : liens)
+d.sorties = d.sorties.filter(q => q.vers !== 'taverne');
 d.sorties.push({ r: [346, 262, 374, 270], vers: 'taverne', depart: [70, 198], nom: 'Le Griffon Doré : la grande salle' });   // la porte de la taverne mène à la grande salle
 d.porte = null;
 ecrire('dassom', d); console.log('DASSOM : porte nord -> route, taverne, cave');

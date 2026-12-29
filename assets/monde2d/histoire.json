@@ -52,9 +52,9 @@
       "de": "dassom",
       "r": [
         138,
-        914,
+        1194,
         162,
-        924
+        1204
       ],
       "vers": "ecuries",
       "depart": [
@@ -66,33 +66,47 @@
       "de": "dassom",
       "r": [
         174,
-        352,
+        632,
         206,
-        362
+        642
       ],
       "vers": "cave-griffon",
       "depart": [
         70,
         198
       ]
+    },
+    {
+      "de": "dassom",
+      "r": [
+        179,
+        316,
+        231,
+        324
+      ],
+      "vers": "route",
+      "depart": [
+        330,
+        1380
+      ]
     }
   ],
   "parties": {
     "c1p1": {
       "lieu": "dassom",
-      "x": 235,
-      "y": 250,
+      "x": 205,
+      "y": 430,
       "groupe": [],
       "presents": [
         {
           "id": "kayla",
-          "dx": -26,
-          "dy": 14
+          "dx": -38,
+          "dy": 6
         },
         {
           "id": "hilam",
-          "dx": 26,
-          "dy": 14
+          "dx": 38,
+          "dy": 6
         }
       ],
       "objectif": "Retrouve Kayla et Hilam à la porte de Dassom."
@@ -250,7 +264,7 @@
     "c2p4": {
       "lieu": "dassom",
       "x": 360,
-      "y": 560,
+      "y": 840,
       "groupe": [
         "kala",
         "bolduc",
@@ -268,7 +282,7 @@
     "c2p4bis": {
       "lieu": "dassom",
       "x": 440,
-      "y": 352,
+      "y": 632,
       "groupe": [
         "kala",
         "bolduc",
@@ -279,7 +293,7 @@
     "c2p8": {
       "lieu": "dassom",
       "x": 360,
-      "y": 314,
+      "y": 594,
       "groupe": [
         "kala",
         "jhimm",
@@ -408,7 +422,7 @@
     "c3p1": {
       "lieu": "dassom",
       "x": 360,
-      "y": 314,
+      "y": 594,
       "groupe": [
         "kala",
         "bolduc",
@@ -442,7 +456,7 @@
     "c3p4": {
       "lieu": "dassom",
       "x": 360,
-      "y": 560,
+      "y": 840,
       "groupe": [
         "kala",
         "jhimm",
@@ -593,7 +607,7 @@
     "c4p2": {
       "lieu": "dassom",
       "x": 360,
-      "y": 440,
+      "y": 720,
       "objectif": "Va à l’étal du quartier marchand, près de la taverne.",
       "groupe": [
         "kala",
@@ -761,7 +775,7 @@
     "c4p6": {
       "lieu": "dassom",
       "x": 360,
-      "y": 1085,
+      "y": 1365,
       "objectif": "Rentre par la porte nord : parle au soldat de garde.",
       "groupe": [
         "kala",

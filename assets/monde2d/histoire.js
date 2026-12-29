@@ -114,7 +114,7 @@ function creer(GS, post) {
     ouvert: libre,
     nom: lieu => { const n = suivante(), d = n && D(n.id) && posDe(n.id); return d && d.lieu === lieu && d.nom ? d.nom : nomDe(lieu) },   // un temps du récit peut renommer le lieu (`nom`), ex. « Le rêve de Kala »
     // passages fermés pour l'instant : le héros ne peut pas y entrer, et aucun panneau ne les annonce
-    fermees: lieu => [...voisines(lieu).filter(q => !libre(q.vers)).map(q => ({ r: q.r }))],
+    fermees: lieu => { const v = voisines(lieu); return v.filter(q => !libre(q.vers) && !v.some(o => libre(o.vers) && o.r.join() === q.r.join())).map(q => ({ r: q.r })) },   // deux destinations sur le même passage (selon la partie) : fermé seulement si aucune n'est ouverte
     panneaux: lieu => (() => { const n = suivante(), d = n && D(n.id) && posDe(n.id); return d && d.lieu === lieu && d.reve })() ? [] : voisines(lieu).filter(q => libre(q.vers) && !(donnees.ecartes || []).includes(lieu + '>' + q.vers)).map(q => ({ r: q.r, nom: nomDe(q.vers) })),
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, posDe(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
     lignes: (id, genre, kp = 0) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
@@ -136,7 +136,8 @@ function creer(GS, post) {
     if (post && D(post.id)?.epilogue && post.suite) { const d = D(post.id).epilogue; return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
     if (post && D(post.id)) { const d = posDe(post.id, nbSeg(post.id) - 1), ex = voisines(d.lieu).map(q => q.r), dedans = ([x, y]) => ex.some(r => x > r[0] - 6 && x < r[2] + 6 && y > r[1] - 6 && y < r[3] + 6);
       // le héros reprend devant le bumper, jamais dans le rectangle d'une sortie (sinon il quitterait la carte aussitôt)
-      const depart = [[d.x, d.y + 34], [d.x - 40, d.y + 20], [d.x + 40, d.y + 20], [d.x, d.y - 34], [d.x - 40, d.y], [d.x + 40, d.y]].find(c => !dedans(c)) || [d.x, d.y + 34];
+      const lim = cartes[d.lieu]?.lim || [0, 0, 9999, 9999], dans = ([x, y]) => [Math.min(Math.max(x, lim[0]), lim[2]), Math.min(Math.max(y, lim[1]), lim[3])];
+      const depart = [[d.x, d.y + 34], [d.x - 40, d.y + 20], [d.x + 40, d.y + 20], [d.x, d.y - 34], [d.x - 40, d.y], [d.x + 40, d.y], [d.x - 70, d.y], [d.x + 70, d.y]].map(dans).find(c => !dedans(c)) || dans([d.x, d.y + 34]);
       return { lieu: d.lieu, depart } }
     const c = chapVoulu(), vraie = reelle(GS), rev = c && !(vraie && vraie.chapter === c);   // revisite : on repart du début du chapitre choisi
     let s = null; try { s = JSON.parse(localStorage.getItem(SAUVE) || 'null') } catch { }
