@@ -665,6 +665,108 @@
       ],
       "heros": "bolduc",
       "objectif": "Fais le point, puis suis le sentier au nord, de l’autre côté du champ."
+    },
+    "c7p2": {
+      "lieu": "ch7-bois",
+      "x": 250,
+      "y": 610,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Approche le nid des licornes, au bord du sentier."
+    },
+    "c7p3": {
+      "lieu": "ch7-tour",
+      "x": 192,
+      "y": 178,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Monte jusqu’au dernier étage de la tour de Kala."
+    },
+    "c7p4": {
+      "lieu": "ch7-destinee",
+      "x": 305,
+      "y": 186,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Avance jusqu’au piédestal : Kala va connaître sa destinée."
+    },
+    "c7p5": {
+      "lieu": "ch7-bois",
+      "x": 240,
+      "y": 290,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Suis le perroquet : il connaît le chemin de l’épreuve de Bosco.",
+      "presents": [
+        {
+          "piece": "pnj-perroquet",
+          "dx": 8,
+          "dy": -62
+        }
+      ]
+    },
+    "c7p6": {
+      "lieu": "ch7-flammes",
+      "x": 192,
+      "y": 184,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Rejoins le centre de la salle des flammes : c’est l’épreuve de Bosco."
+    },
+    "c7p7": {
+      "lieu": "ch7-grimgors",
+      "x": 120,
+      "y": 250,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Entre dans l’épreuve de Grimgors, sans te laisser gagner par la violence."
+    },
+    "c7p8": {
+      "lieu": "ch7-grimgors",
+      "x": 400,
+      "y": 250,
+      "heros": "bolduc",
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "objectif": "Traverse la salle jusqu’à la sortie : les vieux démons de Grimgors t’attendent."
+    },
+    "c7p9": {
+      "lieu": "ch6-champ",
+      "x": 480,
+      "y": 180,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ],
+      "objectif": "Rejoins le sentier de l’est : Erevan arrête la partie, Ébérien revient."
     }
   },
   "noms": {
@@ -706,7 +808,11 @@
     "ch6-arene": "L’arène des meules",
     "ch6-champ": "Le champ de bataille d’Erevan",
     "ch7-bois": "Les bois d’Erevan",
-    "ch7-grimgors": "L’épreuve de Grimgors"
+    "ch7-grimgors": "L’épreuve de Grimgors",
+    "ch7-tour": "La tour de Kala",
+    "ch7-destinee": "La salle de destinée",
+    "ch7-dragons": "La salle aux dragons",
+    "ch7-flammes": "La salle des flammes"
   },
   "ouvre": {
     "dassom": [
@@ -829,6 +935,24 @@
     ],
     "ch6-champ": [
       "c6p9"
+    ],
+    "ch7-bois": [
+      "c6p11"
+    ],
+    "ch7-tour": [
+      "c7p3"
+    ],
+    "ch7-destinee": [
+      "c7p4"
+    ],
+    "ch7-dragons": [
+      "c7p6"
+    ],
+    "ch7-flammes": [
+      "c7p6"
+    ],
+    "ch7-grimgors": [
+      "c7p7"
     ]
   }
 }

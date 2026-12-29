@@ -145,4 +145,4 @@ carteRoche('ch6-champ', { nom: 'Le champ de bataille d’Erevan', roche: 'champ'
     O('banniere-rouge', 190, 120); O('banniere-violette', 380, 120);
     P(330, 1112, 'Lueur d’Erevan : l’arène des meules'); P(336, 180, 'Sentier vers les bois d’Erevan'); P(476, 224, 'L’épreuve de Grimgors');
   },
-  sorties: [{ r: [240, 1150, 320, 1158], vers: 'ch6-arene', depart: [200, 60], nom: 'L’arène des meules' }, { r: [248, 22, 312, 34], vers: 'ch7-bois', depart: [250, 1040], nom: 'Les bois d’Erevan' }, { r: [540, 150, 556, 210], vers: 'ch7-grimgors', depart: [300, 190], nom: 'L’épreuve de Grimgors' }] });
+  sorties: [{ r: [240, 1150, 320, 1158], vers: 'ch6-arene', depart: [200, 60], nom: 'L’arène des meules' }, { r: [248, 22, 312, 34], vers: 'ch7-bois', depart: [250, 820], nom: 'Les bois d’Erevan' }, { r: [540, 150, 556, 210], vers: 'ch7-grimgors', depart: [60, 250], nom: 'L’épreuve de Grimgors' }] });

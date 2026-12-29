@@ -122,3 +122,8 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Les trois « téléportations » du texte (bois → domaine, salle d'armes → champignons, arène → champ de bataille) sont des passages à pied (panneau « Lueur d'Erevan »).
 - Tests : `tests/v603-monde2d-chapitres-6-7.cjs` (parcours à pied des parties, profil neuf, `CHAPITRES=6`), `tests/v603-revisite-monde2d-6-7.cjs` (profil 137/137), `tests/v600-acces-monde2d.cjs` (accès à pied de chaque sortie et bumper).
 - Reste à relier : la sortie sud de ch6-bois (« Route de Mirrhol ») vers la carte du chapitre 5.
+
+### Chapitre 7 (bois d'Erevan, tour de Kala, épreuves de Bosco et de Grimgors)
+- Cartes : `scripts/monde2d/carte_chapitre7.cjs` (ch7-bois, ch7-tour, ch7-destinee, ch7-dragons, ch7-flammes, ch7-grimgors) ; images : `fabriquer_ch7.py` (`python3 scripts/monde2d/lancer_ch6_7.py ch7`). Les parties c7p2 à c7p9 sont dans histoire.json (c7pN = partie N−1 ; c7p9 : Ébérien revient au champ de bataille).
+- histoire.json : `objectif` par partie (texte de la consigne), `presents` accepte `{piece, dx, dy, f}` (pièce posée, ex. Orven, licorne, perroquet) qui disparaît quand la partie est jouée (`pour`). `noms` et `ouvre` : voir le panneau commun.
+- Les parties du chapitre 6 et 7 se testent avec `node tests/v603-monde2d-chapitres-6-7.cjs` (CHAPITRES=6 pour le seul chapitre 6) et `tests/v603-revisite-monde2d-6-7.cjs` (profil 137/137).
