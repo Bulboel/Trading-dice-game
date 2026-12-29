@@ -320,19 +320,19 @@
      "presents": [
       {
        "piece": "pnj13-max",
-       "dx": -70,
+       "dx": -62,
        "dy": -34,
        "f": 0
       },
       {
        "piece": "pnj13-balai",
-       "dx": -30,
+       "dx": -26,
        "dy": -28,
        "f": 0
       },
       {
        "piece": "pnj13-zackarie",
-       "dx": 62,
+       "dx": 44,
        "dy": -34,
        "f": 1
       }

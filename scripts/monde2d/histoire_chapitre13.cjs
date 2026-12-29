@@ -25,7 +25,7 @@ const parties = {
   c13p9: { lieu: NAHA, x: 84, y: 184, groupe: KGJ, presents: [P('nekram', -34, -36), P('makala', 34, -36, 1)], objectif: 'Va voir les Nahakins, Makala et Nekram, dans leur salle.' },
   // ------------------------------------------------------------ chapitre 14 : parchemin piège et voyage à Vox
   c14p1: { lieu: 'conseil', x: 288, y: 184, groupe: KBG, presents: [], objectif: 'Une alarme retentit dans tout le palais !',
-    suite: [{ lieu: 'chevet', x: 246, y: 188, depuis: 4, presents: [P('max', -70, -34), P('balai', -30, -28), P('zackarie', 62, -34, 1)], objectif: 'Fonce vers la chambre des nouveaux jumeaux.' }], apres: { lieu: NAHA, x: 162, y: 196 } },
+    suite: [{ lieu: 'chevet', x: 246, y: 188, depuis: 4, presents: [P('max', -62, -34), P('balai', -26, -28), P('zackarie', 44, -34, 1)], objectif: 'Fonce vers la chambre des nouveaux jumeaux.' }], apres: { lieu: NAHA, x: 162, y: 196 } },
   c14p2: { lieu: NAHA, x: 162, y: 184, groupe: ['jhimm'], presents: [P('makala-ko', -34, -26), P('nekram-ko', 34, -28)], objectif: 'Jhimm et Éberien courent voir les Nahakins : leur porte est entrouverte.',
     suite: [{ lieu: 'chevet', x: 138, y: 188, depuis: 7, auto: true, groupe: KBG, presents: [H('hilam', 56, -34)], objectif: 'Pendant ce temps, Hilam arrive dans la chambre des jumeaux.' }], apres: { lieu: NAHA, x: 240, y: 196 } },
   c14p3: { lieu: NAHA, x: 240, y: 184, groupe: ['jhimm'], presents: [P('nekram-ko', -34, -28), P('makala-ko', 34, -26)], objectif: 'Pose tes questions au Nahakin mort, grâce au parchemin.', apres: { lieu: 'chevet', x: 84, y: 196 } },
