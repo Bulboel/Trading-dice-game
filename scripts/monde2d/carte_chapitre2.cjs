@@ -27,9 +27,10 @@ const GROUPE = ['kala', 'bolduc', 'jhimm'];
   o('maison-pachie', 300, 400); o('tour-guilde', 730, 362); o('hobbit-vert', 180, 644); o('hobbit-rose', 180, 864); o('arbre-lumieres', 560, 226);
   o('fontaine-feerique', 440, 600); o('bouquet-feerique', 396, 640); o('bouquet-feerique', 486, 640);
   o('lanterne-liane', 520, 530); o('lanterne-liane', 600, 530); o('lanterne-liane', 520, 800); o('lanterne-liane', 600, 800); o('lanterne-liane', 370, 520); o('lanterne-liane', 250, 520);
-  o('bouquet-feerique', 100, 560); o('bouquet-feerique', 90, 760); o('champi-violet', 270, 780); o('champi-bleus-feerie', 330, 640); o('champi-bleus-feerie', 120, 980);
-  o('arbre-cristal', 780, 700); o('arbre-lumieres', 110, 470); o('arbre-cristal', 780, 880); o('champi-violet', 700, 560); o('bouquet-feerique', 660, 620); o('bouquet-feerique', 700, 800);
-  o('champi-bleus-feerie', 420, 340); o('bouquet-feerique', 440, 260); o('champi-violet', 120, 280); o('bouquet-feerique', 700, 220); o('arbre-cristal', 820, 220);
+  o('bouquet-feerique', 150, 480); o('bouquet-feerique', 126, 876); o('champi-bleus-feerie', 120, 980);   // chaque massif au pied d'un arbre, d'une maison ou de la fontaine
+  o('bouquet-feerique', 196, 414); o('bouquet-feerique', 404, 414);
+  o('arbre-cristal', 780, 700); o('arbre-lumieres', 110, 470); o('arbre-cristal', 780, 880); o('bouquet-feerique', 742, 884); o('champi-violet', 744, 706);
+  o('bouquet-feerique', 690, 372); o('arbre-cristal', 820, 220);
   flat('anneau-champis', 360, 860); flat('anneau-champis', 690, 960 - 90); flat('pas-japonais', 640, 600); flat('pas-japonais', 470, 780); flat('brume-nuage', 260, 160); flat('brume-nuage', 780, 560); flat('brume-nuage', 150, 1030);
   for (let x = 30; x < W - 20; x += 36) { if (x > 800) continue; o(R() < .85 ? 'arbre-rond' : 'arbre-cristal', x + (R() - .5) * 10, 36 + R() * 6, { t: 'arbre', b: 1 }); if (x < 770 || x > 860) o('arbre-rond', x + 8, H - 20 + R() * 5, { t: 'arbre', b: 1 }) }
   for (let y = 70; y < H - 30; y += 36) { o('arbre-rond', 24 + R() * 6, y, { t: 'arbre', b: 1 }); if (y < 920 || y > 1020) o('arbre-rond', W - 26 - R() * 6, y, { t: 'arbre', b: 1 }) }

@@ -33,15 +33,15 @@ o('cabane-simple', 164, 722, { f: 1 }); spur(164, 726);
 o('cabane', 130, 878, { f: 1 }); spur(130, 878, 26, 36);
 o('cabane', 508, 470, { f: 1 }); spur(508, 476);
 // le râtelier d'outils et le tonneau d'un mineur, adossés au mur de sa cabane
-o('rack-outils', 226, 548); o('tonneau', 62, 556);
-o('puits', 396, 604); o('etal-fruits', 398, 404); o('banc', 262, 656); o('tonneau', 438, 462); o('caisse', 440, 494);
-o('charrette', 460, 580);
+o('tonneau', 62, 556);
+o('puits', 396, 604); o('etal-fruits', 398, 404); o('banc', 236, 724, { f: 1 }); o('tonneau', 352, 412); o('caisse', 444, 408);
+o('charrette', 450, 590);
 // jardin clôturé sur ses quatre côtés (portillon côté rue)
 o('potager', 505, 662); o('cloture-h', 462, 626); o('cloture-h', 506, 626); o('cloture-h', 550, 626); o('cloture-v', 436, 668); o('cloture-v', 576, 668);
 o('cloture-h', 462, 690); o('portillon', 504, 690); o('cloture-h', 547, 690); spur(504, 694, 22, 32);
-o('cerisier-rose', 240, 886); o('fleurs-roses', 226, 500, { n: 1 }); o('fleurs-roses', 98, 776, { n: 1 }); o('fleurs-jaunes', 96, 620, { n: 1 });
+o('cerisier-rose', 240, 886); o('fleurs-roses', 96, 552, { n: 1 }); o('fleurs-roses', 98, 776, { n: 1 }); o('fleurs-jaunes', 96, 620, { n: 1 });
 // lac à l'est : ponton, barque, filet, roseaux, nénuphars
-o('ponton-lac', 408, 790); o('barque-rive', 402, 850);
+o('ponton-lac', 438, 796); o('barque-rive', 478, 834);
 o('roseaux', 432, 880, { n: 1 }); o('roseaux', 568, 704, { n: 1 }); o('roseaux', 578, 856, { n: 1 });
 o('nenuphars', 492, 770, { n: 1 }); o('nenuphar-fleur', 540, 816, { n: 1 }); o('nenuphars', 476, 836, { n: 1 });
 o('pierre-plate', 560, 735, { n: 1 }); o('bois-flotte', 470, 892, { n: 1 });
