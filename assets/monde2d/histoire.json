@@ -550,7 +550,7 @@
           "dy": -14
         }
       ],
-      "objectif": "Entre dans la tente : le rêve t’attend.",
+      "objectif": "Approche-toi des deux ombres qui parlent dans le rêve.",
       "apres": {
         "lieu": "ch8-campement",
         "x": 168,
@@ -724,7 +724,8 @@
     "mirrhol": "Le village de Mirrhol",
     "mirrhol-auberge": "L’auberge de Mirrhol",
     "ch8-aliam": "La pierre d’Aliam",
-    "ch8-grotte-ombres": "La grotte des ombres"
+    "ch8-grotte-ombres": "La grotte des ombres",
+    "ch9-route-forfalla": "La route de Forfalla"
   },
   "ouvre": {
     "dassom": [
@@ -844,6 +845,9 @@
     ],
     "ch8-grotte-ombres": [
       "c8p8"
+    ],
+    "ch9-route-forfalla": [
+      "c9p4"
     ]
   }
 }
