@@ -32,9 +32,10 @@ o('plante-carnivore', 92, 330); o('coffre-ferme', 130, 340); o('champignons-vert
 o('spirale-spores', 820, 250, { n: 1 }); o('coffre-or', 850, 296); o('fiole-etoiles', 800, 300, { n: 1 });
 // recoin sud-est
 o('sac-cuir', 800, 680); o('clochettes-bleues', 830, 650, { n: 1 }); o('pendentif-colibri', 780, 690, { n: 1 });
+const recaler = require('./recaler.cjs');
 const carte = {
   nom: 'Le quartier des myconides', titre: 'Chapitre 1 : le quartier des myconides', T, sol: 'foret', roche: 'myco', largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins, groupe: ['kala', 'bolduc', 'jhimm'],
   spawn: [460, 800], porte: null, bumper: null, lim: [12, 40, W - 12, H - 2], solidesSup, objets, quete: 'Parle aux myconides.',
   sorties: [{ r: [430, H - 10, 490, H], vers: 'escalier', depart: [192, 150] }],
 };
-fs.writeFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'myconides.json'), JSON.stringify(carte)); console.log('MYCO OK', objets.length, 'objets');
+recaler(carte); fs.writeFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'myconides.json'), JSON.stringify(carte)); console.log('MYCO OK', objets.length, 'objets');

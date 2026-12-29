@@ -46,9 +46,10 @@ o('champignons-lumineux', 520, 190, { n: 1 }); o('roche-bleue-petite', 710, 190)
 o('sac-cuir', 456, 176); o('fiole-etoiles', 480, 204, { n: 1 }); o('champignons-lumineux', 420, 200, { n: 1 });
 // F : recoin sud-est
 o('coffre-ferme', 800, 690); o('cristaux-bleus', 844, 720); o('squelette-allonge', 790, 744, { f: 1 }); sol('cle-argent', 780, 724, { n: 1 });
+const recaler = require('./recaler.cjs');
 const carte = {
   nom: 'La grotte des jumeaux — cavernes', titre: 'Chapitre 1 : la grotte', T, sol: 'foret', roche: 'grotte', largeur: W, hauteur: H, grille: g.map(r => r.join('')), groupe: ['kala', 'bolduc', 'jordan'],
   spawn: [180, 800], porte: null, bumper: null, lim: [12, 40, W - 12, H - 2], solidesSup, objets, quete: 'Explore la grotte : suis la lueur, au fond.',
   sorties: [{ r: [150, H - 10, 210, H], vers: 'bois-tendre', depart: [580, 372] }, { r: [588, 124, 632, 142], vers: 'grotte', depart: [192, 190] }],
 };
-fs.writeFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'grotte-galeries.json'), JSON.stringify(carte)); console.log('GROTTE OK', objets.length, 'objets');
+recaler(carte); fs.writeFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'grotte-galeries.json'), JSON.stringify(carte)); console.log('GROTTE OK', objets.length, 'objets');
