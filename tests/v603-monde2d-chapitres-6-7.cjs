@@ -37,11 +37,12 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     await p.waitForTimeout(600);
     const duel = histoire.find(q => q.id === id).duel;
     if (duel) {   // vrai duel lancé puis victoire simulée : le jeu revient au monde 2D et joue les répliques de victoire
-      await p.waitForSelector('#story-deck .sd-go', { timeout: 15000 }); await p.evaluate(() => document.querySelector('#story-deck .sd-go').click()); await p.waitForTimeout(1200);
+      await p.waitForSelector('#story-deck .sd-go', { timeout: 15000 }); await p.evaluate(() => document.querySelector('#story-deck .sd-go').click()); await p.waitForFunction(() => document.querySelector('#hand .dc'), null, { timeout: 15000 }).catch(() => { }); await p.waitForTimeout(1200);   // on attend que la partie de dés soit vraiment lancée avant de simuler la victoire
       await p.evaluate(() => { const e = new Event('hackenia-player-victory'); e.gameMode = 'story'; window.dispatchEvent(e) }); await p.waitForTimeout(3800); await fermer();
       await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { }); await dialogues().catch(() => 0);
     }
-    const apres = await prochaine(); assert.notStrictEqual(apres, id, id + ' : la partie n\'est pas terminée'); n++;
+    const apres = await prochaine(); if (apres === id) console.log('DIAG', id, JSON.stringify(await p.evaluate(() => ({ m2: !!window.m2 && window.m2.etat(), dlg: !!document.querySelector('.m2 .dlg') && document.querySelector('.m2 .dlg').style.display, deck: !!document.querySelector('#story-deck'), vis: [...document.querySelectorAll('dialog[open],.modal')].map(x => x.id + ':' + x.textContent.trim().slice(0, 60)), done: window.HackeniaStory.done('c7p8') }))));
+    assert.notStrictEqual(apres, id, id + ' : la partie n\'est pas terminée'); n++;
     await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { });
     // si le duel a ramené dans la même carte, on le retient ; sinon on repart de la carte du bumper
     lieu = d.lieu; await fermer();
