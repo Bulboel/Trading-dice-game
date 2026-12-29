@@ -31,9 +31,9 @@ function plein(id, o) {
 {
   const W = 720, MUR = 196;   // pied du mur
   plein('ch13-front-de-terre', { nom: 'Le front de terre', titre: 'Chapitre 13 : le siège de Dassom', cols: 36, rows: 32, spawn: [360, 560], groupe: ['kala', 'grimgors', 'jhimm'], sapins: .45,
-    quete: 'Tiens la ligne, devant le mur de Dassom.', lim: [84, MUR + 16, 636, 636],
+    quete: 'Tiens la ligne, devant le mur de Dassom.', lim: [84, MUR + 16, 596, 636],
     // clairière resserrée (forêt dense tout autour), chemin de terre droit de la porte à la route du nord, terre retournée autour des deux failles
-    sol({ rect, ell }) { rect(0, 0, 35, 9, '.'); rect(4, 10, 31, 27, '.'); rect(16, 4, 19, 31, 't'); ell(6, 18, 3, 2.4, 't'); ell(29, 21, 2.6, 2.2, 't'); rect(16, 28, 19, 31, 't'); },
+    sol({ rect, ell }) { rect(0, 0, 35, 9, '.'); rect(4, 10, 29, 27, '.'); rect(16, 4, 19, 31, 't'); ell(6, 18, 3, 2.4, 't'); ell(27, 20, 2.6, 2.2, 't'); rect(16, 28, 19, 31, 't'); },
     // le mur : seul l'espace devant lui se parcourt ; la porte est close pendant le siège
     solides: [[0, 0, W, MUR + 4]],
     decor(O) {
@@ -42,15 +42,15 @@ function plein(id, o) {
       [468, 544, 620].forEach((x, i) => O('rempart-mur', x, MUR, i % 2 ? { t: 'rempart' } : { f: 1, t: 'rempart' }));
       O('rempart-tour', 32, MUR, { a: 1, t: 'rempart' }); O('rempart-tour', 688, MUR, { a: 1, f: 1, t: 'rempart' });
       // la terre se fend : deux failles de part et d'autre du chemin, entourées de terre retournée
-      O('gouffre', 126, 372, { t: 'sol', n: 1 }); O('gouffre', 586, 432, { t: 'sol', n: 1 });
+      O('gouffre', 126, 372, { t: 'sol', n: 1 }); O('gouffre', 546, 410, { t: 'sol', n: 1 });
       // les défenseurs se sont barricadés contre le mur, de chaque côté de la porte : tonneaux, caisses et chariot à gauche, pierres de rempart brisées à droite
       O('tonneaux-pile', 128, 238); O('caisse', 176, 242); O('caisse', 194, 240); O('charrette', 262, 244); O('pelle-terre', 300, 240);
-      O('tas-pierres', 566, 222); O('rocher-petit', 600, 228); O('sac-voyage', 536, 226);
+      O('tas-pierres', 546, 222); O('rocher-petit', 578, 228); O('sac-voyage', 516, 226);
       // traces de bataille près des failles : armes plantées et boucliers brisés, adossés à la terre retournée
-      O('epees-plantees', 150, 340); O('boucliers-brises', 98, 404); O('lances-plantees', 560, 396); O('boucliers-brises', 618, 470);
+      O('epees-plantees', 150, 340); O('boucliers-brises', 98, 404); O('lances-plantees', 520, 372); O('boucliers-brises', 578, 446);
       // quelques pierres remontées de la terre, contre la lisière
-      O('rocher-gros', 612, 318); O('rocher-petit', 600, 346); O('tas-pierres', 100, 300); O('rocher-petit', 120, 314);
-      O('herbe-haute', 92, 456, { n: 1 }); O('herbe-haute', 630, 380, { n: 1 });
+      O('rocher-gros', 580, 318); O('rocher-petit', 568, 346); O('tas-pierres', 100, 300); O('rocher-petit', 120, 314);
+      O('herbe-haute', 92, 456, { n: 1 }); O('herbe-haute', 590, 380, { n: 1 });
     },
     sorties: [{ r: [310, 628, 410, 640], vers: 'route', depart: [330, 1360], nom: 'La route du nord' }] });
 }
