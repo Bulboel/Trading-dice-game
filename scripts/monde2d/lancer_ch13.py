@@ -46,12 +46,12 @@ def nettoyer(im, part=.2):
     a = np.array(im); a[..., 3] = np.where(keep, a[..., 3], 0); return Image.fromarray(a)
 def rogner_h(im, h):
     im = nettoyer(im); bb = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox(); im = im.crop(bb); return im.resize((max(1, round(im.width*h/im.height)), h), Image.LANCZOS)
+import detourer_pnj
+CLAIRS = ('nekram', 'makala', 'nekram-ko', 'makala-ko')   # personnages clairs (Nahakins) : on ne pèle pas de blanc d'origine
 def piece(im, id_, hauteur):
-    im = nettoyer(im); a = np.asarray(im.convert('RGBA'), dtype=np.float32)/255; a, _ = rogner(a, .3); a[..., 3] = a[..., 3] > .45
-    h = hauteur*K; w = max(1, round(h*a.shape[1]/a.shape[0])); r = reduire(a, w, h); m = r[..., 3] > .5
-    ring = dilater(m, 3) & ~m; r[..., :3] = np.where(ring[..., None], 1., r[..., :3]); r[..., 3] = (m | ring)
-    r = np.pad(r, ((BORD, BORD), (BORD, BORD), (0, 0))); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP')
-    meta['pieces'][id_] = {'bw': r.shape[1], 'bh': r.shape[0], 'bord': BORD, 'lueurs': []}
+    """Détourage commun (scripts/monde2d/detourer_pnj.py) : même bord fin que les héros."""
+    r, m = detourer_pnj.sprite_pnj(im, hauteur, peler=0 if id_.replace('pnj13-', '') in CLAIRS else None)
+    ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP'); meta['pieces'][id_] = m
 emo = lambda n: Image.open(os.path.join(STORY, 'emo', n + '.webp')).convert('RGBA')
 # (identifiant, image, hauteur en unités du monde ; les héros font 50)
 for id_, im, h in [('soryan', Image.open(os.path.join(STORY, 'soryan-chibi.webp')).convert('RGBA'), 52), ('zackarie', Image.open(os.path.join(STORY, 'zackarie-chibi-v2.webp')).convert('RGBA'), 50),

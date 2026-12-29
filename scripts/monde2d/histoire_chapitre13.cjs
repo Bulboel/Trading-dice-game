@@ -30,7 +30,7 @@ const parties = {
     suite: [{ lieu: 'chevet', x: 138, y: 188, depuis: 7, auto: true, groupe: KBG, presents: [H('hilam', 28, -38)], objectif: 'Pendant ce temps, Hilam arrive dans la chambre des jumeaux.' }], apres: { lieu: NAHA, x: 240, y: 196 } },
   c14p3: { lieu: NAHA, x: 240, y: 184, groupe: ['jhimm'], presents: [P('nekram-ko', -34, -28), P('makala-ko', 34, -26)], objectif: 'Pose tes questions au Nahakin mort, grâce au parchemin.', apres: { lieu: 'chevet', x: 84, y: 196 } },
   c14p4: { lieu: 'chevet', x: 84, y: 188, groupe: KBG, presents: [], objectif: 'Kala raconte ce qui est arrivé du côté de Jhimm et d’Éberien.',
-    suite: [{ lieu: NAHA, x: 318, y: 184, depuis: 1, auto: true, groupe: ['jhimm'], presents: [P('nekram-ko', -40, -28)], objectif: 'Jhimm pose la dernière question au Nahakin.' },
+    suite: [{ lieu: NAHA, x: 318, y: 184, depuis: 1, auto: true, groupe: ['jhimm'], presents: [P('nekram-ko', -22, -30)], objectif: 'Jhimm pose la dernière question au Nahakin.' },
       { lieu: NEANT, x: 192, y: 172, depuis: 5, auto: true, reve: true, nom: 'Un plan obscur', groupe: [], presents: [P('caleizis', 46, -30, 1)], objectif: 'Une main t’a entraîné dans un plan obscur.' }], apres: { lieu: 'chevet', x: 192, y: 196 } },
   c14p5: { lieu: 'chevet', x: 192, y: 188, groupe: KBG, presents: [P('balai', 50, -28)], objectif: 'Ébérien a disparu dans le parchemin : tente de le retrouver.',
     suite: [{ lieu: 'conseil', x: 340, y: 184, depuis: 6, auto: true, groupe: ['kala'], presents: [H('hilam', -28, -38)], objectif: 'Des artefacts ont disparu de la salle du trésor : écoute Hilam.' }], apres: { lieu: 'chevet', x: 300, y: 196 } },
