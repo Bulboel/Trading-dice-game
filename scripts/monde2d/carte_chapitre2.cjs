@@ -19,13 +19,14 @@ const GROUPE = ['kala', 'bolduc', 'jhimm'];
 {
   const T = 20, COLS = 44, ROWS = 54, W = COLS * T, H = ROWS * T, g = Array.from({ length: ROWS }, () => Array(COLS).fill('.'));
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (r < 2 || c < 2 || c > COLS - 3 || r > ROWS - 3) g[r][c] = 'f';
+  for (let r = 46; r <= 49; r++) for (let c = COLS - 3; c < COLS; c++) g[r][c] = '.';   // ouverture à l'est : la sortie vers Dassom est sur le chemin
   const objets = [], o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]), flat = (id, x, y) => o(id, x, y, { t: 'sol', n: 1 });
   // sentiers droits, horizontaux ou verticaux (crème, jamais de dalles brunes)
   const chemins = [{ pts: [[880, 970], [560, 970], [560, 232]], l: 38 }, { pts: [[300, 450], [730, 450]], l: 30 }, { pts: [[180, 700], [560, 700]], l: 30 }, { pts: [[180, 920], [560, 920]], l: 30 },
     { pts: [[300, 450], [300, 410]], l: 26 }, { pts: [[730, 450], [730, 366]], l: 26 }, { pts: [[180, 700], [180, 648]], l: 24 }, { pts: [[180, 920], [180, 868]], l: 24 }];
   o('maison-pachie', 300, 400); o('tour-guilde', 730, 362); o('hobbit-vert', 180, 644); o('hobbit-rose', 180, 864); o('arbre-lumieres', 560, 226);
   o('fontaine-feerique', 440, 600); o('bouquet-feerique', 396, 640); o('bouquet-feerique', 486, 640);
-  o('lanterne-liane', 520, 500); o('lanterne-liane', 600, 500); o('lanterne-liane', 520, 760); o('lanterne-liane', 600, 760); o('lanterne-liane', 360, 486); o('lanterne-liane', 250, 486);
+  o('lanterne-liane', 520, 530); o('lanterne-liane', 600, 530); o('lanterne-liane', 520, 800); o('lanterne-liane', 600, 800); o('lanterne-liane', 370, 520); o('lanterne-liane', 250, 520);
   o('bouquet-feerique', 100, 560); o('bouquet-feerique', 90, 760); o('champi-violet', 270, 780); o('champi-bleus-feerie', 330, 640); o('champi-bleus-feerie', 120, 980);
   o('arbre-cristal', 780, 700); o('arbre-lumieres', 110, 470); o('arbre-cristal', 780, 880); o('champi-violet', 700, 560); o('bouquet-feerique', 660, 620); o('bouquet-feerique', 700, 800);
   o('champi-bleus-feerie', 420, 340); o('bouquet-feerique', 440, 260); o('champi-violet', 120, 280); o('bouquet-feerique', 700, 220); o('arbre-cristal', 820, 220);

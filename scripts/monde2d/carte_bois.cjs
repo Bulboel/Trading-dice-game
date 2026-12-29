@@ -28,12 +28,12 @@ const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const objets = []; const oAbs = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]); const o = (id, x, y, opt) => oAbs(id, x, y + DY, opt);
 // --- ferme modeste : à gauche de la cabane le potager entièrement clôturé avec son épouvantail ; à droite le foin, la brouette et l'abreuvoir ensemble
 o('cabane-simple', 340, 168);
-o('potager', 190, 264); o('epouvantail', 190, 250);
-[167, 213].forEach(x => o('cloture-h', x, 226)); o('cloture-h', 167, 296); o('portillon', 214, 296); o('cloture-v', 142, 270); o('cloture-v', 240, 270);
-o('foin-tas', 448, 214); o('foin-botte', 492, 232); o('brouette', 414, 240); o('abreuvoir', 462, 266);
+o('potager', 190, 246); o('epouvantail', 190, 232);
+[167, 213].forEach(x => o('cloture-h', x, 208)); o('cloture-h', 167, 278); o('portillon', 214, 278); o('cloture-v', 140, 236); o('cloture-v', 232, 236);
+o('foin-tas', 472, 178); o('foin-botte', 492, 232); o('brouette', 414, 240); o('abreuvoir', 462, 266);
 o('fleurs-jaunes', 296, 176); o('fleurs-rouges', 388, 178);
-o('panneau', 292, 318);
-o('panneau', 52, 300); o('panneau', 588, 300);   // panneaux aux deux bouts : ces chemins sont les sorties vers Berdésa et vers la grotte, pas des impasses
+o('panneau', 292, 336);
+o('panneau', 52, 262); o('panneau', 588, 262);   // panneaux aux deux bouts : ces chemins sont les sorties vers Berdésa et vers la grotte, pas des impasses
                                   // panneau au bord du chemin, hors de la colonne des compagnons
 // --- sous-bois : des petits groupes adossés aux arbres ou posés au bord des clairières, jamais au milieu du chemin
 const SOUS = ['souche', 'tronc', 'rocher-gros', 'rocher-petit', 'champignons-rouges', 'champignons-bruns', 'fougere', 'herbe-haute', 'mures', 'tas-feuilles'];
