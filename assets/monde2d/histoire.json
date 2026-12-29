@@ -553,8 +553,8 @@
     },
     "c4p2": {
       "lieu": "dassom",
-      "x": 440,
-      "y": 372,
+      "x": 380,
+      "y": 432,
       "objectif": "Va à l’étal du quartier marchand, près de la taverne.",
       "groupe": [
         "kala",
@@ -614,10 +614,10 @@
       ]
     },
     "c4p3": {
-      "lieu": "dassom",
-      "x": 300,
-      "y": 330,
-      "objectif": "Retrouve Maebril devant le Griffon Doré.",
+      "lieu": "taverne",
+      "x": 192,
+      "y": 180,
+      "objectif": "Parle à Maebril, dans la grande salle du Griffon Doré.",
       "groupe": [
         "kala",
         "grimgors",
@@ -626,8 +626,8 @@
       "presents": [
         {
           "piece": "pnj-maebril",
-          "dx": -50,
-          "dy": 6,
+          "dx": 10,
+          "dy": -36,
           "f": 0
         }
       ],
@@ -779,9 +779,9 @@
       ]
     },
     "c4p7": {
-      "lieu": "dassom",
-      "x": 420,
-      "y": 330,
+      "lieu": "taverne",
+      "x": 192,
+      "y": 180,
       "objectif": "Retrouve la compagnie dans la grande salle du Griffon Doré.",
       "groupe": [
         "kala",
@@ -791,8 +791,8 @@
       "presents": [
         {
           "piece": "pnj-maebril",
-          "dx": -50,
-          "dy": 6,
+          "dx": 10,
+          "dy": -36,
           "f": 0
         }
       ],
@@ -828,6 +828,24 @@
           "piece": "pelle-terre",
           "dx": 74,
           "dy": -22,
+          "f": 0
+        },
+        {
+          "piece": "pnj-faux-enfant-1",
+          "dx": -40,
+          "dy": -44,
+          "f": 0
+        },
+        {
+          "piece": "pnj-faux-enfant-3",
+          "dx": 42,
+          "dy": -44,
+          "f": 1
+        },
+        {
+          "piece": "pnj-faux-enfant-4",
+          "dx": 0,
+          "dy": -100,
           "f": 0
         }
       ]
@@ -1068,9 +1086,22 @@
           "y": 310,
           "depuis": 3,
           "objectif": "Rejoins le site druidique : l’ogre est là.",
-          "presents": []
+          "presents": [
+            {
+              "piece": "pnj-ogre",
+              "dx": 46,
+              "dy": -40,
+              "f": 1
+            }
+          ]
         }
-      ]
+      ],
+      "epilogue": {
+        "lieu": "collines-noires",
+        "x": 520,
+        "y": 310,
+        "depuis": 3
+      }
     }
   }
 }

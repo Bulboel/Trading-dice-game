@@ -50,6 +50,7 @@ const CSS = `
 .m2 .bar{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
 .m2 .quete{flex:1;padding:7px 11px;font-size:13px;line-height:1.25;border-radius:6px;max-width:70%;background:#fff6e0;color:#3a2a1c;box-shadow:0 3px 0 rgba(0,0,0,.25);transform:rotate(-.6deg);border:2px solid #fffdf5;outline:1px solid #cdb98f}
 .m2 .quete b{display:block;font-size:14px;color:#c2410c}
+.m2 .quete i.lieu{display:block;font-style:normal;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#7a6a52;margin:1px 0 2px}
 .m2 button{font:inherit;cursor:pointer;pointer-events:auto}
 .m2 .btn{padding:8px 12px;border-radius:10px;border:0;font-size:13px;color:#1b1230;background:#fff6e0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .m2 .go{position:absolute;transform:translate(-50%,0);padding:10px 16px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;animation:m2p 1s ease-in-out infinite}
@@ -82,7 +83,7 @@ export async function start(opt = {}) {
 
   const el = document.createElement('div');
   el.innerHTML = `<style>${CSS}</style><canvas></canvas>
-  <div class="bar"><div class="quete"><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
+  <div class="bar"><div class="quete"><b></b><i class="lieu"></i><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
   <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button>
   <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
   <div class="voile"></div>`;
@@ -411,7 +412,7 @@ export async function start(opt = {}) {
     if (enPassage) return; enPassage = true; const v = $('.voile'); v.style.opacity = 1;
     setTimeout(() => {
       scene = vers; taille();
-      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = 324; hero.dir = 0; annonce(carte.nom) }
+      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = 324; hero.dir = 0 }
       amorcer(); v.style.opacity = 0; setTimeout(() => enPassage = false, 300);
     }, 300);
   }
@@ -479,9 +480,9 @@ export async function start(opt = {}) {
   el.addEventListener('pointerup', fini); el.addEventListener('pointercancel', fini);
   function detruire() { fin = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', taille); el.remove() }
   function quitter() { detruire(); opt.onQuit?.() }
-  function aller(vers, depart) {
+  function aller(vers, depart, post) {
     if (enPassage) return; enPassage = true; $('.voile').style.opacity = 1;
-    setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
+    setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: post || null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
   }
   $('.quit') && ($('.quit').onclick = quitter);
 
@@ -492,8 +493,8 @@ export async function start(opt = {}) {
   if (opt.fondu) { $('.voile').style.transition = 'none'; $('.voile').style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { $('.voile').style.transition = ''; $('.voile').style.opacity = 0 })) }
   // arrivée dans un obstacle (carte retouchée) : on se range sur la case libre la plus proche plutôt que de rester coincé
   if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
-  amorcer(); if (!carte.fond) annonce(carte.nom); requestAnimationFrame(boucle);
-  if (HIS && opt.post) { const q = opt.post, t = HIS.lignes(q.id, q.kind); t.length ? dialogue(t, () => HIS.finPost(q.id)) : HIS.finPost(q.id) }
+  amorcer(); { const l = $('.quete .lieu'); if (l) l.textContent = tr((carte.nom || '').split(' — ')[0]) } requestAnimationFrame(boucle);   // le nom du lieu est dans la carte du haut : plus de bandeau sur les héros ni sous le bouton
+  if (HIS && opt.post) { const q = opt.post, kp = q.suite || 0, t = HIS.lignes(q.id, q.kind, kp), fp = () => { if (HIS.finPost(q.id, kp) === 'epilogue') { const a = HIS.epilogue(q.id); aller(a.lieu, [a.x, a.y + 34], { ...q, suite: 1 }) } }; t.length ? dialogue(t, fp) : fp() }
   const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
 }

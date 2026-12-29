@@ -110,9 +110,12 @@ piece(detourer(Image.open(REF + 'canarduc-chibi-blanc.png')), 'pnj-canarduc', 34
 piece(Image.open(os.path.join(racine, 'assets/story/maebril-story-chibi.webp')).convert('RGBA'), 'pnj-maebril', 42)
 piece(Image.open(os.path.join(racine, 'assets/story/emo/soldat-de-lunargent-1.webp')).convert('RGBA'), 'pnj-soldat', 46)   # soldat de garde (chibi du soldat de Lunargent)   # image déjà détourée
 
+for k_, h_ in [(1, 26), (3, 28), (4, 30)]: piece(Image.open(os.path.join(racine, 'assets/story/emo/faux-enfants-%d.webp' % k_)).convert('RGBA'), 'pnj-faux-enfant-%d' % k_, h_)   # les fiélons morphes du bois (chibis du dépôt)
+piece(Image.open(os.path.join(racine, 'assets/story/emo/ogre-1.webp')).convert('RGBA'), 'pnj-ogre', 66)
 # --- les 7 images de Jo pour le chapitre 4 (fonds d'une image, sol des collines noires, planches à fond magenta)
 def fond4(fichier, id_):
     im = lire(os.path.join(S, fichier)); r = reduire(im, 1152, 648); r[..., 3] = 1; ecrire(r, os.path.join(OUT, 'fond-%s.webp' % id_), 'WEBP'); meta['fonds'][id_] = {'image': 'papier/fond-%s.webp' % id_, 'w': 1152, 'h': 648, 'k': 3}
+meta['fonds']['taverne'] = {'image': 'papier/taverne-interieur.webp', 'w': 1536, 'h': 864, 'k': 4}   # la grande salle du Griffon Doré (déjà dans le dépôt)
 fond4('meshy-ecuries.png', 'ecuries'); fond4('meshy-cave-griffon.png', 'cave-griffon'); fond4('meshy-cauchemar.png', 'cauchemar')
 t = lire(os.path.join(S, 'meshy-sol-collines-noires.png')); r = reduire(t, 256, 256); r[..., 3] = 1; ecrire(r, os.path.join(OUT, 'sol-collines-noires.webp'), 'WEBP'); meta['sol']['collines'] = 'papier/sol-collines-noires.webp'
 # objets de la route : grille 3 x 3 (largeurs en unités du monde ; les héros font 50 de haut)
@@ -133,4 +136,15 @@ for (x0, x1), n_, h_ in zip(bornes, ['harpe', 'harpe-arbre', 'harpe-joue', 'harp
     if n_ != 'harpe-arbre' or True:
         pose = {'harpe': 'neutre', 'harpe-arbre': 'timide', 'harpe-joue': 'joyeux', 'harpe-inquiete': 'peur'}[n_]; pa = Image.fromarray((np.clip(a, 0, 1)*255).astype('uint8'), 'RGBA'); rogner_h(pa, 220).save(f'{EMO}/harpe-{pose}.webp', 'WEBP', quality=88, method=6)
 json.dump(['neutre', 'timide', 'joyeux', 'peur'], open(f'{EMO}/harpe-liste.json', 'w'))
+
+# collines noires : mêmes arbres, assombris et verts-bleutés ; chemin de terre assombri (une seule famille de teintes avec le sol de Jo)
+def assombrir(src, dst, mul, mix=.0):
+    a = np.array(Image.open(src).convert('RGBA')).astype('float32'); g = a[..., :3].mean(axis=2, keepdims=True)
+    rgb = (a[..., :3]*(1-mix) + g*mix) * np.array(mul, dtype='float32')
+    a[..., :3] = np.clip(rgb, 0, 255); Image.fromarray(a.astype('uint8'), 'RGBA').save(dst, 'WEBP', quality=92)
+for n_ in ['sapin', 'arbre-rond']:
+    assombrir(os.path.join(OUT, n_ + '.webp'), os.path.join(OUT, n_ + '-sombre.webp'), (.50, .60, .58), .25)
+    meta['pieces'][n_ + '-sombre'] = dict(meta['pieces'][n_])
+t_ = os.path.join(R, meta['sol']['terre']) if not os.path.isabs(meta['sol']['terre']) else meta['sol']['terre']
+assombrir(t_, os.path.join(OUT, 'sol-terre-sombre.webp'), (.50, .48, .50), .2); meta['sol']['terre-sombre'] = 'papier/sol-terre-sombre.webp'
 json.dump(meta, open(os.path.join(R, 'sprites.json'), 'w')); print('CHAPITRE 4 OK')

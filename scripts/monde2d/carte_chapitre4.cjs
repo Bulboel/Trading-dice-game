@@ -23,7 +23,7 @@ function foret(id, o) {
     for (let x = 4 + (row % 2) * 17; x < W + 10; x += 34) {
       const px = x + (R() - .5) * 14, py = y + (R() - .5) * 8;
       if (!libre(px, py) || !libre(px - 16, py - 26) || !libre(px + 16, py - 26) || !libre(px, py - 46) || !libre(px - 18, py) || !libre(px + 18, py)) continue;
-      objets.push([R() < (o.sapins ?? .38) ? 'sapin' : 'arbre-rond', Math.round(px), Math.round(py), { t: 'arbre', b: 1, a: R() < .3 ? 1 : 0 }]);
+      objets.push([(R() < (o.sapins ?? .38) ? 'sapin' : 'arbre-rond') + (o.sombre ? '-sombre' : ''), Math.round(px), Math.round(py), { t: 'arbre', b: 1, a: R() < .3 ? 1 : 0 }]);
     } }
   const carte = { nom: o.nom, groupe: o.groupe || ['kala', 'bolduc', 'jhimm'], titre: o.titre, sol: 'foret', T, largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins: o.chemins, spawn: o.spawn, porte: null, bumper: null,
     lim: [12, 44, W - 12, H - 2], solidesSup: [], objets, quete: o.quete, sorties: o.sorties }; if (o.herbe) carte.herbe = o.herbe; if (o.terre) carte.terre = o.terre;
@@ -117,7 +117,7 @@ foret('ruisseau', { nom: 'Le ruisseau des Canours', titre: 'Chapitre 4 : le ruis
   sorties: [{ r: [0, 260, 12, 320], vers: 'grotte-montagnes', depart: [690, 190], nom: 'La grotte dans les montagnes' }, { r: [868, 260, 880, 320], vers: 'collines-noires', depart: [24, 310], nom: 'Les collines noires' }] });
 
 // ---------------------------------------------------------------- 5. les collines noires : le sol sombre de Jo, la ferme (fermière), le site druidique (l'ogre)
-foret('collines-noires', { nom: 'Les collines noires', titre: 'Chapitre 4 : les collines noires', cols: 52, rows: 30, spawn: [24, 310], groupe: ['kala', 'grimgors', 'bolduc'], sapins: .8, herbe: 'collines', quete: 'Suis le chemin dans les collines noires.',
+foret('collines-noires', { nom: 'Les collines noires', titre: 'Chapitre 4 : les collines noires', cols: 52, rows: 30, spawn: [24, 310], groupe: ['kala', 'grimgors', 'bolduc'], sapins: .8, herbe: 'collines', terre: 'terre-sombre', sombre: true, quete: 'Suis le chemin dans les collines noires.',
   sol({ rect, ell }) {
     ell(8, 15, 7, 6, '.'); ell(26.5, 9.5, 8.5, 6, '.'); ell(42.5, 15, 8, 6.6, '.'); rect(0, 14, 51, 16, 't');
     rect(0, 14, 51, 16, 't');
@@ -137,13 +137,19 @@ foret('collines-noires', { nom: 'Les collines noires', titre: 'Chapitre 4 : les 
 // ---------------------------------------------------------------- intérieurs d'une seule image : les écuries de Dassom, la cave du Griffon Doré, le cauchemar de Grimgors
 const mk = (id, nom, quete, groupe, lim, solides, sorties, spawn = [192, 190]) => ecrire(id, { nom, titre: nom, sol: 'fond', fond: id, T: 20, largeur: 384, hauteur: 216, grille: [], spawn, porte: null, bumper: null, lim, solidesSup: solides, objets: [], quete, sorties, groupe });
 const SORTIE = [150, 198, 234, 207];
+mk('taverne', 'Le Griffon Doré : la grande salle', 'Parle à Maebril, derrière le comptoir.', ['kala', 'grimgors', 'bolduc'], [14, 160, 370, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [360, 326], nom: 'Dassom : la place du Griffon Doré' }], [192, 198]);
 mk('ecuries', 'Les écuries de Dassom', 'Regarde les chevaux à vendre.', ['kala', 'jhimm', 'grimgors'], [14, 150, 370, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [150, 944], nom: 'Dassom' }]);
 mk('cave-griffon', 'La cave du Griffon Doré', 'Approche de la table du fond.', ['kala', 'grimgors', 'bolduc'], [58, 150, 330, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [190, 392], nom: 'Dassom : la place du Griffon Doré' }, { r: [150, 150, 234, 160], vers: 'cauchemar', depart: [190, 146], nom: 'La table du fond : le sommeil' }]);
 mk('cauchemar', 'Le cauchemar de Grimgors', 'Avance au centre du cauchemar.', ['grimgors'], [100, 128, 282, 152], [], [{ r: [166, 150, 214, 158], vers: 'cave-griffon', depart: [192, 172], nom: 'Le réveil : la cave du Griffon Doré' }], [190, 146]);
 console.log('INTERIEURS ch4 OK');
 
-// ---------------------------------------------------------------- la sortie sud de Dassom mène maintenant à la route
-const d = lire('dassom'), s = d.sorties.find(q => q.r[1] >= 1100);
+// ---------------------------------------------------------------- Dassom : la porte nord du récit, la porte de la taverne, la trappe de la cave
+const d = lire('dassom');
 d.objets = d.objets.filter(q => !(q[0] === 'echelle-trou' || (q[0] === 'tonneau' && q[1] === 226 && q[2] === 358)));
 d.objets.push(['echelle-trou', 190, 362, { t: 'sol', n: 1 }], ['tonneau', 226, 358]);   // la trappe de la cave du Griffon Doré, entre deux tonneaux contre la façade
-if (s) { s.vers = 'route'; s.depart = [330, 1380]; ecrire('dassom', d); console.log('DASSOM : sortie sud -> route') } else console.warn('sortie sud de Dassom introuvable (déjà modifiée ?)');
+// la porte nord du récit est faite par le fil « Intégrer le monde 2D au jeu » ; en attendant, la porte unique de la ville (sud) mène à la route
+d.sorties = d.sorties.filter(q => q.vers !== 'taverne' && q.vers !== 'route');
+d.sorties.unshift({ r: [340, d.hauteur - 12, 380, d.hauteur], vers: 'route', depart: [330, 1380], nom: 'La route du nord' });
+d.sorties.push({ r: [346, 262, 374, 270], vers: 'taverne', depart: [192, 198], nom: 'Le Griffon Doré : la grande salle' });   // la porte de la taverne mène à la grande salle
+d.porte = null;
+ecrire('dassom', d); console.log('DASSOM : porte nord -> route, taverne, cave');

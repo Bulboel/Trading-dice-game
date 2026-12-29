@@ -71,19 +71,22 @@ function creer(GS, post) {
       const pd = posDe(n.id); if (pd.lieu === lieu) return tr(pd.objectif || 'Avance jusqu’au bumper arc-en-ciel.');
       const c = sortieVers(lieu, pd.lieu); const nom = tr(cartes[pd.lieu].nom.split(' — ')[0]); return tr('Prochaine étape : ') + nom + (c ? tr('. Suis la flèche.') : '') },
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, posDe(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
-    lignes: (id, genre) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
+    lignes: (id, genre, kp = 0) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
       if (!src?.length) return genre === 'victory' ? [] : [{ s: 'Voix off', t: 'Ce duel est perdu… Reprenez votre souffle et retentez votre chance.' }];
       const k0 = genre === 'intro' && D(id)?.suite && etat(id) === 'next' ? seg(id) : 0, b = D(id)?.suite && genre === 'intro' && etat(id) === 'next' ? bornes(id) : null, deb = b ? b[k0] : 0, fin = b && k0 + 1 < b.length ? b[k0 + 1] : src.length;
-      return src.map((l, i) => humeurs[`${id}.${k}${i}`] ? { ...l, e: humeurs[`${id}.${k}${i}`] } : l).slice(deb, fin) },   // humeur lue dans humeurs.json, sans toucher au texte
+      const ap = genre === 'victory' ? D(id)?.epilogue : null, d2 = ap ? (kp ? ap.depuis : 0) : deb, f2 = ap ? (kp ? src.length : ap.depuis) : fin;   // la fin de la partie peut se jouer ailleurs (apres : lieu, x, y, depuis)
+      return src.map((l, i) => humeurs[`${id}.${k}${i}`] ? { ...l, e: humeurs[`${id}.${k}${i}`] } : l).slice(d2, f2) },
+    epilogue: id => D(id)?.epilogue || null,   // humeur lue dans humeurs.json, sans toucher au texte
     finIntro(id, sortir) { const p = P(id); if (D(id)?.suite && etat(id) === 'next' && seg(id) < nbSeg(id) - 1) { segEcrire(id, seg(id) + 1); return 'suite' }   // le récit change de lieu : le bumper suivant apparaît plus loin
       segEcrire(id, 0); try { if (p.duel) { window.__m2Duel = id; sortir(); GS.duel(id) } else GS.complete(id) } catch (e) { console.error(e) } },
-    finPost() {},
+    finPost(id, kp = 0) { return D(id)?.epilogue && !kp ? 'epilogue' : undefined },
     sorties: lieu => (donnees.liens || []).filter(q => q.de === lieu),
     pos(lieu, x, y) { try { localStorage.setItem(SAUVE, JSON.stringify({ lieu, x: Math.round(x), y: Math.round(y) })) } catch { } },
     onQuit() { try { localStorage.setItem(VUE, 'map') } catch { } window.HackeniaPortal?.open('story') },
   };
   // où commencer : après un duel, devant le bumper de la partie ; sinon la dernière position enregistrée ; sinon le lieu de la prochaine étape
   H.demarrage = () => {
+    if (post && D(post.id)?.epilogue && post.suite) { const d = D(post.id).epilogue; return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
     if (post && D(post.id)) { const d = posDe(post.id, nbSeg(post.id) - 1); return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
     let s = null; try { s = JSON.parse(localStorage.getItem(SAUVE) || 'null') } catch { }
     if (s && cartes[s.lieu] && Number.isFinite(s.x) && Number.isFinite(s.y)) return { lieu: s.lieu, depart: [s.x, s.y] };
