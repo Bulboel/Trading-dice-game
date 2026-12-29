@@ -90,8 +90,8 @@
     },
     "c1p6bis": {
       "lieu": "bois-tendre",
-      "x": 270,
-      "y": 780,
+      "x": 340,
+      "y": 790,
       "groupe": [
         "kala",
         "jhimm",
@@ -263,9 +263,9 @@
       ]
     },
     "c2p9": {
-      "lieu": "facade-palais",
+      "lieu": "palais-abords",
       "x": 192,
-      "y": 195,
+      "y": 330,
       "groupe": [
         "kala",
         "jhimm",
@@ -290,9 +290,9 @@
       ]
     },
     "c2p11": {
-      "lieu": "trone-fees",
+      "lieu": "reine-fees",
       "x": 192,
-      "y": 188,
+      "y": 186,
       "groupe": [
         "kala",
         "grimgors",
@@ -307,6 +307,16 @@
         "kala",
         "bolduc",
         "grimgors"
+      ]
+    },
+    "c2p5": {
+      "lieu": "brumes",
+      "x": 480,
+      "y": 700,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "jhimm"
       ]
     }
   }

@@ -4,7 +4,7 @@ import json, os
 from PIL import Image
 R = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'monde2d'); S = os.path.join(R, 'sources', 'palais'); OUT = os.path.join(R, 'papier')
 meta = json.load(open(os.path.join(R, 'sprites.json')))
-for id_ in ['conseil', 'salon', 'salle-a-manger', 'chambre-invites', 'facade-palais', 'guilde-mages', 'trone-fees']:
+for id_ in ['conseil', 'salon', 'salle-a-manger', 'chambre-invites']:
     im = Image.open(os.path.join(S, id_ + '.png')).convert('RGB').resize((1152, 648), Image.LANCZOS)
     im.save(os.path.join(OUT, f'fond-{id_}.webp'), 'WEBP', quality=86, method=6)
     meta['fonds'][id_] = {'image': f'papier/fond-{id_}.webp', 'w': 1152, 'h': 648, 'k': 3}

@@ -22,14 +22,11 @@ mk('rituel', 'La salle de rituel', 'Approche de l’autel.', ['kala', 'bolduc', 
   [{ r: SORTIE, vers: 'temple', depart: [192, 188] }]);
 // le grand escalier : écran de descente vers les myconides (on monte l'escalier à l'écran pour arriver en bas)
 mk('escalier', 'Le grand escalier', 'Descends vers la lueur verte.', ['kala', 'bolduc', 'jhimm'], [168, 112, 216, 204], [[0, 0, 160, 216], [224, 0, 384, 216]],
-  [{ r: [168, 108, 216, 122], vers: 'myconides', depart: [460, 790] }, { r: SORTIE, vers: 'facade-palais', depart: [40, 190] }], [192, 190]);
-// --- Chapitre II : le palais de Dassom (fonds fournis par Jo, scripts/monde2d/palais_fonds.py)
-// façade : le grand portail mène à la salle du conseil ; le bas de la place redescend vers Dassom ; le côté gauche est provisoirement l'accès à l'escalier des myconides
-mk('facade-palais', 'Le palais de Dassom', 'Entre par le grand portail.', ['kala', 'jhimm', 'grimgors'], [14, 172, 370, 206], [],
-  [{ r: [150, 166, 236, 178], vers: 'conseil', depart: [192, 194] }, { r: SORTIE, vers: 'dassom', depart: [360, 360] }, { r: [0, 172, 14, 206], vers: 'escalier', depart: [192, 190] }]);
+  [{ r: [168, 108, 216, 122], vers: 'myconides', depart: [460, 790] }, { r: SORTIE, vers: 'palais-abords', depart: [192, 520] }], [192, 190]);
+// --- Chapitre II : le palais de Dassom (fonds fournis par Jo, scripts/monde2d/palais_fonds.py) ; les abords du palais sont dans carte_chapitre2.cjs
 // salle du conseil : l'estrade et les trônes au fond ; le passage de droite mène au salon
 mk('conseil', 'La salle du conseil', 'Avance devant le conseil.', ['kala', 'jhimm', 'bolduc'], [14, 172, 366, 206], [],
-  [{ r: SORTIE, vers: 'facade-palais', depart: [192, 182] }, { r: [366, 172, 384, 206], vers: 'salon', depart: [40, 190] }]);
+  [{ r: SORTIE, vers: 'palais-abords', depart: [192, 150] }, { r: [366, 172, 384, 206], vers: 'salon', depart: [40, 190] }]);
 // salon : deux grandes portes, à gauche la chambre d'invités, à droite la salle à manger
 mk('salon', 'Le salon du palais', 'Choisis une porte.', ['kala', 'bolduc', 'jhimm'], [14, 142, 370, 206], [[0, 100, 40, 160], [344, 100, 384, 160]],
   [{ r: [46, 128, 92, 146], vers: 'chambre-invites', depart: [192, 190] }, { r: [296, 128, 342, 146], vers: 'salle-a-manger', depart: [192, 190] }, { r: SORTIE, vers: 'conseil', depart: [340, 190] }]);
@@ -37,7 +34,4 @@ mk('chambre-invites', 'La chambre d\u2019invités', 'La nuit tombe sur le palais
   [{ r: SORTIE, vers: 'salon', depart: [68, 154] }]);
 mk('salle-a-manger', 'La salle à manger', 'Le petit-déjeuner est servi.', ['kala', 'bolduc', 'grimgors'], [14, 158, 370, 206], [],
   [{ r: SORTIE, vers: 'salon', depart: [319, 154] }]);
-// salle du trône de la reine des fées (partie 11) : la sortie renvoie provisoirement à Dassom, en attendant la carte des brumes féeriques (autre fil)
-mk('trone-fees', 'La salle du trône de Pachié', 'Approche du trône de la reine des fées.', ['kala', 'grimgors', 'bolduc'], [14, 166, 370, 206], [],
-  [{ r: SORTIE, vers: 'dassom', depart: [360, 500] }]);
 console.log('INTERIEURS OK');

@@ -82,3 +82,12 @@ Planches de marche et de course (profil, face, dos) et portraits intégrés par 
 - Lieux : `mine-galeries` (8 salles, rails, raccourci, tunnel → `mine` = salle finale en image), `grotte-galeries` (cavernes bleu-gris → `grotte` en image → temple → rituel), `myconides` (village de 5 maisons-champignons, entrée par `escalier`, écran de descente).
 - Les trésors sont du décor pour l'instant (pas de ramassage) ; l'intégration histoire pourra les relier.
 - Temporaire : la sortie basse de `escalier` renvoie au temple, à raccorder selon l'histoire.
+
+## Chapitre 2 (palais, brumes féeriques)
+- `palais-abords` : une seule grande image (façade reçue + place prolongée + escalier qui descend, `fond-palais-abords`), objets posés dessus. Sorties : est → Dassom, sud → `escalier` (puis myconides). La grande porte (rect [150,128,235,138]) est à brancher sur la salle du palais.
+- `brumes` : sol `herbe: 'lavande'` (prairie fournie, répétée), sentiers `terre: 'creme'`, maison de Pachié (porte à brancher), tour de la guilde → `guilde`, arbre aux lumières → `reine-fees`. Sorties de Dassom : ouest → brumes, est → palais.
+- Nouveaux champs de carte : `herbe` et `terre` (clés de `meta.sol`) pour changer l'herbe et le sentier d'une carte forêt.
+- Chemins : toujours droits et orthogonaux (le héros marche en ligne droite).
+- Roche : `tunnel-roche-grotte` / `-myco` et escaliers de roche teintés par lieu (une famille de teintes par lieu).
+- Pièces : maison-pachie, tour-guilde, hobbit-vert, hobbit-rose, fontaine-feerique, arbre-lumieres, arbre-cristal, champi-bleus-feerie, champi-violet, bouquet-feerique, lanterne-liane, brume-nuage, anneau-champis, pas-japonais.
+- Captures de contrôle : dossier `captures-monde2d/`. Outil de marche pour les tests : `assets/monde2d/_walker.js` (à retirer avant la mise en ligne).

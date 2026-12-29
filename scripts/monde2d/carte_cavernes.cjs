@@ -22,7 +22,7 @@ const sol = (id, x, y, opt = {}) => o(id, x, y, { t: 'sol', n: 1, ...opt });
 const dim = id => { const d = sp[id]; return [d.bw / 4 - 4, d.bh / 4 - 4] };
 const trou = (id, x, y) => { sol(id, x, y); const [w, h] = dim(id); solidesSup.push([x - w / 2 + 8, y - h + 8, x + w / 2 - 8, y - 6]) };
 // C : la mare au centre, le ver y plonge ; le camp abandonné sur la rive est
-trou('mare-verte', 500, 330); o('ver-geant', 500, 322);
+trou('mare-large', 500, 380); o('ver-geant', 500, 340);
 o('campement', 690, 380); o('squelette-assis', 640, 420); o('squelette-allonge', 730, 430, { f: 1 }); o('sacoche', 600, 396, { n: 1 }); sol('flaque-acide', 560, 400);
 o('stalagmites', 330, 250); o('roche-bleue-grosse', 370, 400); o('champignons-lumineux', 330, 330, { n: 1 });
 // A / B : salle des lianes, entrée

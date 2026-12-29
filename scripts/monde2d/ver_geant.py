@@ -20,4 +20,7 @@ arr = np.asarray(im).copy(); arr[..., 3] = np.where(arr[..., 3] > 127, 255, 0)
 arr = np.pad(arr, ((BORD, BORD), (BORD, BORD), (0, 0)))
 Image.fromarray(arr, 'RGBA').save(os.path.join(R, 'papier', 'ver-geant.webp'), 'WEBP', quality=90)
 meta = json.load(open(os.path.join(R, 'sprites.json'))); meta['pieces']['ver-geant'] = {'bw': arr.shape[1], 'bh': arr.shape[0], 'bord': BORD, 'lueurs': []}
+# grande mare : la mare de la caverne agrandie, assez large pour que le ver en sorte
+mv = Image.open(os.path.join(R, 'papier', 'mare-verte.webp')).convert('RGBA'); mv = mv.resize((round(mv.width * 2.4), round(mv.height * 2.0)), Image.LANCZOS)
+mv.save(os.path.join(R, 'papier', 'mare-large.webp'), 'WEBP', quality=90); meta['pieces']['mare-large'] = {'bw': mv.width, 'bh': mv.height, 'bord': BORD, 'lueurs': []}
 json.dump(meta, open(os.path.join(R, 'sprites.json'), 'w'), indent=1); print('VER OK', arr.shape)
