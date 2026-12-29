@@ -55,18 +55,18 @@ foret('ch5-route', { nom: 'La route de Mirrhol', titre: 'Chapitre 5 : la route d
     pan(262, 1070, 'La ferme des collines'); pan(364, 96, 'Kierzan');
   },
   chemins: [{ pts: [[310, 1110], [310, 60]], l: 50 }],
-  sorties: [{ r: [270, 1100, 350, 1112], vers: 'collines-noires', depart: [980, 310], nom: 'Les collines noires : la ferme' }, { r: [270, 66, 350, 90], vers: 'ch5-kierzan', depart: [340, 556], nom: 'Kierzan' }] });
+  sorties: [{ r: [270, 1100, 350, 1112], vers: 'collines-noires', depart: [980, 310], nom: 'Les collines noires : la ferme' }, { r: [270, 66, 350, 90], vers: 'ch5-kierzan', depart: [340, 596], nom: 'Kierzan' }] });
 
 // ---------------------------------------------------------------- 3. Kierzan : village de fromagers serré autour d'une rue et d'une petite place ; on arrive du sud par le portail, la rue sort à l'est vers la route maudite
 // RUINE : pièces du Kierzan ravagé. Tant que la planche n'est pas livrée (a(...) faux), on pose les pièces intactes ; sinon les ruines prennent leur place.
 const RUINE = { 'maison-kz-guilde': 'kz-ruine-grande', 'maison-kz-chaumiere': 'kz-ruine-petite', 'kz-portail': 'kz-portail-casse', 'kz-muret': 'kz-muret-brise' };
 const kz = id => (a(RUINE[id]) ? RUINE[id] : id);
-foret('ch5-kierzan', { nom: 'Kierzan', titre: 'Chapitre 5 : Kierzan', cols: 34, rows: 29, spawn: [340, 556], groupe: ['kala', 'grimgors', 'bolduc'], quete: 'Entre dans le village.', sapins: .5,
+foret('ch5-kierzan', { nom: 'Kierzan', titre: 'Chapitre 5 : Kierzan', cols: 34, rows: 31, spawn: [340, 596], groupe: ['kala', 'grimgors', 'bolduc'], quete: 'Entre dans le village.', sapins: .5,
   sol({ rect, ell }) {
-    ell(17, 13.2, 15, 12.6, '.');
-    rect(16, 9, 18, 28, 't');            // de la route jusqu'à la porte de la guilde, en passant par le portail
+    ell(17, 13.2, 15, 14.6, '.');
+    rect(16, 9, 18, 30, 't');            // de la route jusqu'à la porte de la guilde, en passant par le portail
     rect(3, 12, 33, 14, 't');            // la rue d'ouest en est, qui sort vers la route maudite
-    rect(16, 9, 18, 28, 't');
+    rect(16, 9, 18, 30, 't');
   },
   decor(O, cell, corps, sup, pan) {
     // rangée du nord, collée aux arbres : chaumière, guilde au centre (on y entre par la rue), cave à fromages
@@ -74,17 +74,17 @@ foret('ch5-kierzan', { nom: 'Kierzan', titre: 'Chapitre 5 : Kierzan', cols: 34, 
     // contre la guilde : fromages empilés à gauche de la porte, chariot de lait à droite ; sous la chaumière : seau et tabouret ; sous la cave : l'étagère
     O('kz-fromages', 292, 228); O('kz-chariot', 414, 232); O('seau-tabouret', 168, 226); O('kz-etagere', 540, 232);
     // rangée du sud, de l'autre côté de la rue : le pressoir et une seconde chaumière, retournée
-    O('maison-kz-pressoir', 196, 394); O(kz('maison-kz-chaumiere'), 486, 394, { f: 1 });
+    O('maison-kz-pressoir', 196, 394);
     // contre le pressoir : fromages et étagère ; contre la chaumière : abreuvoir et botte de foin
-    O('kz-etagere', 120, 392); O('kz-fromages', 250, 418); O('abreuvoir', 548, 414); O('foin-botte', 420, 414, { n: 1 });
+    O('kz-etagere', 120, 392); O('kz-fromages', 250, 418); O('abreuvoir', 424, 440);   // l'est du village reste dégagé : le feu de camp de la nuit (partie 7)
     // l'enceinte et son portail (le passage reste libre au milieu)
     for (const x of [276, 220, 164]) O(kz('kz-muret'), x, 470, { n: 1 });
     for (const x of [404, 460]) O(kz('kz-muret'), x, 470, { n: 1 });
     O(kz('kz-portail'), 340, 472, { n: 1 });
     if (a('kz-fumee')) O('kz-fumee', 350, 190, { n: 1 });
   },
-  chemins: [{ pts: [[340, 580], [340, 200]], l: 50 }, { pts: [[60, 270], [680, 270]], l: 50 }],
-  sorties: [{ r: [300, 566, 380, 580], vers: 'ch5-route', depart: [310, 110], nom: 'La route de Mirrhol' }, { r: [650, 244, 680, 296], vers: 'ch5-mirrhol', depart: [310, 960], nom: 'La route maudite de Mirrhol' }] });
+  chemins: [{ pts: [[340, 620], [340, 200]], l: 50 }, { pts: [[60, 270], [680, 270]], l: 50 }],
+  sorties: [{ r: [300, 606, 380, 620], vers: 'ch5-route', depart: [310, 110], nom: 'La route de Mirrhol' }, { r: [650, 244, 680, 296], vers: 'ch5-mirrhol', depart: [310, 960], nom: 'La route maudite de Mirrhol' }] });
 
 // ---------------------------------------------------------------- 4. la route maudite de Mirrhol : sol et arbres sombres comme les collines noires, chemin droit du sud au nord
 const SOMBRE = { herbe: 'collines', terre: 'terre-sombre', sombre: true, sapins: .8 };
@@ -107,5 +107,6 @@ const lireSi = id => { try { return JSON.parse(fs.readFileSync(path.join(dir, id
   if (c) { c.sorties = (c.sorties || []).filter(q => q.vers !== 'ch5-route'); c.sorties.push({ r: [1000, 280, 1040, 340], vers: 'ch5-route', depart: [310, 1080], nom: 'La route de Mirrhol : Kierzan' }); ecrire('collines-noires', c); console.log('COLLINES-NOIRES : sortie est -> route de Mirrhol') } else console.warn('collines-noires absente') }
 { const c = lireSi('ch6-bois');   // les bois de la route de Mirrhol : lieu du combat final du chapitre 5 et du camp du chapitre 6 (une seule carte)
   if (c) { c.sorties = (c.sorties || []).filter(q => q.vers !== 'ch5-mirrhol'); c.sorties.push({ r: [200, 700, 280, 718], vers: 'ch5-mirrhol', depart: [310, 100], nom: 'La route maudite de Mirrhol' });
-    if (!c.sombre) { c.herbe = SOMBRE.herbe; c.terre = SOMBRE.terre; c.sombre = true; c.objets.forEach(q => { if (/^(sapin|arbre-rond)$/.test(q[0])) q[0] += '-sombre' }) }
+    if (!c.sombre) { c.herbe = SOMBRE.herbe; c.terre = SOMBRE.terre; c.sombre = true; c.objets.forEach(q => { if (/^(sapin|arbre-rond)$/.test(q[0])) q[0] += '-sombre'; else if (q[0] === 'arbre') q[0] = 'arbre-rond-sombre' }) }
+    c.objets.forEach(q => { if (/^(campement|panier-champis|foin-botte|sac-cuir)$/.test(q[0])) q[3] = { ...(q[3] || {}), des: 'c6p1' } });   // le camp du pique-nique n'existe qu'à partir de la partie 1 du chapitre 6 (option `des` du moteur)
     ecrire('ch6-bois', c); console.log('CH6-BOIS : sortie sud -> route maudite, famille sombre') } else console.warn('ch6-bois absente (carte du chapitre 6 pas encore fusionnée)') }
