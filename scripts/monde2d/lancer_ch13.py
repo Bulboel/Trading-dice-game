@@ -75,4 +75,6 @@ SRC = {'egide': 'heaum'}
 for id_, poses in POSES.items():
     for p, n in poses: rogner_h(emo('%s-%d' % (SRC.get(id_, id_), n)), 470).save(f'{EMO}/{id_}-{p}.webp', 'WEBP', quality=88, method=6)
     json.dump([p for p, _ in poses], open(f'{EMO}/{id_}-liste.json', 'w'), ensure_ascii=False)
+# armes plantées, lances et boucliers brisés : images du champ de bataille d'Erevan (branche des chapitres 6-7), reprises telles quelles
+for n, (w, h) in {'epees-plantees': (208, 249), 'lances-plantees': (192, 260), 'boucliers-brises': (304, 180)}.items(): meta['pieces'].setdefault(n, {'bw': w, 'bh': h, 'bord': 8, 'lueurs': []})
 json.dump(meta, open(os.path.join(R, 'sprites.json'), 'w')); print('CHAPITRES 13-15 : images OK')

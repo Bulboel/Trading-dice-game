@@ -33,7 +33,7 @@ function plein(id, o) {
   plein('ch13-front-de-terre', { nom: 'Le front de terre', titre: 'Chapitre 13 : le siège de Dassom', cols: 36, rows: 32, spawn: [360, 560], groupe: ['kala', 'grimgors', 'jhimm'], sapins: .45,
     quete: 'Tiens la ligne, devant le mur de Dassom.', lim: [84, MUR + 16, 636, 636],
     // clairière resserrée (forêt dense tout autour), chemin de terre droit de la porte à la route du nord, terre retournée autour des deux failles
-    sol({ rect, ell }) { rect(0, 0, 35, 9, '.'); rect(4, 10, 31, 27, '.'); rect(16, 10, 19, 31, 't'); ell(6, 18, 3, 2.4, 't'); ell(29, 21, 2.6, 2.2, 't'); rect(16, 28, 19, 31, 't'); },
+    sol({ rect, ell }) { rect(0, 0, 35, 9, '.'); rect(4, 10, 31, 27, '.'); rect(16, 4, 19, 31, 't'); ell(6, 18, 3, 2.4, 't'); ell(29, 21, 2.6, 2.2, 't'); rect(16, 28, 19, 31, 't'); },
     // le mur : seul l'espace devant lui se parcourt ; la porte est close pendant le siège
     solides: [[0, 0, W, MUR + 4]],
     decor(O) {
@@ -46,6 +46,8 @@ function plein(id, o) {
       // les défenseurs se sont barricadés contre le mur, de chaque côté de la porte : tonneaux, caisses et chariot à gauche, pierres de rempart brisées à droite
       O('tonneaux-pile', 128, 238); O('caisse', 176, 242); O('caisse', 194, 240); O('charrette', 262, 244); O('pelle-terre', 300, 240);
       O('tas-pierres', 566, 242); O('rocher-petit', 610, 248); O('sac-voyage', 520, 244);
+      // traces de bataille près des failles : armes plantées et boucliers brisés, adossés à la terre retournée
+      O('epees-plantees', 150, 340); O('boucliers-brises', 98, 404); O('lances-plantees', 560, 396); O('boucliers-brises', 618, 470);
       // quelques pierres remontées de la terre, contre la lisière
       O('rocher-gros', 612, 318); O('tas-pierres', 100, 300); O('rocher-petit', 108, 506); O('rocher-petit', 616, 520);
       O('herbe-haute', 92, 456, { n: 1 }); O('herbe-haute', 630, 380, { n: 1 });
