@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter
 F = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'monde2d', 'papier', 'fond-palais-abords.webp')
 src = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'monde2d', 'sources', 'palais', 'fond-palais-abords-avant-escalier.png')
 im = Image.open(F).convert('RGB'); PW, PH = im.size
+if PH != 2240: raise SystemExit('déjà raccourci ou image inattendue : relancer fabriquer_ch2.py d\'abord')
 # la place d'origine sans l'escalier : on repeint d'abord la zone avec les dalles juste au-dessus
 x0, x1, y0 = 560, 976, 1880            # cadre extérieur (muret compris)
 dalle = im.crop((x0 - 20, 1470, x1 + 20, 1470 + (PH - y0)))
@@ -56,5 +57,10 @@ for bx in (x0 - 8, x1 - 46):
     d.rounded_rectangle([bx, y0 - 34, bx + 54, y0 + 40], 8, fill=(238, 233, 218), outline=(150, 146, 132), width=3)
     d.rectangle([bx + 8, y0 - 24, bx + 46, y0 - 14], fill=(246, 243, 232))
     d.polygon([(bx + 27, y0 - 12), (bx + 15, y0 + 14), (bx + 27, y0 + 6), (bx + 39, y0 + 14)], fill=(222, 178, 60))
-im.convert('RGB').save(F, 'WEBP', quality=88)
+im = im.convert('RGB')
+# place raccourcie : on retire 7 bandes de dalles au milieu (de 1042 à 1666) pour rapprocher l'escalier de la façade
+im = Image.fromarray(np.concatenate([np.asarray(im)[:1042], np.asarray(im)[1666:]]))
+im.save(F, 'WEBP', quality=88)
+import json
+SP = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'monde2d', 'sprites.json'); j = json.load(open(SP)); j['fonds']['palais-abords']['h'] = im.size[1]; json.dump(j, open(SP, 'w'), ensure_ascii=False)
 print('escalier du palais redessiné')

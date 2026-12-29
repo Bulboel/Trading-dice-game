@@ -91,7 +91,7 @@ const carte = {
   spawn: [360, H - 12], porte: [360, 270], bumper: [360, 314], lim: [44, 96, W - 44, H - 2],
   solidesSup: [[0, H - 18, 343, H], [377, H - 18, W, H]],   // remparts : seul le passage de la porte reste ouvert
   objets,
-  sorties: [{ r: [340, H - 12, 380, H], vers: 'bois-tendre', depart: [340, 1400] }, { r: [44, 340, 56, 380], vers: 'brumes', depart: [820, 970] }, { r: [664, 340, 676, 380], vers: 'palais-abords', depart: [326, 324] }],   // la porte de la ville mène au Bois Tendre
+  sorties: [{ r: [340, H - 12, 380, H], vers: 'bois-tendre', depart: [340, 1400] }, { r: [44, 340, 56, 380], vers: 'brumes', depart: [820, 970] }, { r: [664, 340, 676, 380], vers: 'palais-abords', depart: [326, 280] }],   // la porte de la ville mène au Bois Tendre
 };
 const sortie = path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'dassom.json');
 fs.writeFileSync(sortie, JSON.stringify(carte)); console.log('CARTE OK', objets.length, 'objets', rows.length + 'x' + COLS);

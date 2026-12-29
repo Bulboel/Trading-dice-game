@@ -18,7 +18,7 @@ const sp = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'assets',
 const objets = []; const o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]);
 // --- le bosquet : cerisiers autour du coin où l'on dort, fleurs, pierre plate
 o('cerisier-rose', 96, 540); o('cerisier-rose', 172, 534); o('cerisier-rose', 90, 656);
-o('fleurs-roses', 70, 604, { n: 1 }); o('fleurs-roses', 212, 606, { n: 1 }); o('pierre-plate', 226, 646, { n: 1 }); o('champignons-rouges', 120, 700, { n: 1 });
+o('fleurs-roses', 70, 640, { n: 1 }); o('fleurs-roses', 226, 650, { n: 1 }); o('pierre-plate', 226, 646, { n: 1 }); o('champignons-rouges', 120, 700, { n: 1 });
 // --- rive : ponton qui avance dans l'eau, barque, filet, roseaux et nénuphars
 o('ponton-lac', 344, 322); o('barque-rive', 452, 336); o('filet', 240, 336); o('bois-flotte', 520, 372, { n: 1 }); o('pierre-plate', 172, 352, { n: 1 });
 o('roseaux', 120, 300, { n: 1 }); o('roseaux', 560, 330, { n: 1 }); o('roseaux', 520, 250, { n: 1 }); o('roseaux', 96, 232, { n: 1 });

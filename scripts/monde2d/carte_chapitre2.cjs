@@ -6,14 +6,14 @@ let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const GROUPE = ['kala', 'bolduc', 'jhimm'];
 // ---------------------------------------------------------------- abords du palais (une image de 384 x 560 : façade en haut, place, grand escalier au sud)
 {
-  const W = 384, H = 560, objets = []; const o = (id, x, y, opt) => objets.push(opt ? [id, x, y, opt] : [id, x, y]);
-  for (const y of [200, 280, 360, 440]) { o('buisson', 26, y); o('buisson', 358, y, { f: 1 }); o(y % 160 ? 'fleurs-jaunes' : 'fleurs-rouges', 52, y + 6); o(y % 160 ? 'fleurs-rouges' : 'fleurs-jaunes', 332, y + 6); }
+  const W = 384, H = 404, objets = []; const o = (id, x, y, opt) => objets.push(opt ? [id, x, y, opt] : [id, x, y]);
+  for (const y of [196, 250, 304, 358]) { o('buisson', 26, y); o('buisson', 358, y, { f: 1 }); o(y % 160 ? 'fleurs-jaunes' : 'fleurs-rouges', 52, y + 6); o(y % 160 ? 'fleurs-rouges' : 'fleurs-jaunes', 332, y + 6); }
   o('banc', 96, 300); o('banc', 288, 300, { f: 1 }); o('banc', 96, 440); o('banc', 288, 440, { f: 1 });
-  o('lampadaire', 120, 234, { a: 1 }); o('lampadaire', 264, 234, { a: 1 }); o('lampadaire', 120, 520, { a: 1 }); o('lampadaire', 264, 520, { a: 1 });
+  o('lampadaire', 120, 218, { a: 1 }); o('lampadaire', 264, 218, { a: 1 }); o('lampadaire', 120, 384, { a: 1 }); o('lampadaire', 264, 384, { a: 1 });
   ecrire('palais-abords', { nom: 'Les abords du palais', titre: 'Chapitre 2 : les abords du palais', sol: 'fond', fond: 'palais-abords', T: 20, largeur: W, hauteur: H, grille: [], groupe: GROUPE,
-    spawn: [326, 324], porte: null, bumper: null, lim: [14, 130, W - 12, H - 4], quete: 'Franchis la grande porte du palais.',
-    solidesSup: [[0, 0, 105, 168], [280, 0, 384, 168], [105, 0, 280, 126], [148, 478, 160, 560], [224, 478, 236, 560]], objets,
-    sorties: [{ r: [150, 128, 235, 140], vers: 'conseil', depart: [192, 194] }, { r: [W - 8, 300, W, 380], vers: 'dassom', depart: [650, 360] }, { r: [162, H - 12, 222, H], vers: 'escalier', depart: [192, 190] }] });   // la grande porte (r: [150,128,235,138]) est à brancher sur la salle du palais
+    spawn: [326, 280], porte: null, bumper: null, lim: [14, 130, W - 12, H - 4], quete: 'Franchis la grande porte du palais.',
+    solidesSup: [[0, 0, 105, 168], [280, 0, 384, 168], [105, 0, 280, 126], [148, 322, 160, 404], [224, 322, 236, 404]], objets,
+    sorties: [{ r: [150, 128, 235, 140], vers: 'conseil', depart: [192, 194] }, { r: [W - 8, 240, W, 310], vers: 'dassom', depart: [650, 360] }, { r: [162, H - 12, 222, H], vers: 'escalier', depart: [192, 190] }] });   // la grande porte (r: [150,128,235,138]) est à brancher sur la salle du palais
 }
 // ---------------------------------------------------------------- les brumes féeriques
 {

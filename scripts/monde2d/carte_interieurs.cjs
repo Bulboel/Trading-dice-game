@@ -22,7 +22,7 @@ mk('rituel', 'La salle de rituel', 'Approche de l’autel.', ['kala', 'bolduc', 
   [{ r: SORTIE, vers: 'temple', depart: [192, 188] }]);
 // le grand escalier : écran de descente vers les myconides (on monte l'escalier à l'écran pour arriver en bas)
 mk('escalier', 'Le grand escalier', 'Descends vers la lueur verte.', ['kala', 'bolduc', 'jhimm'], [168, 112, 216, 204], [[0, 0, 160, 216], [224, 0, 384, 216]],
-  [{ r: [168, 108, 216, 122], vers: 'myconides', depart: [460, 790] }, { r: SORTIE, vers: 'palais-abords', depart: [192, 520] }], [192, 190]);
+  [{ r: [168, 108, 216, 122], vers: 'myconides', depart: [460, 790] }, { r: SORTIE, vers: 'palais-abords', depart: [192, 372] }], [192, 190]);
 // --- Chapitre II : le palais de Dassom (fonds fournis par Jo, scripts/monde2d/palais_fonds.py) ; les abords du palais sont dans carte_chapitre2.cjs
 // salle du conseil : l'estrade et les trônes au fond ; le passage de droite mène au salon
 mk('conseil', 'La salle du conseil', 'Avance devant le conseil.', ['kala', 'jhimm', 'bolduc'], [14, 172, 366, 206], [],
