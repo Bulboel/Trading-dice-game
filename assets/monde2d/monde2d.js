@@ -502,7 +502,7 @@ export async function start(opt = {}) {
   }
   $('.box').onclick = () => { li++; ligne() };
   $('.dlg .passer').onclick = e => { e.stopPropagation(); finDialogue() };
-  $('.go').onclick = () => { $('.go').hidden = true; if (HIS && etapeProche) { const e = etapeProche; dialogue(HIS.lignes(e.id, 'intro'), () => { const r = HIS.finIntro(e.id, detruire); if (r === 'suite') aller(lieu, [hero.x, hero.y]); else rafraichir() }) } else dialogue() };
+  $('.go').onclick = () => { $('.go').hidden = true; if (HIS && etapeProche) { const e = etapeProche; dialogue(HIS.lignes(e.id, 'intro'), () => { const r = HIS.finIntro(e.id, detruire); if (r === 'suite') { const a = HIS.auto?.(e.id); if (a && a.lieu !== lieu) aller(a.lieu, [a.x, a.y + 10]); else aller(lieu, [hero.x, hero.y]) } else rafraichir() }) } else dialogue() };
 
   // ------------------------------------------------------------ commandes
   const kd = e => { const k = e.key.toLowerCase(); if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault(); if (parlant && (k === ' ' || k === 'enter')) { li++; ligne(); return } if (!parlant && (k === ' ' || k === 'enter') && !$('.go').hidden) $('.go').click(); keys.add(k) };

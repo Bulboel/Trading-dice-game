@@ -114,6 +114,7 @@ function creer(GS, post) {
       const ap = genre === 'victory' ? D(id)?.epilogue : null, d2 = ap ? (kp ? ap.depuis : 0) : deb, f2 = ap ? (kp ? src.length : ap.depuis) : fin;   // la fin de la partie peut se jouer ailleurs (epilogue : lieu, x, y, depuis)
       return src.map((l, i) => humeurs[`${id}.${k}${i}`] ? { ...l, e: humeurs[`${id}.${k}${i}`] } : l).slice(d2, f2) },   // humeur lue dans humeurs.json, sans toucher au texte
     epilogue: id => D(id)?.epilogue || null,
+    auto: id => (D(id)?.suite?.[seg(id) - 1]?.auto ? posDe(id) : null),   // un temps du récit qui se joue sans marcher (le sommeil) : le héros y est conduit
     finIntro(id, sortir) { const p = P(id); if (D(id)?.suite && etat(id) === 'next' && seg(id) < nbSeg(id) - 1) { segEcrire(id, seg(id) + 1); return 'suite' }   // le récit change de lieu : le bumper suivant apparaît plus loin
       segEcrire(id, 0); if (fait(GS, id)) marquerRevu(id); try { if (p.duel) { window.__m2Duel = id; sortir(); GS.duel(id) } else { GS.complete(id); const a = D(id)?.apres; if (a) setTimeout(() => window.m2?.aller?.(a.lieu, [a.x, a.y]), 50) } } catch (e) { console.error(e) } },
     finPost(id, kp = 0, kind) { if (D(id)?.epilogue && !kp) return 'epilogue'; const a = D(id)?.apres; if (a && kind !== 'lose') setTimeout(() => window.m2?.aller?.(a.lieu, [a.x, a.y]), 50) },

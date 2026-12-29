@@ -135,9 +135,9 @@ foret('collines-noires', { nom: 'Les collines noires', titre: 'Chapitre 4 : les 
   sorties: [{ r: [0, 280, 12, 340], vers: 'ruisseau', depart: [850, 290], nom: 'Le ruisseau des Canours' }] });
 
 // ---------------------------------------------------------------- intérieurs d'une seule image : les écuries de Dassom, la cave du Griffon Doré, le cauchemar de Grimgors
-const mk = (id, nom, quete, groupe, lim, solides, sorties, spawn = [192, 190]) => ecrire(id, { nom, titre: nom, sol: 'fond', fond: id, T: 20, largeur: 384, hauteur: 216, grille: [], spawn, porte: null, bumper: null, lim, solidesSup: solides, objets: [], quete, sorties, groupe });
-const SORTIE = [150, 198, 234, 207];
-mk('taverne', 'Le Griffon Doré : la grande salle', 'Parle à Maebril, derrière le comptoir.', ['kala', 'grimgors', 'bolduc'], [14, 160, 370, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [360, 326], nom: 'Dassom : la place du Griffon Doré' }], [192, 198]);
+const mk = (id, nom, quete, groupe, lim, solides, sorties, spawn = [70, 196]) => ecrire(id, { nom, titre: nom, sol: 'fond', fond: id, T: 20, largeur: 384, hauteur: 216, grille: [], spawn, porte: null, bumper: null, lim, solidesSup: solides, objets: [], quete, sorties, groupe });
+const SORTIE = [30, 198, 104, 212];   // touche le bas de l'image : le panneau de sortie se pose au-dessus, dans la salle
+mk('taverne', 'Le Griffon Doré : la grande salle', 'Parle à Maebril, derrière le comptoir.', ['kala', 'grimgors', 'bolduc'], [14, 160, 370, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [360, 326], nom: 'Dassom : la place du Griffon Doré' }], [70, 198]);
 mk('ecuries', 'Les écuries de Dassom', 'Regarde les chevaux à vendre.', ['kala', 'jhimm', 'grimgors'], [14, 150, 370, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [150, 944], nom: 'Dassom' }]);
 mk('cave-griffon', 'La cave du Griffon Doré', 'Approche de la table du fond.', ['kala', 'grimgors', 'bolduc'], [58, 150, 330, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [190, 392], nom: 'Dassom : la place du Griffon Doré' }, { r: [150, 150, 234, 160], vers: 'cauchemar', depart: [190, 146], nom: 'La table du fond : le sommeil' }]);
 mk('cauchemar', 'Le cauchemar de Grimgors', 'Avance au centre du cauchemar.', ['grimgors'], [100, 128, 282, 152], [], [{ r: [166, 150, 214, 158], vers: 'cave-griffon', depart: [192, 172], nom: 'Le réveil : la cave du Griffon Doré' }], [190, 146]);
@@ -150,6 +150,6 @@ d.objets.push(['echelle-trou', 190, 362, { t: 'sol', n: 1 }], ['tonneau', 226, 3
 // la porte nord du récit est faite par le fil « Intégrer le monde 2D au jeu » ; en attendant, la porte unique de la ville (sud) mène à la route
 d.sorties = d.sorties.filter(q => q.vers !== 'taverne' && q.vers !== 'route');
 d.sorties.unshift({ r: [340, d.hauteur - 12, 380, d.hauteur], vers: 'route', depart: [330, 1380], nom: 'La route du nord' });
-d.sorties.push({ r: [346, 262, 374, 270], vers: 'taverne', depart: [192, 198], nom: 'Le Griffon Doré : la grande salle' });   // la porte de la taverne mène à la grande salle
+d.sorties.push({ r: [346, 262, 374, 270], vers: 'taverne', depart: [70, 198], nom: 'Le Griffon Doré : la grande salle' });   // la porte de la taverne mène à la grande salle
 d.porte = null;
 ecrire('dassom', d); console.log('DASSOM : porte nord -> route, taverne, cave');

@@ -1,7 +1,8 @@
 {
   "_": "Où se joue chaque partie du chapitre I dans le monde 2D. lieu = cartes/<lieu>.json ; x, y = place du bumper sur cette carte ; groupe = compagnons visibles pendant cette partie ; presents = personnages posés près du bumper (dx, dy). Un lieu sans carte (lac-rose) : « a_venir »: true, ses parties restent en 3D ; retirer ce champ quand la carte existe.",
   "ecartes": [
-    "mine>grotte"
+    "mine>grotte",
+    "cave-griffon>cauchemar"
   ],
   "liens": [
     {
@@ -56,8 +57,8 @@
       ],
       "vers": "ecuries",
       "depart": [
-        192,
-        180
+        70,
+        198
       ]
     },
     {
@@ -70,8 +71,8 @@
       ],
       "vers": "cave-griffon",
       "depart": [
-        192,
-        178
+        70,
+        198
       ]
     }
   ],
@@ -569,8 +570,8 @@
     },
     "c4p2": {
       "lieu": "dassom",
-      "x": 380,
-      "y": 432,
+      "x": 360,
+      "y": 440,
       "objectif": "Va à l’étal du quartier marchand, près de la taverne.",
       "groupe": [
         "kala",
@@ -790,7 +791,8 @@
           "groupe": [
             "grimgors"
           ],
-          "presents": []
+          "presents": [],
+          "auto": true
         }
       ]
     },
@@ -1267,7 +1269,8 @@
       "c4p6"
     ],
     "cauchemar": [
-      "c4p6"
+      "c4p6",
+      "c4p7"
     ],
     "bois-ecarte": [
       "c4p8"
