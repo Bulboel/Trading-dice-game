@@ -44,7 +44,8 @@ for r, bg in (('domaine', [30, 44, 50]), ('champ', [70, 40, 58]), ('fromage', [2
 # --- le gouffre du champ de bataille : le sol fissuré rougeoyant, assombri (cases 'e' de la carte, carte.eauSol = 'gouffre_champ')
 _c = lire(os.path.join(S, 'ch6-sol-champ-bataille.png')); _c = reduire(_c, 256, 256); _lueur = np.clip(_c[..., 0] - np.maximum(_c[..., 1], _c[..., 2]) * 1.0, 0, 1)[..., None]
 _g = np.concatenate([np.clip(_c[..., :3] * np.array([.26, .12, .24], np.float32) + _lueur * np.array([1., .22, .08], np.float32) * .95, 0, 1), np.ones_like(_lueur)], -1); ecrire(_g, os.path.join(OUT, 'gouffre-champ.webp'), 'WEBP'); meta['sol']['gouffre_champ'] = 'papier/gouffre-champ.webp'
-# --- personnages posés (chibis de l'histoire, liseré blanc de papier découpé) : Orven et la licorne, présents à la partie 1
-def pnj(chemin, id_, largeur):
-    a = lire(os.path.join(R, chemin)); m = a[..., 3] > .5; anneau = dilater(m, 4) & ~m; a[anneau, :3] = 1; a[anneau, 3] = 1; finir(a, id_, largeur)
-pnj('../../assets/story/emo/orven-1.webp', 'pnj-orven', 40); pnj('../../assets/story/emo/licorne-2.webp', 'pnj-licorne', 52)
+# --- personnages posés (Orven et la licorne, présents à la partie 1) : détourage commun des personnages fixes (detourer_pnj.py), même rendu que les héros
+import detourer_pnj
+def pnj(chemin, id_, hauteur, peler=None):
+    r, m = detourer_pnj.sprite_pnj(Image.open(os.path.join(racine, chemin)), hauteur, peler=peler); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP'); meta['pieces'][id_] = m
+pnj('assets/story/emo/orven-1.webp', 'pnj-orven', 56); pnj('assets/story/emo/licorne-2.webp', 'pnj-licorne', 44, peler=0)

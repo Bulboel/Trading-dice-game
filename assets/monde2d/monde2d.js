@@ -40,7 +40,7 @@ const DEMO = [
 ];
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
 const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, kayla: { colere: 'surpris', degout: 'surpris', etourdi: 'surpris', endormi: 'epuisee', fier: 'joyeux', colere2: 'surpris' }, bolduc: { colere: 'furieux', degout: 'peur', etourdi: 'peur', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, hilam: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
-const DIALOGUE = [{ id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /araign[ée]e/i }, { id: 'loup', re: /^loups?$|horde de loups/i }, { id: 'fantome', re: /fant[ôo]m/i }, { id: 'fermier', re: /fermier/i }, { id: 'frolgor', re: /frolgor/i }, { id: 'dede', re: /d[ée]d[ée]/i }, { id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'maebril', re: /maebril/i }, { id: 'myconide-rouge', re: /myconide/i }, { id: 'georges', re: /georges/i }, { id: 'soryan', re: /soryan/i }, { id: 'zackarie', re: /zackarie/i }, { id: 'sameron', re: /sameron/i }, { id: 'velmarys', re: /velmarys/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
+const DIALOGUE = [{ id: 'canourson', re: /canourson/i }, { id: 'canours', re: /canours/i }, { id: 'canarduc', re: /canarduc/i }, { id: 'sanschiffres', re: /sans-chiffres/i }, { id: 'pelerin', re: /p[èe]lerin/i }, { id: 'bulbalina', re: /bulbalina/i }, { id: 'maestro', re: /maestro/i }, { id: 'harpe', re: /harpe/i }, { id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /araign[ée]e/i }, { id: 'loup', re: /^loups?$|horde de loups/i }, { id: 'fantome', re: /fant[ôo]m/i }, { id: 'fermier', re: /fermier/i }, { id: 'frolgor', re: /frolgor/i }, { id: 'dede', re: /d[ée]d[ée]/i }, { id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'maebril', re: /maebril/i }, { id: 'myconide-rouge', re: /myconide/i }, { id: 'georges', re: /georges/i }, { id: 'soryan', re: /soryan/i }, { id: 'zackarie', re: /zackarie/i }, { id: 'sameron', re: /sameron/i }, { id: 'velmarys', re: /velmarys/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
 const REPLI = { joyeux: ['parle'], rit: ['joyeux', 'parle'], neutre: ['parle', 'joyeux'], fier: ['joyeux', 'parle'], peur: ['surpris'], surpris: ['peur'], tire: ['furieux', 'parle'], reflechit: ['parle'], colere: ['furieux'], furieux: ['colere'], triste: ['peur'] };
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', thinking: 'reflechit', friendly: 'joyeux', surprised: 'surpris', fight: 'tire', embarrassed: 'surpris', shy: 'triste', haughty: 'fier', 'blasé': 'neutre', ko: 'triste', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 // chapitres VI et VII : le dieu Erevan et son domaine (portraits tirés de assets/story/emo, voir portraits_ch6_7.py)
@@ -79,7 +79,7 @@ export async function start(opt = {}) {
   ({ largeur: W, hauteur: H } = carte); SPAWN = opt.depart || SPAWN_HIS || carte.spawn; SPAWN_HIS = null; PORTE = carte.porte ? { x: carte.porte[0], y: carte.porte[1] } : null; BUMPER = carte.bumper ? { x: carte.bumper[0], y: carte.bumper[1], r: 30 } : null;
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets.filter(o => o[0] !== 'panneau');   // les anciens panneaux de bois sans texte sont remplacés par les panneaux de sortie
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
-  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), ...Object.fromEntries(await Promise.all(['caleizis', 'balai', 'fermier', 'gardienne', 'ven', 'jordan', 'frolgor', 'maebril', 'georges', 'myconide-rouge', 'myconide-orange', 'dede', 'araignee', 'loup', 'fantome'].map(async id => [id, await listeEmo(`emotions/${id}-liste.json`)]))), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
+  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), ...Object.fromEntries(await Promise.all(['caleizis', 'balai', 'fermier', 'gardienne', 'ven', 'jordan', 'frolgor', 'maebril', 'georges', 'myconide-rouge', 'myconide-orange', 'dede', 'araignee', 'loup', 'fantome', 'sanschiffres', 'pelerin', 'bulbalina', 'canours', 'canourson', 'maestro', 'harpe', 'canarduc'].map(async id => [id, await listeEmo(`emotions/${id}-liste.json`)]))), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
@@ -101,7 +101,7 @@ export async function start(opt = {}) {
     return p || { id: 'demo', title: 'Partie 6 : Maebril et le quartier des brumes féeriques', demo: true, intro: DEMO };
   })();
   if (HIS) HIS.presents(lieu).filter(q => q.piece && meta.pieces[q.piece]).forEach(q => DECOR.push([q.piece, q.x, q.y, { n: 1, f: q.f ? 1 : 0, al: q.al, pour: q.pour }]));   // personnages posés comme des pièces (Orven, la licorne…), présents pendant leur partie
-  const etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
+  let etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
   const etatDe = id => HIS ? HIS.etat(id) : etat();
   const presents = HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id]).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
   const etat = () => partie.demo ? 'next' : (GS?.done?.(partie.id) || window.HackeniaPortal?.profile?.()?.story?.done?.[partie.id]) ? 'done' : (GS?.unlocked?.(partie.id) === false ? 'locked' : 'next');
@@ -125,7 +125,7 @@ export async function start(opt = {}) {
   Object.entries(emotions).forEach(([id, l]) => l.forEach(n => portrait(id, n)));
 
   // ------------------------------------------------------------ décors et obstacles
-  const dimsDe = id => { const m = meta.pieces[id]; return { w: m.bw / K, h: m.bh / K, b: m.bord / K } };
+  const dimsDe = id => { const m = meta.pieces[id], k = m.k || K; return { w: m.bw / k, h: m.bh / k, b: m.bord / k } };   // m.k : personnages et animaux, à 6 pixels par unité comme les héros
   const props = [], solides = [...REMPART_SOLIDES];
   DECOR.forEach(([id, cx, bottom, o = {}], n) => {
     const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, al: o.al, fl: o.fl, pour: o.pour, w: cw, h: ch, ph: n * 1.7 };
@@ -287,6 +287,7 @@ export async function start(opt = {}) {
     if (p.pour && etatDe(p.pour) === 'done') return;
     if (p.fl) return;
     if (p.t === 'rempart') return ombreDouce(p.cx + 4, p.bottom + 1, p.w * .58, 7, .3);
+    if (meta.pieces[p.id]?.perso) return ombreDouce(p.cx + 2, p.bottom - 1, Math.min(16, p.w * .4), 5, .42);   // même ombre au sol que les héros
     ombreDouce(p.cx + (p.f ? -5 : 5), p.bottom + 2, p.w * .56, p.w > 90 ? 9 : p.id === 'lampadaire' ? 3.5 : 5.5, .36);
   }
   function acteur(a) {
@@ -431,7 +432,7 @@ export async function start(opt = {}) {
     if (enPassage) return; enPassage = true; const v = $('.voile'); v.style.opacity = 1;
     setTimeout(() => {
       scene = vers; taille();
-      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = 324; hero.dir = 0; annonce(carte.nom) }
+      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = 324; hero.dir = 0 }
       amorcer(); v.style.opacity = 0; setTimeout(() => enPassage = false, 300);
     }, 300);
   }
@@ -527,7 +528,7 @@ export async function start(opt = {}) {
   }
   $('.box').onclick = () => { li++; ligne() };
   $('.dlg .passer').onclick = e => { e.stopPropagation(); finDialogue() };
-  $('.go').onclick = () => { $('.go').hidden = true; if (HIS && etapeProche) { const e = etapeProche; dialogue(HIS.lignes(e.id, 'intro'), () => (HIS.finIntro(e.id, detruire), rafraichir())) } else dialogue() };
+  $('.go').onclick = () => { $('.go').hidden = true; if (HIS && etapeProche) { const e = etapeProche; dialogue(HIS.lignes(e.id, 'intro'), () => { const r = HIS.finIntro(e.id, detruire); if (r === 'suite') { const a = HIS.auto?.(e.id); if (a && a.lieu !== lieu) aller(a.lieu, [a.x, a.y + 10]); else aller(lieu, [hero.x, hero.y]) } else rafraichir() }) } else dialogue() };
 
   // ------------------------------------------------------------ commandes
   const kd = e => { const k = e.key.toLowerCase(); if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault(); if (parlant && (k === ' ' || k === 'enter')) { li++; ligne(); return } if (!parlant && (k === ' ' || k === 'enter') && !$('.go').hidden) $('.go').click(); keys.add(k) };
@@ -539,9 +540,9 @@ export async function start(opt = {}) {
   el.addEventListener('pointerup', fini); el.addEventListener('pointercancel', fini);
   function detruire() { fin = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', taille); el.remove() }
   function quitter() { detruire(); opt.onQuit?.() }
-  function aller(vers, depart) {
+  function aller(vers, depart, post) {
     if (enPassage) return; enPassage = true; $('.voile').style.opacity = 1;
-    setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
+    setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: post || null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
   }
   $('.quit') && ($('.quit').onclick = quitter);
 
@@ -554,7 +555,7 @@ export async function start(opt = {}) {
   // arrivée dans un obstacle (carte retouchée) : on se range sur la case libre la plus proche plutôt que de rester coincé
   if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
   amorcer(); if (!carte.fond && !HIS) annonce(carte.nom); requestAnimationFrame(boucle);
-  if (HIS && opt.post) { const q = opt.post, t = HIS.lignes(q.id, q.kind); t.length ? dialogue(t, () => HIS.finPost(q.id)) : HIS.finPost(q.id, q.kind) }
+  if (HIS && opt.post) { const q = opt.post, kp = q.suite || 0, t = HIS.lignes(q.id, q.kind, kp), fp = () => { if (HIS.finPost(q.id, kp, q.kind) === 'epilogue') { const a = HIS.epilogue(q.id); aller(a.lieu, [a.x, a.y + 34], { ...q, suite: 1 }) } }; t.length ? dialogue(t, fp) : fp() }
   const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
 }

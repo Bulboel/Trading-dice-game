@@ -6,7 +6,7 @@ meta['fonds'] = {k: v for k, v in meta['fonds'].items() if k not in ('ch7-tour-k
 for f, i in [('ch7-tour-kala.png', 'ch7-tour'), ('ch7-salle-destinee.png', 'ch7-destinee'), ('ch7-salle-dragons.png', 'ch7-dragons'), ('ch7-salle-flammes.png', 'ch7-flammes')]: fond16(f, i)
 decoupe('ch7-nid-licornes-creatures.png', {'nid-licornes': (0, 490, 40, 420, 62), 'licorne-bebe': (520, 780, 10, 390, 38), 'licorne-endormie': (790, 1140, 160, 390, 44),
   'dragonnet-rouge': (1110, 1480, 20, 400, 40), 'dragonnet-bleu': (0, 420, 440, 810, 40), 'flammeches': (410, 810, 450, 850, 36), 'demon-portail': (830, 1240, 400, 840, 52), 'boule-cristal': (1260, 1520, 410, 850, 26)})
-def pnj7(chemin, id_, largeur):   # chibi de l'histoire avec liseré blanc de papier découpé (même recette que pnj-orven)
-    a = lire(os.path.join(racine, chemin)); m = a[..., 3] > .5; anneau = dilater(m, 4) & ~m; a[anneau, :3] = 1; a[anneau, 3] = 1; finir(a, id_, largeur)
-pnj7('assets/story/emo/perroquet-3.webp', 'pnj-perroquet', 34)
-pnj7('assets/story/emo/erevan-1.webp', 'pnj-erevan', 46)
+import detourer_pnj   # détourage commun des personnages fixes
+def pnj7(chemin, id_, hauteur, peler=None):
+    r, m = detourer_pnj.sprite_pnj(Image.open(os.path.join(racine, chemin)), hauteur, peler=peler); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP'); meta['pieces'][id_] = m
+pnj7('assets/story/emo/perroquet-3.webp', 'pnj-perroquet', 22); pnj7('assets/story/emo/erevan-1.webp', 'pnj-erevan', 58)

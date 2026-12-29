@@ -11,7 +11,7 @@ for(const id of lieux){const c=carte(id);
   const arrivees=[['spawn',c.spawn]];
   for(const l of lieux)for(const q of [...(carte(l).sorties||[]),...(H.liens||[]).filter(k=>k.de===l)])if(q.vers===id&&q.depart)arrivees.push(['depuis '+l,q.depart]);
   const cibles=[...(c.sorties||[]).map(q=>['sortie vers '+q.vers,q.r]),...(H.liens||[]).filter(k=>k.de===id).map(q=>['lien vers '+q.vers,q.r]),
-    ...Object.entries(H.parties).filter(([,p])=>p.lieu===id).map(([k,p])=>['bumper '+k,[p.x-6,p.y-6,p.x+6,p.y+6]])];
+    ...Object.entries(H.parties).flatMap(([k,p])=>[[k,p],...(p.suite||[]).map((t,i)=>[k+'.'+(i+1),t])]).filter(([,p])=>p.lieu===id).map(([k,p])=>['bumper '+k,[p.x-6,p.y-6,p.x+6,p.y+6]])];
   if(c.porte)cibles.push(['porte',[c.porte[0]-8,c.porte[1]-4,c.porte[0]+8,c.porte[1]+30]]);
   const p=await b.newPage({viewport:{width:390,height:844}});await p.goto(`http://localhost:${port}/monde2d.html?style=b&lieu=${id}`);await p.waitForFunction(()=>window.m2&&window.m2.libre,null,{timeout:20000});await p.waitForTimeout(500);
   for(const [nom,[ax,ay]] of arrivees)for(const [cn,r] of cibles){
