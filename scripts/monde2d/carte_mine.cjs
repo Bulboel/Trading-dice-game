@@ -31,7 +31,7 @@ o('lanterne-mine', 476, 590); o('lanterne-mine', 524, 590);
 sol('rail-bifurcation', 500, 484); o('torche-murale', 410, 432); o('torche-murale', 592, 432);
 o('caisse-croix', 664, 510); o('tonneau', 352, 508); o('cristal-bleu', 654, 440, { n: 1 }); o('tas-pierres', 372, 440);
 // couloir ouest
-sol('rail-pose', 250, 454, {}); o('lanterne-mine', 238, 440);
+o('lanterne-mine', 238, 440);
 // C : salle ouest, coffre contre le mur du fond
 o('coffre-ferme', 92, 372); o('cristaux-bleus', 168, 372); o('torche-murale', 128, 352); o('sacoche', 86, 528); o('tas-pierres', 170, 532); sol('pieces-cuivre', 138, 456, { n: 1 });
 // couloir nord (raccourci) : lanterne à mi-chemin
@@ -46,7 +46,7 @@ o('coffre-or', 688, 120); sol('pieces-cuivre', 650, 124); o('cristaux-bleus', 32
 o('wagon-minerai', 640, 232); o('caisse-minerai', 684, 234); o('dague-runes', 610, 214, { n: 1 });
 // D : salle de l'est, campement abandonné
 o('campement', 842, 352); sol('squelette-allonge', 836, 478); o('cle-argent', 884, 492, { n: 1 }); o('sacoche', 800, 520); o('lanterne-mine', 818, 420);
-sol('rail-pose', 762, 440); o('torche-murale', 876, 300);
+o('torche-murale', 876, 300);
 // F : recoin nord-est, un aventurier assis contre la paroi
 o('squelette-assis', 868, 190, { f: 1 }); o('sacoche', 818, 182); o('sac-cuir', 836, 142); o('pendentif-colibri', 858, 196, { n: 1 });
 // G : recoin sud-ouest

@@ -31,7 +31,7 @@ o('cristal-bleu', 120, 262, { n: 1 }); o('cristal-jaune', 536, 270, { n: 1 });
 // --- village de mineurs : cabanes variées (taille, sens, décalage) le long de la rue, chacune avec son chemin qui s'arrête au seuil
 o('cabane', 138, 540); spur(138, 546);
 o('cabane-simple', 164, 722, { f: 1 }); spur(164, 726);
-o('cabane', 130, 896, { f: 1 }); spur(130, 902);
+o('cabane', 130, 878, { f: 1 }); spur(130, 850, 26, 60);
 o('cabane', 508, 470, { f: 1 }); spur(508, 476);
 // dépôt de minerai au nord-ouest, contre la roche
 o('wagon-minerai', 112, 402); o('caisse-minerai', 166, 408); o('tas-or', 214, 404); o('rack-outils', 262, 398);
@@ -57,6 +57,7 @@ for (let y = 36; y < H + 60; y += 22) { const row = (y / 22) | 0;
 for (const [yy, dx] of [[946, 0], [930, 16]]) for (let x = 10 + dx; x < W; x += 32) { if (x > 262 && x < 358) continue; o(R() < .6 ? 'arbre-rond' : 'sapin', x + (R() - .5) * 8, yy, { t: 'arbre', b: 1 }) }
 // --- contrôle : objets qui se recouvrent, ou posés sur le chemin
 const box = ([id, x, y]) => { const d = sp[id]; if (!d) return null; const w = d.bw / 4 - 4, h = d.bh / 4 - 4; return [x - w / 2, y - h, x + w / 2, y] };
+for (let i = objets.length - 1; i >= 0; i--) { const [id, x, y, op] = objets[i]; if (op && op.t === 'arbre' && y > 890 && x > 70 && x < 250) objets.splice(i, 1) }   // le sentier de la chaumière du bas reste visible
 const gros = objets.filter(p => !(p[3] && (p[3].t === 'arbre'))); let alertes = 0;
 for (let i = 0; i < gros.length; i++) { const A = box(gros[i]); if (!A) continue;
   if (!gros[i][3]?.n && cell(gros[i][1], gros[i][2]) === 't' && !/panneau|portillon|entree|torche|cabane|grange/.test(gros[i][0])) { console.log('SUR LE CHEMIN', gros[i].slice(0, 3)); alertes++ }
