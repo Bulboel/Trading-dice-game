@@ -21,7 +21,7 @@ function foret(id, o) {
   const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
   // corps : obstacle rectangulaire sous un bâtiment qui n'en a pas de natif (x, y = pied ; frac = part de la hauteur)
   const corps = (id, x, y, frac = .5, marge = 6) => { const [w, h] = dim(id); solidesSup.push([Math.round(x - w / 2 + marge), Math.round(y - h * frac), Math.round(x + w / 2 - marge), Math.round(y)]) };
-  const panneaux = [], pan = (x, y, texte) => { O('panneau', x, y); panneaux.push({ x: Math.round(x), y: Math.round(y), texte }) };   // panneau de destination : emplacement et texte (le panneau commun les lira)
+  const pan = () => { };   // les panneaux de destination sont posés par le moteur (histoire.json : « noms »), devant chaque sortie ouverte
   o.decor(O, cell, corps, solidesSup, pan);
   // arbres : rangées serrées sur la forêt seulement (jamais sur le chemin ni la clairière)
   const libre = (x, y) => cell(x, y) === 'f';
@@ -32,7 +32,7 @@ function foret(id, o) {
       objets.push([R() < (o.sapins ?? .38) ? 'sapin' : 'arbre-rond', Math.round(px), Math.round(py), { t: 'arbre', b: 1, a: R() < .3 ? 1 : 0 }]);
     } }
   const carte = { nom: o.nom, groupe: o.groupe || ['kala', 'bolduc', 'jhimm'], titre: o.titre, sol: 'foret', T, largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins: o.chemins, spawn: o.spawn, porte: null, bumper: null,
-    lim: [12, 44, W - 12, H - 2], solidesSup, panneaux, objets, quete: o.quete, sorties: o.sorties }; if (o.herbe) carte.herbe = o.herbe; if (o.terre) carte.terre = o.terre;
+    lim: [12, 44, W - 12, H - 2], solidesSup, objets, quete: o.quete, sorties: o.sorties }; if (o.herbe) carte.herbe = o.herbe; if (o.terre) carte.terre = o.terre;
   ecrire(id, carte); console.log(id.toUpperCase(), 'OK', objets.length, 'objets', ROWS + 'x' + COLS);
 }
 // petite scène posée en clairière, à 2 cases au moins du chemin (un objet qui tombe sur le chemin ou dans les arbres est rapproché de l'axe, case par case)
@@ -57,7 +57,7 @@ foret('ch5-ferme', { nom: 'La ferme des collines', titre: 'Chapitre 5 : la ferme
     O('mangeoire', 282, 168); O('foin-botte', 100, 168, { n: 1 });
     scene(O, cell, [['vache-profil', 150, 205], ['veau', 218, 214], ['vache-face', 262, 214]], 340);
     // devant la maison : la fermière trait son lait, poules et fourche contre le poteau
-    scene(O, cell, [['seau-tabouret', 452, 196], ['poule', 482, 206], ['poule', 506, 214], ['fourche-poteau', 560, 184]], 340);
+    scene(O, cell, [['seau-tabouret', 452, 196], ['poule', 478, 198], ['poule', 506, 202], ['fourche-poteau', 560, 184]], 340);
     // au sud-est : le potager et l'épouvantail ; au sud-ouest : la charrette de foin
     scene(O, cell, [['potager', 470, 372], ['epouvantail', 560, 392]], 340);
     scene(O, cell, [['charrette', 170, 392], ['foin-tas', 118, 404], ['abreuvoir', 232, 438]], 340);
@@ -134,7 +134,7 @@ foret('ch5-bois', { nom: 'Les bois de la route de Mirrhol', titre: 'Chapitre 5 :
     rect(19, 12, 21, 29, 't');
   },
   decor(O, cell, corps, sup, pan) {
-    scene(O, cell, [['tronc', 160, 190], ['champignons-rouges', 186, 182, { n: 1 }], ['rocher-gros', 630, 196], ['fougere', 604, 188, { n: 1 }], ['souche', 300, 160], ['mures', 500, 160]], 400);
+    scene(O, cell, [['tronc', 176, 172], ['champignons-rouges', 202, 166, { n: 1 }], ['rocher-gros', 612, 176], ['fougere', 586, 168, { n: 1 }], ['souche', 300, 160], ['mures', 500, 160]], 400);
     pan(352, 578, 'Route maudite de Mirrhol');
   },
   chemins: [{ pts: [[400, 600], [400, 250]], l: 50 }, { pts: [[160, 250], [640, 250]], l: 50 }],

@@ -819,7 +819,8 @@
           "dy": 6,
           "f": 0
         }
-      ]
+      ],
+      "objectif": "Retrouve Maebril devant la ferme : il apporte votre prime."
     },
     "c5p2": {
       "lieu": "ch5-route",
@@ -837,7 +838,8 @@
           "dy": -2,
           "f": 1
         }
-      ]
+      ],
+      "objectif": "Prends la route de Mirrhol, vers Kierzan."
     },
     "c5p3": {
       "lieu": "ch5-route",
@@ -867,7 +869,8 @@
           "dy": 96,
           "f": 0
         }
-      ]
+      ],
+      "objectif": "Continue sur la route : un groupe vous suit."
     },
     "c5p4": {
       "lieu": "ch5-kierzan",
@@ -891,7 +894,8 @@
           "dy": -4,
           "f": 1
         }
-      ]
+      ],
+      "objectif": "Kierzan est attaqué ! Rejoins le portail du village."
     },
     "c5p5": {
       "lieu": "ch5-kierzan",
@@ -906,7 +910,7 @@
         {
           "piece": "kz-bete",
           "dx": 0,
-          "dy": -104,
+          "dy": -94,
           "f": 0
         },
         {
@@ -932,7 +936,8 @@
           "dy": 6,
           "f": 1
         }
-      ]
+      ],
+      "objectif": "Entre dans Kierzan : une bête y rôde."
     },
     "c5p6": {
       "lieu": "ch5-kierzan",
@@ -950,7 +955,8 @@
           "dy": -14,
           "f": 1
         }
-      ]
+      ],
+      "objectif": "Retrouve les survivants, près des tentes."
     },
     "c5p7": {
       "lieu": "ch5-kierzan",
@@ -980,7 +986,8 @@
           "dy": -34,
           "f": 1
         }
-      ]
+      ],
+      "objectif": "Retourne au feu : les morts-vivants reviennent."
     },
     "c5p8": {
       "lieu": "ch5-kierzan",
@@ -1009,7 +1016,8 @@
           "dx": 96,
           "dy": 26
         }
-      ]
+      ],
+      "objectif": "Rejoins tes compagnons sur la place, à l’aube."
     },
     "c5p9": {
       "lieu": "ch5-mirrhol",
@@ -1027,7 +1035,8 @@
           "dy": -30,
           "f": 1
         }
-      ]
+      ],
+      "objectif": "Prends la route maudite : Orven t’observe entre les arbres."
     },
     "c5p10": {
       "lieu": "ch5-bois",
@@ -1063,7 +1072,8 @@
           "dy": -120,
           "f": 0
         }
-      ]
+      ],
+      "objectif": "Avance dans les bois : des ogres gardent une licorne."
     },
     "c5p11": {
       "lieu": "ch5-bois",
@@ -1099,7 +1109,8 @@
           "dy": -78,
           "f": 0
         }
-      ]
+      ],
+      "objectif": "Protège Orven et la licorne dans la clairière."
     }
   },
   "noms": {
@@ -1130,7 +1141,12 @@
     "labyrinthe": "Le labyrinthe des miroirs",
     "bureau": "Le bureau des jumeaux",
     "chevet": "Le chevet des nouveaux jumeaux",
-    "toit": "Le toit du palais"
+    "toit": "Le toit du palais",
+    "ch5-ferme": "La ferme des collines",
+    "ch5-route": "La route de Mirrhol",
+    "ch5-kierzan": "Kierzan",
+    "ch5-mirrhol": "La route maudite de Mirrhol",
+    "ch5-bois": "Les bois des ogres"
   },
   "ouvre": {
     "dassom": [
@@ -1226,6 +1242,24 @@
     ],
     "toit": [
       "c3p10"
+    ],
+    "ch5-ferme": [
+      "c5p1",
+      "c5p2"
+    ],
+    "ch5-route": [
+      "c5p2",
+      "c5p5"
+    ],
+    "ch5-kierzan": [
+      "c5p4",
+      "c5p9"
+    ],
+    "ch5-mirrhol": [
+      "c5p9"
+    ],
+    "ch5-bois": [
+      "c5p10"
     ]
   }
 }
