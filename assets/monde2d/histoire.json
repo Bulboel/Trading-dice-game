@@ -90,6 +90,76 @@
         330,
         1380
       ]
+    },
+    {
+      "de": "forfalla",
+      "r": [
+        76,
+        254,
+        108,
+        272
+      ],
+      "vers": "forfalla-temple",
+      "depart": [
+        192,
+        196
+      ]
+    },
+    {
+      "de": "ch9-route-forfalla",
+      "r": [
+        404,
+        290,
+        420,
+        370
+      ],
+      "vers": "forfalla-hors-murs",
+      "depart": [
+        200,
+        490
+      ]
+    },
+    {
+      "de": "conseil",
+      "r": [
+        0,
+        172,
+        16,
+        206
+      ],
+      "vers": "seuil-guerison",
+      "depart": [
+        192,
+        190
+      ]
+    },
+    {
+      "de": "chevet",
+      "r": [
+        346,
+        170,
+        362,
+        206
+      ],
+      "vers": "seuil-guerison",
+      "depart": [
+        330,
+        190
+      ]
+    },
+    {
+      "de": "forfalla",
+      "r": [
+        500,
+        660,
+        520,
+        700
+      ],
+      "vers": "forfalla-bas-quartiers",
+      "depart": [
+        160,
+        520
+      ]
     }
   ],
   "parties": {
@@ -1723,6 +1793,875 @@
         }
       ],
       "objectif": "Protège Orven et la licorne dans la clairière."
+    },
+    "c10p2": {
+      "lieu": "forfalla",
+      "x": 280,
+      "y": 650,
+      "groupe": [
+        "jhimm-brun"
+      ],
+      "presents": [
+        {
+          "id": "pnj-velmarys",
+          "piece": "pnj-velmarys",
+          "dx": -34,
+          "dy": 0
+        }
+      ],
+      "objectif": "Retrouve Velmarys dans la rue : il est déjà debout avant l’aube.",
+      "ici": "Approche-toi de l’autel : la prêtresse Mela peut peut-être lever la malédiction.",
+      "apres": {
+        "lieu": "forfalla",
+        "x": 92,
+        "y": 290
+      },
+      "suite": [
+        {
+          "lieu": "forfalla-temple",
+          "x": 192,
+          "y": 186,
+          "depuis": 5,
+          "objectif": "Entre dans le temple de Forfalla : Jhimm veut prier, et chercher quelqu’un pour lever la malédiction.",
+          "presents": [
+            {
+              "id": "pnj-mela",
+              "piece": "pnj-mela",
+              "dx": 0,
+              "dy": -34
+            }
+          ]
+        }
+      ]
+    },
+    "c10p3": {
+      "lieu": "forfalla-taverne",
+      "x": 192,
+      "y": 186,
+      "groupe": [
+        "jhimm-brun",
+        "kala",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "bolduc",
+          "dx": -30,
+          "dy": -40,
+          "dir": 0
+        },
+        {
+          "id": "pnj-velmarys",
+          "piece": "pnj-velmarys",
+          "dx": 30,
+          "dy": -40
+        }
+      ],
+      "objectif": "Retourne à l’auberge : on se réunit pour décider quoi faire.",
+      "ici": "Approche-toi de la table : il faut aller droit aux souterrains.",
+      "apres": {
+        "lieu": "forfalla",
+        "x": 140,
+        "y": 640
+      }
+    },
+    "c10p4": {
+      "lieu": "forfalla-bas-quartiers",
+      "x": 160,
+      "y": 200,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm-brun"
+      ],
+      "presents": [
+        {
+          "id": "pnj-rat",
+          "piece": "pnj-rat",
+          "dx": 34,
+          "dy": 0
+        }
+      ],
+      "objectif": "Rejoins le rat dans les bas-quartiers : il connaît les entrées des égouts.",
+      "ici": "Approche-toi de Griselda : qui peut vous guider sous la ville ?",
+      "apres": {
+        "lieu": "forfalla",
+        "x": 140,
+        "y": 480
+      },
+      "suite": [
+        {
+          "lieu": "forfalla-boutique",
+          "x": 184,
+          "y": 186,
+          "depuis": 4,
+          "objectif": "Va voir Griselda : elle connaît quelqu’un pour descendre dans les égouts.",
+          "presents": [
+            {
+              "id": "pnj-griselda",
+              "piece": "pnj-griselda",
+              "dx": 30,
+              "dy": -30
+            }
+          ]
+        }
+      ]
+    },
+    "c10p5": {
+      "lieu": "forfalla",
+      "x": 270,
+      "y": 570,
+      "groupe": [
+        "jhimm-brun",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": -40,
+          "dy": -34
+        },
+        {
+          "id": "pnj-krek",
+          "piece": "pnj-krek",
+          "dx": 40,
+          "dy": -34
+        }
+      ],
+      "objectif": "Cherche les égoutiers : l’odeur et le vacarme les trahissent.",
+      "ici": "Approche-toi de Krak et Krek : ils demandent mille pièces d’or."
+    },
+    "c10p6": {
+      "lieu": "forfalla",
+      "x": 270,
+      "y": 380,
+      "groupe": [
+        "jhimm-brun",
+        "kala",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-soldat",
+          "piece": "pnj-soldat",
+          "dx": -50,
+          "dy": -10
+        },
+        {
+          "id": "pnj-soldat",
+          "piece": "pnj-soldat",
+          "dx": 50,
+          "dy": -10
+        },
+        {
+          "id": "pnj-soldat",
+          "piece": "pnj-soldat",
+          "dx": -24,
+          "dy": -50
+        },
+        {
+          "id": "pnj-soldat",
+          "piece": "pnj-soldat",
+          "dx": 24,
+          "dy": -50
+        }
+      ],
+      "objectif": "Sur le chemin de l’auberge, quatre « soldats » vous interceptent.",
+      "ici": "Approche-toi des soldats : ils prétendent que le sage Gliska vous demande."
+    },
+    "c10p7": {
+      "lieu": "forfalla",
+      "x": 280,
+      "y": 430,
+      "groupe": [
+        "jhimm-brun",
+        "kala",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-soldat",
+          "piece": "pnj-soldat",
+          "dx": -34,
+          "dy": -6
+        },
+        {
+          "id": "pnj-soldat",
+          "piece": "pnj-soldat",
+          "dx": 34,
+          "dy": -6
+        }
+      ],
+      "objectif": "Interroge les faux gardes, dans la rue.",
+      "ici": "Approche-toi de Velmarys : il est sain et sauf.",
+      "apres": {
+        "lieu": "forfalla",
+        "x": 140,
+        "y": 640
+      },
+      "suite": [
+        {
+          "lieu": "forfalla-taverne",
+          "x": 262,
+          "y": 186,
+          "depuis": 3,
+          "objectif": "Retourne à l’auberge : Velmarys est-il revenu ?",
+          "presents": [
+            {
+              "id": "pnj-velmarys",
+              "piece": "pnj-velmarys",
+              "dx": 0,
+              "dy": -44
+            }
+          ]
+        }
+      ]
+    },
+    "c10p8": {
+      "lieu": "forfalla-hors-murs",
+      "x": 200,
+      "y": 330,
+      "groupe": [
+        "jhimm-brun",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": -34,
+          "dy": -30
+        },
+        {
+          "id": "pnj-krek",
+          "piece": "pnj-krek",
+          "dx": 34,
+          "dy": -30
+        }
+      ],
+      "objectif": "Rejoins Krak et Krek hors des murs : l’entrée des égouts est au pied du talus.",
+      "ici": "Approche-toi de la femme seule, très calme : Lala.",
+      "suite": [
+        {
+          "lieu": "ch10-egouts-entree",
+          "x": 160,
+          "y": 250,
+          "depuis": 2,
+          "objectif": "Avance dans les égouts : une femme seule, très calme, vient à ta rencontre.",
+          "presents": [
+            {
+              "id": "pnj-lala",
+              "piece": "pnj-lala",
+              "dx": 0,
+              "dy": -50
+            },
+            {
+              "id": "pnj-krak",
+              "piece": "pnj-krak",
+              "dx": -34,
+              "dy": 38
+            },
+            {
+              "id": "pnj-krek",
+              "piece": "pnj-krek",
+              "dx": 34,
+              "dy": 38
+            }
+          ]
+        }
+      ]
+    },
+    "c10p9": {
+      "lieu": "ch10-egouts-lamies",
+      "x": 180,
+      "y": 330,
+      "groupe": [
+        "jhimm-brun",
+        "kala",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-lala",
+          "piece": "pnj-lala",
+          "dx": 34,
+          "dy": -86
+        },
+        {
+          "id": "pnj-mimie",
+          "piece": "pnj-mimie",
+          "dx": -34,
+          "dy": -150
+        },
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": -38,
+          "dy": 40
+        },
+        {
+          "id": "pnj-krek",
+          "piece": "pnj-krek",
+          "dx": 38,
+          "dy": 40
+        }
+      ],
+      "objectif": "Suis la galerie jusqu’à la salle du levier.",
+      "ici": "Lala attaque, et Mimie est au levier : l’eau va monter."
+    },
+    "c11p1": {
+      "lieu": "ch11-egouts-gauche",
+      "x": 180,
+      "y": 215,
+      "groupe": [
+        "jhimm-brun",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-krek",
+          "piece": "pnj-krek",
+          "dx": -40,
+          "dy": -30
+        },
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": 40,
+          "dy": -30
+        }
+      ],
+      "objectif": "Les égoutiers ouvrent les vannes : suis-les, toujours à gauche.",
+      "ici": "Approche-toi de Krek et Krak : toujours à gauche, jamais tout droit."
+    },
+    "c11p2": {
+      "lieu": "ch11-couloir-inonde",
+      "x": 130,
+      "y": 240,
+      "groupe": [
+        "jhimm-brun",
+        "kala",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-krek",
+          "piece": "pnj-krek",
+          "dx": 36,
+          "dy": 14
+        },
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": 64,
+          "dy": 34
+        }
+      ],
+      "objectif": "Prends le couloir de gauche : les portes se referment et l’eau monte.",
+      "ici": "Trouve le mécanisme avant que l’eau ne monte plus."
+    },
+    "c11p3": {
+      "lieu": "ch11-salle-lamies",
+      "x": 220,
+      "y": 440,
+      "groupe": [
+        "jhimm-brun",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-lala",
+          "piece": "pnj-lala",
+          "dx": -120,
+          "dy": -85
+        },
+        {
+          "id": "pnj-mimie",
+          "piece": "pnj-mimie",
+          "dx": -80,
+          "dy": -100
+        },
+        {
+          "id": "pnj-lala",
+          "piece": "pnj-lala",
+          "dx": -40,
+          "dy": -112
+        },
+        {
+          "id": "pnj-mimie",
+          "piece": "pnj-mimie",
+          "dx": 0,
+          "dy": -118
+        },
+        {
+          "id": "pnj-lala",
+          "piece": "pnj-lala",
+          "dx": 40,
+          "dy": -112
+        },
+        {
+          "id": "pnj-mimie",
+          "piece": "pnj-mimie",
+          "dx": 80,
+          "dy": -100
+        },
+        {
+          "id": "pnj-lala",
+          "piece": "pnj-lala",
+          "dx": 120,
+          "dy": -85
+        },
+        {
+          "id": "pnj-krek",
+          "piece": "pnj-krek",
+          "dx": -50,
+          "dy": 70
+        },
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": 50,
+          "dy": 70
+        }
+      ],
+      "objectif": "Franchis le couloir inondé jusqu’à la salle suivante.",
+      "ici": "Sept lamies vous attendent : certaines sont des illusions."
+    },
+    "c11p4": {
+      "lieu": "ch11-salle-lamies",
+      "x": 220,
+      "y": 500,
+      "groupe": [
+        "jhimm-brun",
+        "kala",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": 50,
+          "dy": -30
+        }
+      ],
+      "objectif": "Reprends ton souffle dans la salle des lamies : Jhimm vacille.",
+      "ici": "Approche-toi de Krak : Krek ne reviendra pas."
+    },
+    "c11p5": {
+      "lieu": "ch11-levier",
+      "x": 160,
+      "y": 310,
+      "groupe": [
+        "jhimm-brun",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": 36,
+          "dy": 40
+        }
+      ],
+      "objectif": "Les profondeurs : un levier, puis celui du fond.",
+      "ici": "Approche-toi des leviers, mais l’un d’eux a des dents."
+    },
+    "c11p7": {
+      "lieu": "ch11-salle-dalles",
+      "x": 160,
+      "y": 270,
+      "groupe": [
+        "jhimm-brun",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": 28,
+          "dy": 120
+        }
+      ],
+      "objectif": "Traverse la salle des dalles : tiens-toi aux dalles propres.",
+      "ici": "Les dalles sales sont piégées : choisis le chemin propre."
+    },
+    "c11p8": {
+      "lieu": "ch11-porte-egide",
+      "x": 160,
+      "y": 230,
+      "groupe": [
+        "jhimm-brun",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": -40,
+          "dy": 36
+        }
+      ],
+      "objectif": "Va jusqu’à la porte d’Égide : on y entre tous ensemble.",
+      "ici": "Approche-toi de la porte : formez une chaîne avant de l’ouvrir.",
+      "suite": [
+        {
+          "lieu": "temple-egide",
+          "x": 130,
+          "y": 184,
+          "depuis": 4,
+          "objectif": "Entre dans l’immense salle à l’effigie d’Égide.",
+          "presents": []
+        }
+      ]
+    },
+    "c11p9": {
+      "lieu": "temple-egide",
+      "x": 192,
+      "y": 184,
+      "groupe": [
+        "jhimm-brun",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-homme-temple",
+          "piece": "pnj-homme-temple",
+          "dx": 0,
+          "dy": -30
+        },
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": -62,
+          "dy": 10
+        }
+      ],
+      "objectif": "Entre dans le temple d’Égide : un homme attend au fond.",
+      "ici": "Approche-toi de l’homme du temple, au pied du trône."
+    },
+    "c12p1": {
+      "lieu": "temple-egide",
+      "x": 254,
+      "y": 184,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm-brun"
+      ],
+      "presents": [
+        {
+          "id": "bolduc",
+          "dx": -34,
+          "dy": -10,
+          "dir": 0
+        },
+        {
+          "id": "pnj-krak",
+          "piece": "pnj-krak",
+          "dx": -62,
+          "dy": 10
+        }
+      ],
+      "objectif": "Sors du temple : le médaillon brille, Maebril appelle.",
+      "ici": "Le médaillon, le miroir et le cristal sonnent : écoute les messages."
+    },
+    "c12p2": {
+      "lieu": "ch12-egouts-retour",
+      "x": 160,
+      "y": 120,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "id": "jhimm-brun",
+          "dx": 36,
+          "dy": 10,
+          "dir": 0
+        }
+      ],
+      "objectif": "Reprends le chemin du retour : cours vers la sortie des égouts.",
+      "ici": "La porte de brindilles : Yoris vous attend de l’autre côté.",
+      "suite": [
+        {
+          "lieu": "forfalla-hors-murs",
+          "x": 260,
+          "y": 330,
+          "depuis": 4,
+          "objectif": "Sors des égouts : Yoris et ses nécromanciens vous attendent dehors.",
+          "presents": [
+            {
+              "id": "pnj-yoris",
+              "piece": "pnj-yoris",
+              "dx": 0,
+              "dy": -30
+            }
+          ]
+        }
+      ]
+    },
+    "c12p3": {
+      "lieu": "forfalla-hors-murs",
+      "x": 200,
+      "y": 250,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm-brun"
+      ],
+      "presents": [
+        {
+          "id": "pnj-yoris",
+          "piece": "pnj-yoris",
+          "dx": 0,
+          "dy": 60
+        },
+        {
+          "id": "pnj-necromancienne",
+          "piece": "pnj-necromancienne",
+          "dx": -44,
+          "dy": 48
+        },
+        {
+          "id": "pnj-necromancienne",
+          "piece": "pnj-necromancienne",
+          "dx": 44,
+          "dy": 48
+        },
+        {
+          "id": "pnj-velmarys",
+          "piece": "pnj-velmarys",
+          "dx": 90,
+          "dy": 84
+        }
+      ],
+      "objectif": "Sors des égouts : Yoris et ses nécromanciens vous attendent.",
+      "ici": "Approche-toi de Yoris : tu ne peux plus l’éviter."
+    },
+    "c12p4": {
+      "lieu": "conseil",
+      "x": 270,
+      "y": 172,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -44,
+          "dy": -12,
+          "dir": 0
+        },
+        {
+          "id": "hilam",
+          "dx": 44,
+          "dy": -12,
+          "dir": 0
+        }
+      ],
+      "objectif": "Les jumeaux vous attendent dans la grande salle de réunion de Dassom.",
+      "ici": "Franchis le seuil magique, au fond : il remet d’aplomb.",
+      "suite": [
+        {
+          "lieu": "seuil-guerison",
+          "x": 192,
+          "y": 190,
+          "depuis": 3,
+          "objectif": "Traverse le seuil de guérison, au fond de la pièce : il remet d’aplomb.",
+          "presents": [
+            {
+              "id": "kayla",
+              "dx": -44,
+              "dy": -20,
+              "dir": 0
+            },
+            {
+              "id": "hilam",
+              "dx": 44,
+              "dy": -20,
+              "dir": 0
+            },
+            {
+              "id": "pnj-krak",
+              "piece": "pnj-krak",
+              "dx": -76,
+              "dy": 6
+            },
+            {
+              "id": "pnj-max",
+              "piece": "pnj-max",
+              "dx": 76,
+              "dy": 2
+            }
+          ]
+        },
+        {
+          "lieu": "conseil",
+          "x": 270,
+          "y": 172,
+          "depuis": 5,
+          "objectif": "Retourne dans la salle du conseil : expliquez la situation aux jumeaux.",
+          "presents": [
+            {
+              "id": "kayla",
+              "dx": -44,
+              "dy": -12,
+              "dir": 0
+            },
+            {
+              "id": "hilam",
+              "dx": 44,
+              "dy": -12,
+              "dir": 0
+            }
+          ]
+        }
+      ]
+    },
+    "c12p5": {
+      "lieu": "conseil",
+      "x": 110,
+      "y": 172,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "hilam",
+          "dx": -40,
+          "dy": -14,
+          "dir": 0
+        },
+        {
+          "id": "kayla",
+          "dx": 40,
+          "dy": -14,
+          "dir": 0
+        }
+      ],
+      "objectif": "Rejoins Hilam et Kayla dans la salle du conseil de Dassom.",
+      "ici": "Approche-toi de Hilam : Dassom est encerclée par trois Hydrelithes."
+    },
+    "c12p7": {
+      "lieu": "conseil",
+      "x": 150,
+      "y": 172,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "pnj-zackarie",
+          "piece": "pnj-zackarie",
+          "dx": -26,
+          "dy": -42
+        },
+        {
+          "id": "pnj-soryan",
+          "piece": "pnj-soryan",
+          "dx": 0,
+          "dy": -46
+        },
+        {
+          "id": "pnj-sameron",
+          "piece": "pnj-sameron",
+          "dx": 26,
+          "dy": -42
+        },
+        {
+          "id": "hilam",
+          "dx": -52,
+          "dy": -10,
+          "dir": 0
+        },
+        {
+          "id": "kayla",
+          "dx": 52,
+          "dy": -10,
+          "dir": 0
+        }
+      ],
+      "objectif": "Choisis tes sages : trois fronts, trois défenseurs.",
+      "ici": "Approche-toi de Hilam : il a établi un plan pour les trois fronts."
+    },
+    "c12p8": {
+      "lieu": "conseil",
+      "x": 190,
+      "y": 172,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "hilam",
+          "dx": 0,
+          "dy": -38,
+          "dir": 0
+        }
+      ],
+      "objectif": "Teste ton équipement neuf : une dernière partie avant le front.",
+      "ici": "Approche-toi de Hilam : il ne retiendra pas ses coups."
+    },
+    "c12p9": {
+      "lieu": "chevet",
+      "x": 192,
+      "y": 176,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
+      "presents": [],
+      "objectif": "Va voir les nouveaux jumeaux : ils sont reliés aux deux parténios.",
+      "ici": "Approche-toi de Soryan : il est prêt à sauver Dassom.",
+      "suite": [
+        {
+          "lieu": "conseil",
+          "x": 230,
+          "y": 172,
+          "depuis": 2,
+          "objectif": "Retourne dans la salle du conseil : et si l’attaque n’était qu’une diversion ?",
+          "presents": [
+            {
+              "id": "pnj-soryan",
+              "piece": "pnj-soryan",
+              "dx": 0,
+              "dy": -44
+            },
+            {
+              "id": "hilam",
+              "dx": -46,
+              "dy": -12,
+              "dir": 0
+            },
+            {
+              "id": "kayla",
+              "dx": 46,
+              "dy": -12,
+              "dir": 0
+            }
+          ]
+        }
+      ]
     }
   },
   "noms": {
@@ -1784,7 +2723,22 @@
     "forfalla-taverne": "La taverne de Forfalla",
     "ch5-route": "La route de Mirrhol",
     "ch5-kierzan": "Kierzan",
-    "ch5-mirrhol": "La route maudite de Mirrhol"
+    "ch5-mirrhol": "La route maudite de Mirrhol",
+    "forfalla-temple": "Le temple de Forfalla",
+    "forfalla-hors-murs": "Hors les murs : l’entrée des égouts",
+    "ch10-egouts-entree": "Les égouts de Forfalla",
+    "ch10-egouts-lamies": "La salle du levier",
+    "ch11-egouts-gauche": "Le carrefour : toujours à gauche",
+    "ch11-couloir-inonde": "Le couloir inondé",
+    "ch11-salle-lamies": "La salle des lamies",
+    "ch11-levier": "Les profondeurs : les leviers",
+    "ch11-salle-dalles": "La salle des dalles",
+    "ch11-porte-egide": "La porte d’Égide",
+    "temple-egide": "Le temple d’Égide",
+    "ch12-egouts-retour": "Le chemin du retour",
+    "seuil-guerison": "Le seuil de guérison",
+    "forfalla-bas-quartiers": "Les bas-quartiers de Forfalla",
+    "ch12-chambre-jumeaux": "La chambre des nouveaux jumeaux"
   },
   "ouvre": {
     "dassom": [
@@ -1975,6 +2929,51 @@
     ],
     "ch5-mirrhol": [
       "c5p9"
+    ],
+    "forfalla-temple": [
+      "c10p2"
+    ],
+    "forfalla-hors-murs": [
+      "c10p8"
+    ],
+    "ch10-egouts-entree": [
+      "c10p8"
+    ],
+    "ch10-egouts-lamies": [
+      "c10p9"
+    ],
+    "ch11-egouts-gauche": [
+      "c11p1"
+    ],
+    "ch11-couloir-inonde": [
+      "c11p2"
+    ],
+    "ch11-salle-lamies": [
+      "c11p3"
+    ],
+    "ch11-levier": [
+      "c11p5"
+    ],
+    "ch11-salle-dalles": [
+      "c11p7"
+    ],
+    "ch11-porte-egide": [
+      "c11p8"
+    ],
+    "temple-egide": [
+      "c11p8"
+    ],
+    "ch12-egouts-retour": [
+      "c12p2"
+    ],
+    "seuil-guerison": [
+      "c12p4"
+    ],
+    "forfalla-bas-quartiers": [
+      "c10p4"
+    ],
+    "ch12-chambre-jumeaux": [
+      "c12p9"
     ]
   }
 }
