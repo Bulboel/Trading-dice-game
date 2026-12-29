@@ -180,7 +180,27 @@
         "jhimm",
         "grimgors"
       ],
-      "objectif": "Des bruits de pas approchent dans le Bois Tendre."
+      "objectif": "Des bruits de pas approchent dans le Bois Tendre.",
+      "presents": [
+        {
+          "piece": "pnj-pennedra",
+          "dx": -86,
+          "dy": -26,
+          "f": 0
+        },
+        {
+          "piece": "pnj-ven",
+          "dx": 0,
+          "dy": -66,
+          "f": 0
+        },
+        {
+          "piece": "pnj-frolgor",
+          "dx": 86,
+          "dy": -26,
+          "f": 1
+        }
+      ]
     },
     "c1p6bonus": {
       "lieu": "bois-tendre",
@@ -331,6 +351,12 @@
           "id": "hilam",
           "dx": -72,
           "dy": 0
+        },
+        {
+          "piece": "pnj-nahakin",
+          "dx": 38,
+          "dy": -76,
+          "f": 1
         }
       ],
       "objectif": "Les nouveaux jumeaux sont soignés : présente-toi à la salle du conseil."
@@ -344,7 +370,27 @@
         "jhimm",
         "bolduc"
       ],
-      "objectif": "Prouve ta bonne foi devant le conseil."
+      "objectif": "Prouve ta bonne foi devant le conseil.",
+      "presents": [
+        {
+          "piece": "pnj-sameron",
+          "dx": -34,
+          "dy": -50,
+          "f": 0
+        },
+        {
+          "piece": "pnj-soryan",
+          "dx": 0,
+          "dy": -92,
+          "f": 0
+        },
+        {
+          "piece": "pnj-zackarie",
+          "dx": 34,
+          "dy": -50,
+          "f": 1
+        }
+      ]
     },
     "c2p3": {
       "lieu": "chambre-invites",
@@ -417,7 +463,15 @@
         "bolduc",
         "jhimm"
       ],
-      "objectif": "Rejoins Maebril au quartier des brumes féeriques."
+      "objectif": "Rejoins Maebril au quartier des brumes féeriques.",
+      "presents": [
+        {
+          "piece": "pnj-maebril",
+          "dx": 50,
+          "dy": -34,
+          "f": 1
+        }
+      ]
     },
     "c3p1": {
       "lieu": "dassom",
@@ -577,6 +631,24 @@
           "id": "hilam",
           "dx": 34,
           "dy": -36
+        },
+        {
+          "piece": "pnj-soryan",
+          "dx": -50,
+          "dy": -108,
+          "f": 0
+        },
+        {
+          "piece": "pnj-sameron",
+          "dx": 0,
+          "dy": -120,
+          "f": 0
+        },
+        {
+          "piece": "pnj-zackarie",
+          "dx": 50,
+          "dy": -108,
+          "f": 1
         }
       ],
       "objectif": "Au petit matin, rejoins les jumeaux sur le toit du palais."

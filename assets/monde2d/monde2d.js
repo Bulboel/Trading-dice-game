@@ -451,8 +451,22 @@ export async function start(opt = {}) {
     q.pw = pw; q.fixe ??= cand.find(c => libreP(...c)) || cand[0];
     const c = cand.find(c => libreP(...c, true)) || q.fixe; q.pos = [clampX(c[0]), c[1]];
     const [sx0, sy0] = ecran(q.pos[0], q.pos[1]); if (sx0 < -pw || sx0 > vw + pw || sy0 < 20 || sy0 > vh + ph) { const [ex, ey] = ecran(cx, cy); if (ex < -40 || ex > vw + 40 || ey < -40 || ey > vh + 40) return }   // passage hors de l'écran : pas de panneau
-    const sx = clamp(sx0, pw / 2 + 6, vw - pw / 2 - 6), sy = clamp(sy0, 118 + ph / 2, vh - 120);                                  // entier dans l'écran, sous le bandeau d'objectif
-    ctx.save(); ctx.fillStyle = 'rgba(40,28,16,.28)'; ctx.beginPath(); ctx.ellipse(sx, sy + ph / 2 + 18, 15, 4, 0, 0, TAU); ctx.fill();
+    let sx = clamp(sx0, pw / 2 + 6, vw - pw / 2 - 6), sy = clamp(sy0, 118 + ph / 2, vh - 120), alpha = 1;                          // entier dans l'écran, sous le bandeau d'objectif
+    {   // dernier contrôle EN PIXELS D'ÉCRAN : l'étiquette ne recouvre ni un personnage (héros, compagnons, présents, pièces posées) ni le bouton « Lancer la partie » ; sinon on la monte, la descend ou la range de côté, et en dernier recours on l'éclaircit
+      const bloc = [], g = $('.go'); for (const a of [hero, ...equipe, ...presents]) { const [ax, ay] = ecran(a.x, a.y); bloc.push([ax - 20 * S, ay - 56 * S, ax + 20 * S, ay + 4 * S]) }
+      for (const a of HIS?.presents?.(lieu) || []) if (a.piece && meta.pieces[a.piece]) { const d = dimsDe(a.piece), [ax, ay] = ecran(a.x, a.y); bloc.push([ax - d.w * S / 2, ay - d.h * S, ax + d.w * S / 2, ay + 4 * S]) }
+      if (g && !g.hidden) { const r = g.getBoundingClientRect(), o = el.getBoundingClientRect(); bloc.push([r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]) }
+      { const c = HIS?.cible?.(lieu); if (c && !parlant) { const [tx, ty] = ecran(c.x, c.y), mx = 34, top = 96, bot = vh - 118; if (!(tx > mx && tx < vw - mx && ty > top && ty < bot)) { const cx0 = vw / 2, cy0 = (top + bot) / 2, ddx = tx - cx0, ddy = ty - cy0, k = Math.min((vw / 2 - mx) / (Math.abs(ddx) || 1e-6), ((bot - top) / 2) / (Math.abs(ddy) || 1e-6)); bloc.push([cx0 + ddx * k - 24, cy0 + ddy * k - 24, cx0 + ddx * k + 24, cy0 + ddy * k + 24]) } } }   // la flèche d'objectif au bord de l'écran
+      const gene = (x, y) => { let m = 0; for (const [a, b, c2, d] of bloc) m += Math.max(0, Math.min(x + pw / 2, c2) - Math.max(x - pw / 2, a)) * Math.max(0, Math.min(y + ph / 2 + 18, d) - Math.max(y - ph / 2, b)); return m };
+      if (gene(sx, sy) > 0) {
+        let best = [sx, sy], bm = gene(sx, sy), bd = 0;
+        for (let y = 118 + ph / 2; y <= vh - 120; y += 18) for (let x = pw / 2 + 6; x <= vw - pw / 2 - 6; x += 24) {   // toute la zone libre de l'écran : on prend la place sans recouvrement la plus proche
+          const m = gene(x, y), d = Math.hypot(x - sx, (y - sy) * 1.3); if (m < bm || (m === bm && m === 0 && d < bd)) { bm = m; best = [x, y]; bd = d }
+        }
+        [sx, sy] = best; if (bm > 0) alpha = .3; q.chev = bm
+      } else q.chev = 0
+    }
+    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = 'rgba(40,28,16,.28)'; ctx.beginPath(); ctx.ellipse(sx, sy + ph / 2 + 18, 15, 4, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = '#8a6238'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.5; ctx.fillRect(sx - 3, sy + ph / 2 - 2, 6, 19); ctx.strokeRect(sx - 3, sy + ph / 2 - 2, 6, 19);
     ctx.fillStyle = '#f7ebcb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(sx - pw / 2, sy - ph / 2, pw, ph, 7); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, sx, sy + 1);
@@ -541,7 +555,7 @@ export async function start(opt = {}) {
   if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
   amorcer(); if (!carte.fond && !HIS) annonce(carte.nom); requestAnimationFrame(boucle);
   if (HIS && opt.post) { const q = opt.post, kp = q.suite || 0, t = HIS.lignes(q.id, q.kind, kp), fp = () => { if (HIS.finPost(q.id, kp, q.kind) === 'epilogue') { const a = HIS.epilogue(q.id); aller(a.lieu, [a.x, a.y + 34], { ...q, suite: 1 }) } }; t.length ? dialogue(t, fp) : fp() }
-  const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, sorties: () => [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])].map(q => q.r), zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
+  const api = { quitter, chevauchements: () => panneaux.filter(q => q.chev > 0).map(q => q.nom), choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, sorties: () => [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])].map(q => q.r), zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
 }
 window.HackeniaMonde2D = { enter: opt => import('./monde2d.js').then(m => m.start({ quit: true, ...opt })) };
