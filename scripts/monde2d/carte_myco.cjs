@@ -11,6 +11,7 @@ blob(5, 14, 4.5, 4);      // recoin ouest : plantes carnivores
 blob(41, 13, 4.5, 4);     // recoin nord-est : spirale de spores, trésor
 blob(40, 33, 4, 3.2);     // recoin sud-est
 boyau([[23, 32], [23, 36], [23, 41]], 1.8);
+boyau([[23, 12], [23, 4]], 1.8);   // sortie nord : vers les cavernes profondes (chapitre II)
 boyau([[9, 16], [14, 19]], 1.7); boyau([[37, 15], [34, 18]], 1.7); boyau([[37, 31], [33, 28]], 1.7);
 const sp = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'sprites.json'))).pieces;
 const objets = [], solidesSup = []; const o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]);
@@ -36,6 +37,6 @@ const recaler = require('./recaler.cjs');
 const carte = {
   nom: 'Le quartier des myconides', titre: 'Chapitre 1 : le quartier des myconides', T, sol: 'foret', roche: 'myco', largeur: W, hauteur: H, grille: g.map(r => r.join('')), chemins, groupe: ['kala', 'bolduc', 'jhimm'],
   spawn: [460, 800], porte: null, bumper: null, lim: [12, 40, W - 12, H - 2], solidesSup, objets, quete: 'Parle aux myconides.',
-  sorties: [{ r: [430, H - 10, 490, H], vers: 'escalier', depart: [192, 150] }],
+  sorties: [{ r: [430, H - 10, 490, H], vers: 'escalier', depart: [192, 150] }, { r: [430, 40, 490, 60], vers: 'cavernes', depart: [460, 740] }],
 };
 recaler(carte); fs.writeFileSync(path.join(__dirname, '..', '..', 'assets', 'monde2d', 'cartes', 'myconides.json'), JSON.stringify(carte)); console.log('MYCO OK', objets.length, 'objets');

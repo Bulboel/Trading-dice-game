@@ -219,6 +219,95 @@
         "bolduc",
         "grimgors"
       ]
+    },
+    "c2p1": {
+      "lieu": "conseil",
+      "x": 150,
+      "y": 190,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -36,
+          "dy": 0
+        },
+        {
+          "id": "hilam",
+          "dx": -72,
+          "dy": 0
+        }
+      ]
+    },
+    "c2p2": {
+      "lieu": "conseil",
+      "x": 250,
+      "y": 190,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ]
+    },
+    "c2p3": {
+      "lieu": "chambre-invites",
+      "x": 192,
+      "y": 186,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "jhimm"
+      ]
+    },
+    "c2p9": {
+      "lieu": "facade-palais",
+      "x": 192,
+      "y": 195,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "jordan",
+          "dx": 60,
+          "dy": 0
+        }
+      ]
+    },
+    "c2p10": {
+      "lieu": "salle-a-manger",
+      "x": 192,
+      "y": 186,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c2p11": {
+      "lieu": "trone-fees",
+      "x": 192,
+      "y": 188,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ]
+    },
+    "c2p7": {
+      "lieu": "cavernes",
+      "x": 560,
+      "y": 470,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
     }
   }
 }

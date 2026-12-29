@@ -1,0 +1,1 @@
+{"nom":"La salle à manger","titre":"La salle à manger","sol":"fond","fond":"salle-a-manger","T":20,"largeur":384,"hauteur":216,"grille":[],"spawn":[192,190],"porte":null,"bumper":null,"lim":[14,158,370,206],"solidesSup":[],"objets":[],"quete":"Le petit-déjeuner est servi.","sorties":[{"r":[150,198,234,207],"vers":"salon","depart":[319,154]}],"groupe":["kala","bolduc","grimgors"]}
