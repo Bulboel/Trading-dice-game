@@ -21,8 +21,8 @@ for (let i = 0; i < PTS.length - 1; i++) for (let t = 0; t < 1; t += .04) {
 }
 ell(17, 11.4, 4.4, 2.0, 't');
 // sentiers vers Berdésa (à gauche) et vers la grotte des jumeaux (à droite) : la cabane est à un croisement
-rect(0, 13, 6, 15, 't'); rect(25, 13, 31, 15, 't');
-const chemins = [{ pts: trace, l: 50 }, { pts: [[(17 - 3.4) * 20, (11.4 + DR) * 20], [(17 + 3.4) * 20, (11.4 + DR) * 20]], l: 78 }, { pts: [[0, (14 + DR) * 20 + 20], [7 * 20, (14 + DR) * 20 + 20]], l: 46 }, { pts: [[25 * 20, (14 + DR) * 20 + 20], [W, (14 + DR) * 20 + 20]], l: 46 }];
+
+const chemins = [{ pts: trace, l: 50 }, { pts: [[(17 - 3.4) * 20, (11.4 + DR) * 20], [(17 + 3.4) * 20, (11.4 + DR) * 20]], l: 78 }];
 const rows = g.map(r => r.join(''));
 const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const objets = []; const oAbs = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]); const o = (id, x, y, opt) => oAbs(id, x, y + DY, opt);
