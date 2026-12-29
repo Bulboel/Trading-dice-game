@@ -21,8 +21,8 @@ for (let i = 0; i < PTS.length - 1; i++) for (let t = 0; t < 1; t += .04) {
 }
 ell(17, 11.4, 4.4, 2.0, 't');
 // sentiers vers Berdésa (à gauche) et vers la grotte des jumeaux (à droite) : la cabane est à un croisement
-
-const chemins = [{ pts: trace, l: 50 }, { pts: [[(17 - 3.4) * 20, (11.4 + DR) * 20], [(17 + 3.4) * 20, (11.4 + DR) * 20]], l: 78 }];
+rect(0, 13, 14, 15, 't'); rect(20, 13, 31, 15, 't');
+const chemins = [{ pts: trace, l: 50 }, { pts: [[(17 - 3.4) * 20, (11.4 + DR) * 20], [(17 + 3.4) * 20, (11.4 + DR) * 20]], l: 78 }, { pts: [[0, (14 + DR) * 20 + 20], [15 * 20, (14 + DR) * 20 + 20]], l: 46 }, { pts: [[19 * 20, (14 + DR) * 20 + 20], [W, (14 + DR) * 20 + 20]], l: 46 }];
 const rows = g.map(r => r.join(''));
 const cell = (x, y) => g[Math.floor(y / T)]?.[Math.floor(x / T)];
 const objets = []; const oAbs = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]); const o = (id, x, y, opt) => oAbs(id, x, y + DY, opt);
@@ -32,7 +32,9 @@ o('potager', 190, 264); o('epouvantail', 190, 250);
 [167, 213].forEach(x => o('cloture-h', x, 226)); o('cloture-h', 167, 296); o('portillon', 214, 296); o('cloture-v', 142, 270); o('cloture-v', 240, 270);
 o('foin-tas', 448, 214); o('foin-botte', 492, 232); o('brouette', 414, 240); o('abreuvoir', 462, 266);
 o('fleurs-jaunes', 296, 176); o('fleurs-rouges', 388, 178);
-o('panneau', 292, 318);                                  // panneau au bord du chemin, hors de la colonne des compagnons
+o('panneau', 292, 318);
+o('panneau', 52, 300); o('panneau', 588, 300);   // panneaux aux deux bouts : ces chemins sont les sorties vers Berdésa et vers la grotte, pas des impasses
+                                  // panneau au bord du chemin, hors de la colonne des compagnons
 // --- sous-bois : des petits groupes adossés aux arbres ou posés au bord des clairières, jamais au milieu du chemin
 const SOUS = ['souche', 'tronc', 'rocher-gros', 'rocher-petit', 'champignons-rouges', 'champignons-bruns', 'fougere', 'herbe-haute', 'mures', 'tas-feuilles'];
 const bord = [ // [id, x, y]
