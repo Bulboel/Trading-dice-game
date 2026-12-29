@@ -17,7 +17,7 @@ const GROUPE = ['kala', 'bolduc', 'jhimm'];
 }
 // ---------------------------------------------------------------- les brumes féeriques
 {
-  const T = 20, COLS = 32, ROWS = 34, W = COLS * T, H = ROWS * T, g = Array.from({ length: ROWS }, () => Array(COLS).fill('.'));
+  const T = 20, COLS = 32, ROWS = 37, W = COLS * T, H = ROWS * T, g = Array.from({ length: ROWS }, () => Array(COLS).fill('.'));
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (r < 2 || c < 2 || c > COLS - 3 || r > ROWS - 3) g[r][c] = 'f';
   for (let r = 29; r <= 31; r++) for (let c = COLS - 3; c < COLS; c++) g[r][c] = '.';   // ouverture à l'est : la sortie vers Dassom est sur le chemin
   const objets = [], o = (id, x, y, opt) => objets.push(opt ? [id, Math.round(x), Math.round(y), opt] : [id, Math.round(x), Math.round(y)]), flat = (id, x, y) => o(id, x, y, { t: 'sol', n: 1 });
@@ -27,10 +27,10 @@ const GROUPE = ['kala', 'bolduc', 'jhimm'];
     { pts: [[400, 380], [520, 380], [520, 314]], l: 26 }, { pts: [[240, 360], [110, 360], [110, 228]], l: 26 },
     { pts: [[110, 600], [110, 508]], l: 24 }, { pts: [[540, 600], [540, 568]], l: 24 }];
   o('maison-pachie', 320, 260); o('tour-guilde', 520, 306); o('hobbit-vert', 110, 500); o('hobbit-rose', 540, 560); o('arbre-lumieres', 110, 220);
-  o('fontaine-feerique', 320, 400); o('bouquet-feerique', 276, 440); o('bouquet-feerique', 364, 440);
+  o('fontaine-feerique', 320, 424); o('bouquet-feerique', 280, 462); o('bouquet-feerique', 360, 462);
   // lampadaires : au bord des chemins, aux carrefours et devant les portes, la lanterne tournée vers le chemin (à gauche d'un chemin : sens normal ; à droite : retournée)
   o('lanterne-liane', 292, 560, { n: 1 }); o('lanterne-liane', 348, 560, { n: 1, f: 1 });
-  o('lanterne-liane', 296, 326, { n: 1 }); o('lanterne-liane', 344, 326, { n: 1, f: 1 });
+  o('lanterne-liane', 276, 334, { n: 1 }); o('lanterne-liane', 364, 334, { n: 1, f: 1 });
   o('lanterne-liane', 496, 330, { n: 1 }); o('lanterne-liane', 86, 580, { n: 1 }); o('lanterne-liane', 566, 584, { n: 1, f: 1 });
   o('bouquet-feerique', 190, 268); o('bouquet-feerique', 450, 268); o('bouquet-feerique', 146, 232); o('bouquet-feerique', 500, 570);
   o('arbre-cristal', 590, 470); o('arbre-cristal', 590, 250); o('champi-violet', 556, 476);
