@@ -9,4 +9,4 @@ decoupe('ch7-nid-licornes-creatures.png', {'nid-licornes': (0, 490, 40, 420, 62)
 import detourer_pnj   # détourage commun des personnages fixes
 def pnj7(chemin, id_, hauteur, peler=None):
     r, m = detourer_pnj.sprite_pnj(Image.open(os.path.join(racine, chemin)), hauteur, peler=peler); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP'); meta['pieces'][id_] = m
-pnj7('assets/story/emo/perroquet-3.webp', 'pnj-perroquet', 22); pnj7('assets/story/emo/erevan-1.webp', 'pnj-erevan', 58)
+pnj7('assets/story/emo/perroquet-3.webp', 'pnj-perroquet', 30); pnj7('assets/story/emo/erevan-1.webp', 'pnj-erevan', 58)

@@ -1362,8 +1362,8 @@
       "presents": [
         {
           "piece": "pnj-perroquet",
-          "dx": 22,
-          "dy": 46
+          "dx": 26,
+          "dy": 56
         }
       ]
     },
@@ -1405,8 +1405,8 @@
     },
     "c7p9": {
       "lieu": "ch6-champ",
-      "x": 260,
-      "y": 456,
+      "x": 370,
+      "y": 450,
       "groupe": [
         "kala",
         "jhimm",
@@ -1416,9 +1416,8 @@
       "presents": [
         {
           "piece": "pnj-erevan",
-          "dx": 64,
-          "dy": -24,
-          "f": 1
+          "dx": -86,
+          "dy": -6
         }
       ]
     }
