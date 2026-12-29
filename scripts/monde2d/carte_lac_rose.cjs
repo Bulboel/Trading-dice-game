@@ -20,11 +20,12 @@ const objets = []; const o = (id, x, y, opt) => objets.push(opt ? [id, Math.roun
 o('cerisier-rose', 96, 540); o('cerisier-rose', 172, 534); o('cerisier-rose', 90, 656);
 o('fleurs-roses', 70, 640, { n: 1 }); o('fleurs-roses', 226, 650, { n: 1 }); o('pierre-plate', 226, 646, { n: 1 }); o('champignons-rouges', 120, 700, { n: 1 });
 // --- rive : ponton qui avance dans l'eau, barque, filet, roseaux et nénuphars
-o('ponton-lac', 344, 322); o('barque-rive', 452, 336); o('filet', 240, 336); o('bois-flotte', 520, 372, { n: 1 }); o('pierre-plate', 172, 352, { n: 1 });
-o('roseaux', 120, 300, { n: 1 }); o('roseaux', 560, 330, { n: 1 }); o('roseaux', 520, 250, { n: 1 }); o('roseaux', 96, 232, { n: 1 });
+o('ponton-lac', 344, 322); o('barque-rive', 452, 336); o('filet', 240, 336); o('bois-flotte', 500, 346, { n: 1 });
+o('roseaux', 560, 330, { n: 1 }); o('roseaux', 96, 232, { n: 1 });
 o('nenuphars', 250, 200, { n: 1 }); o('nenuphar-fleur', 430, 150, { n: 1 }); o('nenuphars', 380, 250, { n: 1 }); o('nenuphar-fleur', 300, 120, { n: 1 });
 // --- prairie : quelques fleurs et un panneau contre la lisière, jamais sur le chemin
-o('fleurs-roses', 450, 560, { n: 1 }); o('fleurs-roses', 500, 650, { n: 1 }); o('rocher-gros', 520, 600); o('souche', 468, 690); o('fougere', 430, 700, { n: 1 }); o('champignons-rouges', 506, 704, { n: 1 });
+// un coin de sous-bois contre la lisière est : souche, fougère, champignons ensemble ; un massif de fleurs sur la prairie
+o('souche', 500, 690); o('fougere', 468, 700, { n: 1 }); o('champignons-rouges', 530, 704, { n: 1 }); o('fleurs-roses', 450, 580, { n: 1 });
 o('panneau', 396, 760);
 // --- arbres : rangées serrées sur la forêt
 const libre = (x, y) => cell(x, y) === 'f';

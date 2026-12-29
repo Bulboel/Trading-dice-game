@@ -26,17 +26,16 @@ const objets = []; const o = (id, x, y, opt) => objets.push(opt ? [id, Math.roun
 const EX = 320, EY = 152;
 o('entree-mine', EX, EY); o('torche-murale', EX - 72, EY + 4); o('torche-murale', EX + 72, EY + 4);
 o('rack-outils', 190, 190); o('tonneau-pioches', 154, 206); o('tas-pierres', 150, 240);
-o('wagon-minerai', 470, 205); o('tas-or', 512, 240); o('caisse-minerai', 520, 196); o('panneau-mine', 412, 226);
-o('cristal-bleu', 120, 262, { n: 1 }); o('cristal-jaune', 536, 270, { n: 1 });
+o('panneau-mine', 412, 226);
 // --- village de mineurs : cabanes variées (taille, sens, décalage) le long de la rue, chacune avec son chemin qui s'arrête au seuil
 o('cabane', 138, 540); spur(138, 546);
 o('cabane-simple', 164, 722, { f: 1 }); spur(164, 726);
 o('cabane', 130, 878, { f: 1 }); spur(130, 878, 26, 36);
 o('cabane', 508, 470, { f: 1 }); spur(508, 476);
-// dépôt de minerai au nord-ouest, contre la roche
-o('wagon-minerai', 112, 402); o('caisse-minerai', 166, 408); o('tas-or', 214, 404); o('rack-outils', 262, 398);
+// le râtelier d'outils et le tonneau d'un mineur, adossés au mur de sa cabane
+o('rack-outils', 226, 548); o('tonneau', 62, 556);
 o('puits', 396, 604); o('etal-fruits', 398, 404); o('banc', 262, 656); o('tonneau', 438, 462); o('caisse', 440, 494);
-o('charrette', 418, 622 - 6);
+o('charrette', 460, 580);
 // jardin clôturé sur ses quatre côtés (portillon côté rue)
 o('potager', 505, 662); o('cloture-h', 462, 626); o('cloture-h', 506, 626); o('cloture-h', 550, 626); o('cloture-v', 436, 668); o('cloture-v', 576, 668);
 o('cloture-h', 462, 690); o('portillon', 504, 690); o('cloture-h', 547, 690); spur(504, 694, 22, 32);
