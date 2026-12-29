@@ -431,7 +431,7 @@ export async function start(opt = {}) {
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
     const ici = bloque(hero.x, hero.y), nonBloque = (x, y) => ici || !bloque(x, y);   // un passage fermé arrête le héros ; s'il y est déjà (ancienne sauvegarde), il peut en sortir
     if (!touche(liste, nx, hero.y) && nonBloque(nx, hero.y)) hero.x = nx; else if (!ici && bloque(nx, hero.y)) refus(); if (!touche(liste, hero.x, ny) && nonBloque(hero.x, ny)) hero.y = ny; else if (!ici && bloque(hero.x, ny)) refus();
-    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x >= q.r[0] - 2 && hero.x <= q.r[2] + 2 && hero.y >= q.r[1] - 2 && hero.y <= q.r[3] + 2 && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
+    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x >= q.r[0] - tolSortie(q) && hero.x <= q.r[2] + tolSortie(q) && hero.y >= q.r[1] - tolSortie(q) && hero.y <= q.r[3] + tolSortie(q) && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
     if (scene === 'rue' && carte.porteFermee) { const [px, py] = carte.porteFermee; if (hero.y <= py + 14 && Math.abs(hero.x - px) < 16 && hero.y > py - 6 && T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('La porte est fermée.') } }
     if (scene === 'rue' && PORTE && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
     if (scene === 'salle' && hero.y >= SALLE_LIM.y1 - 2 && Math.abs(hero.x - 192) < 26) passer('rue');
@@ -565,6 +565,8 @@ export async function start(opt = {}) {
   el.addEventListener('pointerup', fini); el.addEventListener('pointercancel', fini);
   function detruire() { fin = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', taille); el.remove() }
   function quitter() { detruire(); opt.onQuit?.() }
+  // tolérance de 2 px au bord d'un passage seulement quand le passage touche à peine la zone de marche (rectangle collé à la limite) : sinon on le franchit à la lettre
+  const tolSortie = q => (Math.min(q.r[2], LIM.x1) - Math.max(q.r[0], LIM.x0) >= 3 && Math.min(q.r[3], LIM.y1) - Math.max(q.r[1], LIM.y0) >= 3) ? 0 : 2;
   function aller(vers, depart, post) {
     if (enPassage) return; enPassage = true; $('.voile').style.opacity = 1;
     setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: post || null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
