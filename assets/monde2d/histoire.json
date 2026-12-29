@@ -50,19 +50,19 @@
   "parties": {
     "c1p1": {
       "lieu": "dassom",
-      "x": 360,
-      "y": 985,
+      "x": 235,
+      "y": 250,
       "groupe": [],
       "presents": [
         {
           "id": "kayla",
-          "dx": -36,
-          "dy": 8
+          "dx": -26,
+          "dy": 14
         },
         {
           "id": "hilam",
-          "dx": 36,
-          "dy": 8
+          "dx": 26,
+          "dy": 14
         }
       ],
       "objectif": "Retrouve Kayla et Hilam à la porte de Dassom."
@@ -197,7 +197,7 @@
     },
     "c1p9": {
       "lieu": "lac-rose",
-      "x": 150,
+      "x": 490,
       "y": 600,
       "groupe": [
         "kala",
@@ -232,7 +232,8 @@
           "dx": -40,
           "dy": 8
         }
-      ]
+      ],
+      "objectif": "Au matin, découvre Dassom : passe par le quartier des chasseurs."
     },
     "c2p4bis": {
       "lieu": "dassom",
@@ -242,7 +243,8 @@
         "kala",
         "bolduc",
         "grimgors"
-      ]
+      ],
+      "objectif": "Fais tes emplettes au quartier marchand."
     },
     "c2p8": {
       "lieu": "dassom",
@@ -252,7 +254,8 @@
         "kala",
         "jhimm",
         "grimgors"
-      ]
+      ],
+      "objectif": "Retourne au Griffon Doré : tes compagnons t’y attendent."
     },
     "c2p6": {
       "lieu": "myconides",
@@ -262,7 +265,8 @@
         "kala",
         "bolduc",
         "grimgors"
-      ]
+      ],
+      "objectif": "Retrouve Bolduc et Grimgors auprès des myconides."
     },
     "c2p1": {
       "lieu": "conseil",
@@ -284,7 +288,8 @@
           "dx": -72,
           "dy": 0
         }
-      ]
+      ],
+      "objectif": "Les nouveaux jumeaux sont soignés : présente-toi à la salle du conseil."
     },
     "c2p2": {
       "lieu": "conseil",
@@ -294,7 +299,8 @@
         "kala",
         "jhimm",
         "bolduc"
-      ]
+      ],
+      "objectif": "Prouve ta bonne foi devant le conseil."
     },
     "c2p3": {
       "lieu": "chambre-invites",
@@ -304,7 +310,8 @@
         "kala",
         "bolduc",
         "jhimm"
-      ]
+      ],
+      "objectif": "Rejoins tes quartiers au palais pour la nuit."
     },
     "c2p9": {
       "lieu": "palais-abords",
@@ -321,7 +328,8 @@
           "dx": 60,
           "dy": 0
         }
-      ]
+      ],
+      "objectif": "Rentre au palais pour la soirée."
     },
     "c2p10": {
       "lieu": "salle-a-manger",
@@ -331,7 +339,8 @@
         "kala",
         "bolduc",
         "grimgors"
-      ]
+      ],
+      "objectif": "Au matin, retrouve tes compagnons au réfectoire du palais."
     },
     "c2p11": {
       "lieu": "reine-fees",
@@ -341,7 +350,8 @@
         "kala",
         "grimgors",
         "bolduc"
-      ]
+      ],
+      "objectif": "Va voir la reine des fées, au quartier des brumes."
     },
     "c2p7": {
       "lieu": "cavernes",
@@ -351,7 +361,8 @@
         "kala",
         "bolduc",
         "grimgors"
-      ]
+      ],
+      "objectif": "Enfonce-toi dans les cavernes humides."
     },
     "c2p5": {
       "lieu": "brumes",
@@ -361,7 +372,8 @@
         "kala",
         "bolduc",
         "jhimm"
-      ]
+      ],
+      "objectif": "Rejoins Maebril au quartier des brumes féeriques."
     },
     "c3p1": {
       "lieu": "dassom",
@@ -371,7 +383,8 @@
         "kala",
         "bolduc",
         "grimgors"
-      ]
+      ],
+      "objectif": "Retourne au Griffon Doré retrouver Maebril."
     },
     "c3p2": {
       "lieu": "bureau",
@@ -393,7 +406,8 @@
           "dx": 44,
           "dy": -16
         }
-      ]
+      ],
+      "objectif": "Kayla et Hilam t’attendent dans leur bureau."
     },
     "c3p4": {
       "lieu": "dassom",
@@ -403,7 +417,8 @@
         "kala",
         "jhimm",
         "grimgors"
-      ]
+      ],
+      "objectif": "Rejoins le Colisée : l’épreuve de l’apprenti commence."
     },
     "c3p5": {
       "lieu": "hors-temps",
@@ -445,7 +460,8 @@
           "dy": -12,
           "dir": 0
         }
-      ]
+      ],
+      "objectif": "Première épreuve : affronte ton double."
     },
     "c3p6": {
       "lieu": "labyrinthe",
@@ -455,7 +471,8 @@
         "kala",
         "grimgors",
         "bolduc"
-      ]
+      ],
+      "objectif": "Deuxième épreuve : le labyrinthe des miroirs."
     },
     "c3p7": {
       "lieu": "labyrinthe",
@@ -465,7 +482,8 @@
         "kala",
         "jhimm",
         "bolduc"
-      ]
+      ],
+      "objectif": "Troisième obstacle : l’obscurité et la balance."
     },
     "c3p8": {
       "lieu": "colisee",
@@ -475,7 +493,8 @@
         "kala",
         "grimgors",
         "bolduc"
-      ]
+      ],
+      "objectif": "Dernière épreuve, au Colisée."
     },
     "c3p9": {
       "lieu": "palais-abords",
@@ -492,7 +511,8 @@
           "dx": 60,
           "dy": 0
         }
-      ]
+      ],
+      "objectif": "Après le triomphe, rentre au palais par les rues de Dassom."
     },
     "c3p10": {
       "lieu": "toit",
@@ -514,7 +534,8 @@
           "dx": 34,
           "dy": -36
         }
-      ]
+      ],
+      "objectif": "Au petit matin, rejoins les jumeaux sur le toit du palais."
     }
   },
   "noms": {
@@ -525,7 +546,7 @@
     "mine-galeries": "Les mines de Berdésa",
     "mine": "La mine",
     "grotte-galeries": "La grotte des jumeaux",
-    "grotte": "La grotte des jumeaux",
+    "grotte": "Le portail de flammes",
     "temple": "Le temple des jumeaux",
     "rituel": "La salle de cérémonie",
     "lac-rose": "Le lac rose",

@@ -50,6 +50,7 @@ const CSS = `
 .m2 .bar{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
 .m2 .quete{flex:1;padding:7px 11px;font-size:13px;line-height:1.25;border-radius:6px;max-width:70%;background:#fff6e0;color:#3a2a1c;box-shadow:0 3px 0 rgba(0,0,0,.25);transform:rotate(-.6deg);border:2px solid #fffdf5;outline:1px solid #cdb98f}
 .m2 .quete b{display:block;font-size:14px;color:#c2410c}
+.m2 .quete small{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#7a6a4a;margin-bottom:1px}
 .m2 button{font:inherit;cursor:pointer;pointer-events:auto}
 .m2 .btn{padding:8px 12px;border-radius:10px;border:0;font-size:13px;color:#1b1230;background:#fff6e0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .m2 .go{position:absolute;transform:translate(-50%,0);padding:10px 16px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;animation:m2p 1s ease-in-out infinite}
@@ -82,7 +83,7 @@ export async function start(opt = {}) {
 
   const el = document.createElement('div');
   el.innerHTML = `<style>${CSS}</style><canvas></canvas>
-  <div class="bar"><div class="quete"><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
+  <div class="bar"><div class="quete"><small></small><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
   <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button>
   <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
   <div class="voile"></div>`;
@@ -348,7 +349,6 @@ export async function start(opt = {}) {
     for (const p of props) if (p.t === 'sol') sprite(p);
     for (const e of etapes) if (etatDe(e.id) !== 'locked') bumper(e.x, e.y, T, etatDe(e.id));
     for (const p of props) if (p.t !== 'sol' && vu(p)) ombreProp(p);
-    for (const q of panneaux) panneau(q);   // les panneaux de sortie sont posés au sol : les personnages passent devant
     const ac = acteurs(); let k = 0;
     for (const p of props) { if (p.t === 'sol') continue; if (!vu(p) && p.bottom < hero.y - 400) continue; while (k < ac.length && p.bottom > ac[k].y) acteur(ac[k++]); sprite(p) } while (k < ac.length) acteur(ac[k++]);
     if (sortieCap) fleche(sortieCap);
@@ -382,7 +382,7 @@ export async function start(opt = {}) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#10131f'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(S * dpr, 0, 0, S * dpr, -cam.x * S * dpr, -cam.y * S * dpr); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     scene === 'rue' ? dessinerRue() : dessinerSalle();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); repere(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (scene === 'rue') for (const q of panneaux) panneau(q); repere(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   const ecran = (x, y) => [(x - cam.x) * S, (y - cam.y) * S];
 
@@ -425,29 +425,38 @@ export async function start(opt = {}) {
   let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [];
   const dansR = (r, x, y, m = 2) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
   const bloque = (x, y) => scene === 'rue' && fermees.some(f => dansR(f.r, x, y));
-  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
+  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
   function fleche(f) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
-  // panneau de papier planté devant chaque passage ouvert : le nom du lieu, lisible sur téléphone
+  // panneau de papier planté à côté de chaque passage ouvert : le nom du lieu, lisible sur téléphone.
+  // Dessiné en dernier (au-dessus du décor), à taille FIXE à l'écran, toujours entier dans l'écran, et décalé quand un personnage est dessus.
   function panneau(q) {
-    const [x0, y0, x1, y1] = q.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, t = tr(q.nom), pm = 9;
-    ctx.font = 'bold 9px "Trebuchet MS",system-ui,sans-serif'; const w = Math.ceil(ctx.measureText(t).width) + 20, h = 17;
-    const bas = y1 >= H - 6, haut = y0 <= 6, gauche = x0 <= 6, droite = x1 >= W - 6;
-    let px = cx, py = cy, dir = '▼';
-    if (bas) { py = y0 - 30; dir = '▼' } else if (haut) { py = y1 + 30; dir = '▲' } else if (gauche) { px = x1 + w / 2 + 16; dir = '◀' } else if (droite) { px = x0 - w / 2 - 16; dir = '▶' } else { py = y1 + 22; dir = '▲' }
-    px = clamp(px, w / 2 + 4, W - w / 2 - 4); const top = py - h / 2;
-    if (Math.abs(hero.x - px) > vwu() || Math.abs(hero.y - py) > vhu()) return;
-    ctx.save(); ctx.fillStyle = 'rgba(40,28,16,.28)'; ctx.beginPath(); ctx.ellipse(px, py + h / 2 + 9, 9, 2.6, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#8a6238'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1; ctx.fillRect(px - 1.8, py + h / 2 - 1, 3.6, 10); ctx.strokeRect(px - 1.8, py + h / 2 - 1, 3.6, 10);
-    ctx.fillStyle = '#f7ebcb'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(px - w / 2, top, w, h, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#c9a15a'; ctx.beginPath(); ctx.arc(px - w / 2 + 4, top + 4, 1, 0, TAU); ctx.arc(px + w / 2 - 4, top + 4, 1, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, px, py + .5); ctx.restore();
-    // petite flèche qui montre de quel côté part le chemin
-    ctx.save(); ctx.fillStyle = '#b3402a'; ctx.font = 'bold 8px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const ax = gauche ? px - w / 2 - 7 : droite ? px + w / 2 + 7 : px, ay = bas ? py - h / 2 - 6 : haut ? py + h / 2 + 6 : py;
-    ctx.fillText(gauche ? '◀' : droite ? '▶' : bas ? '▲' : haut ? '▼' : '▼', ax, ay + Math.sin(T * 4) * 1.2); ctx.restore();
+    const [x0, y0, x1, y1] = q.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, t = tr(q.nom);
+    ctx.font = 'bold 13px "Trebuchet MS",system-ui,sans-serif'; const pw = Math.ceil(ctx.measureText(t).width) + 26, ph = 26;   // pixels d'écran
+    const w = pw / S, h = ph / S;                                                                                           // mêmes mesures en unités de carte
+    const bas = y1 >= H - 6, haut = y0 <= 6, gauche = x0 <= 6, droite = x1 >= W - 6, cs = cx > W / 2 ? -1 : 1, lat = (x1 - x0) / 2 + w / 2 + 10, base = bas ? y0 - h : haut ? y1 + h : y1 + h * .8;
+    const cand = gauche ? [[x1 + w / 2 + 10, cy], [x1 + w / 2 + 10, cy - 3 * h], [x1 + w / 2 + 10, cy + 3 * h]] : droite ? [[x0 - w / 2 - 10, cy], [x0 - w / 2 - 10, cy - 3 * h], [x0 - w / 2 - 10, cy + 3 * h]]
+      : [[cx + cs * lat, base], [cx - cs * lat, base], [cx + cs * lat, base + 2 * h], [cx - cs * lat, base + 2 * h], [cx + cs * lat, base - 2 * h], [cx - cs * lat, base - 2 * h], [cx, base + 3 * h]];
+    const acteursXY = [hero, ...equipe, ...presents];
+    const clampX = x => clamp(x, w / 2 + 3, W - w / 2 - 3);
+    const libreP = (x, y, strict) => { x = clampX(x); return ![[x, y + h / 2], [x - w / 2, y + h / 2], [x + w / 2, y + h / 2], [x, y - h / 2]].some(([a, b]) => touche(solides, a, b)) && !etapes.some(e => Math.abs(e.x - x) < w / 2 + 26 && Math.abs(e.y - y) < h + 30)
+      && !panneaux.some(o => o !== q && o.pos && Math.abs(o.pos[0] - x) < w / 2 + o.pw / S / 2 + 4 && Math.abs(o.pos[1] - y) < h + 4)
+      && (!strict || !acteursXY.some(a => Math.abs(a.x - x) < w / 2 + 12 && a.y > y - h / 2 - 8 && a.y < y + h / 2 + 34)) };   // un personnage dessus ou juste devant : on décale
+    q.pw = pw; q.fixe ??= cand.find(c => libreP(...c)) || cand[0];
+    const c = cand.find(c => libreP(...c, true)) || q.fixe; q.pos = [clampX(c[0]), c[1]];
+    const [sx0, sy0] = ecran(q.pos[0], q.pos[1]); if (sx0 < -pw || sx0 > vw + pw || sy0 < 20 || sy0 > vh + ph) { const [ex, ey] = ecran(cx, cy); if (ex < -40 || ex > vw + 40 || ey < -40 || ey > vh + 40) return }   // passage hors de l'écran : pas de panneau
+    const sx = clamp(sx0, pw / 2 + 6, vw - pw / 2 - 6), sy = clamp(sy0, 118 + ph / 2, vh - 120);                                  // entier dans l'écran, sous le bandeau d'objectif
+    ctx.save(); ctx.fillStyle = 'rgba(40,28,16,.28)'; ctx.beginPath(); ctx.ellipse(sx, sy + ph / 2 + 18, 15, 4, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8a6238'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.5; ctx.fillRect(sx - 3, sy + ph / 2 - 2, 6, 19); ctx.strokeRect(sx - 3, sy + ph / 2 - 2, 6, 19);
+    ctx.fillStyle = '#f7ebcb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(sx - pw / 2, sy - ph / 2, pw, ph, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, sx, sy + 1);
+    // pointe rouge hors de la planche, du côté où part le chemin
+    const [ex, ey] = ecran(cx, cy), dx = ex - sx, dy = ey - sy, n = Math.hypot(dx, dy);
+    if (n > 20) { const u = dx / n, v = dy / n, k = Math.min((pw / 2) / (Math.abs(u) || 1e-6), (ph / 2) / (Math.abs(v) || 1e-6)) + 8, tx = sx + u * k, ty = sy + v * k + Math.sin(T * 4) * 1.5;
+      ctx.translate(tx, ty); ctx.rotate(Math.atan2(v, u)); ctx.fillStyle = '#c2410c'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -7); ctx.lineTo(-5, 7); ctx.closePath(); ctx.fill(); ctx.stroke() }
+    ctx.restore();
   }
   // repère d'objectif : quand la cible est hors de l'écran, une flèche sur le bord de l'écran montre la direction
   function repere() {
@@ -521,11 +530,12 @@ export async function start(opt = {}) {
   await charger(); sol = fabriquerSol(); taille();
   if (carte.fond) { const q = $('.quete'); setTimeout(() => q.style.opacity = 0, 4500) }
   if (carte.sol === 'foret') el.firstElementChild && (document.querySelector('.m2').style.background = '#1d3a22');
-  $('.quete b').textContent = tr((HIS && HIS.titre()) || carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
+  $('.quete small').textContent = tr(HIS ? HIS.nom(lieu) : carte.nom); $('.quete b').textContent = tr((HIS && HIS.titre()) || carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
   if (opt.fondu) { $('.voile').style.transition = 'none'; $('.voile').style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { $('.voile').style.transition = ''; $('.voile').style.opacity = 0 })) }
+  hero.x = clamp(hero.x, LIM.x0, LIM.x1); hero.y = clamp(hero.y, LIM.y0, LIM.y1);   // arrivée hors de la zone de marche (bumper près du bord) : on se range dedans
   // arrivée dans un obstacle (carte retouchée) : on se range sur la case libre la plus proche plutôt que de rester coincé
   if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
-  amorcer(); if (!carte.fond) annonce(carte.nom); requestAnimationFrame(boucle);
+  amorcer(); if (!carte.fond && !HIS) annonce(carte.nom); requestAnimationFrame(boucle);
   if (HIS && opt.post) { const q = opt.post, t = HIS.lignes(q.id, q.kind); t.length ? dialogue(t, () => HIS.finPost(q.id)) : HIS.finPost(q.id, q.kind) }
   const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
