@@ -60,7 +60,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
       if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch${CH[0]}-arrivee-${q.vers}.png` });
     }
     ici = d.lieu; cartesVues.add(ici); await fermer();
-    await marcher(d.x, d.y + 16, ici); await p.waitForTimeout(500);
+    await marcher(d.x, d.y + 10, ici); await p.waitForTimeout(500);
     if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch${CH[0]}-partie-${id}.png` });
     const go = await p.evaluate(() => { const g = document.querySelector('.m2 .go'); return !!g && !g.hidden }); assert(go, id + ' : pas de bouton « Lancer la partie » (arrêt à ' + JSON.stringify(await p.evaluate(() => window.m2.etat())) + ')');
     await p.evaluate(() => document.querySelector('.m2 .go').click());

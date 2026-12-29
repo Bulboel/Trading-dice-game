@@ -15,7 +15,7 @@ const SAPINS = [['ne-sapin', 6], ['ne-sapin-petit', 4]];
   O(objets, 'campement', 168, 292); O(objets, 'tronc', 270, 318); O(objets, 'souche', 300, 296); O(objets, 'sac-cuir', 112, 318, { n: 1 }); O(objets, 'sacoche', 232, 286, { n: 1 });
   O(objets, 'rocher-petit', 336, 392); O(objets, 'fougere', 90, 360, { n: 1 }); O(objets, 'champignons-bruns', 322, 352, { n: 1 });
   A.arbres(G, objets, R, [['arbre-rond', 6], ['sapin', 4]]);
-  A.ecrire('ch8-campement', base('Le campement', G, objets, { spawn: [220, 452], lim: [12, 20, G.W - 12, G.H - 24], quete: 'Le camp est monté : approche-toi du feu.',
+  A.ecrire('ch8-campement', base('Le campement', G, objets, { spawn: [220, 452], lim: [12, 20, G.W - 12, G.H - 24], quete: 'Le camp est monté : approche-toi du feu.', voile: { c: 'rgb(255,196,150)', mode: 'multiply' },
     panneaux: [{ x: 286, y: 196, texte: 'Route de Mirrhol', d: 'n' }, { x: 104, y: 302, texte: 'La tente', d: 'n' }],
     sorties: [{ r: [200, 0, 260, 24], vers: 'ch8-route-neige', depart: [190, 770], nom: 'Route de Mirrhol' }, { r: [112, 250, 128, 290], vers: 'ch8-reve', depart: [192, 142], nom: 'La tente' }] }));
   A.controle('ch8-campement', G, objets);
@@ -23,9 +23,9 @@ const SAPINS = [['ne-sapin', 6], ['ne-sapin-petit', 4]];
 // ------------------------------------------------------------ 8.2 Le rêve partagé (le cauchemar passé au violet) : une plate-forme de pierre ; Orcus et Caleïzis y complotent
 {
   const objets = [];
-  A.ecrire('ch8-reve', { nom: 'Le rêve partagé', titre: 'Le rêve partagé', sol: 'fond', fond: 'reve-orcus', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 142], porte: null, bumper: null, lim: [110, 126, 276, 152], solidesSup: [], objets, quete: 'Approche-toi des deux ombres qui parlent.', groupe: ['kala', 'jhimm', 'grimgors'],
+  A.ecrire('ch8-reve', { nom: 'Le rêve partagé', titre: 'Le rêve partagé', sol: 'fond', fond: 'reve-orcus', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 140], porte: null, bumper: null, lim: [110, 126, 276, 158], solidesSup: [], objets, quete: 'Approche-toi des deux ombres qui parlent.', groupe: ['kala', 'jhimm', 'grimgors'],
     panneaux: [{ x: 150, y: 152, texte: 'Le camp', d: 's' }],
-    sorties: [{ r: [150, 149, 234, 152], vers: 'ch8-campement', depart: [168, 312], nom: 'Le camp' }] });
+    sorties: [{ r: [150, 156, 234, 158], vers: 'ch8-campement', depart: [168, 312], nom: 'Le camp' }] });
   console.log('CH8-REVE OK');
 }
 // ------------------------------------------------------------ 8.3 Vers Mirrhol : la route de neige, tout droit puis un décroché ; une clairière où l'on joue aux dés

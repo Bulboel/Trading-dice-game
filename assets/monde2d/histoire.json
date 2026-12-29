@@ -1,7 +1,8 @@
 {
   "_": "Où se joue chaque partie du chapitre I dans le monde 2D. lieu = cartes/<lieu>.json ; x, y = place du bumper sur cette carte ; groupe = compagnons visibles pendant cette partie ; presents = personnages posés près du bumper (dx, dy). Un lieu sans carte (lac-rose) : « a_venir »: true, ses parties restent en 3D ; retirer ce champ quand la carte existe.",
   "ecartes": [
-    "mine>grotte"
+    "mine>grotte",
+    "ch8-reve>ch8-campement"
   ],
   "liens": [
     {
@@ -551,7 +552,7 @@
     "c8p2": {
       "lieu": "ch8-reve",
       "x": 192,
-      "y": 134,
+      "y": 140,
       "groupe": [
         "kala",
         "jhimm",
@@ -561,22 +562,23 @@
         {
           "id": "pnj-orcus",
           "piece": "pnj-orcus",
-          "dx": -46,
-          "dy": -14
+          "dx": -28,
+          "dy": -36
         },
         {
           "id": "pnj-caleizis",
           "piece": "pnj-caleizis",
-          "dx": 46,
-          "dy": -14
+          "dx": 28,
+          "dy": -36
         }
       ],
-      "objectif": "Approche-toi des deux ombres qui parlent dans le rêve.",
+      "objectif": "Entre dans la tente : le rêve t’attend.",
       "apres": {
         "lieu": "ch8-campement",
         "x": 168,
         "y": 312
-      }
+      },
+      "ici": "Approche-toi des deux ombres qui parlent."
     },
     "c8p3": {
       "lieu": "ch8-route-neige",
@@ -595,7 +597,8 @@
           "dy": -10
         }
       ],
-      "objectif": "Prends la route de neige vers Mirrhol, jusqu’à la clairière."
+      "objectif": "Prends la route de neige vers Mirrhol, jusqu’à la clairière.",
+      "ici": "Rejoins Bosco dans la clairière : il fait de plus en plus froid."
     },
     "c8p4": {
       "lieu": "ch8-route-brume",
@@ -626,12 +629,13 @@
           "dy": -80
         }
       ],
-      "objectif": "Suis la route dans la brume : Matrick t’attend."
+      "objectif": "Suis la route dans la brume : Matrick t’attend.",
+      "ici": "Approche-toi de Matrick, dans la brume."
     },
     "c8p5": {
       "lieu": "mirrhol-auberge",
       "x": 192,
-      "y": 176,
+      "y": 192,
       "groupe": [
         "kala",
         "jhimm",
@@ -641,17 +645,18 @@
         {
           "id": "pnj-vanessa",
           "piece": "pnj-vanessa",
-          "dx": -46,
-          "dy": -6
+          "dx": -30,
+          "dy": -44
         },
         {
           "id": "pnj-matrick",
           "piece": "pnj-matrick",
-          "dx": 46,
-          "dy": -6
+          "dx": 30,
+          "dy": -44
         }
       ],
-      "objectif": "Entre dans l’auberge de Mirrhol et approche-toi de la table."
+      "objectif": "Entre dans l’auberge de Mirrhol.",
+      "ici": "Approche-toi de la cheminée : Vanessa et Matrick t’attendent."
     },
     "c8p6": {
       "lieu": "ch8-aliam",
@@ -676,7 +681,8 @@
           "dy": -40
         }
       ],
-      "objectif": "Prends la route de la pierre d’Aliam, au nord du village."
+      "objectif": "Prends la route de la pierre d’Aliam, au nord du village.",
+      "ici": "Les formes approchent dans la brume : avance."
     },
     "c8p7": {
       "lieu": "ch8-aliam",
@@ -687,7 +693,8 @@
         "jhimm",
         "grimgors"
       ],
-      "objectif": "Avance vers le mégalithe d’Aliam."
+      "objectif": "Avance vers le mégalithe d’Aliam.",
+      "ici": "Approche-toi du mégalithe, entre la pierre et la grotte."
     },
     "c8p8": {
       "lieu": "ch8-grotte-ombres",
@@ -706,7 +713,8 @@
           "dy": -96
         }
       ],
-      "objectif": "Entre dans la grotte des ombres."
+      "objectif": "Entre dans la grotte des ombres.",
+      "ici": "Avance dans la salle : le gardien du vent t’attend."
     }
   },
   "noms": {
@@ -746,7 +754,7 @@
     "mirrhol-auberge": "L’auberge de Mirrhol",
     "ch8-aliam": "La pierre d’Aliam",
     "ch8-grotte-ombres": "La grotte des ombres",
-    "ch9-route-forfalla": "La route de Forfalla"
+    "ch9-route-forfalla": "Forfalla"
   },
   "ouvre": {
     "dassom": [
