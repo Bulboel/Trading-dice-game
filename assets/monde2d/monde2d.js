@@ -115,7 +115,7 @@ export async function start(opt = {}) {
     await Promise.all([
       ...ids.map(id => img(`papier/${id}.webp`).then(i => cache[id] = i)),
       ...Object.entries(meta.persos).filter(([id]) => id === 'eberien' || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id) || presents.some(q => q.id === id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
-      img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol[carte.herbe] || meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol[carte.terre] || meta.sol.terre).then(i => cache.terre = i), meta.sol.sable && img(meta.sol.sable).then(i => cache.sable = i), meta.sol.eau_rose && img(meta.sol.eau_rose).then(i => cache.eaurose = i),
+      img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol[carte.herbe] || meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol['eau_' + carte.eauSol] || meta.sol.eau).then(i => cache.eau = i)   /* eauSol : eau d'une autre teinte (égouts : eau_egout) */, meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol[carte.terre] || meta.sol.terre).then(i => cache.terre = i), meta.sol.sable && img(meta.sol.sable).then(i => cache.sable = i), meta.sol.eau_rose && img(meta.sol.eau_rose).then(i => cache.eaurose = i),
       img(meta.salle.image).then(i => cache.salle = i),
       carte.fond && img(meta.fonds[carte.fond].image).then(i => cache.fond = i), meta.sol.mine && img(meta.sol.mine).then(i => cache.mine = i),
       carte.roche && img(meta.sol['dessus_' + carte.roche]).then(i => cache.dessus = i), carte.roche && img(meta.sol['face_' + carte.roche]).then(i => cache.face = i), carte.roche && img(meta.sol['plancher_' + carte.roche]).then(i => cache.plancher = i),
@@ -203,7 +203,7 @@ export async function start(opt = {}) {
         g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = fp; g.fillRect(x0, y0, x1 - x0, hf); g.restore();
         const gr = g.createLinearGradient(0, yb + 12, 0, yb + 26); gr.addColorStop(0, 'rgba(0,0,0,.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x0, yb + 12, x1 - x0, 14); cc = c1 } });
     }
-    if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], [244, 232, 200], 7), cache.eau, 96);
+    if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], carte.bergeEau || [244, 232, 200], 7), cache.eau, 96);
     const sable = bandes(ch => ch === 's'), rose = bandes(ch => ch === 'r');   // rive de sable presque beige et lac rose
     if (sable.length) remplir(fabriquerEau(sable, [0, 0, 0], [240, 228, 205], 8), cache.sable, 80, 'rgba(226,210,176,.5)');   // sable : on garde un beige doux
     if (rose.length) remplir(fabriquerEau(rose, [0, 0, 0], [244, 232, 200], 7), cache.eaurose, 96);
