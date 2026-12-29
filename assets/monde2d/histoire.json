@@ -403,36 +403,31 @@
           "id": "kala",
           "dx": -60,
           "dy": -12,
-          "dir": 0,
-          "argile": true
+          "dir": 0
         },
         {
           "id": "grimgors",
           "dx": -30,
           "dy": -16,
-          "dir": 0,
-          "argile": true
+          "dir": 0
         },
         {
           "id": "eberien",
           "dx": 0,
           "dy": -18,
-          "dir": 0,
-          "argile": true
+          "dir": 0
         },
         {
           "id": "jhimm",
           "dx": 30,
           "dy": -16,
-          "dir": 0,
-          "argile": true
+          "dir": 0
         },
         {
           "id": "bolduc",
           "dx": 60,
           "dy": -12,
-          "dir": 0,
-          "argile": true
+          "dir": 0
         }
       ]
     },
@@ -458,8 +453,8 @@
     },
     "c3p8": {
       "lieu": "colisee",
-      "x": 260,
-      "y": 284,
+      "x": 220,
+      "y": 236,
       "groupe": [
         "kala",
         "grimgors",

@@ -30,7 +30,7 @@ function carteRoche(id, o) {
 // ---- le labyrinthe des miroirs : couloirs de 3 cases, murs de 3 cases, lignes droites ; entrée au sud, salle des portes, salle des dalles, pont de verre, salle de la balance, porte de pierre
 carteRoche('labyrinthe', { nom: 'Le labyrinthe des miroirs', roche: 'labyrinthe', faceW: 120, cols: 40, rows: 34, spawn: [400, 590], quete: 'Avance dans le labyrinthe, vers la salle des portes.',
   sol(rect) {
-    rect(14, 27, 25, 30); rect(19, 31, 21, 33);          // l'entrée et son couloir vers le sud (hors du temps)
+    rect(8, 27, 31, 30); rect(19, 31, 21, 33);          // l'entrée et son couloir vers le sud (hors du temps)
     rect(19, 21, 21, 26);                                 // couloir vers la salle des portes
     rect(6, 15, 28, 20);                                  // salle des quatre portes
     rect(6, 7, 8, 14);                                    // couloir de l'ouest
@@ -41,7 +41,7 @@ carteRoche('labyrinthe', { nom: 'Le labyrinthe des miroirs', roche: 'labyrinthe'
   },
   decor(O, S, solides) {
     // entrée : une paire de cordes rangées contre le mur ouest
-    O('cordes-a', 306, 588); O('cordes-b', 330, 592);
+    O('cordes-a', 196, 588); O('cordes-b', 222, 592);
     // salle des portes : quatre portes dans le mur du nord, chacune sous son symbole ; un miroir sur pied et un reflet de soldat à l'ouest
     ['porte-soleil', 'porte-lune', 'porte-etoile', 'porte-goutte'].forEach((p, i) => O(p, 215 + i * 90, 300));
     O('miroir-pied', 556, 338); O('spectre-soldat', 140, 392, { al: .8, fl: 1 });
@@ -54,19 +54,19 @@ carteRoche('labyrinthe', { nom: 'Le labyrinthe des miroirs', roche: 'labyrinthe'
     // salle de la porte de pierre : la porte au fond, un soldat fantôme la garde
     O('porte-pierre', 752, 304); O('spectre-soldat-c', 690, 352, { al: .8, fl: 1 });
   },
-  sorties: [{ r: [366, 668, 434, 680], vers: 'hors-temps', depart: [192, 164] }, { r: [738, 298, 768, 310], vers: 'colisee', depart: [350, 296] }] });
+  sorties: [{ r: [366, 668, 434, 680], vers: 'hors-temps', depart: [192, 164] }, { r: [738, 298, 768, 310], vers: 'colisee', depart: [300, 232] }] });
 // ---- le Colisée : arène de sable, tribunes au nord ; grande porte vers les rues, loge d'honneur, râtelier d'armes, tonneaux de poudre, cercle de cristaux au centre (porte vers l'épreuve du rêve)
-carteRoche('colisee', { nom: 'Le Colisée de Dassom', roche: 'colisee', faceW: 190, cols: 26, rows: 19, spawn: [260, 160], quete: 'Avance jusqu’au cercle de cristaux.',
-  sol(rect) { rect(3, 6, 22, 15) },
+carteRoche('colisee', { nom: 'Le Colisée de Dassom', roche: 'colisee', faceW: 190, cols: 22, rows: 16, spawn: [220, 160], quete: 'Avance jusqu’au cercle de cristaux.',
+  sol(rect) { rect(2, 6, 19, 12) },
   decor(O, S, solides) {
-    O('porte-colisee', 260, 124); O('colonne-colisee', 202, 124); O('colonne-colisee', 318, 124);                          // la grande porte de bois entre deux colonnes
-    O('loge-honneur', 392, 124); O('etendard-de', 342, 126); O('etendard-de', 444, 126);                                   // la loge d'honneur et ses deux étendards
-    O('armes-colisee', 112, 124); O('tonneaux-pile', 164, 126); O('tonneau-poudre', 80, 134);                              // l'armurerie, contre les tribunes
-    O('canards-colisee', 90, 216);                                                                                         // des canards supporters contre le mur ouest
-    O('tonneaux-pile', 426, 306); O('tonneau-poudre', 386, 312); O('barriere-colisee', 428, 246);                          // coin des tonneaux de poudre, à l'est
-    [[0, 'rouge'], [1, 'jaune'], [2, 'vert'], [3, 'bleu'], [4, 'violet'], [5, 'blanc']].forEach(([i, c]) => { const a = -Math.PI / 2 + i * Math.PI / 3; O('cristal-c-' + c, 260 + Math.cos(a) * 44, 212 + Math.sin(a) * 28 + 10, { n: 1 }) });   // le cercle des six cristaux
+    O('porte-colisee', 220, 124); O('colonne-colisee', 162, 124); O('colonne-colisee', 278, 124);                          // la grande porte de bois entre deux colonnes
+    O('loge-honneur', 352, 124); O('etendard-de', 302, 126); O('etendard-de', 404, 126);                                   // la loge d'honneur et ses deux étendards
+    O('armes-colisee', 72, 124); O('tonneaux-pile', 124, 126); O('tonneau-poudre', 46, 134);                               // l'armurerie, contre les tribunes
+    O('canards-colisee', 68, 206);                                                                                         // des canards supporters contre le mur ouest
+    O('barriere-colisee', 120, 258); O('tonneaux-pile', 352, 258); O('tonneau-poudre', 318, 260);                          // contre le mur du sud : barrière à l'ouest, tonneaux de poudre à l'est
+    [[0, 'rouge'], [1, 'jaune'], [2, 'vert'], [3, 'bleu'], [4, 'violet'], [5, 'blanc']].forEach(([i, c]) => { const a = -Math.PI / 2 + i * Math.PI / 3; O('cristal-c-' + c, 220 + Math.cos(a) * 44, 196 + Math.sin(a) * 28 + 10, { n: 1 }) });   // le cercle des six cristaux
   },
-  sorties: [{ r: [226, 120, 294, 130], vers: 'dassom', depart: [76, 742] }, { r: [250, 206, 270, 226], vers: 'hors-temps', depart: [192, 164] }] });
+  sorties: [{ r: [186, 120, 254, 130], vers: 'dassom', depart: [76, 742] }, { r: [210, 190, 230, 210], vers: 'hors-temps', depart: [192, 164] }] });
 // ---- le toit du palais : dalles crème et or, bassin d'or au centre gardé par quatre statues, porte de l'escalier, cheminée, bannières, balustrade au sud
 carteRoche('toit', { nom: 'Le toit du palais', roche: 'toit', faceW: 120, cols: 24, rows: 17, spawn: [84, 132], quete: 'Rejoins le bassin, au centre du toit.',
   sol(rect) { rect(2, 4, 21, 14) },
@@ -87,7 +87,7 @@ carteRoche('toit', { nom: 'Le toit du palais', roche: 'toit', faceW: 120, cols: 
     c.objets.push(['tableau-primes', 258, 288], ['nid-oisillons', 428, 296]);   // le tableau près de la façade, le nid au pied de la tour de droite
     const g = c.grille.map(r => r.split('')); for (const r of [36, 37]) for (let col = 2; col <= 15; col++) g[r][col] = 'p'; c.grille = g.map(r => r.join(''));   // sentier droit vers l'ouest, au carrefour du panneau
     c.objets = c.objets.filter(([id, x, y, op]) => !(x < 112 && y > 696 && y < 784 && !/^(maison|taverne)/.test(id)));
-    c.sorties.push({ r: [44, 722, 58, 758], vers: 'colisee', depart: [340, 150] });
+    c.sorties.push({ r: [44, 722, 58, 758], vers: 'colisee', depart: [220, 150] });
     fs.writeFileSync(f, JSON.stringify(c)); console.log('DASSOM complétée');
   }
 }
