@@ -45,6 +45,34 @@
         92,
         140
       ]
+    },
+    {
+      "de": "dassom",
+      "r": [
+        138,
+        914,
+        162,
+        924
+      ],
+      "vers": "ecuries",
+      "depart": [
+        192,
+        180
+      ]
+    },
+    {
+      "de": "dassom",
+      "r": [
+        174,
+        352,
+        206,
+        362
+      ],
+      "vers": "cave-griffon",
+      "depart": [
+        192,
+        178
+      ]
     }
   ],
   "parties": {
@@ -504,6 +532,7 @@
       "lieu": "toit",
       "x": 350,
       "y": 268,
+      "objectif": "Rejoins Kayla et Hilam sur le toit du palais.",
       "groupe": [
         "kala",
         "grimgors",
@@ -524,18 +553,63 @@
     },
     "c4p2": {
       "lieu": "dassom",
-      "x": 360,
-      "y": 760,
+      "x": 440,
+      "y": 372,
+      "objectif": "Va à l’étal du quartier marchand, près de la taverne.",
       "groupe": [
         "kala",
         "jhimm",
         "grimgors"
       ],
-      "presents": [
+      "presents": [],
+      "suite": [
         {
-          "id": "jordan",
-          "dx": 48,
-          "dy": 8
+          "lieu": "brumes",
+          "x": 320,
+          "y": 480,
+          "depuis": 4,
+          "objectif": "Rejoins la fontaine du quartier des brumes féeriques.",
+          "presents": []
+        },
+        {
+          "lieu": "dassom",
+          "x": 360,
+          "y": 640,
+          "depuis": 6,
+          "objectif": "Reviens dans les rues de Dassom.",
+          "presents": []
+        },
+        {
+          "lieu": "ecuries",
+          "x": 192,
+          "y": 178,
+          "depuis": 7,
+          "objectif": "Entre aux écuries, par la maison violette au sud-ouest.",
+          "presents": [
+            {
+              "piece": "cheval-pimprenelle",
+              "dx": -46,
+              "dy": -34,
+              "f": 0
+            },
+            {
+              "piece": "cheval-figar",
+              "dx": 2,
+              "dy": -34,
+              "f": 0
+            },
+            {
+              "piece": "cheval-erve",
+              "dx": 48,
+              "dy": -34,
+              "f": 1
+            },
+            {
+              "id": "jordan",
+              "dx": 92,
+              "dy": -26
+            }
+          ]
         }
       ]
     },
@@ -543,10 +617,11 @@
       "lieu": "dassom",
       "x": 300,
       "y": 330,
+      "objectif": "Retrouve Maebril devant le Griffon Doré.",
       "groupe": [
         "kala",
         "grimgors",
-        "jhimm"
+        "bolduc"
       ],
       "presents": [
         {
@@ -554,6 +629,16 @@
           "dx": -50,
           "dy": 6,
           "f": 0
+        }
+      ],
+      "suite": [
+        {
+          "lieu": "route",
+          "x": 330,
+          "y": 1330,
+          "depuis": 7,
+          "objectif": "Sors de la cité par la porte nord et suis la route.",
+          "presents": []
         }
       ]
     },
@@ -561,6 +646,143 @@
       "lieu": "route",
       "x": 330,
       "y": 1000,
+      "objectif": "Avance sur la route : des inconnus te suivent.",
+      "groupe": [
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-sanschiffres",
+          "dx": -60,
+          "dy": -40,
+          "f": 0
+        },
+        {
+          "piece": "pnj-sanschiffres",
+          "dx": 62,
+          "dy": -38,
+          "f": 1
+        },
+        {
+          "piece": "pnj-sanschiffres",
+          "dx": -24,
+          "dy": -70,
+          "f": 0
+        },
+        {
+          "piece": "pnj-sanschiffres",
+          "dx": 28,
+          "dy": -72,
+          "f": 1
+        }
+      ]
+    },
+    "c4p5": {
+      "lieu": "route",
+      "x": 330,
+      "y": 1060,
+      "objectif": "Interroge le chef des Sans-chiffres, ficelé sur la route.",
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "piece": "homme-ligote",
+          "dx": 0,
+          "dy": -48,
+          "f": 0
+        },
+        {
+          "piece": "cheval-pimprenelle",
+          "dx": 74,
+          "dy": -22,
+          "f": 0
+        },
+        {
+          "piece": "cheval-figar",
+          "dx": 104,
+          "dy": -6,
+          "f": 1
+        },
+        {
+          "piece": "cheval-erve",
+          "dx": 92,
+          "dy": -44,
+          "f": 0
+        },
+        {
+          "id": "jordan",
+          "dx": 128,
+          "dy": -20
+        }
+      ]
+    },
+    "c4p6": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 1085,
+      "objectif": "Rentre par la porte nord : parle au soldat de garde.",
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "piece": "pnj-soldat",
+          "dx": 50,
+          "dy": 4,
+          "f": 1
+        },
+        {
+          "piece": "corps-cape",
+          "dx": -52,
+          "dy": 8,
+          "f": 0
+        }
+      ],
+      "suite": [
+        {
+          "lieu": "cave-griffon",
+          "x": 192,
+          "y": 178,
+          "depuis": 4,
+          "objectif": "Descends à la cave du Griffon Doré, par la trappe à gauche de la taverne.",
+          "presents": [
+            {
+              "piece": "pnj-maebril",
+              "dx": -56,
+              "dy": -26,
+              "f": 0
+            },
+            {
+              "piece": "corps-cape",
+              "dx": 48,
+              "dy": -12,
+              "f": 0
+            }
+          ]
+        },
+        {
+          "lieu": "cauchemar",
+          "x": 190,
+          "y": 140,
+          "depuis": 8,
+          "objectif": "Dors… : avance au centre du cauchemar.",
+          "groupe": [
+            "grimgors"
+          ],
+          "presents": []
+        }
+      ]
+    },
+    "c4p7": {
+      "lieu": "dassom",
+      "x": 420,
+      "y": 330,
+      "objectif": "Retrouve la compagnie dans la grande salle du Griffon Doré.",
       "groupe": [
         "kala",
         "jhimm",
@@ -568,81 +790,20 @@
       ],
       "presents": [
         {
-          "piece": "pnj-sanschiffres",
-          "dx": -56,
-          "dy": -36,
-          "f": 0
-        },
-        {
-          "piece": "pnj-sanschiffres",
-          "dx": 58,
-          "dy": -34,
-          "f": 1
-        },
-        {
-          "piece": "pnj-sanschiffres",
-          "dx": 0,
-          "dy": -60,
-          "f": 0
-        }
-      ]
-    },
-    "c4p5": {
-      "lieu": "route",
-      "x": 330,
-      "y": 740,
-      "groupe": [
-        "kala",
-        "grimgors",
-        "bolduc"
-      ],
-      "presents": [
-        {
-          "piece": "pnj-sanschiffres",
-          "dx": 0,
-          "dy": -44,
-          "f": 0
-        },
-        {
-          "id": "jordan",
-          "dx": 58,
-          "dy": -6
-        }
-      ]
-    },
-    "c4p6": {
-      "lieu": "dassom",
-      "x": 240,
-      "y": 345,
-      "groupe": [
-        "kala",
-        "grimgors",
-        "bolduc"
-      ],
-      "presents": [
-        {
           "piece": "pnj-maebril",
-          "dx": 50,
+          "dx": -50,
           "dy": 6,
-          "f": 1
+          "f": 0
         }
-      ]
-    },
-    "c4p7": {
-      "lieu": "route",
-      "x": 330,
-      "y": 380,
-      "groupe": [
-        "kala",
-        "grimgors",
-        "jhimm"
       ],
-      "presents": [
+      "suite": [
         {
-          "piece": "pnj-maebril",
-          "dx": 52,
-          "dy": 6,
-          "f": 1
+          "lieu": "route",
+          "x": 330,
+          "y": 740,
+          "depuis": 5,
+          "objectif": "Quitte la cité par la porte nord et marche vers le nord.",
+          "presents": []
         }
       ]
     },
@@ -650,64 +811,104 @@
       "lieu": "bois-ecarte",
       "x": 310,
       "y": 890,
+      "objectif": "Suis les pleurs, à l’écart de la route.",
       "groupe": [
         "jhimm",
-        "bolduc",
-        "grimgors"
+        "grimgors",
+        "kala"
+      ],
+      "presents": [
+        {
+          "piece": "voyageurs-allonges",
+          "dx": 0,
+          "dy": -62,
+          "f": 0
+        },
+        {
+          "piece": "pelle-terre",
+          "dx": 74,
+          "dy": -22,
+          "f": 0
+        }
       ]
     },
     "c4p9": {
       "lieu": "bois-ecarte",
       "x": 310,
       "y": 640,
+      "objectif": "Fouille les environs : quelque chose bouge derrière les arbres.",
       "groupe": [
         "kala",
-        "bolduc",
+        "jhimm",
         "grimgors"
       ],
       "presents": [
         {
-          "piece": "pnj-canarduc",
-          "dx": 52,
+          "piece": "pnj-harpe-arbre",
+          "dx": -60,
           "dy": 0,
-          "f": 1
+          "f": 0
         },
         {
-          "piece": "pnj-harpe",
-          "dx": -54,
-          "dy": 6,
-          "f": 0
+          "piece": "pnj-canarduc",
+          "dx": 50,
+          "dy": 0,
+          "f": 1
         }
       ]
     },
     "c4p10": {
-      "lieu": "grotte-montagnes",
-      "x": 180,
-      "y": 500,
+      "lieu": "bois-ecarte",
+      "x": 310,
+      "y": 360,
+      "objectif": "Suis la harpe dans le bois.",
       "groupe": [
         "kala",
-        "bolduc",
+        "jhimm",
         "grimgors"
       ],
       "presents": [
+        {
+          "piece": "pnj-harpe",
+          "dx": -52,
+          "dy": 0,
+          "f": 0
+        },
         {
           "piece": "pnj-canarduc",
           "dx": 50,
           "dy": -4,
           "f": 1
-        },
+        }
+      ],
+      "suite": [
         {
-          "piece": "pnj-harpe",
-          "dx": -50,
-          "dy": 0,
-          "f": 0
+          "lieu": "grotte-montagnes",
+          "x": 150,
+          "y": 500,
+          "depuis": 9,
+          "objectif": "Installe-toi dans la grotte des montagnes.",
+          "groupe": [
+            "kala",
+            "bolduc",
+            "grimgors"
+          ],
+          "presents": [
+            {
+              "piece": "pnj-harpe",
+              "dx": -46,
+              "dy": 34,
+              "f": 0
+            }
+          ]
         }
       ]
     },
     "c4p11": {
-      "lieu": "ruisseau",
-      "x": 250,
-      "y": 290,
+      "lieu": "grotte-montagnes",
+      "x": 220,
+      "y": 500,
+      "objectif": "Passe la nuit dans la grotte, puis repars vers le sud-est.",
       "groupe": [
         "kala",
         "bolduc",
@@ -715,41 +916,71 @@
       ],
       "presents": [
         {
-          "piece": "pnj-bulbalina",
-          "dx": -6,
-          "dy": -50,
+          "piece": "feu-camp",
+          "dx": -34,
+          "dy": -40,
           "f": 0
         },
         {
-          "piece": "pnj-canours",
-          "dx": 62,
-          "dy": -46,
-          "f": 1
-        },
-        {
-          "piece": "pnj-canourson",
-          "dx": 30,
-          "dy": -26,
-          "f": 0
-        },
-        {
-          "piece": "pnj-maestro",
-          "dx": -46,
-          "dy": -30,
-          "f": 0
-        },
-        {
-          "piece": "pnj-harpe",
-          "dx": -84,
+          "piece": "couchages",
+          "dx": 38,
           "dy": -34,
           "f": 0
+        },
+        {
+          "piece": "marmite-tripode",
+          "dx": -84,
+          "dy": -30,
+          "f": 0
+        }
+      ],
+      "suite": [
+        {
+          "lieu": "ruisseau",
+          "x": 250,
+          "y": 290,
+          "depuis": 1,
+          "objectif": "Cherche Bulbalina près du ruisseau des Canours.",
+          "presents": [
+            {
+              "piece": "pnj-bulbalina",
+              "dx": -6,
+              "dy": -50,
+              "f": 0
+            },
+            {
+              "piece": "pnj-canours",
+              "dx": 62,
+              "dy": -46,
+              "f": 1
+            },
+            {
+              "piece": "pnj-canourson",
+              "dx": 30,
+              "dy": -26,
+              "f": 0
+            },
+            {
+              "piece": "pnj-maestro",
+              "dx": -46,
+              "dy": -30,
+              "f": 0
+            },
+            {
+              "piece": "pnj-harpe-joue",
+              "dx": -84,
+              "dy": -34,
+              "f": 0
+            }
+          ]
         }
       ]
     },
     "c4p12": {
       "lieu": "ruisseau",
-      "x": 640,
+      "x": 330,
       "y": 290,
+      "objectif": "Dis au revoir à Bulbalina.",
       "groupe": [
         "kala",
         "grimgors",
@@ -757,35 +988,89 @@
       ],
       "presents": [
         {
-          "piece": "pnj-pelerin",
-          "dx": -2,
-          "dy": -50,
+          "piece": "pnj-bulbalina",
+          "dx": -48,
+          "dy": -40,
           "f": 0
         },
         {
-          "piece": "pnj-bulbalina",
-          "dx": -48,
-          "dy": -36,
+          "piece": "pnj-maestro",
+          "dx": -86,
+          "dy": -30,
           "f": 0
         },
         {
           "piece": "pnj-harpe",
-          "dx": -84,
+          "dx": -110,
           "dy": -30,
           "f": 0
+        },
+        {
+          "piece": "cheval-pimprenelle",
+          "dx": 60,
+          "dy": -40,
+          "f": 0
+        },
+        {
+          "piece": "cheval-figar",
+          "dx": 94,
+          "dy": -24,
+          "f": 1
+        },
+        {
+          "piece": "cheval-erve",
+          "dx": 82,
+          "dy": -56,
+          "f": 0
+        }
+      ],
+      "suite": [
+        {
+          "lieu": "ruisseau",
+          "x": 560,
+          "y": 290,
+          "depuis": 4,
+          "objectif": "Franchis le pont vers les collines.",
+          "presents": [
+            {
+              "piece": "pnj-pelerin",
+              "dx": -92,
+              "dy": -6,
+              "f": 0
+            }
+          ]
         }
       ]
     },
     "c4p13": {
       "lieu": "collines-noires",
-      "x": 320,
-      "y": 900,
+      "x": 150,
+      "y": 310,
+      "objectif": "Marche vers la fumée, dans les collines noires.",
       "groupe": [
         "kala",
         "grimgors",
         "bolduc"
       ],
-      "a_venir": true
+      "presents": [],
+      "suite": [
+        {
+          "lieu": "collines-noires",
+          "x": 520,
+          "y": 310,
+          "depuis": 1,
+          "objectif": "Parle à la fermière, à la ferme des collines.",
+          "presents": []
+        },
+        {
+          "lieu": "collines-noires",
+          "x": 850,
+          "y": 310,
+          "depuis": 3,
+          "objectif": "Rejoins le site druidique : l’ogre est là.",
+          "presents": []
+        }
+      ]
     }
   }
 }

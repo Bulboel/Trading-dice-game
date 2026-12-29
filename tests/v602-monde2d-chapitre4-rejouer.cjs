@@ -28,7 +28,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     if (histoire.find(q => q.id === id).duel) {   // rejouer un duel : le duel démarre, victoire simulée, retour à la 2D
       await p.waitForSelector('#story-deck .sd-go', { timeout: 15000 }); await p.evaluate(() => document.querySelector('#story-deck .sd-go').click()); await p.waitForTimeout(1200);
       await p.evaluate(() => { const e = new Event('hackenia-player-victory'); e.gameMode = 'story'; window.dispatchEvent(e) }); await p.waitForTimeout(3800); await fermer();
-      await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { }); await dialogues().catch(() => 0);
+      await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { }); await p.waitForTimeout(1800); await dialogues().catch(() => 0);
     }
     if (!(await p.evaluate(() => !!document.querySelector('.m2')))) { await p.evaluate(() => window.openMonde2D()); await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 30000 }); await p.waitForTimeout(500) }
   }

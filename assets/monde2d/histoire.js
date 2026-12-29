@@ -4,7 +4,7 @@
 // Où se trouve chaque étape : histoire.json, par identifiant de LIEU (cartes/<lieu>.json), jamais par position écran.
 import { start } from './monde2d.js';
 const BASE = new URL('./', import.meta.url);
-const SAUVE = 'hackenia-monde2d-pos', VUE = 'hackenia-story-view';
+const SAUVE = 'hackenia-monde2d-pos', VUE = 'hackenia-story-view', SEG = 'hackenia-monde2d-seg';   // SEG : segment en cours des parties qui se jouent dans plusieurs lieux (histoire.json : `suite`)
 const sp = t => { const m = /^(.*?)\s*:\s*(.+)$/.exec(t); return m ? m[2] : t };
 const tr = x => { try { return window.HackeniaI18n?.t?.(x) ?? x } catch { return x } };
 let donnees = null, cartes = {}, humeurs = {};
@@ -39,8 +39,17 @@ export async function peutJouer() {
   return !!n && !!donnees.parties[n.id];
 }
 
+const segs = () => { try { return JSON.parse(localStorage.getItem(SEG) || '{}') } catch { return {} } };
+const segEcrire = (id, n) => { try { const m = segs(); if (n) m[id] = n; else delete m[id]; localStorage.setItem(SEG, JSON.stringify(m)) } catch { } };
+
 function creer(GS, post) {
   const parts = ligneDe(GS), P = id => GS.parts.find(p => p.id === id), D = id => donnees.parties[id];
+  // Une partie dont le récit change de lieu (`suite` dans histoire.json) se joue en plusieurs temps : un bumper par lieu, dans l'ordre de la narration.
+  // `suite[k]` = { lieu, x, y, depuis (n° de la première réplique d'introduction du lieu), groupe?, presents? } ; le lieu de départ est celui de la partie elle-même.
+  const nbSeg = id => 1 + (D(id)?.suite?.length || 0);
+  const seg = id => etat(id) === 'next' && D(id)?.suite ? Math.min(segs()[id] || 0, nbSeg(id) - 1) : 0;
+  const posDe = (id, k = seg(id)) => { const d = D(id); if (!k) return d; const s = d.suite[k - 1]; return { ...d, ...s, presents: s.presents || [] } };
+  const bornes = id => { const d = D(id), b = [0, ...(d.suite || []).map(s => s.depuis)]; return b };
   const etat = id => fait(GS, id) ? 'done' : GS.unlocked(id) === false ? 'locked' : 'next';
   const suivante = () => prochaine(GS) || null;
   // chemin le plus court entre deux lieux (largeur d'abord), sans les passages écartés dans histoire.json
@@ -52,20 +61,22 @@ function creer(GS, post) {
   }
   const H = {
     etat,
-    etapes: lieu => parts.filter(p => D(p.id).lieu === lieu).map(p => ({ id: p.id, x: D(p.id).x, y: D(p.id).y })),
+    etapes: lieu => parts.filter(p => posDe(p.id).lieu === lieu).map(p => ({ id: p.id, x: posDe(p.id).x, y: posDe(p.id).y })),
     // qui accompagne le héros : le groupe de la partie en cours (histoire.json), sinon celui de la carte
-    groupe: lieu => { const n = suivante(); return n && D(n.id)?.groupe ? D(n.id).groupe : undefined },
-    presents: lieu => parts.filter(p => D(p.id).lieu === lieu && etat(p.id) === 'next').flatMap(p => (D(p.id).presents || []).map(q => ({ id: q.id, x: D(p.id).x + q.dx, y: D(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al, piece: q.piece, f: q.f }))),
+    groupe: lieu => { const n = suivante(); return n && D(n.id) ? posDe(n.id).groupe : undefined },
+    presents: lieu => parts.filter(p => posDe(p.id).lieu === lieu && etat(p.id) === 'next').flatMap(p => (posDe(p.id).presents || []).map(q => ({ id: q.id, x: posDe(p.id).x + q.dx, y: posDe(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al, piece: q.piece, f: q.f }))),
     titre: () => { const n = suivante(); return n ? tr(sp(n.title)) : tr('Chapitre I terminé') },
     quete: lieu => { const n = suivante(); if (!n) return tr('Le chapitre I est terminé. Promène-toi, ou lance une partie dorée pour la revoir.');
       const d = D(n.id); if (!d) return tr('Le monde en 2D de la suite arrive bientôt : quitte pour jouer les prochaines parties dans l’écran Histoire.');
-      if (d.lieu === lieu) return tr('Avance jusqu’au bumper arc-en-ciel.');
-      const c = sortieVers(lieu, d.lieu); const nom = tr(cartes[d.lieu].nom.split(' — ')[0]); return tr('Prochaine étape : ') + nom + (c ? tr('. Suis la flèche.') : '') },
-    cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, D(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
+      const pd = posDe(n.id); if (pd.lieu === lieu) return tr(pd.objectif || 'Avance jusqu’au bumper arc-en-ciel.');
+      const c = sortieVers(lieu, pd.lieu); const nom = tr(cartes[pd.lieu].nom.split(' — ')[0]); return tr('Prochaine étape : ') + nom + (c ? tr('. Suis la flèche.') : '') },
+    cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, posDe(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
     lignes: (id, genre) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
       if (!src?.length) return genre === 'victory' ? [] : [{ s: 'Voix off', t: 'Ce duel est perdu… Reprenez votre souffle et retentez votre chance.' }];
-      return src.map((l, i) => humeurs[`${id}.${k}${i}`] ? { ...l, e: humeurs[`${id}.${k}${i}`] } : l) },   // humeur lue dans humeurs.json, sans toucher au texte
-    finIntro(id, sortir) { const p = P(id); try { if (p.duel) { window.__m2Duel = id; sortir(); GS.duel(id) } else GS.complete(id) } catch (e) { console.error(e) } },
+      const k0 = genre === 'intro' && D(id)?.suite && etat(id) === 'next' ? seg(id) : 0, b = D(id)?.suite && genre === 'intro' && etat(id) === 'next' ? bornes(id) : null, deb = b ? b[k0] : 0, fin = b && k0 + 1 < b.length ? b[k0 + 1] : src.length;
+      return src.map((l, i) => humeurs[`${id}.${k}${i}`] ? { ...l, e: humeurs[`${id}.${k}${i}`] } : l).slice(deb, fin) },   // humeur lue dans humeurs.json, sans toucher au texte
+    finIntro(id, sortir) { const p = P(id); if (D(id)?.suite && etat(id) === 'next' && seg(id) < nbSeg(id) - 1) { segEcrire(id, seg(id) + 1); return 'suite' }   // le récit change de lieu : le bumper suivant apparaît plus loin
+      segEcrire(id, 0); try { if (p.duel) { window.__m2Duel = id; sortir(); GS.duel(id) } else GS.complete(id) } catch (e) { console.error(e) } },
     finPost() {},
     sorties: lieu => (donnees.liens || []).filter(q => q.de === lieu),
     pos(lieu, x, y) { try { localStorage.setItem(SAUVE, JSON.stringify({ lieu, x: Math.round(x), y: Math.round(y) })) } catch { } },
@@ -73,10 +84,10 @@ function creer(GS, post) {
   };
   // où commencer : après un duel, devant le bumper de la partie ; sinon la dernière position enregistrée ; sinon le lieu de la prochaine étape
   H.demarrage = () => {
-    if (post && D(post.id)) { const d = D(post.id); return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
+    if (post && D(post.id)) { const d = posDe(post.id, nbSeg(post.id) - 1); return { lieu: d.lieu, depart: [d.x, d.y + 34] } }
     let s = null; try { s = JSON.parse(localStorage.getItem(SAUVE) || 'null') } catch { }
     if (s && cartes[s.lieu] && Number.isFinite(s.x) && Number.isFinite(s.y)) return { lieu: s.lieu, depart: [s.x, s.y] };
-    const n = suivante(); return { lieu: n && D(n.id) ? D(n.id).lieu : 'dassom', depart: undefined };
+    const n = suivante(); return { lieu: n && D(n.id) ? posDe(n.id).lieu : 'dassom', depart: undefined };
   };
   return H;
 }

@@ -56,7 +56,7 @@ foret('route', { nom: 'La route hors de Dassom', titre: 'Chapitre 4 : la route d
     O('panneau', 600, 198);   // au bout du sentier de l'est : ce n'est pas une impasse
   },
   chemins: [{ pts: [[330, 1400], [330, 108]], l: 50 }, { pts: [[330, 140], [640, 140]], l: 50 }, { pts: [[0, 1240], [330, 1240]], l: 46 }],
-  sorties: [{ r: [280, 1392, 380, 1400], vers: 'dassom', depart: [360, 1118] }, { r: [0, 1200, 12, 1260], vers: 'bois-tendre', depart: [340, 1440] }, { r: [628, 120, 640, 162], vers: 'bois-ecarte', depart: [24, 1000] }] });
+  sorties: [{ r: [280, 1392, 380, 1400], vers: 'dassom', depart: [360, 1118], nom: 'Dassom : la porte nord' }, { r: [0, 1200, 12, 1260], vers: 'bois-tendre', depart: [340, 1440], nom: 'Le Bois tendre : la ferme du vieux fermier' }, { r: [628, 120, 640, 162], vers: 'bois-ecarte', depart: [24, 1000], nom: 'Le Bois tendre, à l’écart de la route' }] });
 
 // ---------------------------------------------------------------- 2. le Bois tendre, à l'écart de la route : sentier d'ouest, puis chemin droit vers le nord et l'entrée de la grotte
 foret('bois-ecarte', { nom: 'Le Bois tendre, à l’écart de la route', titre: 'Chapitre 4 : le Bois tendre', cols: 32, rows: 56, spawn: [24, 1000], groupe: ['kala', 'jhimm', 'bolduc'], quete: 'Suis le chemin dans les bois.',
@@ -73,7 +73,7 @@ foret('bois-ecarte', { nom: 'Le Bois tendre, à l’écart de la route', titre: 
     O('rocher-gros', 246, 124); O('rocher-gros', 376, 126); O('tunnel-roche-grotte', 310, 110); O('rocher-petit', 214, 150); O('fougere', 404, 146, { n: 1 });
   },
   chemins: [{ pts: [[0, 1010], [310, 1010]], l: 46 }, { pts: [[310, 1030], [310, 110]], l: 50 }],
-  sorties: [{ r: [0, 980, 12, 1040], vers: 'route', depart: [600, 150] }, { r: [282, 100, 340, 124], vers: 'grotte-montagnes', depart: [180, 560] }] });
+  sorties: [{ r: [0, 980, 12, 1040], vers: 'route', depart: [600, 150], nom: 'La route hors de Dassom' }, { r: [282, 100, 340, 124], vers: 'grotte-montagnes', depart: [180, 560], nom: 'La grotte dans les montagnes' }] });
 
 // ---------------------------------------------------------------- 3. la grotte dans les montagnes : cavernes bleu-gris, mare, sortie vers le ruisseau (comme la grotte des jumeaux : une seule famille de teintes)
 (function () {
@@ -94,7 +94,7 @@ foret('bois-ecarte', { nom: 'Le Bois tendre, à l’écart de la route', titre: 
   O('cristaux-bleus', 560, 120); O('roche-bleue-grosse', 612, 236); O('stalagmites', 520, 236);
   const carte = { nom: 'Une grotte dans les montagnes', titre: 'Chapitre 4 : la grotte des montagnes', T, sol: 'foret', roche: 'grotte', largeur: W, hauteur: H, grille: g.map(r => r.join('')), groupe: ['kala', 'bolduc', 'grimgors'],
     spawn: [180, 560], porte: null, bumper: null, lim: [12, 40, W - 12, H - 2], solidesSup, objets, quete: 'Explore la grotte, vers la lumière de l’est.',
-    sorties: [{ r: [140, 578, 200, 600], vers: 'bois-ecarte', depart: [310, 160] }, { r: [708, 160, 720, 210], vers: 'ruisseau', depart: [24, 290] }] };
+    sorties: [{ r: [140, 578, 200, 600], vers: 'bois-ecarte', depart: [310, 160], nom: 'Le Bois tendre, à l’écart de la route' }, { r: [708, 160, 720, 210], vers: 'ruisseau', depart: [24, 290], nom: 'Le ruisseau des Canours' }] };
   recaler(carte); ecrire('grotte-montagnes', carte); console.log('GROTTE-MONTAGNES OK', objets.length, 'objets');
 })();
 
@@ -114,8 +114,36 @@ foret('ruisseau', { nom: 'Le ruisseau des Canours', titre: 'Chapitre 4 : le ruis
     O('panneau', 836, 246);
   },
   chemins: [{ pts: [[0, 290], [880, 290]], l: 50 }],
-  sorties: [{ r: [0, 260, 12, 320], vers: 'grotte-montagnes', depart: [690, 190] }] });
+  sorties: [{ r: [0, 260, 12, 320], vers: 'grotte-montagnes', depart: [690, 190], nom: 'La grotte dans les montagnes' }, { r: [868, 260, 880, 320], vers: 'collines-noires', depart: [24, 310], nom: 'Les collines noires' }] });
+
+// ---------------------------------------------------------------- 5. les collines noires : le sol sombre de Jo, la ferme (fermière), le site druidique (l'ogre)
+foret('collines-noires', { nom: 'Les collines noires', titre: 'Chapitre 4 : les collines noires', cols: 52, rows: 30, spawn: [24, 310], groupe: ['kala', 'grimgors', 'bolduc'], sapins: .8, herbe: 'collines', quete: 'Suis le chemin dans les collines noires.',
+  sol({ rect, ell }) {
+    ell(8, 15, 7, 6, '.'); ell(26.5, 9.5, 8.5, 6, '.'); ell(42.5, 15, 8, 6.6, '.'); rect(0, 14, 51, 16, 't');
+    rect(0, 14, 51, 16, 't');
+  },
+  decor(O, cell) {
+    // la ferme, contre le bord nord de la clairière : la grange et la maison côte à côte, le foin et la charrette devant la grange, le poulailler contre la maison
+    O('grange', 450, 196); O('cabane', 590, 200); O('poulailler', 654, 222); O('foin-tas', 396, 226); O('charrette', 500, 232);
+    // site druidique : un arc de menhirs au nord et au sud du chemin, offrandes piétinées au centre
+    [[790, 240], [850, 232], [910, 240], [790, 392], [850, 398], [910, 392]].forEach(([x, y]) => O('rocher-gros', x, y));
+    O('pierre-plate', 850, 270); O('tas-pierres', 884, 370);
+    scene(O, cell, [['souche', 150, 236], ['champignons-bruns', 176, 244, { n: 1 }], ['rocher-petit', 160, 392]], 150);
+    O('panneau', 100, 252);
+  },
+  chemins: [{ pts: [[0, 310], [1040, 310]], l: 50 }],
+  sorties: [{ r: [0, 280, 12, 340], vers: 'ruisseau', depart: [850, 290], nom: 'Le ruisseau des Canours' }] });
+
+// ---------------------------------------------------------------- intérieurs d'une seule image : les écuries de Dassom, la cave du Griffon Doré, le cauchemar de Grimgors
+const mk = (id, nom, quete, groupe, lim, solides, sorties, spawn = [192, 190]) => ecrire(id, { nom, titre: nom, sol: 'fond', fond: id, T: 20, largeur: 384, hauteur: 216, grille: [], spawn, porte: null, bumper: null, lim, solidesSup: solides, objets: [], quete, sorties, groupe });
+const SORTIE = [150, 198, 234, 207];
+mk('ecuries', 'Les écuries de Dassom', 'Regarde les chevaux à vendre.', ['kala', 'jhimm', 'grimgors'], [14, 150, 370, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [150, 944], nom: 'Dassom' }]);
+mk('cave-griffon', 'La cave du Griffon Doré', 'Approche de la table du fond.', ['kala', 'grimgors', 'bolduc'], [58, 150, 330, 206], [], [{ r: SORTIE, vers: 'dassom', depart: [190, 392], nom: 'Dassom : la place du Griffon Doré' }, { r: [150, 150, 234, 160], vers: 'cauchemar', depart: [190, 146], nom: 'La table du fond : le sommeil' }]);
+mk('cauchemar', 'Le cauchemar de Grimgors', 'Avance au centre du cauchemar.', ['grimgors'], [100, 128, 282, 152], [], [{ r: [166, 150, 214, 158], vers: 'cave-griffon', depart: [192, 172], nom: 'Le réveil : la cave du Griffon Doré' }], [190, 146]);
+console.log('INTERIEURS ch4 OK');
 
 // ---------------------------------------------------------------- la sortie sud de Dassom mène maintenant à la route
 const d = lire('dassom'), s = d.sorties.find(q => q.r[1] >= 1100);
+d.objets = d.objets.filter(q => !(q[0] === 'echelle-trou' || (q[0] === 'tonneau' && q[1] === 226 && q[2] === 358)));
+d.objets.push(['echelle-trou', 190, 362, { t: 'sol', n: 1 }], ['tonneau', 226, 358]);   // la trappe de la cave du Griffon Doré, entre deux tonneaux contre la façade
 if (s) { s.vers = 'route'; s.depart = [330, 1380]; ecrire('dassom', d); console.log('DASSOM : sortie sud -> route') } else console.warn('sortie sud de Dassom introuvable (déjà modifiée ?)');

@@ -20,7 +20,7 @@ REF = os.environ.get('REFS', '/mnt/project-files/monde2d/references/')
 meta = json.load(open(os.path.join(R, 'sprites.json')))
 g = globals()
 for n in arbre.body:
-    if isinstance(n, ast.FunctionDef) and n.name in ('finir',):
+    if isinstance(n, ast.FunctionDef) and n.name in ('finir', 'cle_magenta', 'plus_gros', 'decoupe'):
         exec(compile(ast.Module([n], []), 'fabriquer_papier.py', 'exec'), g)
 
 def detourer(im):
@@ -97,7 +97,6 @@ portraits('bulbalina-chibi-emotions-blanc.png', 'bulbalina', ['joyeux', 'reflech
 portraits('canours-chibi-emotions-blanc.png', 'canours', ['joyeux', 'neutre', 'furieux', 'triste', 'peur', 'etourdi'], 300)
 portraits('canourson-chibi-emotions-blanc.png', 'canourson', ['joyeux', 'neutre', 'furieux', 'triste', 'peur', 'etourdi'], 220)
 portraits('maestro-chibi-emotions-blanc.png', 'maestro', ['joyeux', 'neutre', 'furieux', 'triste', 'peur', 'etourdi'], 220)
-portraits('harpe-bulbalina-chibi-emotions-blanc.png', 'harpe', ['joyeux', 'neutre', 'furieux', 'triste', 'peur', 'etourdi'], 220)
 Image.open(REF + 'canarduc-chibi-blanc.png'); rogner_h(detourer(Image.open(REF + 'canarduc-chibi-blanc.png')), 330).save(f'{EMO}/canarduc-neutre.webp', 'WEBP', quality=88, method=6); json.dump(['neutre'], open(f'{EMO}/canarduc-liste.json', 'w'))
 # --- pièces debout posées sur les cartes (hauteurs en unités du monde ; les héros font 50)
 piece(pose_de('sans-chiffres-chibi-emotions-blanc.png', 3, 0), 'pnj-sanschiffres', 44)
@@ -107,7 +106,31 @@ piece(pose_de('bulbalina-chibi-emotions-blanc.png', 3, 2), 'pnj-bulbalina', 48)
 piece(pose_de('canours-chibi-emotions-blanc.png', 6, 1), 'pnj-canours', 46)
 piece(pose_de('canourson-chibi-emotions-blanc.png', 6, 1), 'pnj-canourson', 24)
 piece(pose_de('maestro-chibi-emotions-blanc.png', 6, 0), 'pnj-maestro', 18)
-piece(pose_de('harpe-bulbalina-chibi-emotions-blanc.png', 6, 0), 'pnj-harpe', 22)
 piece(detourer(Image.open(REF + 'canarduc-chibi-blanc.png')), 'pnj-canarduc', 34)
-piece(Image.open(os.path.join(racine, 'assets/story/maebril-story-chibi.webp')).convert('RGBA'), 'pnj-maebril', 42)   # image déjà détourée
-json.dump(meta, open(os.path.join(R, 'sprites.json'), 'w')); print('CHAPITRE 4 (personnages) OK')
+piece(Image.open(os.path.join(racine, 'assets/story/maebril-story-chibi.webp')).convert('RGBA'), 'pnj-maebril', 42)
+piece(Image.open(os.path.join(racine, 'assets/story/emo/soldat-de-lunargent-1.webp')).convert('RGBA'), 'pnj-soldat', 46)   # soldat de garde (chibi du soldat de Lunargent)   # image déjà détourée
+
+# --- les 7 images de Jo pour le chapitre 4 (fonds d'une image, sol des collines noires, planches à fond magenta)
+def fond4(fichier, id_):
+    im = lire(os.path.join(S, fichier)); r = reduire(im, 1152, 648); r[..., 3] = 1; ecrire(r, os.path.join(OUT, 'fond-%s.webp' % id_), 'WEBP'); meta['fonds'][id_] = {'image': 'papier/fond-%s.webp' % id_, 'w': 1152, 'h': 648, 'k': 3}
+fond4('meshy-ecuries.png', 'ecuries'); fond4('meshy-cave-griffon.png', 'cave-griffon'); fond4('meshy-cauchemar.png', 'cauchemar')
+t = lire(os.path.join(S, 'meshy-sol-collines-noires.png')); r = reduire(t, 256, 256); r[..., 3] = 1; ecrire(r, os.path.join(OUT, 'sol-collines-noires.webp'), 'WEBP'); meta['sol']['collines'] = 'papier/sol-collines-noires.webp'
+# objets de la route : grille 3 x 3 (largeurs en unités du monde ; les héros font 50 de haut)
+C = [(0, 341), (341, 682), (682, 1024)]; cases = [(C[c], C[r]) for r in range(3) for c in range(3)]
+noms = [('corps-cape', 44), ('voyageurs-allonges', 50), ('homme-ligote', 28), ('pelle-terre', 22), ('feu-camp', 42), ('couchages', 34), ('sac-voyage', 22), ('roue-chariot', 24), ('marmite-tripode', 28)]
+im = cle_magenta(lire(os.path.join(S, 'meshy-objets-route-magenta.png')))
+for ((x0, x1), (y0, y1)), (n_, w_) in zip(cases, noms): finir(plus_gros(im[y0:y1, x0:x1].copy()), n_, w_, [], (x0, y0))
+meta['pieces']['feu-camp']['lueurs'] = [[.5, .66, 9]]
+# chevaux (4 colonnes x 3 lignes : face, profil debout, profil au pas, tête) : on garde le profil debout, tourné vers la droite
+im = cle_magenta(lire(os.path.join(S, 'meshy-chevaux-magenta.png')), True)
+for i_, n_ in enumerate(['pimprenelle', 'figar', 'erve']): finir(plus_gros(im[i_*288:(i_+1)*288, 384:768].copy()), 'cheval-' + n_, 30, [], (384, i_*288))
+# harpe de Bulbalina : 4 poses (au repos, timide derrière un arbre, joue, inquiète), pièces et portraits
+hm = cle_magenta(lire(os.path.join(S, 'meshy-harpe-magenta.png')))
+bornes = [(0, 400), (400, 770), (770, 1150), (1150, 1536)]
+for (x0, x1), n_, h_ in zip(bornes, ['harpe', 'harpe-arbre', 'harpe-joue', 'harpe-inquiete'], [24, 30, 26, 24]):
+    a = plus_gros(hm[:, x0:x1].copy()); a, _ = rogner(a, .3); hh = h_*K; ww = max(1, round(hh*a.shape[1]/a.shape[0])); r = reduire(a, ww, hh); r[..., 3] = r[..., 3] > .5
+    r = np.pad(r, ((BORD, BORD), (BORD, BORD), (0, 0))); ecrire(r, os.path.join(OUT, 'pnj-' + n_ + '.webp'), 'WEBP'); meta['pieces']['pnj-' + n_] = {'bw': r.shape[1], 'bh': r.shape[0], 'bord': BORD, 'lueurs': []}
+    if n_ != 'harpe-arbre' or True:
+        pose = {'harpe': 'neutre', 'harpe-arbre': 'timide', 'harpe-joue': 'joyeux', 'harpe-inquiete': 'peur'}[n_]; pa = Image.fromarray((np.clip(a, 0, 1)*255).astype('uint8'), 'RGBA'); rogner_h(pa, 220).save(f'{EMO}/harpe-{pose}.webp', 'WEBP', quality=88, method=6)
+json.dump(['neutre', 'timide', 'joyeux', 'peur'], open(f'{EMO}/harpe-liste.json', 'w'))
+json.dump(meta, open(os.path.join(R, 'sprites.json'), 'w')); print('CHAPITRE 4 OK')

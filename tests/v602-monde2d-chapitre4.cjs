@@ -23,20 +23,26 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
   const dialogues = async () => { for (let i = 0; i < 80; i++) { const ouvert = await p.evaluate(() => { const d = document.querySelector('.m2 .dlg'); return !!d && d.style.display === 'block' }); if (!ouvert) return i; await p.evaluate(() => document.querySelector('.m2 .dlg .box').click()); await p.waitForTimeout(25) } throw new Error('dialogue sans fin') };
   for (const id of ch3) {
     assert.strictEqual(await prochaine(), id, 'ordre de l\'histoire : on attendait ' + id);
-    const d = H.parties[id]; assert(d, id + ' non placée'); const etape = chemin(lieu, d.lieu); assert(etape, 'aucun chemin de ' + lieu + ' vers ' + d.lieu);
-    for (const q of etape) { const ancien = await p.evaluate(() => window.m2); await p.evaluate(([v, dep]) => { window.__ancien = window.m2; window.m2.aller(v, dep) }, [q.vers, q.depart]); await p.waitForFunction(() => window.m2 !== window.__ancien && window.m2.libre, null, { timeout: 20000 }); await p.waitForTimeout(500); lieu = q.vers }
-    await fermer(); await p.evaluate(([x, y]) => window.m2.mettre(x, y + 16), [d.x, d.y]); await p.waitForTimeout(600);
-    if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch4-partie-${id}.png` });
-    const go = await p.evaluate(() => { const g = document.querySelector('.m2 .go'); return !!g && !g.hidden }); assert(go, id + ' : pas de bouton « Lancer la partie »');
-    await p.evaluate(() => document.querySelector('.m2 .go').click());
-    if (CAP) { await p.waitForTimeout(400); await p.screenshot({ path: `${CAP}/dialogue-ch4-${id}.png` }); for (let i = 0; i < 4; i++) { await p.evaluate(() => document.querySelector('.m2 .dlg .box').click()); await p.waitForTimeout(100) } await p.screenshot({ path: `${CAP}/dialogue-ch4-${id}-b.png` }) }
+    const D0 = H.parties[id]; assert(D0, id + ' non placée'); const tps = [D0, ...(D0.suite || [])];
+    for (let k = 0; k < tps.length; k++) {
+      const d = tps[k]; const etape = chemin(lieu, d.lieu); assert(etape, 'aucun chemin de ' + lieu + ' vers ' + d.lieu);
+      for (const q of etape) { await p.evaluate(([v, dep]) => { window.__ancien = window.m2; window.m2.aller(v, dep) }, [q.vers, q.depart]); await p.waitForFunction(() => window.m2 !== window.__ancien && window.m2.libre, null, { timeout: 20000 }); await p.waitForTimeout(300) }
+      await fermer(); await p.evaluate(([x, y]) => window.m2.mettre(x, y + 16), [d.x, d.y]); await p.waitForTimeout(600);
+      if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch4-partie-${id}${k ? '-' + (k + 1) : ''}.png` });
+      const go = await p.evaluate(() => { const g = document.querySelector('.m2 .go'); return !!g && !g.hidden }); assert(go, id + ' (temps ' + (k + 1) + ') : pas de bouton « Lancer la partie »');
+      await p.evaluate(() => { window.__pre = window.m2; document.querySelector('.m2 .go').click() });
+      if (CAP) { await p.waitForTimeout(400); await p.screenshot({ path: `${CAP}/dialogue-ch4-${id}${k ? '-' + (k + 1) : ''}.png` }) }
+      if (k < tps.length - 1) { const l = await dialogues(); assert(l > 0, id + ' : aucune réplique (temps ' + (k + 1) + ')'); await p.waitForFunction(() => window.m2 && window.m2 !== window.__pre && window.m2.libre, null, { timeout: 20000 }); await p.waitForTimeout(500); lieu = d.lieu; assert.notStrictEqual(await prochaine(), null); assert.strictEqual(await prochaine(), id, id + ' : terminée trop tôt'); continue }
+      lieu = d.lieu;
+    }
+    const d = tps[tps.length - 1];
     const lignes = await dialogues(); assert(lignes > 0, id + ' : aucune réplique');
     await p.waitForTimeout(600);
     const duel = histoire.find(q => q.id === id).duel;
     if (duel) {   // vrai duel lancé puis victoire simulée : le jeu revient au monde 2D et joue les répliques de victoire
       await p.waitForSelector('#story-deck .sd-go', { timeout: 15000 }); await p.evaluate(() => document.querySelector('#story-deck .sd-go').click()); await p.waitForTimeout(1200);
       await p.evaluate(() => { const e = new Event('hackenia-player-victory'); e.gameMode = 'story'; window.dispatchEvent(e) }); await p.waitForTimeout(3800); await fermer();
-      await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { }); await dialogues().catch(() => 0);
+      await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { }); await p.waitForTimeout(1800); await dialogues().catch(() => 0);
     }
     const apres = await prochaine(); assert.notStrictEqual(apres, id, id + ' : la partie n\'est pas terminée'); n++;
     await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }).catch(() => { });
