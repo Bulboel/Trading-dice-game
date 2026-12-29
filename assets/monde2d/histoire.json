@@ -1,0 +1,504 @@
+{
+  "_": "Où se joue chaque partie du chapitre I dans le monde 2D. lieu = cartes/<lieu>.json ; x, y = place du bumper sur cette carte ; groupe = compagnons visibles pendant cette partie ; presents = personnages posés près du bumper (dx, dy). Un lieu sans carte (lac-rose) : « a_venir »: true, ses parties restent en 3D ; retirer ce champ quand la carte existe.",
+  "ecartes": [
+    "mine>grotte"
+  ],
+  "liens": [
+    {
+      "de": "temple",
+      "r": [
+        352,
+        184,
+        366,
+        204
+      ],
+      "vers": "lac-rose",
+      "depart": [
+        310,
+        904
+      ]
+    },
+    {
+      "de": "salon",
+      "r": [
+        92,
+        128,
+        122,
+        146
+      ],
+      "vers": "bureau",
+      "depart": [
+        192,
+        190
+      ]
+    },
+    {
+      "de": "salon",
+      "r": [
+        180,
+        128,
+        208,
+        146
+      ],
+      "vers": "toit",
+      "depart": [
+        92,
+        140
+      ]
+    }
+  ],
+  "parties": {
+    "c1p1": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 314,
+      "groupe": [],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -36,
+          "dy": 8
+        },
+        {
+          "id": "hilam",
+          "dx": 36,
+          "dy": 8
+        }
+      ]
+    },
+    "c1p2": {
+      "lieu": "bois-tendre",
+      "x": 310,
+      "y": 1360,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c1p3": {
+      "lieu": "bois-tendre",
+      "x": 360,
+      "y": 300,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c1p4": {
+      "lieu": "berdesa",
+      "x": 318,
+      "y": 800,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c1p5": {
+      "lieu": "mine-galeries",
+      "x": 510,
+      "y": 200,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ]
+    },
+    "c1p6": {
+      "lieu": "bois-tendre",
+      "x": 285,
+      "y": 296,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c1p6bis": {
+      "lieu": "bois-tendre",
+      "x": 340,
+      "y": 790,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c1p6bonus": {
+      "lieu": "bois-tendre",
+      "x": 450,
+      "y": 322,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "id": "jordan",
+          "dx": 0,
+          "dy": -34,
+          "dir": 0
+        }
+      ]
+    },
+    "c1p7": {
+      "lieu": "grotte-galeries",
+      "x": 610,
+      "y": 190,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ]
+    },
+    "c1p8": {
+      "lieu": "temple",
+      "x": 192,
+      "y": 193,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c1p8bis": {
+      "lieu": "rituel",
+      "x": 192,
+      "y": 162,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ]
+    },
+    "c1p9": {
+      "lieu": "lac-rose",
+      "x": 150,
+      "y": 600,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ]
+    },
+    "c1p10": {
+      "lieu": "lac-rose",
+      "x": 350,
+      "y": 352,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -40,
+          "dy": 6
+        }
+      ]
+    },
+    "c2p4": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 560,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "id": "jordan",
+          "dx": -40,
+          "dy": 8
+        }
+      ]
+    },
+    "c2p4bis": {
+      "lieu": "dassom",
+      "x": 440,
+      "y": 352,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c2p8": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 314,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c2p6": {
+      "lieu": "myconides",
+      "x": 460,
+      "y": 620,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c2p1": {
+      "lieu": "conseil",
+      "x": 150,
+      "y": 190,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -36,
+          "dy": 0
+        },
+        {
+          "id": "hilam",
+          "dx": -72,
+          "dy": 0
+        }
+      ]
+    },
+    "c2p2": {
+      "lieu": "conseil",
+      "x": 250,
+      "y": 190,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ]
+    },
+    "c2p3": {
+      "lieu": "chambre-invites",
+      "x": 192,
+      "y": 186,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "jhimm"
+      ]
+    },
+    "c2p9": {
+      "lieu": "palais-abords",
+      "x": 192,
+      "y": 262,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "jordan",
+          "dx": 60,
+          "dy": 0
+        }
+      ]
+    },
+    "c2p10": {
+      "lieu": "salle-a-manger",
+      "x": 192,
+      "y": 186,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c2p11": {
+      "lieu": "reine-fees",
+      "x": 192,
+      "y": 186,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ]
+    },
+    "c2p7": {
+      "lieu": "cavernes",
+      "x": 560,
+      "y": 470,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c2p5": {
+      "lieu": "brumes",
+      "x": 470,
+      "y": 600,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "jhimm"
+      ]
+    },
+    "c3p1": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 314,
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ]
+    },
+    "c3p2": {
+      "lieu": "bureau",
+      "x": 192,
+      "y": 186,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -44,
+          "dy": -16
+        },
+        {
+          "id": "hilam",
+          "dx": 44,
+          "dy": -16
+        }
+      ]
+    },
+    "c3p4": {
+      "lieu": "dassom",
+      "x": 360,
+      "y": 560,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ]
+    },
+    "c3p5": {
+      "lieu": "hors-temps",
+      "x": 192,
+      "y": 158,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "jhimm"
+      ],
+      "presents": [
+        {
+          "id": "kala",
+          "dx": -60,
+          "dy": -12,
+          "dir": 0
+        },
+        {
+          "id": "grimgors",
+          "dx": -30,
+          "dy": -16,
+          "dir": 0
+        },
+        {
+          "id": "eberien",
+          "dx": 0,
+          "dy": -18,
+          "dir": 0
+        },
+        {
+          "id": "jhimm",
+          "dx": 30,
+          "dy": -16,
+          "dir": 0
+        },
+        {
+          "id": "bolduc",
+          "dx": 60,
+          "dy": -12,
+          "dir": 0
+        }
+      ]
+    },
+    "c3p6": {
+      "lieu": "labyrinthe",
+      "x": 350,
+      "y": 380,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ]
+    },
+    "c3p7": {
+      "lieu": "labyrinthe",
+      "x": 690,
+      "y": 200,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "bolduc"
+      ]
+    },
+    "c3p8": {
+      "lieu": "colisee",
+      "x": 220,
+      "y": 236,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ]
+    },
+    "c3p9": {
+      "lieu": "palais-abords",
+      "x": 192,
+      "y": 262,
+      "groupe": [
+        "kala",
+        "jhimm",
+        "grimgors"
+      ],
+      "presents": [
+        {
+          "id": "jordan",
+          "dx": 60,
+          "dy": 0
+        }
+      ]
+    },
+    "c3p10": {
+      "lieu": "toit",
+      "x": 250,
+      "y": 262,
+      "groupe": [
+        "kala",
+        "grimgors",
+        "bolduc"
+      ],
+      "presents": [
+        {
+          "id": "kayla",
+          "dx": -34,
+          "dy": -36
+        },
+        {
+          "id": "hilam",
+          "dx": 34,
+          "dy": -36
+        }
+      ]
+    }
+  }
+}

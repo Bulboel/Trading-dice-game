@@ -1,0 +1,102 @@
+# Monde 2D « papier découpé » (essai)
+
+Le quartier des primes de Dassom vu du dessus (carte à grille, chemins pavés, herbe, plan d'eau, haies, remparts au sud), la taverne du Griffon Doré et son intérieur, en 2D façon livre animé. Éberien est suivi par Kala (archère), Jhimm (paladin) et Grimgors (demi-orc). Tout le décor vient des images de Jo (Meshy) ; le code n'ajoute que la vie (ombres douces, lueurs qui vacillent, balancement, relief). Aucun décor n'est dérivé des modèles 3D.
+
+## Essayer
+
+- Sur le PC : double-clic sur `lancer-monde2d.cmd` (à la racine ; Node requis). Ça lance `scripts/monde2d/serveur.cjs` et ouvre http://localhost:8765/.
+- Dans le jeu, console du navigateur : `openMonde2D()`.
+- Commandes : flèches / ZQSD, ou doigt glissé (joystick flottant). Entrer dans la porte de la taverne, sortir par la flèche en bas.
+
+## Dossiers
+
+- `assets/monde2d/sources/` : images d'origine de Jo (fonds magenta/vert/noir). On n'y touche pas.
+- `assets/monde2d/papier/` : décors découpés (WebP) — générés.
+- `assets/monde2d/emotions/` : 13 poses d'Éberien pour les dialogues (même échelle) — générées.
+- `assets/monde2d/sprites.json` : tailles et points de lueur — généré.
+- `assets/monde2d/monde2d.js` : le moteur. Plan de la rue = tableau `DECOR` en haut du fichier.
+
+## Cartes
+
+`assets/monde2d/cartes/dassom.json` est généré par `node scripts/monde2d/carte_dassom.cjs` : une **grille** de cases de 20 unités (`.` herbe, `p` chemin, `P` place, `e` eau) et une liste d'objets `[id, x, y, options]`. Pour un autre lieu : copier ce script, changer les rectangles et les objets, et faire charger le JSON au moteur. Les bordures, bosquets et jardins devant les maisons sont posés par le script.
+
+## Personnages
+
+`scripts/monde2d/persos.py` découpe les planches (4 images par ligne, fond magenta ; marche et course de face, profil, dos ; 9 poses de dialogue) : voir le dictionnaire `PERSOS`. Kala, Jhimm et Grimgors sont faits (Grimgors : profils de marche et course provisoires) (Jhimm : deux images défectueuses de la source sont remplacées via `REMPLACE`) ; la course d'Éberien s'ajoutera au même endroit. Course : Maj au clavier, ou joystick poussé à fond, dès que le héros a une planche de course.
+
+## Scripts (Blender en ligne de commande, sans PIL)
+
+```
+"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P scripts/monde2d/fabriquer_papier.py
+"C:/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b -P scripts/monde2d/emotions.py
+```
+
+`outils.py` : fonctions communes (détourage, réduction, lissage peinture, liseré blanc).
+
+## Remplacer ou ajouter un décor
+
+1. Déposer l'image dans `sources/` (fond magenta #FF00FF, ou vert #00FF00 pour ce qui est magenta).
+2. Ajouter une ligne dans `fabriquer_papier.py` (zone de l'image, largeur en unités du monde, points de lueur éventuels).
+3. Relancer le script, puis placer le décor dans `DECOR`.
+
+Le pavé est une tuile qui se répète (raccord vérifié par le script). Le pan de mur des remparts est rogné sur les côtés pour se juxtaposer sans ligne blanche.
+
+## Pas encore là
+
+- Course d'Éberien (le moteur est prêt, il manque les images) ; autres héros ; pont (image reçue, pas encore posé) ; arbres variés (pin, cerisier), haies, clôtures, fleurs au sol, enseignes.
+- Pas testé sur un vrai téléphone, ni avec les vraies données de l'histoire (seulement le mode démo).
+
+## Plusieurs lieux
+
+Chaque lieu est une carte JSON dans `assets/monde2d/cartes/` (`dassom.json`, `bois-tendre.json`), générée par un script `scripts/monde2d/carte_*.cjs`. Le champ `sorties` relie les lieux (rectangle, lieu d'arrivée, point de départ) : la porte de la ville de Dassom mène au Bois Tendre, et le bas du Bois Tendre ramène à Dassom. `?lieu=bois-tendre` dans l'adresse de `monde2d.html` ouvre directement un lieu. Sol de forêt : cases `f` (forêt dense, infranchissable), `.` clairière, `t` chemin de terre. Les images « RANGE » dans `sources/` sont des images reçues que l'on garde pour plus tard.
+
+## Kayla et Hilam
+Planches de marche et de course (profil, face, dos) et portraits intégrés par `persos.py` (`perso-kayla*.webp`, `perso-hilam*.webp`, `emotions/kayla-*`, `emotions/hilam-*`). Ils ne suivent pas encore Éberien (non ajoutés à `COMPAGNONS`) : ils sont prêts pour les scènes où ils apparaissent. Kayla : la course de face n'utilise que les images 1 et 2 (même visage). Hilam : la marche de dos remplace l'image 2 (dague absente) par l'image 4. Portraits de Kayla (8) : neutre, joyeux, reflechit, surpris, sort, bouclier, triste, epuisee. Hilam (9) : neutre, parle, reflechit, surpris, joyeux, triste, furieux, peur, clin.
+
+## Bolduc, Berdésa, mine, grotte, temple, rituel
+- Bolduc (nain druide, 36 unités de haut, bâton compris) : `HAUTS` dans `persos.py`. Le groupe affiché dépend du lieu (`groupe` dans la carte, trois compagnons au plus ; Kala, Jhimm et Grimgors par défaut).
+- Berdésa (`carte_berdesa.cjs`) : village de bois, lac (cases `e`), sol rocheux de la mine (cases `m`), entrée de la mine qui mène à `mine`. Sentiers du Bois Tendre : à gauche vers Berdésa, à droite vers la grotte.
+- Intérieurs d'une seule image (`carte_interieurs.cjs`, champ `fond`) : `mine`, `grotte`, `temple`, `rituel`, chargés seuls, sol de marche et collisions en rectangles. Chaîne : grotte → temple → rituel. L'intérieur de la mine n'a pas de sortie vers la suite.
+- Pièces : mine (18), lac (9, détourage cyan), grotte (9, stalagmites teintées bleu-gris). Sols : `sol-mine` et `sol-grotte` adoucis, `sable-rose` presque beige, `eau-rose`.
+
+## Lot « version jouable d'une traite »
+- Nouvelles planches : Pennedra (9 expressions), Bolduc-cheval (9 + « quémande » de l'ancienne planche), Jordan (profil, face — troisième oreille effacée —, dos), cabane du fermier et clôtures en papier (`cabane-simple`, `cloture-h/v/angle`, `portillon`).
+- Intérieur de la cabane : encore en pixel art, adouci (aplats peints) ; à remplacer par `provisoire-pixel-cabane-interieur.png` → version papier (même id `cabane-fermier`).
+- Héros plus nets : planches rendues à K=6 (×1,5) avec bord lissé ; taille propre à chaque planche (`k` dans `meta.persos`). Seuls les héros du lieu sont chargés (`carte.groupe`). Les compagnons arrivent à l'arrêt, tournés vers le fond.
+- Cabane ouverte : la porte mène à `cabane-fermier`. Berdésa resserrée : maisons, puits, étal, jardin clôturé, chemins ondulés.
+- Mesure : ~1,4 ms de calcul JS par image (254 appels de dessin) ; les 1 image/s du navigateur de test venaient du panneau, pas du jeu.
+
+## Branchement sur la vraie histoire (v600)
+- `assets/monde2d/histoire.js` : lit `window.HackeniaStory` (textes, duels, progression `profile.story.done`) sans rien copier, et donne au moteur les étapes, le groupe, les personnages présents, les dialogues, la flèche vers la prochaine sortie. `HackeniaMonde2D.enter()` / `.post(id, 'victory'|'lose')` jouent le même rôle que `HackeniaMonde3D`.
+- `assets/monde2d/histoire.json` : où se joue chaque partie, **par identifiant de lieu** (`lieu` = `cartes/<lieu>.json`, `x`, `y` = bumper, `groupe`, `presents`). Un nouveau lieu (mine, grotte, myconides, lac rose) : ajouter une ligne, rien dans le moteur. `a_venir: true` = carte pas encore dessinée, la partie reste en 3D ; `ecartes` = passages ignorés par la flèche (ex. `mine>grotte`).
+- Les cartes ne sont que des données : l'autre fil peut les améliorer sans toucher au branchement (si un bumper tombe dans un obstacle, `tests/v600-monde2d-histoire.cjs` vérifie au moins la zone de marche).
+- Sauvegarde : la progression reste `profile.story.done` (une sauvegarde existante continue sans perte). La position est gardée à part dans `localStorage['hackenia-monde2d-pos']` ; sans position, on démarre dans le lieu de la prochaine partie.
+- Après un duel lancé depuis la 2D (`window.__m2Duel`), `story-v193.js` pose `window.__m2Post` et rouvre l'Histoire : la 2D reprend devant le bumper et joue la scène de victoire ou de défaite.
+- Boutons de l'écran Histoire : « Explorer le monde » (2D là où la prochaine partie existe en 2D, sinon 3D) et « Monde 3D » (force l'ancien monde). Chapitres I, II et III : en 2D (chapitre II : palais, brumes féeriques, cavernes ; chapitre III : voir plus bas). La 3D reste disponible par « Monde 3D ».
+- Portraits : `scripts/monde2d/portraits_histoire.py` fabrique `emotions/<id>-<pose>.webp` + `<id>-liste.json` pour Caleïzis (5 poses), Messire Balai (4), le vieux fermier, la gardienne du lac (références du fil des décors), puis, en une seule pose provisoire, Ven, Jordan, Frolgor, Dédé (chibis de `assets/story/`), l'araignée, le loup et le guerrier fantôme (médaillons de `assets/characters/`). Pour remplacer un portrait : déposer les nouvelles poses dans `emotions/` et mettre à jour la liste. Sans portrait : Violette, la voix de la torche, Charles, Alfred, les liens élémentaires (texte seul).
+- Humeurs : `humeurs.json` donne la pose des répliques que l'histoire n'indique pas (clé `<partie>.<i|v|l><n°>`), sans toucher aux textes ; l'humeur de l'histoire reste prioritaire. Contrôlé par `tests/v600-monde2d-histoire.cjs`.
+- Lac rose : `scripts/monde2d/carte_lac_rose.cjs` (cases `s` sable beige, `r` eau rose). On y arrive par le côté droit du temple (champ `liens` de histoire.json, sans toucher aux cartes) ; retour par le bas.
+
+## Cartes à explorer (mine, grotte, myconides)
+- Champs de carte ajoutés (moteur) : `roche` ('mine' | 'grotte' | 'myco') = roche de grotte avec dessus sombre, face de paroi sous chaque bord nord, plancher clair ; `chemins` = chemins de terre tracés en courbes (liste de {pts, l}) au lieu des cases 't'.
+- Lieux : `mine-galeries` (8 salles, rails, raccourci, tunnel → `mine` = salle finale en image), `grotte-galeries` (cavernes bleu-gris → `grotte` en image → temple → rituel), `myconides` (village de 5 maisons-champignons, entrée par `escalier`, écran de descente).
+- Les trésors sont du décor pour l'instant (pas de ramassage) ; l'intégration histoire pourra les relier.
+- Temporaire : la sortie basse de `escalier` renvoie au temple, à raccorder selon l'histoire.
+
+## Chapitre 2 (palais, brumes féeriques)
+- `palais-abords` : une seule grande image (façade reçue + place prolongée + escalier qui descend, `fond-palais-abords`), objets posés dessus. Sorties : est → Dassom, sud → `escalier` (puis myconides). La grande porte (rect [150,128,235,138]) est à brancher sur la salle du palais.
+- `brumes` : sol `herbe: 'lavande'` (prairie fournie, répétée), sentiers `terre: 'creme'`, maison de Pachié (porte à brancher), tour de la guilde → `guilde`, arbre aux lumières → `reine-fees`. Sorties de Dassom : ouest → brumes, est → palais.
+- Nouveaux champs de carte : `herbe` et `terre` (clés de `meta.sol`) pour changer l'herbe et le sentier d'une carte forêt.
+- Chemins : toujours droits et orthogonaux (le héros marche en ligne droite).
+- Roche : `tunnel-roche-grotte` / `-myco` et escaliers de roche teintés par lieu (une famille de teintes par lieu).
+- Pièces : maison-pachie, tour-guilde, hobbit-vert, hobbit-rose, fontaine-feerique, arbre-lumieres, arbre-cristal, champi-bleus-feerie, champi-violet, bouquet-feerique, lanterne-liane, brume-nuage, anneau-champis, pas-japonais.
+- Captures de contrôle : dossier `captures-monde2d/`. Outil de marche pour les tests : `assets/monde2d/_walker.js` (à retirer avant la mise en ligne).
+
+## Chapitre III (v601)
+Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `meshy-hors-temps` (fonds d'une image) ; `meshy-primes-oisillons-magenta`, `meshy-colisee-magenta`, `meshy-labyrinthe-magenta`, `meshy-toit-magenta`, `meshy-spectres-magenta` (planches, fond magenta) ; sols et parois : `meshy-sol-labyrinthe`, `meshy-verre-violet`, `meshy-miroirs-paroi`, `meshy-sable-colisee`, `meshy-tribunes`, `meshy-toit-sol`.
+- Fabrication : `python3 -I scripts/monde2d/lancer_ch3.py` (PIL + numpy, **sans Blender** ; le même code `fabriquer_ch3.py` est aussi lancé par `fabriquer_papier.py`). Il ajoute les pièces, les sols (`dessus_/face_/plancher_` de `labyrinthe`, `colisee`, `toit`) et les fonds à `sprites.json` sans toucher au reste.
+- Cartes : `node scripts/monde2d/carte_chapitre3.cjs` (après `carte_dassom.cjs` : il ajoute à Dassom le tableau de primes, le nid et le sentier ouest vers le Colisée). Cartes à grille de roche (`roche`, `faceW` = largeur de la face de paroi) : `labyrinthe` (couloirs et murs de 3 cases), `colisee` (tribunes au nord), `toit`. Intérieurs d'une image : `bureau`, `chevet`, `hors-temps`.
+- Parcours : Dassom → (sentier ouest) Colisée → (cercle de six cristaux) zone hors du temps → labyrinthe → (porte de pierre) Colisée → Dassom → palais ; palais : salon → petite porte de gauche = bureau (puis chevet), petite porte de droite = toit (`liens` dans `histoire.json`).
+- Doubles d'argile : `presents` avec `"argile": true` (mêmes sprites que les héros, teinte de terre). Spectres : objets avec `al` (opacité) et `fl` (flottement), ex. `spectre-jumeau`, `spectre-soldat`.
+- Test : `node tests/v601-monde2d-chapitre3.cjs` (Playwright ; `CAPTURES=dossier` enregistre une capture par partie et le premier dialogue).
+- Pas fait : l'enseigne du colibri (`enseigne-colibri`, fabriquée mais non posée), le tableau de primes doré (`tableau-primes-or`, pour l'animation de la partie 1), les humeurs par réplique du chapitre III.
