@@ -35,6 +35,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     while (Date.now() - t0 < 150000) {
       if (Date.now() - tf > 1500) { tf = Date.now(); await fermer() }
       const s = await etat(); if (!s) { await regler({}); await p.waitForTimeout(200); continue }
+      if (sortie && await p.evaluate(() => window.m2 !== window.__ancien)) return;   // la sortie s'est déclenchée au bord du passage (tolérance de 2 px) : la carte suivante est déjà là
       if (s.x >= r[0] && s.x <= r[2] && s.y >= r[1] && s.y <= r[3]) { await regler({}); return }
       if (process.env.DBG) console.log(nom, Math.round(s.x), Math.round(s.y), JSON.stringify(r), ch && ch.length, ch && JSON.stringify(ch[ch.length - 1]));
       if (!ch || Date.now() - derniere > 700) { ch = await cheminLibre([r[0] + 3, r[1] + 3, r[2] - 3, r[3] - 3]); derniere = Date.now(); assert(ch, nom + ' : aucun chemin à pied depuis ' + Math.round(s.x) + ',' + Math.round(s.y)) }
