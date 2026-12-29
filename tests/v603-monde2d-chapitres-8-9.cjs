@@ -35,7 +35,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
         const h = m.hero; while (i < pts.length - 1 && Math.hypot(pts[i][0] - h.x, pts[i][1] - h.y) < 5) i++;
         const [px, py] = pts[i], dx = px - h.x, dy = py - h.y; set('ArrowLeft', dx < -2); set('ArrowRight', dx > 2); set('ArrowUp', dy < -2); set('ArrowDown', dy > 2);
         if (i >= pts.length - 1 && Math.hypot(dx, dy) < 6) { Object.keys(touches).forEach(n => set(n, false)); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' })); return ok(true) }
-        const now = performance.now(); if (now - dernier[2] > 3000) { if (Math.hypot(h.x - dernier[0], h.y - dernier[1]) < 3 && !m.etat().parlant) { Object.keys(touches).forEach(n => set(n, false)); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' })); return ko('bloqué à ' + Math.round(h.x) + ',' + Math.round(h.y) + ' vers ' + Math.round(px) + ',' + Math.round(py)) } dernier = [h.x, h.y, now] }
+        const now = performance.now(); if (now - dernier[2] > 3000) { if (Math.hypot(h.x - dernier[0], h.y - dernier[1]) < 3 && !m.etat().parlant) { Object.keys(touches).forEach(n => set(n, false)); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' })); return ko('fermées ' + m.fermees() + ' ouvertes ' + JSON.stringify(m.panneaux()) + ' cible ' + JSON.stringify(m.cible()) + ' ; bloqué à ' + Math.round(h.x) + ',' + Math.round(h.y) + ' vers ' + Math.round(px) + ',' + Math.round(py)) } dernier = [h.x, h.y, now] }
         if (now - t0 > 400000) return ko('trop long'); requestAnimationFrame(pas) };
       requestAnimationFrame(pas);
     });
@@ -60,12 +60,13 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
       if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch${CH[0]}-arrivee-${q.vers}.png` });
     }
     ici = d.lieu; cartesVues.add(ici); await fermer();
+    if (process.env.DEBUG) console.log('  partie', id, 'cible moteur', JSON.stringify(await p.evaluate(() => window.m2.cible())));
     await marcher(d.x, d.y + 10, ici); await p.waitForTimeout(500);
     if (CAP) await p.screenshot({ path: `${CAP}/lieu-ch${CH[0]}-partie-${id}.png` });
     const go = await p.evaluate(() => { const g = document.querySelector('.m2 .go'); return !!g && !g.hidden }); assert(go, id + ' : pas de bouton « Lancer la partie » (arrêt à ' + JSON.stringify(await p.evaluate(() => window.m2.etat())) + ')');
     await p.evaluate(() => document.querySelector('.m2 .go').click());
     if (CAP) { await p.waitForTimeout(400); await p.screenshot({ path: `${CAP}/dialogue-ch${CH[0]}-${id}.png` }); for (let i = 0; i < 3; i++) { await p.evaluate(() => document.querySelector('.m2 .dlg .box').click()); await p.waitForTimeout(100) } await p.screenshot({ path: `${CAP}/dialogue-ch${CH[0]}-${id}-b.png` }) }
-    const lignes = await dialogues(); assert(lignes > 0 || CAP, id + ' : aucune réplique'); await p.waitForTimeout(600);
+    const lignes = await dialogues(); if (process.env.DEBUG) console.log('  revu', await p.evaluate(() => sessionStorage.getItem('hackenia-monde2d-revu'))); assert(lignes > 0 || CAP, id + ' : aucune réplique'); await p.waitForTimeout(600);
     const duel = histoire.find(q => q.id === id).duel;
     if (duel) {
       await p.waitForSelector('#story-deck .sd-go', { timeout: 15000 }); await p.evaluate(() => document.querySelector('#story-deck .sd-go').click()); await p.waitForTimeout(1200);
