@@ -25,5 +25,5 @@ for (const [l, o] of Object.entries(H.ouvre)) { assert(H.noms[l], l + ' : nom ma
 // la porte de Dassom est au nord : seule sortie vers le Bois Tendre, l'ancienne porte du sud est fermée
 const dassom = carte('dassom'), porte = dassom.sorties.filter(s => s.vers === 'bois-tendre');
 assert(porte.length === 1 && porte[0].r[1] < 400, 'la porte du Bois Tendre doit être au nord de Dassom');
-assert(H.parties.c1p1.y < 500 && H.parties.c1p1.lieu === 'dassom', 'la partie 1 se joue à la porte de Dassom');
+assert(H.parties.c1p1.lieu === 'bois-tendre' && H.parties.c1p1.y > 1350, 'la partie 1 se joue à l’entrée du Bois Tendre, devant la porte nord');
 console.log('v603 fidélité ok :', n, 'parties, objectifs, ouverture des lieux et chemins vérifiés');

@@ -92,6 +92,7 @@ function creer(GS, post) {
   }
   const H = {
     etat,
+    suivante: () => suivante(),
     etapes: lieu => parts.filter(p => posDe(p.id).lieu === lieu).map(p => ({ id: p.id, x: posDe(p.id).x, y: posDe(p.id).y })),
     // qui accompagne le héros : le groupe de la partie en cours (histoire.json), sinon celui de la carte
     groupe: lieu => { const n = suivante(); return n && D(n.id) ? posDe(n.id).groupe : undefined },

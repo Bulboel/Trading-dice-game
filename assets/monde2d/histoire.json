@@ -94,9 +94,9 @@
   ],
   "parties": {
     "c1p1": {
-      "lieu": "dassom",
-      "x": 205,
-      "y": 430,
+      "lieu": "bois-tendre",
+      "x": 340,
+      "y": 1420,
       "groupe": [],
       "presents": [
         {
@@ -110,12 +110,12 @@
           "dy": 6
         }
       ],
-      "objectif": "Retrouve Kayla et Hilam à la porte de Dassom."
+      "objectif": "Retrouve Kayla et Hilam à l’entrée du Bois Tendre."
     },
     "c1p2": {
       "lieu": "bois-tendre",
       "x": 310,
-      "y": 1360,
+      "y": 1290,
       "groupe": [
         "kala",
         "bolduc",
@@ -1791,7 +1791,7 @@
       "c1p1"
     ],
     "bois-tendre": [
-      "c1p2",
+      "c1p1",
       "c2p1"
     ],
     "cabane-fermier": [

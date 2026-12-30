@@ -100,7 +100,8 @@ const CHAPTERS={1:{n:'I',t:'Les jumeaux de Dassom',img:'assets/story/twins-templ
 const thumb=p=>{const beats=[...(p.intro||[]),...(p.victory||[])];for(const b of beats){const m=/url\((?:\\?["'])?([^"')\\]+)/.exec(b.bg||'');if(m)return m[1]}for(const b of beats)for(const x of b.cast||[]){const a=x.art||x.p;if(a&&a.startsWith('assets/story/'))return a}return CHAPTERS[p.chapter]?.img||''};
 const splitTitle=t=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(t);return m?[m[1],m[2]]:['',t]};
 /* v337 — vue « carte » par défaut (assets/story-map-v337.js) ; la liste reste accessible */
-const VIEWKEY='hackenia-story-view';const getView=()=>{try{const v=localStorage.getItem(VIEWKEY)||'map';if(v==='monde3d'){localStorage.setItem(VIEWKEY,'monde');return 'monde'}return v}catch{return 'map'}};   /* v601 — le monde 3D de l’histoire est rangé (branche archive/monde3d-v600) : une ancienne préférence « monde3d » devient la 2D */
+const VIEWKEY='hackenia-story-view';const getView=()=>{try{if(!localStorage.getItem(VIEWKEY+'-2d')){localStorage.setItem(VIEWKEY+'-2d','1');localStorage.setItem(VIEWKEY,'monde')}   /* v604 — la 2D est LA façon de jouer l'histoire : une fois, tout le monde (partie neuve ou ancienne préférence « carte ») y entre directement ; « Quitter » ramène à la carte classique */
+const v=localStorage.getItem(VIEWKEY)||'monde';if(v==='monde3d'){localStorage.setItem(VIEWKEY,'monde');return 'monde'}return v}catch{return 'map'}};   /* v601 — le monde 3D de l’histoire est rangé (branche archive/monde3d-v600) : une ancienne préférence « monde3d » devient la 2D */
 /* v601 — le monde de l’histoire est en 2D (papier découpé). Quand la prochaine partie n’y a pas encore de lieu (chapitre IV et suivants), on affiche l’écran Histoire classique avec un message. */
 const NUM=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const T=x=>{try{return window.HackeniaI18n?.t?.(x)??x}catch{return x}};

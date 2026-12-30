@@ -157,3 +157,6 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 
 ### Choix du personnage (v604)
 Bouton « 👥 Équipe » dans le monde 2D : on choisit qui marche sur la carte (héros du chapitre ou l'un des compagnons du lieu) et si les autres suivent (« Tous derrière moi ») ou non (« Seul »). Réglages gardés dans `hackenia-monde2d-perso` et `hackenia-monde2d-suite`.
+
+Marche plus rapide (150 / course 240) ; les bumpers jaunes des parties déjà jouées ne s'affichent que dans le chapitre en cours.
+Chapitre I : départ à l'entrée du Bois Tendre (Kayla et Hilam y attendent). Partie neuve ou ancienne préférence « carte » : entrée directe dans le monde 2D (une seule fois, `hackenia-story-view-2d`).

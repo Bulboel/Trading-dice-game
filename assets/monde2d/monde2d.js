@@ -354,6 +354,9 @@ export async function start(opt = {}) {
       c.x = tx; c.y = ty;
     }
   }
+  // les bumpers jaunes (parties déjà jouées) ne s'affichent que dans le chapitre en cours ; ceux des autres chapitres restent cachés
+  const chap = id => String(id).split('p')[0];
+  const visible = e => !HIS || etatDe(e.id) === 'next' || chap(e.id) === chap(HIS.suivante?.()?.id ?? '');
   function bumper(x, y, t, et) {
     const col = et === 'locked' ? ['#9a9aa8', '#6b6b78'] : et === 'done' ? ['#ffd23f', '#e6a800'] : null;
     ctx.save(); ctx.translate(x, y);
@@ -384,7 +387,7 @@ export async function start(opt = {}) {
       ctx.drawImage(m.ec, m.bx, m.by); ctx.drawImage(m.rim, m.bx, m.by);
     }
     for (const p of props) if (p.t === 'sol') sprite(p);
-    for (const e of etapes) if (etatDe(e.id) !== 'locked') bumper(e.x, e.y, T, etatDe(e.id));
+    for (const e of etapes) if (etatDe(e.id) !== 'locked' && visible(e)) bumper(e.x, e.y, T, etatDe(e.id));
     for (const p of props) if (p.t !== 'sol' && vu(p)) ombreProp(p);
     const ac = acteurs(); let k = 0;
     for (const p of props) { if (p.t === 'sol') continue; if (!vu(p) && p.bottom < hero.y - 400) continue; while (k < ac.length && p.bottom > ac[k].y) acteur(ac[k++]); sprite(p) } while (k < ac.length) acteur(ac[k++]);
@@ -436,7 +439,7 @@ export async function start(opt = {}) {
     const cours = (keys.has('shift') || (stick && Math.hypot(stick.x, stick.y) > .92)) && n > .15;
     hero.marche = parlant ? 0 : n > .15 ? (cours ? 2 : 1) : 0;
     if (!hero.marche) return;
-    const v = hero.marche === 2 ? 130 : 82; hero.t += dt;
+    const v = hero.marche === 2 ? 240 : 150; hero.t += dt;
     if (Math.abs(ax) > Math.abs(ay) * .8) hero.dir = ax < 0 ? 1 : 3; else hero.dir = ay < 0 ? 2 : 0;
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
