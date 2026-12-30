@@ -375,7 +375,8 @@ export async function start(opt = {}) {
       ctx.save(); ctx.scale(1, .38); const g = ctx.createConicGradient(t * .8, 0, 0);
       ['#ff4d6d', '#ffb02e', '#ffe94d', '#4be36a', '#35c8ff', '#7b6bff', '#ff5ad1', '#ff4d6d'].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), c));
       ctx.strokeStyle = g; ctx.lineWidth = 13; ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(0, 0, 34, 0, TAU); ctx.stroke(); ctx.restore();
-      const bm = ctx.createLinearGradient(0, -70, 0, 0); bm.addColorStop(0, 'rgba(255,255,255,0)'); bm.addColorStop(1, `hsla(${(t * 90) % 360},100%,75%,.55)`); ctx.fillStyle = bm; ctx.fillRect(-9, -70, 18, 70);
+      const hh = (t * 90) % 360, bm = ctx.createLinearGradient(0, -78, 0, 0); bm.addColorStop(0, 'rgba(255,255,255,0)'); bm.addColorStop(.55, `hsla(${hh},100%,80%,.16)`); bm.addColorStop(1, `hsla(${hh},100%,78%,.5)`);
+      ctx.save(); ctx.shadowColor = `hsla(${hh},100%,80%,.6)`; ctx.shadowBlur = 9; ctx.fillStyle = bm; ctx.beginPath(); ctx.moveTo(-14, 0); ctx.bezierCurveTo(-13, -30, -6, -56, -2, -76); ctx.bezierCurveTo(1, -80, 3, -80, 4, -76); ctx.bezierCurveTo(6, -56, 13, -30, 14, 0); ctx.closePath(); ctx.fill(); ctx.restore();   // rayon de lumière : un faisceau qui s'effile et se fond, sans bord droit
     }
     if (et === 'done') {   // partie déjà jouée : un discret sceau posé au sol (anneau crème, petite coche verte), plus de plateau jaune
       ctx.fillStyle = 'rgba(255,246,224,.16)'; ctx.beginPath(); ctx.ellipse(0, 0, 24, 9.4, 0, 0, TAU); ctx.fill();
@@ -388,9 +389,9 @@ export async function start(opt = {}) {
     ctx.fillStyle = 'rgba(20,12,40,.3)'; ctx.beginPath(); ctx.ellipse(3, 5, 25, 10, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.ellipse(0, 0, 25, 10, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = col ? col[1] : '#d8c8ae'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 8.3, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = col ? col[0] : '#ffc12e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 17, 6.2, 0, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = col ? col[0] : '#ffc12e'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.ellipse(0, 0, 16, 6.3, 0, 0, TAU); ctx.stroke();
     if (et === 'locked') { ctx.fillStyle = 'rgba(40,40,52,.55)'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 3.6, 0, 0, TAU); ctx.fill() }
-    else { const gl = ctx.createRadialGradient(0, 0, 1, 0, 0, 14); gl.addColorStop(0, 'rgba(255,255,255,.95)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(0, 0, 14, 5.6, 0, 0, TAU); ctx.fill() }   // plus de demi-disque : un cœur lumineux, sans contour
+    else { ctx.save(); ctx.scale(1, .39); const gl = ctx.createRadialGradient(0, 0, 1, 0, 0, 13); gl.addColorStop(0, 'rgba(255,255,255,.95)'); gl.addColorStop(.7, 'rgba(255,248,225,.5)'); gl.addColorStop(1, 'rgba(255,248,225,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 13, 0, TAU); ctx.fill(); ctx.restore() }   // plus de demi-disque : un cœur lumineux, sans contour
     ctx.restore();
     if (et === 'next') for (let i = 0; i < 7; i++) {
       const ph = (t * .5 + i / 7) % 1, a = i * 2.4 + t * .3, px = x + Math.cos(a) * 22 * (1 - ph * .4), py = y - ph * 54 + Math.sin(a) * 4;
