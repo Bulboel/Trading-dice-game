@@ -9,157 +9,171 @@
   "liens": [
     {
       "de": "temple",
+      "depart": [
+        310,
+        904
+      ],
       "r": [
         352,
         184,
         366,
         204
       ],
-      "vers": "lac-rose",
-      "depart": [
-        310,
-        904
-      ]
+      "vers": "lac-rose"
     },
     {
       "de": "salon",
+      "depart": [
+        192,
+        190
+      ],
       "r": [
         92,
         128,
         122,
         146
       ],
-      "vers": "bureau",
-      "depart": [
-        192,
-        190
-      ]
+      "vers": "bureau"
     },
     {
       "de": "salon",
+      "depart": [
+        92,
+        140
+      ],
       "r": [
         180,
         128,
         208,
         146
       ],
-      "vers": "toit",
-      "depart": [
-        92,
-        140
-      ]
+      "vers": "toit"
     },
     {
       "de": "dassom",
+      "depart": [
+        70,
+        198
+      ],
       "r": [
         138,
-        1194,
+        914,
         162,
-        1204
+        924
       ],
-      "vers": "ecuries",
-      "depart": [
-        70,
-        198
-      ]
+      "vers": "ecuries"
     },
     {
       "de": "dassom",
-      "r": [
-        134,
-        580,
-        166,
-        590
-      ],
-      "vers": "cave-griffon",
       "depart": [
         70,
         198
-      ]
+      ],
+      "r": [
+        174,
+        352,
+        206,
+        362
+      ],
+      "vers": "cave-griffon"
     },
     {
       "de": "dassom",
-      "r": [
-        179,
-        316,
-        231,
-        324
-      ],
-      "vers": "route",
       "depart": [
         330,
         1380
-      ]
+      ],
+      "r": [
+        209,
+        158,
+        261,
+        166
+      ],
+      "vers": "route"
     },
     {
       "de": "forfalla",
+      "depart": [
+        192,
+        196
+      ],
       "r": [
         76,
         254,
         108,
         272
       ],
-      "vers": "forfalla-temple",
-      "depart": [
-        192,
-        196
-      ]
+      "vers": "forfalla-temple"
     },
     {
       "de": "ch9-route-forfalla",
+      "depart": [
+        200,
+        490
+      ],
       "r": [
         404,
         290,
         420,
         370
       ],
-      "vers": "forfalla-hors-murs",
-      "depart": [
-        200,
-        490
-      ]
+      "vers": "forfalla-hors-murs"
     },
     {
       "de": "conseil",
+      "depart": [
+        192,
+        190
+      ],
       "r": [
         0,
         172,
         16,
         206
       ],
-      "vers": "seuil-guerison",
+      "vers": "seuil-guerison"
+    },
+    {
+      "de": "forfalla-taverne",
       "depart": [
         192,
         190
-      ]
+      ],
+      "r": [
+        366,
+        152,
+        384,
+        208
+      ],
+      "vers": "forfalla-chambre-grimgors"
     },
     {
       "de": "chevet",
+      "depart": [
+        330,
+        190
+      ],
       "r": [
         346,
         170,
         362,
         206
       ],
-      "vers": "seuil-guerison",
-      "depart": [
-        330,
-        190
-      ]
+      "vers": "seuil-guerison"
     },
     {
       "de": "forfalla",
+      "depart": [
+        160,
+        520
+      ],
       "r": [
         500,
         660,
         520,
         700
       ],
-      "vers": "forfalla-bas-quartiers",
-      "depart": [
-        160,
-        520
-      ]
+      "vers": "forfalla-bas-quartiers"
     }
   ],
   "parties": {
@@ -1845,25 +1859,36 @@
       ],
       "presents": [
         {
-          "id": "bolduc",
-          "dx": -30,
-          "dy": -40,
-          "dir": 0
-        },
-        {
           "id": "pnj-velmarys",
           "piece": "pnj-velmarys",
           "dx": 30,
           "dy": -40
         }
       ],
-      "objectif": "Retourne à l’auberge : on se réunit pour décider quoi faire.",
+      "objectif": "Retrouve les autres à l’auberge : petit-déjeuner, puis conseil dans la chambre de Grimgors.",
       "ici": "Approche-toi de la table : il faut aller droit aux souterrains.",
       "apres": {
         "lieu": "forfalla",
         "x": 140,
         "y": 640
-      }
+      },
+      "suite": [
+        {
+          "lieu": "forfalla-chambre-grimgors",
+          "x": 192,
+          "y": 176,
+          "depuis": 2,
+          "objectif": "Monte dans la chambre de Grimgors : il faut aller droit aux souterrains.",
+          "presents": [
+            {
+              "id": "bolduc",
+              "dx": -30,
+              "dy": -12,
+              "dir": 0
+            }
+          ]
+        }
+      ]
     },
     "c10p4": {
       "lieu": "forfalla-bas-quartiers",
@@ -2738,7 +2763,8 @@
     "ch12-egouts-retour": "Le chemin du retour",
     "seuil-guerison": "Le seuil de guérison",
     "forfalla-bas-quartiers": "Les bas-quartiers de Forfalla",
-    "ch12-chambre-jumeaux": "La chambre des nouveaux jumeaux"
+    "ch12-chambre-jumeaux": "La chambre des nouveaux jumeaux",
+    "forfalla-chambre-grimgors": "La chambre de Grimgors"
   },
   "ouvre": {
     "dassom": [
@@ -2974,6 +3000,9 @@
     ],
     "ch12-chambre-jumeaux": [
       "c12p9"
+    ],
+    "forfalla-chambre-grimgors": [
+      "c10p3"
     ]
   }
 }

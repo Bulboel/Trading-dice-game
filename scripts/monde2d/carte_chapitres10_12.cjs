@@ -137,4 +137,8 @@ A.ecrire('seuil-guerison', { nom: 'Le seuil de guérison', titre: 'Le seuil de g
     sorties: [{ r: [120, 536, 200, G.H], vers: 'forfalla', depart: [470, 680], nom: 'Forfalla' }] });
   A.controle('forfalla-bas-quartiers', G, o);
 }
+// ------------------------------------------------------------------ 10.3 La chambre de Grimgors (image de Jo) : à l'étage de l'auberge de Forfalla
+A.ecrire('forfalla-chambre-grimgors', { nom: 'La chambre de Grimgors', titre: 'La chambre de Grimgors', sol: 'fond', fond: 'chambre-grimgors', T: 20, largeur: 384, hauteur: 216, grille: [], spawn: [192, 190], porte: null, bumper: null,
+  lim: [14, 148, 370, 207], solidesSup: [[0, 0, 384, 134]], objets: [], quete: 'Tout le monde est réuni dans la chambre de Grimgors.', groupe: ['kala', 'grimgors', 'jhimm-brun'],
+  sorties: [{ r: [150, 206, 234, 216], vers: 'forfalla-taverne', depart: [330, 190], nom: 'L’auberge de Forfalla' }] });
 console.log('CHAPITRES 10 A 12 : CARTES OK');
