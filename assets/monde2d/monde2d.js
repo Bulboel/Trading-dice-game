@@ -41,8 +41,14 @@ const DEMO = [
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
 const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, kayla: { colere: 'surpris', degout: 'surpris', etourdi: 'surpris', endormi: 'epuisee', fier: 'joyeux', colere2: 'surpris' }, bolduc: { colere: 'furieux', degout: 'peur', etourdi: 'peur', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, hilam: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
 const DIALOGUE = [{ id: 'canourson', re: /canourson/i }, { id: 'canours', re: /canours/i }, { id: 'canarduc', re: /canarduc/i }, { id: 'sanschiffres', re: /sans-chiffres/i }, { id: 'pelerin', re: /p[èe]lerin/i }, { id: 'bulbalina', re: /bulbalina/i }, { id: 'maestro', re: /maestro/i }, { id: 'harpe', re: /harpe/i }, { id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /araign[ée]e/i }, { id: 'loup', re: /^loups?$|horde de loups/i }, { id: 'fantome', re: /fant[ôo]m/i }, { id: 'fermier', re: /fermier/i }, { id: 'frolgor', re: /frolgor/i }, { id: 'dede', re: /d[ée]d[ée]/i }, { id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'maebril', re: /maebril/i }, { id: 'myconide-rouge', re: /myconide/i }, { id: 'georges', re: /georges/i }, { id: 'soryan', re: /soryan/i }, { id: 'zackarie', re: /zackarie/i }, { id: 'sameron', re: /sameron/i }, { id: 'velmarys', re: /velmarys/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
+// chapitres 8 et 9 : personnages qui n'ont qu'un portrait (emotions/<id>-liste.json) ; les plus précis passent avant les noms de héros
+DIALOGUE.unshift({ id: 'matrick', re: /matrick/i }, { id: 'bosco', re: /bosco/i }, { id: 'vanessa', re: /vanessa/i }, { id: 'griselda', re: /griselda/i }, { id: 'orcus', re: /orcus/i }, { id: 'soldat', re: /(garde|soldats?) de lunargent/i }, { id: 'vent', re: /^la cr[ée]ature$|[ée]l[ée]mentaire de vent/i });
+const PORTRAITS_CH89 = ['matrick', 'bosco', 'vanessa', 'griselda', 'orcus', 'soldat', 'vent', 'velmarys', 'jhimm-brun'];
 const REPLI = { joyeux: ['parle'], rit: ['joyeux', 'parle'], neutre: ['parle', 'joyeux'], fier: ['joyeux', 'parle'], peur: ['surpris'], surpris: ['peur'], tire: ['furieux', 'parle'], reflechit: ['parle'], colere: ['furieux'], furieux: ['colere'], triste: ['peur'] };
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', thinking: 'reflechit', friendly: 'joyeux', surprised: 'surpris', fight: 'tire', embarrassed: 'surpris', shy: 'triste', haughty: 'fier', 'blasé': 'neutre', ko: 'triste', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
+// chapitres VI et VII : le dieu Erevan et son domaine (portraits tirés de assets/story/emo, voir portraits_ch6_7.py)
+DIALOGUE.unshift({ id: 'orven', re: /^orven/i }, { id: 'necromancienne', re: /n[ée]cromanc/i }, { id: 'licorne-enrage', re: /licorne corrompue/i }, { id: 'licorne', re: /licorne/i }, { id: 'ogre', re: /^(les )?ogres?$/i });   // chapitre 5
+DIALOGUE.unshift({ id: 'erevan', re: /erevan/i }, { id: 'bosco', re: /bosco/i }, { id: 'perroquet', re: /perroquet/i }, { id: 'licorne', re: /licorne/i }, { id: 'orven', re: /orven/i }, { id: 'maitre-armes', re: /ma[îi]tre d.armes/i });
 
 const CSS = `
 .m2{position:fixed;inset:0;background:#10131f;z-index:99990;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Georgia,'Trebuchet MS',serif;overflow:hidden}
@@ -52,6 +58,11 @@ const CSS = `
 .m2 .quete b{display:block;font-size:14px;color:#c2410c}
 .m2 .quete small{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#7a6a4a;margin-bottom:1px}
 .m2 button{font:inherit;cursor:pointer;pointer-events:auto}
+.m2 .eq{position:absolute;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 50px);z-index:5}
+.m2 .eqp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(88vw,340px);padding:14px;border-radius:16px;background:#fff6e0;color:#1b1230;box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 0 3px #3a2a1c;display:none}
+.m2 .eqp h3{margin:0 0 8px;font:700 15px Georgia,serif}.m2 .eqp .ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.m2 .eqp button{min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid #7a5a2c;background:#fff;font:600 13px system-ui,sans-serif;color:#1b1230}.m2 .eqp button.on{background:#ffd23f;border-color:#a56a00}
+.m2 .eqp .ok{display:block;width:100%;margin-top:6px;background:#3a2a1c;color:#fff6e0}
 .m2 .btn{padding:8px 12px;border-radius:10px;border:0;font-size:13px;color:#1b1230;background:#fff6e0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .m2 .go{position:absolute;transform:translate(-50%,0);padding:10px 16px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;animation:m2p 1s ease-in-out infinite}
 @keyframes m2p{50%{transform:translate(-50%,6%)}}
@@ -78,12 +89,15 @@ export async function start(opt = {}) {
   LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets.filter(o => o[0] !== 'panneau');   // les anciens panneaux de bois sans texte sont remplacés par les panneaux de sortie
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
   const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), ...Object.fromEntries(await Promise.all(['caleizis', 'balai', 'fermier', 'gardienne', 'ven', 'jordan', 'frolgor', 'maebril', 'georges', 'myconide-rouge', 'myconide-orange', 'dede', 'araignee', 'loup', 'fantome', 'sanschiffres', 'pelerin', 'bulbalina', 'canours', 'canourson', 'maestro', 'harpe', 'canarduc'].map(async id => [id, await listeEmo(`emotions/${id}-liste.json`)]))), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
+  for (const id of ['velmarys', 'orven', 'necromancienne', 'ogre', 'licorne', 'licorne-enrage']) emotions[id] ??= await listeEmo(`emotions/${id}-liste.json`);   // chapitre 5
+  for (const id of PORTRAITS_CH89) emotions[id] ??= await listeEmo(`emotions/${id}-liste.json`);
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
   const el = document.createElement('div');
   el.innerHTML = `<style>${CSS}</style><canvas></canvas>
   <div class="bar"><div class="quete"><small></small><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
+  <button class="btn eq" type="button" aria-label="${tr('Équipe')}">👥 ${tr('Équipe')}</button><div class="eqp" role="dialog"></div>
   <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button>
   <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
   <div class="voile"></div>`;
@@ -91,17 +105,22 @@ export async function start(opt = {}) {
   const $ = s => el.querySelector(s), cv = $('canvas'), ctx = cv.getContext('2d');
 
   // ------------------------------------------------------------ état
-  const hero = { id: 'eberien', x: SPAWN[0], y: SPAWN[1], dir: 2, marche: 0, t: 0 }; // dir : 0 bas, 1 gauche, 2 haut, 3 droite
+  const PERSO_CLE = 'hackenia-monde2d-perso', SUITE_CLE = 'hackenia-monde2d-suite';   // choix du joueur : qui marche sur la carte, et si les compagnons suivent ou non
+  const lire = k => { try { return localStorage.getItem(k) || '' } catch { return '' } }, ecrire = (k, v) => { try { localStorage.setItem(k, v) } catch { } };
+  const heroDefaut = HIS?.heros?.(lieu) || 'eberien', groupeDe = () => (HIS?.groupe?.(lieu) ?? carte.groupe) || ['kala', 'bolduc', 'jhimm'];
+  const choixHeros = () => [...new Set([heroDefaut, ...groupeDe()])].filter(id => meta.persos[id]);
+  const heroVoulu = () => { const v = lire(PERSO_CLE); return v && choixHeros().includes(v) ? v : heroDefaut };
+  const hero = { id: heroVoulu(), x: SPAWN[0], y: SPAWN[1], dir: 2, marche: 0, t: 0 }; // dir : 0 bas, 1 gauche, 2 haut, 3 droite
   let Sfixe = 0, cote = 1, decal = 0, scene = 'rue', cam = { x: 0, y: 0 }, S = 2, vw = 0, vh = 0, dpr = 1, T = 0, last = performance.now(), parlant = false, fin = false;
   const keys = new Set(); let stick = null;
   const partie = (() => {
     const p = GS?.parts?.find(q => q.id === (opt.etape || 'c2p5'));
     return p || { id: 'demo', title: 'Partie 6 : Maebril et le quartier des brumes féeriques', demo: true, intro: DEMO };
   })();
-  if (HIS) HIS.presents(lieu).filter(q => q.piece && meta.pieces[q.piece]).forEach(q => DECOR.push([q.piece, q.x, q.y, { n: 1, f: q.f ? 1 : 0, al: q.al }]));   // personnages posés comme des pièces (chapitre IV : Sans-chiffres, Canours…), présents seulement pendant leur partie
+  if (HIS) HIS.presents(lieu).filter(q => q.piece && meta.pieces[q.piece]).forEach(q => DECOR.push([q.piece, q.x, q.y, { n: 1, f: q.f ? 1 : 0, al: q.al, pour: q.pour }]));   // personnages posés comme des pièces (Orven, la licorne…), présents pendant leur partie
   let etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
   const etatDe = id => HIS ? HIS.etat(id) : etat();
-  const lirePresents = () => HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id]).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
+  const lirePresents = () => HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id] && q.id !== hero.id).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
   const presents = lirePresents();   // relu à chaque changement de partie (rafraichir) : les personnages de la partie suivante apparaissent, ceux de la précédente partent
   const etat = () => partie.demo ? 'next' : (GS?.done?.(partie.id) || window.HackeniaPortal?.profile?.()?.story?.done?.[partie.id]) ? 'done' : (GS?.unlocked?.(partie.id) === false ? 'locked' : 'next');
 
@@ -111,13 +130,14 @@ export async function start(opt = {}) {
     const ids = [...new Set(DECOR.map(d => d[0]))];
     await Promise.all([
       ...ids.map(id => img(`papier/${id}.webp`).then(i => cache[id] = i)),
-      ...Object.entries(meta.persos).filter(([id]) => HIS || id === 'eberien' || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id) || presents.some(q => q.id === id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
-      img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol[carte.herbe] || meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol[carte.terre] || meta.sol.terre).then(i => cache.terre = i), meta.sol.sable && img(meta.sol.sable).then(i => cache.sable = i), meta.sol.eau_rose && img(meta.sol.eau_rose).then(i => cache.eaurose = i),
+      ...Object.entries(meta.persos).filter(([id]) => HIS || id === hero.id || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id) || presents.some(q => q.id === id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
+      img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol[carte.herbe] || meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol[carte.eauSol] || meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol[carte.terre] || meta.sol.terre).then(i => cache.terre = i), meta.sol.sable && img(meta.sol.sable).then(i => cache.sable = i), meta.sol.eau_rose && img(meta.sol.eau_rose).then(i => cache.eaurose = i),
       img(meta.salle.image).then(i => cache.salle = i),
       carte.fond && img(meta.fonds[carte.fond].image).then(i => cache.fond = i), meta.sol.mine && img(meta.sol.mine).then(i => cache.mine = i),
       carte.roche && img(meta.sol['dessus_' + carte.roche]).then(i => cache.dessus = i), carte.roche && img(meta.sol['face_' + carte.roche]).then(i => cache.face = i), carte.roche && img(meta.sol['plancher_' + carte.roche]).then(i => cache.plancher = i),
     ]);
   }
+  for (const id of ['erevan', 'bosco', 'perroquet', 'licorne', 'orven', 'maitre-armes']) emotions[id] = await listeEmo(`emotions/${id}-liste.json`);
   const portraits = {};
   const portrait = (id, n) => portraits[id + n] ??= (() => { const i = new Image(); i.src = new URL(`emotions/${id}-${n}.webp`, BASE).href; return i })();
   Object.entries(emotions).forEach(([id, l]) => l.forEach(n => portrait(id, n)));
@@ -126,7 +146,7 @@ export async function start(opt = {}) {
   const dimsDe = id => { const m = meta.pieces[id], k = m.k || K; return { w: m.bw / k, h: m.bh / k, b: m.bord / k } };   // m.k : personnages et animaux, à 6 pixels par unité comme les héros
   const props = [], solides = [...REMPART_SOLIDES];
   DECOR.forEach(([id, cx, bottom, o = {}], n) => {
-    const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, al: o.al, fl: o.fl, w: cw, h: ch, ph: n * 1.7 };
+    const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, al: o.al, fl: o.fl, pour: o.pour, w: cw, h: ch, ph: n * 1.7 };
     props.push(p);
     if (o.t === 'rempart' || o.t === 'sol' || o.n) return;
     if (o.t === 'taverne') solides.push([cx - cw / 2 + 8, bottom - ch * .8, cx - 16, bottom], [cx + 16, bottom - ch * .8, cx + cw / 2 - 8, bottom], [cx - 16, bottom - ch * .8, cx + 16, bottom - 40]);
@@ -192,7 +212,7 @@ export async function start(opt = {}) {
     const herbe = bandes(ch => ch === '.' || (carte.chemins && ch === 't')), terre = carte.chemins ? [] : bandes(ch => ch === 't');
     if (herbe.length) { const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'), p = x.createPattern(cache.herbe, 'repeat'), e = (carte.herbe ? 170 : 118) / cache.herbe.width; p.setTransform(new DOMMatrix([e, 0, 0, e, 0, 0])); x.fillStyle = p; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(fabriquerEau(herbe, [0, 0, 0], [244, 232, 200], 8).base, 0, 0); g.drawImage(t, 0, 0, W, H) }   // clairières : herbe claire sans bord, un seul bord propre au chemin
     const roche = bandes(ch => ch === 'm'), lac = bandes(ch => ch === 'e');
-    if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], carte.roche === 'grotte' ? [70, 84, 104] : carte.roche === 'labyrinthe' ? [96, 90, 160] : carte.roche === 'colisee' ? [150, 112, 66] : carte.roche === 'toit' ? [190, 170, 120] : carte.roche === 'myco' ? [40, 70, 44] : carte.roche === 'caverne' ? [66, 82, 60] : [120, 100, 85], carte.roche ? 5 : 8), cache.plancher || cache.mine, 90);
+    if (roche.length) remplir(fabriquerEau(roche, [0, 0, 0], carte.bord ? carte.bord : carte.roche === 'grotte' ? [70, 84, 104] : carte.roche === 'labyrinthe' ? [96, 90, 160] : carte.roche === 'colisee' ? [150, 112, 66] : carte.roche === 'toit' ? [190, 170, 120] : carte.roche === 'myco' ? [40, 70, 44] : carte.roche === 'caverne' ? [66, 82, 60] : meta.sol['berge_' + carte.roche] || [120, 100, 85], carte.roche ? 5 : 8), cache.plancher || cache.mine, 90);
     if (carte.roche) { // face des parois : une bande de roche verticale sous chaque bord haut de couloir ou de salle
       const fp = g.createPattern(cache.face, 'repeat'), e = (carte.faceW || 78) / cache.face.width, hf = cache.face.height * e;
       carte.grille.forEach((ligne, r) => { for (let cc = 0; cc < ligne.length; cc++) { if (ligne[cc] !== 'f' || !carte.grille[r + 1] || carte.grille[r + 1][cc] === 'f' || carte.grille[r + 1][cc] === undefined) continue; let c1 = cc; while (c1 + 1 < ligne.length && ligne[c1 + 1] === 'f' && carte.grille[r + 1][c1 + 1] !== 'f') c1++;
@@ -200,11 +220,11 @@ export async function start(opt = {}) {
         g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5; g.shadowOffsetY = 2; g.fillStyle = fp; g.fillRect(x0, y0, x1 - x0, hf); g.restore();
         const gr = g.createLinearGradient(0, yb + 12, 0, yb + 26); gr.addColorStop(0, 'rgba(0,0,0,.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x0, yb + 12, x1 - x0, 14); cc = c1 } });
     }
-    if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], [244, 232, 200], 7), cache.eau, 96);
+    if (lac.length) remplir(fabriquerEau(lac, [0, 0, 0], carte.bergeEau || [244, 232, 200], carte.bergeEau ? 3 : 7), cache.eau, 96);
     const sable = bandes(ch => ch === 's'), rose = bandes(ch => ch === 'r');   // rive de sable presque beige et lac rose
     if (sable.length) remplir(fabriquerEau(sable, [0, 0, 0], [240, 228, 205], 8), cache.sable, 80, 'rgba(226,210,176,.5)');   // sable : on garde un beige doux
     if (rose.length) remplir(fabriquerEau(rose, [0, 0, 0], [244, 232, 200], 7), cache.eaurose, 96);
-    if (terre.length || carte.chemins) remplir(fabriquerEau(terre, [0, 0, 0], [236, 214, 170], carte.chemins ? 3 : 7, carte.chemins), cache.terre, 70);
+    if (terre.length || carte.chemins) remplir(fabriquerEau(terre, [0, 0, 0], carte.bord || [236, 214, 170], carte.chemins ? 3 : 7, carte.chemins), cache.terre, 70);
     for (let i = 0; i < 160; i++) { const x = R() * W, y = R() * H, ch = carte.grille[y / T0 | 0]?.[x / T0 | 0]; if (ch !== '.' || carte.herbe) continue; g.fillStyle = R() < .5 ? '#2f9a3a' : '#8be35a'; const s = 3 + R() * 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * .5, y - s * 1.6); g.lineTo(x + s, y); g.closePath(); g.fill() }
     return c;
   }
@@ -256,8 +276,20 @@ export async function start(opt = {}) {
   }
   const vacille = (i, ph = 0) => .62 + .22 * Math.sin(T * 3.1 + i * 1.7 + ph) + .12 * Math.sin(T * 8.3 + i * 2.9 + ph) + .05 * Math.sin(T * 17 + i);
   const vu = p => p.cx + 70 > cam.x && p.cx - 70 < cam.x + vwu() && p.bottom > cam.y - 10 && p.bottom - 160 < cam.y + vhu();
+  // panneaux d'entrée et de sortie : le nom de la destination est écrit sur une plaque au-dessus du panneau (carte.panneaux : x, y, t)
+  function panneauxEcrits() {
+    if (!carte.panneaux?.length) return; ctx.save(); const fs = Math.max(2.6, 11.5 / S), ec = fs / 7.4; ctx.font = `700 ${fs}px Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const q of carte.panneaux) {
+      if (q.x < cam.x - 70 || q.x > cam.x + vwu() + 70 || q.y < cam.y - 10 || q.y - 70 > cam.y + vhu()) continue;
+      const mots = tr(q.t).split(' '), lignes = []; let cur = ''; for (const m of mots) { if (cur && ctx.measureText(cur + ' ' + m).width > 58 * ec) { lignes.push(cur); cur = m } else cur = cur ? cur + ' ' + m : m } lignes.push(cur);
+      const w = Math.max(...lignes.map(l => ctx.measureText(l).width)) + 10 * ec, h = lignes.length * (fs + 1.6) + 6 * ec, x = clamp(q.x, cam.x + w / 2 + 3, cam.x + vwu() - w / 2 - 3), y = Math.max(q.y - 40 * ec - h / 2, cam.y + 86 / S + h / 2);   // jamais sous la barre du haut (consigne, « Quitter »)
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - w / 2 + 1.2, y - h / 2 + 1.6, w, h); ctx.fillStyle = '#fff6e0'; ctx.strokeStyle = '#7a5a2c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3a2a1c'; lignes.forEach((l, i) => ctx.fillText(l, x, y - h / 2 + 3 + (fs + 1.6) * (i + .5) + .5));
+    }
+    ctx.restore();
+  }
   function sprite(p) {
-    if (!vu(p)) return;
+    if (!vu(p) || (p.pour && etatDe(p.pour) === 'done')) return;   // un personnage posé pour une partie disparaît quand elle est jouée (Orven, la licorne, Ébérien au chapitre VI)
     const d = dimsDe(p.id), cx = cam.x + vwu() / 2, sk = clamp(-(cx - p.cx) * .0005, -.04, .04); // relief de livre animé : les décors se penchent un peu selon la caméra
     ctx.save(); ctx.translate(p.cx, p.bottom + d.b * .4 - (p.fl ? 3 + Math.sin(T * 1.6 + p.ph) * 2.2 : 0)); if (p.al) ctx.globalAlpha = p.al * (p.fl ? .86 + .14 * Math.sin(T * 2.1 + p.ph) : 1);   // spectres : translucides, ils flottent
     if (p.t !== 'rempart' && p.id !== 'banc') ctx.transform(1, 0, sk, 1, 0, 0);
@@ -270,6 +302,7 @@ export async function start(opt = {}) {
     m.lueurs.forEach(([fx, fy, r], i) => { const x = p.cx + ((p.f ? 1 - fx : fx) - .5) * p.w, y = p.bottom - (1 - fy) * p.h; if (Math.abs(x - cam.x - vwu() / 2) > vwu() / 2 + 40 || Math.abs(y - cam.y - vhu() / 2) > vhu() / 2 + 40) return; lueur(x, y, r * 3.4, .34 * vacille(i, p.ph)) });
   }
   function ombreProp(p) {
+    if (p.pour && etatDe(p.pour) === 'done') return;
     if (p.fl) return;
     if (p.t === 'rempart') return ombreDouce(p.cx + 4, p.bottom + 1, p.w * .58, 7, .3);
     if (meta.pieces[p.id]?.perso) return ombreDouce(p.cx + 2, p.bottom - 1, Math.min(16, p.w * .4), 5, .42);   // même ombre au sol que les héros
@@ -284,14 +317,14 @@ export async function start(opt = {}) {
     ctx.rotate(pas * (cs ? .06 : .045)); ctx.scale(1 + Math.abs(pas) * .015, 1 - Math.abs(pas) * .02);
     ctx.drawImage(im, fr * C.bw, a.dir * C.bh, C.bw, C.bh, -w / 2, -(h - b), w, h); ctx.restore();
   }
-  const acteurs = () => [hero, ...equipe, ...(scene === 'rue' ? presents : [])].sort((a, b) => a.y - b.y);
+  const acteurs = () => [hero, ...equipe, ...(scene === 'rue' ? presents.filter(q => !q.pour || etatDe(q.pour) !== 'done') : [])].sort((a, b) => a.y - b.y);
   // les compagnons (Kala, Jhimm…) suivent Éberien à la queue leu leu : chacun reprend sa piste avec un peu de retard,
   // l'un à gauche, l'autre à droite, pour ne jamais le cacher ; à l'arrêt ils se rangent de part et d'autre de lui.
-  const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] },
+  const COMPAGNONS = [{ id: 'eberien', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] },
     { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] },
-    { id: 'jordan', dist: 64, lat: 20, repos: [34, 10] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
+    { id: 'jordan', dist: 64, lat: 20, repos: [34, 10] }, { id: 'jhimm-brun', dist: 84, lat: 22, repos: [28, 8] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
   const EMPLACEMENTS = [{ dist: 46, lat: -22, repos: [-28, 8] }, { dist: 84, lat: 22, repos: [28, 8] }, { dist: 122, lat: -22, repos: [-50, 14] }, { dist: 150, lat: 22, repos: [52, 14] }];
-  const bateEquipe = () => opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
+  const bateEquipe = () => opt.compagnon === false || lire(SUITE_CLE) === 'seul' ? [] : [...new Set([...groupeDe(), heroDefaut])].filter(id => id !== hero.id).map(id => COMPAGNONS.find(c => c.id === id)).filter(c => c && meta.persos[c.id])
     .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
   const equipe = bateEquipe();   // chacun prend la place suivante : deux compagnons ne se superposent jamais
   const ecartSalle = () => clamp(vwu() / 200, .62, 1.7);   // salle zoomée sur téléphone : le groupe reste dans l'écran
@@ -321,6 +354,9 @@ export async function start(opt = {}) {
       c.x = tx; c.y = ty;
     }
   }
+  // les bumpers jaunes (parties déjà jouées) ne s'affichent que dans le chapitre en cours ; ceux des autres chapitres restent cachés
+  const chap = id => String(id).split('p')[0];
+  const visible = e => !HIS || etatDe(e.id) === 'next' || chap(e.id) === chap(HIS.suivante?.()?.id ?? '');
   function bumper(x, y, t, et) {
     const col = et === 'locked' ? ['#9a9aa8', '#6b6b78'] : et === 'done' ? ['#ffd23f', '#e6a800'] : null;
     ctx.save(); ctx.translate(x, y);
@@ -351,15 +387,18 @@ export async function start(opt = {}) {
       ctx.drawImage(m.ec, m.bx, m.by); ctx.drawImage(m.rim, m.bx, m.by);
     }
     for (const p of props) if (p.t === 'sol') sprite(p);
-    for (const e of etapes) if (etatDe(e.id) !== 'locked') bumper(e.x, e.y, T, etatDe(e.id));
+    for (const e of etapes) if (etatDe(e.id) !== 'locked' && visible(e)) bumper(e.x, e.y, T, etatDe(e.id));
     for (const p of props) if (p.t !== 'sol' && vu(p)) ombreProp(p);
     const ac = acteurs(); let k = 0;
     for (const p of props) { if (p.t === 'sol') continue; if (!vu(p) && p.bottom < hero.y - 400) continue; while (k < ac.length && p.bottom > ac[k].y) acteur(ac[k++]); sprite(p) } while (k < ac.length) acteur(ac[k++]);
+    /* panneaux écrits remplacés par les panneaux de sortie communs (histoire.json noms) */
     if (sortieCap) fleche(sortieCap);
+    if (carte.voile) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = carte.voile.mode || 'source-over'; ctx.fillStyle = carte.voile.c; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore() }   // ambiance du lieu : nuit (multiply), brume (source-over)
     for (const p of props) if (p.t !== 'sol' && vu(p)) lueursDe(p);
     for (let i = 0; i < 18; i++) { // pétales qui tombent
       const ph = (T * .06 + i * .137) % 1, x = (i * 97 + Math.sin(T + i) * 14 + ph * 40) % W, y = ph * H; if (Math.abs(x - hero.x) > vwu() || Math.abs(y - hero.y) > vhu()) continue;
       if (carte.fond) { ctx.fillStyle = i % 2 ? 'rgba(255,235,190,.55)' : 'rgba(255,190,110,.6)'; ctx.beginPath(); ctx.arc(x, H - y * .5 % H, .9 + (i % 3) * .3, 0, TAU); ctx.fill(); continue }
+      if (carte.particules) { ctx.fillStyle = carte.particules === 'poussiere' ? 'rgba(205,185,255,.65)' : 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * .55, 0, TAU); ctx.fill(); continue }   // chapitres 8 et 9 : flocons
       ctx.fillStyle = carte.sol === 'foret' ? (i % 3 ? 'rgba(235,125,45,.85)' : 'rgba(245,195,70,.85)') : i % 3 ? 'rgba(255,200,220,.8)' : 'rgba(255,240,170,.8)'; ctx.beginPath(); ctx.ellipse(x, y, 2.4, 1.3, T + i, 0, TAU); ctx.fill();
     }
   }
@@ -400,13 +439,13 @@ export async function start(opt = {}) {
     const cours = (keys.has('shift') || (stick && Math.hypot(stick.x, stick.y) > .92)) && n > .15;
     hero.marche = parlant ? 0 : n > .15 ? (cours ? 2 : 1) : 0;
     if (!hero.marche) return;
-    const v = hero.marche === 2 ? 130 : 82; hero.t += dt;
+    const v = hero.marche === 2 ? 240 : 150; hero.t += dt;
     if (Math.abs(ax) > Math.abs(ay) * .8) hero.dir = ax < 0 ? 1 : 3; else hero.dir = ay < 0 ? 2 : 0;
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
     const ici = bloque(hero.x, hero.y), nonBloque = (x, y) => ici || !bloque(x, y);   // un passage fermé arrête le héros ; s'il y est déjà (ancienne sauvegarde), il peut en sortir
     if (!touche(liste, nx, hero.y) && nonBloque(nx, hero.y)) hero.x = nx; else if (!ici && bloque(nx, hero.y)) refus(); if (!touche(liste, hero.x, ny) && nonBloque(hero.x, ny)) hero.y = ny; else if (!ici && bloque(hero.x, ny)) refus();
-    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x >= q.r[0] - 2 && hero.x <= q.r[2] + 2 && hero.y >= q.r[1] - 2 && hero.y <= q.r[3] + 2 && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
+    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x >= q.r[0] - tolSortie(q) && hero.x <= q.r[2] + tolSortie(q) && hero.y >= q.r[1] - tolSortie(q) && hero.y <= q.r[3] + tolSortie(q) && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
     if (scene === 'rue' && carte.porteFermee) { const [px, py] = carte.porteFermee; if (hero.y <= py + 14 && Math.abs(hero.x - px) < 16 && hero.y > py - 6 && T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('La porte est fermée.') } }
     if (scene === 'rue' && PORTE && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
     if (scene === 'salle' && hero.y >= SALLE_LIM.y1 - 2 && Math.abs(hero.x - 192) < 26) passer('rue');
@@ -429,7 +468,7 @@ export async function start(opt = {}) {
   let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [];
   const dansR = (r, x, y, m = 2) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
   const bloque = (x, y) => scene === 'rue' && fermees.some(f => dansR(f.r, x, y));
-  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); presents.splice(0, presents.length, ...lirePresents()); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
+  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
   function fleche(f) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -503,18 +542,19 @@ export async function start(opt = {}) {
   let lignes = [], li = 0;
   const emotionDe = l => {
     if (l.e) return l.e;
-    const c = (l.cast || []).find(c => c.n && (c.n === l.s || l.s.startsWith(c.n)));
+    const s0 = String(l.s || '').replace(/^Journal de /, ''), c = (l.cast || []).find(c => c.n && (c.n === s0 || s0.startsWith(c.n)));
     return EMO[(c?.m || c?.mm || c?.e || 'neutral')] || 'neutre';
   };
   function ligne() {
     const l = lignes[li]; if (!l) return finDialogue();
     $('.nom').textContent = tr(l.s); $('.txt').textContent = tr(l.t);
-    const p = $('.por'), pers = DIALOGUE.find(d => d.re.test(l.s))?.id;
+    const p = $('.por'); let pers = DIALOGUE.find(d => d.re.test(l.s))?.id;
+    if (pers === 'jhimm' && emotions['jhimm-brun']?.length && (l.cast || []).some(c => c.v === 'jhimm-brun')) pers = 'jhimm-brun';   // aux cheveux bruns (Forfalla)
     if (pers && emotions[pers]?.length) {
       let e = emotionDe(l); if (!emotions[pers].includes(e)) e = PROCHE[pers]?.[e] || (REPLI[e] || []).find(x => emotions[pers].includes(x)) || 'neutre'; if (!emotions[pers].includes(e)) e = emotions[pers][0];
       const im = portrait(pers, e), k = Math.min(innerHeight * .5, 300) / 420; // même échelle pour toutes les poses
       const poser = () => p.style.height = Math.round(im.naturalHeight * k) + 'px'; p.src = im.src; p.style.display = ''; p.dataset.e = e; p.dataset.p = pers;
-      const droite = pers !== 'eberien'; p.style.left = droite ? 'auto' : '10px'; p.style.right = droite ? '10px' : 'auto'; cote = droite ? -1 : 1; im.naturalHeight ? poser() : (p.onload = poser)
+      const droite = pers !== hero.id; p.style.left = droite ? 'auto' : '10px'; p.style.right = droite ? '10px' : 'auto'; cote = droite ? -1 : 1; im.naturalHeight ? poser() : (p.onload = poser)
     } else p.style.display = 'none';
   }
   let apres = null;
@@ -539,11 +579,25 @@ export async function start(opt = {}) {
   el.addEventListener('pointerup', fini); el.addEventListener('pointercancel', fini);
   function detruire() { fin = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', taille); el.remove() }
   function quitter() { detruire(); opt.onQuit?.() }
+  // tolérance de 2 px au bord d'un passage seulement quand le passage touche à peine la zone de marche (rectangle collé à la limite) : sinon on le franchit à la lettre
+  const tolSortie = q => (Math.min(q.r[2], LIM.x1) - Math.max(q.r[0], LIM.x0) >= 1 && Math.min(q.r[3], LIM.y1) - Math.max(q.r[1], LIM.y0) >= 1) ? 0 : 2;
   function aller(vers, depart, post) {
     if (enPassage) return; enPassage = true; $('.voile').style.opacity = 1;
     setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: post || null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
   }
   $('.quit') && ($('.quit').onclick = quitter);
+  // choix du joueur : quel personnage marche sur la carte, et si les autres le suivent ou s'il avance seul
+  const NOMS_PERSOS = { eberien: 'Ébérien', kala: 'Kala', jhimm: 'Jhimm', 'jhimm-brun': 'Jhimm', grimgors: 'Grimgors', bolduc: 'Bolduc', kayla: 'Kayla', hilam: 'Hilam', jordan: 'Jordan' };
+  function panneauEquipe() {
+    const p = $('.eqp'), ch = choixHeros(), seul = lire(SUITE_CLE) === 'seul';
+    p.innerHTML = `<h3>${tr('Qui marche sur la carte ?')}</h3><div class="ch">${ch.map(id => `<button type="button" data-p="${id}" class="${id === hero.id ? 'on' : ''}">${tr(NOMS_PERSOS[id] || id)}</button>`).join('')}</div>`
+      + `<h3>${tr('Les autres')}</h3><div class="ch"><button type="button" data-s="groupe" class="${seul ? '' : 'on'}">${tr('Tous derrière moi')}</button><button type="button" data-s="seul" class="${seul ? 'on' : ''}">${tr('Seul')}</button></div><button type="button" class="ok">${tr('Fermer')}</button>`;
+    p.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { ecrire(PERSO_CLE, b.dataset.p); appliquerEquipe() });
+    p.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ecrire(SUITE_CLE, b.dataset.s); appliquerEquipe() });
+    p.querySelector('.ok').onclick = () => { p.style.display = 'none' };
+  }
+  function appliquerEquipe() { hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); panneauEquipe() }
+  $('.eq').onclick = () => { if (parlant) return; const p = $('.eqp'); if (p.style.display === 'block') { p.style.display = 'none'; return } panneauEquipe(); p.style.display = 'block' };
 
   await charger(); sol = fabriquerSol(); taille();
   if (carte.fond) { const q = $('.quete'); setTimeout(() => q.style.opacity = 0, 4500) }

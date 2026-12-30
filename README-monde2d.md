@@ -127,3 +127,36 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - **Dassom** : agrandie vers le haut par `scripts/monde2d/agrandir_dassom.py` puis `dassom_finitions.py` (à lancer une seule fois sur l'ancienne carte). Porte nord entière sous la bannière, rue droite, remparts sans trou, chemin sous l'arche ; le chapitre I part de cette porte (`tests/v603-porte-nord-dassom.cjs`), le chapitre IV y sort vers la route. Lac rose : camp dans le bosquet à l'est (`carte_lac_rose.cjs`).
 - **Personnages fixes** des chapitres I à III : `scripts/monde2d/pnj_ch1_3.py` (chibis de `assets/story/`, détourage commun `detourer_pnj.py`) ; posés par `presents: [{piece:'pnj-…', dx, dy}]` dans `histoire.json`.
 - Marche à pied de bout en bout : voir `tests/v603-*.cjs` ; chaque chapitre a été joué à pied (touches simulées) sur un profil neuf puis sur un profil 137/137.
+## Chapitres 6 et 7 : le domaine d'Erevan (thread « Construire les chapitres 6 et 7 en 2D »)
+- Tableau d'après la narration (lieu, moment, présents, arrivée, départ) : `/mnt/project-files/monde2d/chapitres-6-7-tableau.md`. Les cartes suivent ce tableau, pas l'inverse.
+- Héros : **Bolduc** (le chapitre 6 est son journal ; Ébérien est parti). `heros` dans histoire.json (parties ch6) → `HIS.heros(lieu)` → moteur ; Ébérien reste le héros par défaut. Compagnons : Kala, Jhimm, Grimgors ; Bosco, Orven, le maître d'armes, Erevan, le perroquet, la licorne n'ont que des portraits (`portraits_ch6_7.py`, tirés de assets/story/emo).
+- Images : `python3 scripts/monde2d/lancer_ch6_7.py ch6` (fabriquer_ch6.py : pièces d'Égide, champignons de métal, fromage, champ de bataille, trois familles de roche `domaine`, `fromage`, `champ`, gouffre rougeoyant `gouffre_champ`). Sources : `sources/ch6-*.png`, `ch7-*.png`. **Après une fusion avec d'autres branches, relancer ce script si sprites.json est en conflit.**
+- Cartes : `node scripts/monde2d/carte_chapitre6.cjs` (carteRoche + `COUPES` : bande de couloir vide retirée ; `dep()` donne les arrivées dans une carte coupée). ch6-bois → ch6-domaine → ch6-pied → ch6-jambe → ch6-salle-armes → ch6-champignons → ch6-fromage → ch6-arene → ch6-champ (→ chapitre 7).
+- Panneaux : `carte.panneaux` = [{x, y, t}] (t = destination), plaque écrite au-dessus du panneau (`panneauxEcrits` dans monde2d.js, taille fixe à l'écran). À remplacer par le panneau commun du fil d'intégration.
+- Les trois « téléportations » du texte (bois → domaine, salle d'armes → champignons, arène → champ de bataille) sont des passages à pied (panneau « Lueur d'Erevan »).
+- Tests : `tests/v603-monde2d-chapitres-6-7.cjs` (parcours à pied des parties, profil neuf, `CHAPITRES=6`), `tests/v603-revisite-monde2d-6-7.cjs` (profil 137/137), `tests/v600-acces-monde2d.cjs` (accès à pied de chaque sortie et bumper).
+- Reste à relier : la sortie sud de ch6-bois (« Route de Mirrhol ») vers la carte du chapitre 5.
+
+### Chapitre 7 (bois d'Erevan, tour de Kala, épreuves de Bosco et de Grimgors)
+- Cartes : `scripts/monde2d/carte_chapitre7.cjs` (ch7-bois, ch7-tour, ch7-destinee, ch7-dragons, ch7-flammes, ch7-grimgors) ; images : `fabriquer_ch7.py` (`python3 scripts/monde2d/lancer_ch6_7.py ch7`). Les parties c7p2 à c7p9 sont dans histoire.json (c7pN = partie N−1 ; c7p9 : Ébérien revient au champ de bataille).
+- histoire.json : `objectif` par partie (texte de la consigne), `presents` accepte `{piece, dx, dy, f}` (pièce posée, ex. Orven, licorne, perroquet) qui disparaît quand la partie est jouée (`pour`). `noms` et `ouvre` : voir le panneau commun.
+- Les parties du chapitre 6 et 7 se testent avec `node tests/v603-monde2d-chapitres-6-7.cjs` (CHAPITRES=6 pour le seul chapitre 6) et `tests/v603-revisite-monde2d-6-7.cjs` (profil 137/137).
+## Chapitres 8 et 9 (fil « chapitres 8 et 9 »)
+- Cartes : `node scripts/monde2d/carte_chapitre8.cjs` puis `carte_chapitre9.cjs` (aides communes : `aide_cartes.cjs`). Images : `python3 scripts/monde2d/lancer_ch8_9.py` (PIL, sans Blender, 3 à 4 minutes, idempotent : ne réécrit pas un fichier existant).
+- Options de carte ajoutées au moteur : `bord` (couleur du bord des chemins), `particules` (`neige` ou `poussiere`), `voile {c, mode}` (ambiance : soir `multiply`, brume…).
+- `presents` d'une partie peut contenir `piece` (pièce fixe sans animation : PNJ immobiles comme `pnj-matrick`, `ne-esprit-*`).
+- histoire.json : `objectif` (aller au lieu) et `ici` (une fois dans le lieu), `apres`, `noms`, `ouvre`, `ecartes` (« ch8-reve>ch8-campement » : pas de panneau dans le rêve).
+- Salles à image fixe : seule la bande centrale (~100 unités de large autour de x=192) est visible sur téléphone ; y placer bumpers et PNJ entre x 150 et 235, et à plus de 30 unités les uns des autres (sinon « Lancer la partie » prend le mauvais).
+- Jhimm brun (chapitres 9 à 12) : `jhimm-brun-*` sont pour l'instant des copies de Jhimm blond (`papier/perso-jhimm-brun*.webp`, `emotions/jhimm-brun-*`). Remplacer ces fichiers par les vraies images suffit.
+- Test : `CHAPITRES=8|9 PROFIL=neuf|fini [CAPTURES=dossier] node tests/v603-monde2d-chapitres-8-9.cjs` (marche à pied avec les flèches simulées, A* sur grille de 8).
+
+## v604 — chapitres V à IX
+- Branches réunies : chapitre 5 (`d32kh8`), 6-7 (`fk3c5z`), 8-9 (`cv70cd`). Pour les fichiers communs, `histoire.json` et `sprites.json` se fusionnent clé par clé (en cas de conflit, la version la plus récente du fil du chapitre l'emporte), le moteur est repris à la main.
+- `ouvre.ch6-bois = ['c5p10']` : le bois s'ouvre dès la fin du chapitre V.
+- Tests : `tests/v603-monde2d-chapitre5.cjs`, `…-chapitres-6-7.cjs`, `…-chapitres-8-9.cjs` (à pied), `tests/v603-etiquettes-monde2d.cjs` (81 parties), `tests/v603-fidelite-monde2d.cjs`.
+
+### Choix du personnage (v604)
+Bouton « 👥 Équipe » dans le monde 2D : on choisit qui marche sur la carte (héros du chapitre ou l'un des compagnons du lieu) et si les autres suivent (« Tous derrière moi ») ou non (« Seul »). Réglages gardés dans `hackenia-monde2d-perso` et `hackenia-monde2d-suite`.
+
+Marche plus rapide (150 / course 240) ; les bumpers jaunes des parties déjà jouées ne s'affichent que dans le chapitre en cours.
+Chapitre I : départ à l'entrée du Bois Tendre (Kayla et Hilam y attendent). Partie neuve ou ancienne préférence « carte » : entrée directe dans le monde 2D (une seule fois, `hackenia-story-view-2d`).

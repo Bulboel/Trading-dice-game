@@ -1,5 +1,5 @@
 // v603 — aucune étiquette de sortie ne recouvre un personnage ni le bouton « Lancer la partie » (écran de téléphone 390×844),
-// à l'arrivée de chaque partie des chapitres I à IV
+// à l'arrivée de chaque partie des chapitres couverts
 const fs = require('fs'), path = require('path'), http = require('http'), assert = require('assert');
 let chromium; try { ({ chromium } = require('playwright')) } catch { console.log('v603 étiquettes : Playwright absent, contrôle sauté'); process.exit(0) }
 const R = path.join(__dirname, '..');
@@ -9,7 +9,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(R, u === '/' ? 'index.html' : u); if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
 (async () => {
   await new Promise(ok => srv.listen(0, ok)); const base = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), mauvais = [];
-  const ordre = histoire.filter(s => !s.optional), cibles = ordre.filter(s => s.chapter <= 4 && H.parties[s.id]);
+  const ordre = histoire.filter(s => !s.optional), cibles = ordre.filter(s => H.parties[s.id]);
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', serviceWorkers: 'block' });
   for (const s of cibles) {
     const p = await ctx.newPage(), done = {}; for (const o of ordre) { if (o.id === s.id) break; done[o.id] = true }
@@ -24,5 +24,5 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   }
   await b.close(); srv.close();
   assert.deepStrictEqual(mauvais, [], 'étiquettes qui recouvrent un personnage ou le bouton :\n' + mauvais.join('\n'));
-  console.log('v603 étiquettes ok : ' + cibles.length + ' parties des chapitres I à IV sans étiquette sur un personnage');
+  console.log('v603 étiquettes ok : ' + cibles.length + ' parties des chapitres couverts sans étiquette sur un personnage');
 })().catch(e => { console.error(e.message || e); process.exit(1) });

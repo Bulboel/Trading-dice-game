@@ -100,7 +100,8 @@ const CHAPTERS={1:{n:'I',t:'Les jumeaux de Dassom',img:'assets/story/twins-templ
 const thumb=p=>{const beats=[...(p.intro||[]),...(p.victory||[])];for(const b of beats){const m=/url\((?:\\?["'])?([^"')\\]+)/.exec(b.bg||'');if(m)return m[1]}for(const b of beats)for(const x of b.cast||[]){const a=x.art||x.p;if(a&&a.startsWith('assets/story/'))return a}return CHAPTERS[p.chapter]?.img||''};
 const splitTitle=t=>{const m=/^(.*?)\s*:\s*(.+)$/.exec(t);return m?[m[1],m[2]]:['',t]};
 /* v337 — vue « carte » par défaut (assets/story-map-v337.js) ; la liste reste accessible */
-const VIEWKEY='hackenia-story-view';const getView=()=>{try{const v=localStorage.getItem(VIEWKEY)||'map';if(v==='monde3d'){localStorage.setItem(VIEWKEY,'monde');return 'monde'}return v}catch{return 'map'}};   /* v601 — le monde 3D de l’histoire est rangé (branche archive/monde3d-v600) : une ancienne préférence « monde3d » devient la 2D */
+const VIEWKEY='hackenia-story-view';const getView=()=>{try{if(!localStorage.getItem(VIEWKEY+'-2d')){localStorage.setItem(VIEWKEY+'-2d','1');localStorage.setItem(VIEWKEY,'monde')}   /* v604 — la 2D est LA façon de jouer l'histoire : une fois, tout le monde (partie neuve ou ancienne préférence « carte ») y entre directement ; « Quitter » ramène à la carte classique */
+const v=localStorage.getItem(VIEWKEY)||'monde';if(v==='monde3d'){localStorage.setItem(VIEWKEY,'monde');return 'monde'}return v}catch{return 'map'}};   /* v601 — le monde 3D de l’histoire est rangé (branche archive/monde3d-v600) : une ancienne préférence « monde3d » devient la 2D */
 /* v601 — le monde de l’histoire est en 2D (papier découpé). Quand la prochaine partie n’y a pas encore de lieu (chapitre IV et suivants), on affiche l’écran Histoire classique avec un message. */
 const NUM=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
 const T=x=>{try{return window.HackeniaI18n?.t?.(x)??x}catch{return x}};
@@ -113,12 +114,12 @@ function barreMonde(box,h){h.chapitres().then(({chapitres,soon})=>{box.querySele
   if(zone.childNodes.length)box.prepend(zone)}).catch(()=>{})}
 const SOON='Le monde en 2D de ce chapitre arrive bientôt. En attendant, joue les parties ici.';
 function classique(box,h){if(window.HackeniaStoryMap&&getView()!=='list')window.HackeniaStoryMap.render(box,{parts:PARTS,chapters:CHAPTERS,prog,mainline,unlocked,start,thumb,splitTitle,setView:v=>{try{localStorage.setItem(VIEWKEY,v)}catch{}render(box)}});else renderList(box);
- if(h)barreMonde(box,h);else import('./monde2d/histoire.js?v=20270102-v603').then(m=>barreMonde(box,m)).catch(()=>{})}
+ if(h)barreMonde(box,h);else import('./monde2d/histoire.js?v=20270102-v604').then(m=>barreMonde(box,m)).catch(()=>{})}
 function openMonde(box){const back=()=>{try{localStorage.setItem(VIEWKEY,'map')}catch{}render(box)},v=getView(),rev=!!window.__m2Revisite;window.__m2Revisite=false;
- try{import('./monde2d/histoire.js?v=20270102-v603').then(async h=>{if(!rev&&!window.__m2Post)h.revisiter(0);   /* entrée normale : on reprend la vraie suite ; la revisite d'un chapitre ne vit que pendant son parcours */
+ try{import('./monde2d/histoire.js?v=20270102-v604').then(async h=>{if(!rev&&!window.__m2Post)h.revisiter(0);   /* entrée normale : on reprend la vraie suite ; la revisite d'un chapitre ne vit que pendant son parcours */
   if(v==='monde'&&!rev&&!window.__m2Post&&!(await h.peutJouer())){box.innerHTML='';return classique(box,h)}return h.entrer()}).catch(e=>{console.error(e);P()?.toast?.('Le monde en 2D ne peut pas se charger sur cet appareil.');back()})}catch(e){back()}}
 /* essai du monde 2D seul (démo d’une partie) : depuis la console, openMonde2D(). */
-window.openMonde2D=()=>import('./monde2d/histoire.js?v=20270102-v603').then(h=>h.entrer());
+window.openMonde2D=()=>import('./monde2d/histoire.js?v=20270102-v604').then(h=>h.entrer());
 function render(box){if(getView()==='monde'){box.innerHTML='';openMonde(box);return}classique(box)}
 function renderList(box){const d=prog(),line=mainline(),doneCount=line.filter(p=>d.done[p.id]).length,nextPart=line.find(p=>!d.done[p.id]),pct=Math.round(doneCount/Math.max(1,line.length)*100);
  box.innerHTML=`<div class="portal-title story-head compact"><h2 class="story-sr">Histoire</h2><div class="story-progress" aria-label="${doneCount} parties terminées sur ${line.length}"><span><b>${doneCount}</b> / ${line.length} parties</span><i><em style="width:${pct}%"></em></i></div></div><p class="story-intro">Revivez l’histoire de la Triade d’Hackénia, avec ses dialogues et ses illustrations. Chaque duel se joue aux dés. Première réussite d’une partie : <b>+${REWARD} Bubulles</b>, et <b>+${CHAPTER_REWARD}</b> pour un chapitre terminé.</p><div class="story-list-tools"><button type="button" class="story-view-toggle" data-view="map">🗺 Voir la carte</button> <button type="button" class="story-view-toggle" data-view="monde">🌍 Explorer le monde</button> </div><div class="story-chapters">`+

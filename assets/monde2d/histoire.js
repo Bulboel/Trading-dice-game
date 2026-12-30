@@ -92,14 +92,16 @@ function creer(GS, post) {
   }
   const H = {
     etat,
+    suivante: () => suivante(),
     etapes: lieu => parts.filter(p => posDe(p.id).lieu === lieu).map(p => ({ id: p.id, x: posDe(p.id).x, y: posDe(p.id).y })),
     // qui accompagne le héros : le groupe de la partie en cours (histoire.json), sinon celui de la carte
     groupe: lieu => { const n = suivante(); return n && D(n.id) ? posDe(n.id).groupe : undefined },
-    presents: lieu => parts.filter(p => D(p.id) && posDe(p.id).lieu === lieu && (etat(p.id) === 'next' || p.id === suivante()?.id)).flatMap(p => (posDe(p.id).presents || []).map(q => ({ id: q.id, x: posDe(p.id).x + q.dx, y: posDe(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al, piece: q.piece, f: q.f }))),
+    heros: lieu => { const n = suivante(); return n && D(n.id)?.heros },   // chapitres VI et VII : Bolduc mène le groupe (Ébérien est parti)
+    presents: lieu => parts.filter(p => D(p.id) && posDe(p.id).lieu === lieu && (etat(p.id) === 'next' || p.id === suivante()?.id)).flatMap(p => (posDe(p.id).presents || []).map(q => ({ id: q.id, x: posDe(p.id).x + q.dx, y: posDe(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al, piece: q.piece, f: q.f, pour: p.id }))),
     titre: () => { const n = suivante(); return n ? tr(sp(n.title)) : tr('Chapitre terminé') },
     quete: lieu => { const n = suivante(); if (!n) return tr('Ce chapitre est terminé. Promène-toi, ou lance une partie dorée pour la revoir.');
       const d = D(n.id); if (!d) return tr('Le monde en 2D de la suite arrive bientôt : quitte pour jouer les prochaines parties dans l’écran Histoire.');
-      const obj = posDe(n.id).objectif ? tr(posDe(n.id).objectif) : '';   // l'objectif est écrit avec les mots de l'histoire (histoire.json)
+      const pd = posDe(n.id), obj = (pd.lieu === lieu && pd.ici) ? tr(pd.ici) : pd.objectif ? tr(pd.objectif) : '';   // l'objectif est écrit avec les mots de l'histoire (histoire.json)
       return obj || tr('Avance jusqu’au bumper arc-en-ciel.') },
     cible: lieu => { const n = suivante(), d = n && D(n.id) && posDe(n.id); if (!d) return null; if (d.lieu === lieu) return { x: d.x, y: d.y }; const c = sortieVers(lieu, d.lieu); return c ? { x: (c.r[0] + c.r[2]) / 2, y: (c.r[1] + c.r[3]) / 2 } : null },
     ouvert: libre,
