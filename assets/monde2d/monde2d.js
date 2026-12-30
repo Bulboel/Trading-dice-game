@@ -58,6 +58,11 @@ const CSS = `
 .m2 .quete b{display:block;font-size:14px;color:#c2410c}
 .m2 .quete small{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#7a6a4a;margin-bottom:1px}
 .m2 button{font:inherit;cursor:pointer;pointer-events:auto}
+.m2 .eq{position:absolute;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 50px);z-index:5}
+.m2 .eqp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;width:min(88vw,340px);padding:14px;border-radius:16px;background:#fff6e0;color:#1b1230;box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 0 3px #3a2a1c;display:none}
+.m2 .eqp h3{margin:0 0 8px;font:700 15px Georgia,serif}.m2 .eqp .ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.m2 .eqp button{min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid #7a5a2c;background:#fff;font:600 13px system-ui,sans-serif;color:#1b1230}.m2 .eqp button.on{background:#ffd23f;border-color:#a56a00}
+.m2 .eqp .ok{display:block;width:100%;margin-top:6px;background:#3a2a1c;color:#fff6e0}
 .m2 .btn{padding:8px 12px;border-radius:10px;border:0;font-size:13px;color:#1b1230;background:#fff6e0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .m2 .go{position:absolute;transform:translate(-50%,0);padding:10px 16px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;animation:m2p 1s ease-in-out infinite}
 @keyframes m2p{50%{transform:translate(-50%,6%)}}
@@ -92,6 +97,7 @@ export async function start(opt = {}) {
   const el = document.createElement('div');
   el.innerHTML = `<style>${CSS}</style><canvas></canvas>
   <div class="bar"><div class="quete"><small></small><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
+  <button class="btn eq" type="button" aria-label="${tr('Équipe')}">👥 ${tr('Équipe')}</button><div class="eqp" role="dialog"></div>
   <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button>
   <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
   <div class="voile"></div>`;
@@ -99,7 +105,12 @@ export async function start(opt = {}) {
   const $ = s => el.querySelector(s), cv = $('canvas'), ctx = cv.getContext('2d');
 
   // ------------------------------------------------------------ état
-  const hero = { id: HIS?.heros?.(lieu) || 'eberien', x: SPAWN[0], y: SPAWN[1], dir: 2, marche: 0, t: 0 }; // dir : 0 bas, 1 gauche, 2 haut, 3 droite
+  const PERSO_CLE = 'hackenia-monde2d-perso', SUITE_CLE = 'hackenia-monde2d-suite';   // choix du joueur : qui marche sur la carte, et si les compagnons suivent ou non
+  const lire = k => { try { return localStorage.getItem(k) || '' } catch { return '' } }, ecrire = (k, v) => { try { localStorage.setItem(k, v) } catch { } };
+  const heroDefaut = HIS?.heros?.(lieu) || 'eberien', groupeDe = () => (HIS?.groupe?.(lieu) ?? carte.groupe) || ['kala', 'bolduc', 'jhimm'];
+  const choixHeros = () => [...new Set([heroDefaut, ...groupeDe()])].filter(id => meta.persos[id]);
+  const heroVoulu = () => { const v = lire(PERSO_CLE); return v && choixHeros().includes(v) ? v : heroDefaut };
+  const hero = { id: heroVoulu(), x: SPAWN[0], y: SPAWN[1], dir: 2, marche: 0, t: 0 }; // dir : 0 bas, 1 gauche, 2 haut, 3 droite
   let Sfixe = 0, cote = 1, decal = 0, scene = 'rue', cam = { x: 0, y: 0 }, S = 2, vw = 0, vh = 0, dpr = 1, T = 0, last = performance.now(), parlant = false, fin = false;
   const keys = new Set(); let stick = null;
   const partie = (() => {
@@ -109,7 +120,7 @@ export async function start(opt = {}) {
   if (HIS) HIS.presents(lieu).filter(q => q.piece && meta.pieces[q.piece]).forEach(q => DECOR.push([q.piece, q.x, q.y, { n: 1, f: q.f ? 1 : 0, al: q.al, pour: q.pour }]));   // personnages posés comme des pièces (Orven, la licorne…), présents pendant leur partie
   let etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
   const etatDe = id => HIS ? HIS.etat(id) : etat();
-  const lirePresents = () => HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id]).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
+  const lirePresents = () => HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id] && q.id !== hero.id).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
   const presents = lirePresents();   // relu à chaque changement de partie (rafraichir) : les personnages de la partie suivante apparaissent, ceux de la précédente partent
   const etat = () => partie.demo ? 'next' : (GS?.done?.(partie.id) || window.HackeniaPortal?.profile?.()?.story?.done?.[partie.id]) ? 'done' : (GS?.unlocked?.(partie.id) === false ? 'locked' : 'next');
 
@@ -309,11 +320,11 @@ export async function start(opt = {}) {
   const acteurs = () => [hero, ...equipe, ...(scene === 'rue' ? presents.filter(q => !q.pour || etatDe(q.pour) !== 'done') : [])].sort((a, b) => a.y - b.y);
   // les compagnons (Kala, Jhimm…) suivent Éberien à la queue leu leu : chacun reprend sa piste avec un peu de retard,
   // l'un à gauche, l'autre à droite, pour ne jamais le cacher ; à l'arrêt ils se rangent de part et d'autre de lui.
-  const COMPAGNONS = [{ id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] },
+  const COMPAGNONS = [{ id: 'eberien', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'kala', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'jhimm', dist: 84, lat: 22, repos: [28, 8] }, { id: 'grimgors', dist: 122, lat: -22, repos: [-50, 14] },
     { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] },
     { id: 'jordan', dist: 64, lat: 20, repos: [34, 10] }, { id: 'jhimm-brun', dist: 84, lat: 22, repos: [28, 8] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
   const EMPLACEMENTS = [{ dist: 46, lat: -22, repos: [-28, 8] }, { dist: 84, lat: 22, repos: [28, 8] }, { dist: 122, lat: -22, repos: [-50, 14] }, { dist: 150, lat: 22, repos: [52, 14] }];
-  const bateEquipe = () => opt.compagnon === false ? [] : COMPAGNONS.filter(c => c.id !== hero.id && meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
+  const bateEquipe = () => opt.compagnon === false || lire(SUITE_CLE) === 'seul' ? [] : [...new Set([...groupeDe(), heroDefaut])].filter(id => id !== hero.id).map(id => COMPAGNONS.find(c => c.id === id)).filter(c => c && meta.persos[c.id])
     .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
   const equipe = bateEquipe();   // chacun prend la place suivante : deux compagnons ne se superposent jamais
   const ecartSalle = () => clamp(vwu() / 200, .62, 1.7);   // salle zoomée sur téléphone : le groupe reste dans l'écran
@@ -454,7 +465,7 @@ export async function start(opt = {}) {
   let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [];
   const dansR = (r, x, y, m = 2) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
   const bloque = (x, y) => scene === 'rue' && fermees.some(f => dansR(f.r, x, y));
-  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); presents.splice(0, presents.length, ...lirePresents()); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
+  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
   function fleche(f) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -572,6 +583,18 @@ export async function start(opt = {}) {
     setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: post || null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
   }
   $('.quit') && ($('.quit').onclick = quitter);
+  // choix du joueur : quel personnage marche sur la carte, et si les autres le suivent ou s'il avance seul
+  const NOMS_PERSOS = { eberien: 'Ébérien', kala: 'Kala', jhimm: 'Jhimm', 'jhimm-brun': 'Jhimm', grimgors: 'Grimgors', bolduc: 'Bolduc', kayla: 'Kayla', hilam: 'Hilam', jordan: 'Jordan' };
+  function panneauEquipe() {
+    const p = $('.eqp'), ch = choixHeros(), seul = lire(SUITE_CLE) === 'seul';
+    p.innerHTML = `<h3>${tr('Qui marche sur la carte ?')}</h3><div class="ch">${ch.map(id => `<button type="button" data-p="${id}" class="${id === hero.id ? 'on' : ''}">${tr(NOMS_PERSOS[id] || id)}</button>`).join('')}</div>`
+      + `<h3>${tr('Les autres')}</h3><div class="ch"><button type="button" data-s="groupe" class="${seul ? '' : 'on'}">${tr('Tous derrière moi')}</button><button type="button" data-s="seul" class="${seul ? 'on' : ''}">${tr('Seul')}</button></div><button type="button" class="ok">${tr('Fermer')}</button>`;
+    p.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { ecrire(PERSO_CLE, b.dataset.p); appliquerEquipe() });
+    p.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ecrire(SUITE_CLE, b.dataset.s); appliquerEquipe() });
+    p.querySelector('.ok').onclick = () => { p.style.display = 'none' };
+  }
+  function appliquerEquipe() { hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); panneauEquipe() }
+  $('.eq').onclick = () => { if (parlant) return; const p = $('.eqp'); if (p.style.display === 'block') { p.style.display = 'none'; return } panneauEquipe(); p.style.display = 'block' };
 
   await charger(); sol = fabriquerSol(); taille();
   if (carte.fond) { const q = $('.quete'); setTimeout(() => q.style.opacity = 0, 4500) }

@@ -154,3 +154,6 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Branches réunies : chapitre 5 (`d32kh8`), 6-7 (`fk3c5z`), 8-9 (`cv70cd`). Pour les fichiers communs, `histoire.json` et `sprites.json` se fusionnent clé par clé (en cas de conflit, la version la plus récente du fil du chapitre l'emporte), le moteur est repris à la main.
 - `ouvre.ch6-bois = ['c5p10']` : le bois s'ouvre dès la fin du chapitre V.
 - Tests : `tests/v603-monde2d-chapitre5.cjs`, `…-chapitres-6-7.cjs`, `…-chapitres-8-9.cjs` (à pied), `tests/v603-etiquettes-monde2d.cjs` (81 parties), `tests/v603-fidelite-monde2d.cjs`.
+
+### Choix du personnage (v604)
+Bouton « 👥 Équipe » dans le monde 2D : on choisit qui marche sur la carte (héros du chapitre ou l'un des compagnons du lieu) et si les autres suivent (« Tous derrière moi ») ou non (« Seul »). Réglages gardés dans `hackenia-monde2d-perso` et `hackenia-monde2d-suite`.
