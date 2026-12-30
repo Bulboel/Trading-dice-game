@@ -181,7 +181,11 @@
       "lieu": "bois-tendre",
       "x": 340,
       "y": 1420,
-      "groupe": [],
+      "groupe": [
+        "kala",
+        "bolduc",
+        "grimgors"
+      ],
       "presents": [
         {
           "id": "kayla",

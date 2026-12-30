@@ -72,6 +72,10 @@ const CSS = `
 @keyframes m2p{50%{transform:translate(-50%,6%)}}
 .m2 .stick{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);display:none;pointer-events:none}
 .m2 .stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.7)}
+.m2.chg .bar,.m2.chg .eq,.m2.chg .nom-lieu{visibility:hidden}
+.m2 .chargement{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#2b2347,#10131f 70%);color:#fff6e0;font:700 17px Georgia,serif;transition:opacity .35s;pointer-events:none}
+.m2 .chargement i{width:54px;height:54px;border-radius:50%;background:conic-gradient(#ff4d6d,#ffb02e,#ffe94d,#4be36a,#35c8ff,#7b6bff,#ff5ad1,#ff4d6d);-webkit-mask:radial-gradient(circle,transparent 17px,#000 18px);mask:radial-gradient(circle,transparent 17px,#000 18px);animation:m2r 1.1s linear infinite}
+@keyframes m2r{to{transform:rotate(1turn)}}
 .m2 .voile{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s}
 .m2 .dlg{position:absolute;left:0;right:0;bottom:0;display:none;padding:0 8px max(8px,env(safe-area-inset-bottom))}
 .m2 .dlg .por{position:absolute;bottom:100%;left:10px;height:min(50vh,300px);margin-bottom:-14px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));pointer-events:none;max-width:64vw;object-fit:contain;object-position:bottom}
@@ -85,6 +89,16 @@ const CSS = `
 
 export async function start(opt = {}) {
   const root = opt.root || document.body;
+  // l'écran existe dès le premier instant : un écran de chargement propre, jamais un cadre vide sur fond noir
+  const el = document.createElement('div');
+  el.innerHTML = `<style>${CSS}</style><canvas></canvas>
+  <div class="bar"><div class="quete"><small></small><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
+  <button class="btn eq" type="button" aria-label="${tr('Équipe')}">👥 ${tr('Équipe')}</button><div class="eqp" role="dialog"></div>
+  <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button>
+  <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
+  <div class="voile"></div><div class="chargement"><i></i><span>${tr('Chargement du monde…')}</span></div>`;
+  el.className = 'm2 chg'; root.append(el);
+  const $ = s => el.querySelector(s), cv = $('canvas'), ctx = cv.getContext('2d');
   const meta = await (await fetch(new URL('sprites.json', BASE))).json();
   const lieu = opt.lieu || 'dassom', carte = await (await fetch(new URL(`cartes/${lieu}.json`, BASE))).json();
   const HIS = opt.histoire || null;   // branchement sur la vraie histoire (histoire.js) : étapes, groupe et dialogues viennent de là ; sans lui, démo d'une seule partie
@@ -99,21 +113,13 @@ export async function start(opt = {}) {
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
-  const el = document.createElement('div');
-  el.innerHTML = `<style>${CSS}</style><canvas></canvas>
-  <div class="bar"><div class="quete"><small></small><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
-  <button class="btn eq" type="button" aria-label="${tr('Équipe')}">👥 ${tr('Équipe')}</button><div class="eqp" role="dialog"></div>
-  <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button>
-  <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
-  <div class="voile"></div>`;
-  el.className = 'm2'; root.append(el);
-  const $ = s => el.querySelector(s), cv = $('canvas'), ctx = cv.getContext('2d');
 
   // ------------------------------------------------------------ état
   const PERSO_CLE = 'hackenia-monde2d-perso', SUITE_CLE = 'hackenia-monde2d-suite';   // choix du joueur : qui marche sur la carte, et si les compagnons suivent ou non
   const lire = k => { try { return localStorage.getItem(k) || '' } catch { return '' } }, ecrire = (k, v) => { try { localStorage.setItem(k, v) } catch { } };
   const heroDefaut = HIS?.heros?.(lieu) || 'eberien', groupeDe = () => (HIS?.groupe?.(lieu) ?? carte.groupe) || ['kala', 'bolduc', 'jhimm'];
-  const choixHeros = () => [...new Set([heroDefaut, ...groupeDe()])].filter(id => meta.persos[id]);
+  const POOL = ['eberien', 'kala', 'bolduc', 'grimgors', 'jhimm'], brun = id => id === 'jhimm' && groupeDe().includes('jhimm-brun') ? 'jhimm-brun' : id;   // les cinq héros du groupe : on peut mener la marche avec n'importe lequel
+  const choixHeros = () => [...new Set([heroDefaut, ...POOL.map(brun), ...groupeDe()])].filter(id => meta.persos[id]);
   const heroVoulu = () => { const v = lire(PERSO_CLE); return v && choixHeros().includes(v) ? v : heroDefaut };
   const hero = { id: heroVoulu(), x: SPAWN[0], y: SPAWN[1], dir: 2, marche: 0, t: 0 }; // dir : 0 bas, 1 gauche, 2 haut, 3 droite
   let Sfixe = 0, cote = 1, decal = 0, scene = 'rue', cam = { x: 0, y: 0 }, S = 2, vw = 0, vh = 0, dpr = 1, T = 0, last = performance.now(), parlant = false, fin = false;
@@ -329,7 +335,7 @@ export async function start(opt = {}) {
     { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] },
     { id: 'jordan', dist: 64, lat: 20, repos: [34, 10] }, { id: 'jhimm-brun', dist: 84, lat: 22, repos: [28, 8] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
   const EMPLACEMENTS = [{ dist: 46, lat: -22, repos: [-28, 8] }, { dist: 84, lat: 22, repos: [28, 8] }, { dist: 122, lat: -22, repos: [-50, 14] }, { dist: 150, lat: 22, repos: [52, 14] }];
-  const bateEquipe = () => opt.compagnon === false || lire(SUITE_CLE) === 'seul' ? [] : [...new Set([...groupeDe(), heroDefaut])].filter(id => id !== hero.id).map(id => COMPAGNONS.find(c => c.id === id)).filter(c => c && meta.persos[c.id])
+  const bateEquipe = () => opt.compagnon === false || lire(SUITE_CLE) === 'seul' ? [] : [...new Set([...groupeDe(), heroDefaut])].filter(id => id !== hero.id).map(id => COMPAGNONS.find(c => c.id === id)).filter(c => c && meta.persos[c.id]).slice(0, 4)
     .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
   const equipe = bateEquipe();   // chacun prend la place suivante : deux compagnons ne se superposent jamais
   const ecartSalle = () => clamp(vwu() / 200, .62, 1.7);   // salle zoomée sur téléphone : le groupe reste dans l'écran
@@ -383,7 +389,8 @@ export async function start(opt = {}) {
     ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.ellipse(0, 0, 25, 10, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = col ? col[1] : '#d8c8ae'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 8.3, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = col ? col[0] : '#ffc12e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, 17, 6.2, 0, 0, TAU); ctx.stroke();
-    ctx.fillStyle = col ? col[0] : '#fffaf0'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, -2, 10, 4.4, 0, Math.PI, TAU); ctx.lineTo(10, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (et === 'locked') { ctx.fillStyle = 'rgba(40,40,52,.55)'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 3.6, 0, 0, TAU); ctx.fill() }
+    else { const gl = ctx.createRadialGradient(0, 0, 1, 0, 0, 14); gl.addColorStop(0, 'rgba(255,255,255,.95)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.ellipse(0, 0, 14, 5.6, 0, 0, TAU); ctx.fill() }   // plus de demi-disque : un cœur lumineux, sans contour
     ctx.restore();
     if (et === 'next') for (let i = 0; i < 7; i++) {
       const ph = (t * .5 + i / 7) % 1, a = i * 2.4 + t * .3, px = x + Math.cos(a) * 22 * (1 - ph * .4), py = y - ph * 54 + Math.sin(a) * 4;
@@ -438,7 +445,8 @@ export async function start(opt = {}) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#10131f'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(S * dpr, 0, 0, S * dpr, -cam.x * S * dpr, -cam.y * S * dpr); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     scene === 'rue' ? dessinerRue() : dessinerSalle();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (scene === 'rue') for (const q of panneaux) panneau(q); repere(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (scene === 'rue') for (const q of panneaux) panneau(q);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); repere(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   const ecran = (x, y) => [(x - cam.x) * S, (y - cam.y) * S];
 
@@ -487,46 +495,38 @@ export async function start(opt = {}) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
-  // panneau de papier planté à côté de chaque passage ouvert : le nom du lieu, lisible sur téléphone.
-  // Dessiné en dernier (au-dessus du décor), à taille FIXE à l'écran, toujours entier dans l'écran, et décalé quand un personnage est dessus.
+  // panneau de bois PLANTÉ dans le décor, devant chaque passage ouvert : le nom du lieu est écrit sur la planche, dont la pointe montre le chemin.
+  // Il est posé une fois pour toutes dans la carte (il ne bouge plus quand on avance) ; sa taille suit celle de l'écran pour rester lisible sur téléphone.
   function panneau(q) {
     const [x0, y0, x1, y1] = q.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, t = tr(q.nom);
-    ctx.font = 'bold 13px "Trebuchet MS",system-ui,sans-serif'; const pw = Math.ceil(ctx.measureText(t).width) + 26, ph = 26;   // pixels d'écran
-    const w = pw / S, h = ph / S;                                                                                           // mêmes mesures en unités de carte
-    const bas = y1 >= H - 6, haut = y0 <= 6, gauche = x0 <= 6, droite = x1 >= W - 6, cs = cx > W / 2 ? -1 : 1, lat = (x1 - x0) / 2 + w / 2 + 10, base = bas ? y0 - h : haut ? y1 + h : y1 + h * .8;
-    const cand = gauche ? [[x1 + w / 2 + 10, cy], [x1 + w / 2 + 10, cy - 3 * h], [x1 + w / 2 + 10, cy + 3 * h]] : droite ? [[x0 - w / 2 - 10, cy], [x0 - w / 2 - 10, cy - 3 * h], [x0 - w / 2 - 10, cy + 3 * h]]
-      : [[cx + cs * lat, base], [cx - cs * lat, base], [cx + cs * lat, base + 2 * h], [cx - cs * lat, base + 2 * h], [cx + cs * lat, base - 2 * h], [cx - cs * lat, base - 2 * h], [cx, base + 3 * h]];
-    const acteursXY = [hero, ...equipe, ...presents];
-    const clampX = x => clamp(x, w / 2 + 3, W - w / 2 - 3);
-    const libreP = (x, y, strict) => { x = clampX(x); return !(sortieCap && Math.abs(sortieCap.x - x) < w / 2 + 18 && Math.abs(sortieCap.y - y) < h / 2 + 18) && ![[x, y + h / 2], [x - w / 2, y + h / 2], [x + w / 2, y + h / 2], [x, y - h / 2]].some(([a, b]) => touche(solides, a, b)) && !etapes.some(e => Math.abs(e.x - x) < w / 2 + 26 && Math.abs(e.y - y) < h + 30)
-      && !panneaux.some(o => o !== q && o.pos && Math.abs(o.pos[0] - x) < w / 2 + o.pw / S / 2 + 4 && Math.abs(o.pos[1] - y) < h + 4)
-      && (!strict || !acteursXY.some(a => Math.abs(a.x - x) < w / 2 + 12 && a.y > y - h / 2 - 8 && a.y < y + h / 2 + 34)) };   // un personnage dessus ou juste devant : on décale
-    q.pw = pw; q.fixe ??= cand.find(c => libreP(...c)) || cand[0];
-    const c = cand.find(c => libreP(...c, true)) || q.fixe; q.pos = [clampX(c[0]), c[1]];
-    const [sx0, sy0] = ecran(q.pos[0], q.pos[1]); if (sx0 < -pw || sx0 > vw + pw || sy0 < 20 || sy0 > vh + ph) { const [ex, ey] = ecran(cx, cy); if (ex < -40 || ex > vw + 40 || ey < -40 || ey > vh + 40) return }   // passage hors de l'écran : pas de panneau
-    let sx = clamp(sx0, pw / 2 + 6, vw - pw / 2 - 6), sy = clamp(sy0, 118 + ph / 2, vh - 120), alpha = 1;                          // entier dans l'écran, sous le bandeau d'objectif
-    {   // dernier contrôle EN PIXELS D'ÉCRAN : l'étiquette ne recouvre ni un personnage (héros, compagnons, présents, pièces posées) ni le bouton « Lancer la partie » ; sinon on la monte, la descend ou la range de côté, et en dernier recours on l'éclaircit
-      const bloc = [], g = $('.go'); for (const a of [hero, ...equipe, ...presents]) { const [ax, ay] = ecran(a.x, a.y); bloc.push([ax - 20 * S, ay - 56 * S, ax + 20 * S, ay + 4 * S]) }
-      for (const a of HIS?.presents?.(lieu) || []) if (a.piece && meta.pieces[a.piece]) { const d = dimsDe(a.piece), [ax, ay] = ecran(a.x, a.y); bloc.push([ax - d.w * S / 2, ay - d.h * S, ax + d.w * S / 2, ay + 4 * S]) }
-      if (g && !g.hidden) { const r = g.getBoundingClientRect(), o = el.getBoundingClientRect(); bloc.push([r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]) }
-      { const c = HIS?.cible?.(lieu); if (c && !parlant) { const [tx, ty] = ecran(c.x, c.y), mx = 34, top = 96, bot = vh - 118; if (!(tx > mx && tx < vw - mx && ty > top && ty < bot)) { const cx0 = vw / 2, cy0 = (top + bot) / 2, ddx = tx - cx0, ddy = ty - cy0, k = Math.min((vw / 2 - mx) / (Math.abs(ddx) || 1e-6), ((bot - top) / 2) / (Math.abs(ddy) || 1e-6)); bloc.push([cx0 + ddx * k - 24, cy0 + ddy * k - 24, cx0 + ddx * k + 24, cy0 + ddy * k + 24]) } } }   // la flèche d'objectif au bord de l'écran
-      const gene = (x, y) => { let m = 0; for (const [a, b, c2, d] of bloc) m += Math.max(0, Math.min(x + pw / 2, c2) - Math.max(x - pw / 2, a)) * Math.max(0, Math.min(y + ph / 2 + 18, d) - Math.max(y - ph / 2, b)); return m };
-      if (gene(sx, sy) > 0) {
-        let best = [sx, sy], bm = gene(sx, sy), bd = 0;
-        for (let y = 118 + ph / 2; y <= vh - 120; y += 18) for (let x = pw / 2 + 6; x <= vw - pw / 2 - 6; x += 24) {   // toute la zone libre de l'écran : on prend la place sans recouvrement la plus proche
-          const m = gene(x, y), d = Math.hypot(x - sx, (y - sy) * 1.3); if (m < bm || (m === bm && m === 0 && d < bd)) { bm = m; best = [x, y]; bd = d }
-        }
-        [sx, sy] = best; if (bm > 0) alpha = .3; q.chev = bm
-      } else q.chev = 0
+    const fs = clamp(15 / S, 5, 9.5), ph = fs * 1.95, ht = fs * 1.15;   // corps de la lettre, hauteur de la planche, hauteur du poteau (unités de carte)
+    ctx.font = `700 ${fs}px "Trebuchet MS",system-ui,sans-serif`; const pw = Math.ceil(ctx.measureText(t).width) + fs * 1.6, tip = ph * .42;
+    if (q.cle !== S.toFixed(2) + t) {   // (re)pose : à la première image, ou si le zoom change
+      q.cle = S.toFixed(2) + t; const bas = y1 >= H - 6, haut = y0 <= 6, gauche = x0 <= 6, droite = x1 >= W - 6, cs = cx > W / 2 ? -1 : 1, lat = (x1 - x0) / 2 + pw / 2 + tip + 5;
+      const base = bas ? y0 - 6 : haut ? y1 + ht + ph + 4 : y1 + ht + 4, pas = ph * .9;
+      const cand = gauche ? [0, 1, -1, 2, -2].map(k => [x1 + pw / 2 + tip + 6, cy + ht + ph / 2 + k * pas]) : droite ? [0, 1, -1, 2, -2].map(k => [x0 - pw / 2 - tip - 6, cy + ht + ph / 2 + k * pas])
+        : [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5].flatMap(k => [[cx + cs * lat, base + k * pas], [cx - cs * lat, base + k * pas]]);
+      const rectDe = (fx, fy) => [fx - pw / 2 - tip, fy - ht - ph, fx + pw / 2 + tip, fy + 3];
+      const inter = (a, b2, m = 0) => a[0] < b2[2] + m && a[2] > b2[0] - m && a[1] < b2[3] + m && a[3] > b2[1] - m;
+      const sorties = [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])].map(o => o.r);
+      const ok = (fx, fy, strict = true, sansSol = false) => { const r = rectDe(fx, fy); return fx - pw / 2 - tip > 2 && fx + pw / 2 + tip < W - 2 && fy > LIM.y0 - 2 && fy < LIM.y1 + 6 && (sansSol || !touche(solides, fx, fy)) && (!strict || (!touche(solides, fx - 3, fy) && !touche(solides, fx + 3, fy)))
+        && !sorties.some(e => inter(r, e)) && !etapes.some(e => inter(r, [e.x - 30, e.y - 34, e.x + 30, e.y + 14])) && !(sortieCap && inter(r, [sortieCap.x - 20, sortieCap.y - 20, sortieCap.x + 20, sortieCap.y + 20]))
+        && !panneaux.some(o => o !== q && o.rect && inter(r, o.rect, 3)) };
+      const pres = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5].flatMap(k => [[cx + cs * ((x1 - x0) / 2 + 6), base + k * pas], [cx - cs * ((x1 - x0) / 2 + 6), base + k * pas]]);   // plus près du chemin, la planche déborde un peu sur lui
+      const c = cand.find(c => ok(...c)) || cand.find(c => ok(c[0], c[1], false)) || pres.find(c => ok(c[0], c[1], false)) || [...cand, ...pres].find(c => ok(c[0], c[1], false, true)) || [...cand, ...pres].find(c => !panneaux.some(o => o !== q && o.rect && inter(rectDe(...c), o.rect, 3)) && !etapes.some(e => inter(rectDe(...c), [e.x - 24, e.y - 30, e.x + 24, e.y + 10]))); q.chev = c ? 0 : 1; const f = c || cand[0]; q.pos = f; q.rect = rectDe(f[0], f[1]); q.dir = Math.abs(cx - f[0]) > 4 ? Math.sign(cx - f[0]) : (gauche ? -1 : droite ? 1 : 0);
     }
-    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = 'rgba(40,28,16,.28)'; ctx.beginPath(); ctx.ellipse(sx, sy + ph / 2 + 18, 15, 4, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#8a6238'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.5; ctx.fillRect(sx - 3, sy + ph / 2 - 2, 6, 19); ctx.strokeRect(sx - 3, sy + ph / 2 - 2, 6, 19);
-    ctx.fillStyle = '#f7ebcb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(sx - pw / 2, sy - ph / 2, pw, ph, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, sx, sy + 1);
-    // pointe rouge hors de la planche, du côté où part le chemin
-    const [ex, ey] = ecran(cx, cy), dx = ex - sx, dy = ey - sy, n = Math.hypot(dx, dy);
-    if (n > 20) { const u = dx / n, v = dy / n, k = Math.min((pw / 2) / (Math.abs(u) || 1e-6), (ph / 2) / (Math.abs(v) || 1e-6)) + 8, tx = sx + u * k, ty = sy + v * k + Math.sin(T * 4) * 1.5;
-      ctx.translate(tx, ty); ctx.rotate(Math.atan2(v, u)); ctx.fillStyle = '#c2410c'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -7); ctx.lineTo(-5, 7); ctx.closePath(); ctx.fill(); ctx.stroke() }
+    const [fx, fy] = q.pos, L = fx - pw / 2, R = fx + pw / 2, top = fy - ht - ph, mid = top + ph / 2, bot = fy - ht;
+    const sx = ecran(fx, fy); if (sx[0] < -80 || sx[0] > vw + 80) return;
+    const gene = [hero, ...equipe, ...presents].some(a => a.x > q.rect[0] - 6 && a.x < q.rect[2] + 6 && a.y > q.rect[1] + ph && a.y < q.rect[3] + 10);   // un personnage passe devant : la planche s'éclaircit
+    ctx.save(); ctx.globalAlpha = gene ? .5 : 1; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(.7, .9);
+    ctx.fillStyle = 'rgba(30,20,8,.3)'; ctx.beginPath(); ctx.ellipse(fx + 1.5, fy + .5, fs * .9, fs * .3, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8a5a2b'; ctx.strokeStyle = '#3a2a1c'; const pl = fs * .42; ctx.fillRect(fx - pl / 2, bot - 1, pl, ht + 1); ctx.strokeRect(fx - pl / 2, bot - 1, pl, ht + 1);
+    ctx.beginPath(); const d = q.dir;   // planche : rectangle à bout pointu du côté du chemin
+    if (d > 0) { ctx.moveTo(L, top); ctx.lineTo(R, top); ctx.lineTo(R + tip, mid); ctx.lineTo(R, bot); ctx.lineTo(L, bot) } else if (d < 0) { ctx.moveTo(R, top); ctx.lineTo(L, top); ctx.lineTo(L - tip, mid); ctx.lineTo(L, bot); ctx.lineTo(R, bot) } else ctx.rect(L, top, pw, ph);
+    ctx.closePath(); const g = ctx.createLinearGradient(0, top, 0, bot); g.addColorStop(0, '#e2b476'); g.addColorStop(1, '#bb8447'); ctx.fillStyle = g; ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(90,55,20,.35)'; ctx.lineWidth = .5; for (const k of [.3, .72]) { ctx.beginPath(); ctx.moveTo(L + 1.5, top + ph * k); ctx.lineTo(R - 1.5, top + ph * k); ctx.stroke() }
+    ctx.fillStyle = '#4a2f14'; for (const nx of [L + fs * .45, R - fs * .45]) { ctx.beginPath(); ctx.arc(nx, top + fs * .45, fs * .13, 0, TAU); ctx.fill() }
+    ctx.fillStyle = '#2b1706'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, fx, mid + fs * .06);
     ctx.restore();
   }
   // repère d'objectif : quand la cible est hors de l'écran, une flèche sur le bord de l'écran montre la direction
@@ -614,7 +614,7 @@ export async function start(opt = {}) {
   function appliquerEquipe() { hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); panneauEquipe() }
   $('.eq').onclick = () => { if (parlant) return; const p = $('.eqp'); if (p.style.display === 'block') { p.style.display = 'none'; return } panneauEquipe(); p.style.display = 'block' };
 
-  await charger(); sol = fabriquerSol(); taille();
+  await charger(); sol = fabriquerSol(); taille(); el.classList.remove('chg'); { const c = $('.chargement'); c.style.opacity = 0; setTimeout(() => c.remove(), 400) }
   if (carte.fond) { const q = $('.quete'); setTimeout(() => q.style.opacity = 0, 4500) }
   if (carte.sol === 'foret') el.firstElementChild && (document.querySelector('.m2').style.background = '#1d3a22');
   $('.quete small').textContent = tr(HIS ? HIS.nom(lieu) : carte.nom); $('.quete b').textContent = tr((HIS && HIS.titre()) || carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
