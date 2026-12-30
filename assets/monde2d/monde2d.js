@@ -452,7 +452,7 @@ export async function start(opt = {}) {
     const cours = (keys.has('shift') || (stick && Math.hypot(stick.x, stick.y) > .92)) && n > .15;
     hero.marche = parlant ? 0 : n > .15 ? (cours ? 2 : 1) : 0;
     if (!hero.marche) return;
-    const v = hero.marche === 2 ? 240 : 150; hero.t += dt;
+    const v = (hero.marche === 2 ? 240 : 150) * (window.__m2Vitesse || 1); hero.t += dt;
     if (Math.abs(ax) > Math.abs(ay) * .8) hero.dir = ax < 0 ? 1 : 3; else hero.dir = ay < 0 ? 2 : 0;
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
     const NP = Math.max(1, Math.ceil(v * dt / 3)); for (let k = 0; k < NP; k++) {   // pas de 3 px au plus : à vitesse élevée (ou image lente) on ne saute pas un passage étroit

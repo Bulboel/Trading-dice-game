@@ -18,7 +18,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
   const profil = JSON.parse(fs.readFileSync(R + '/saves-test/sauvegarde-sans-pack.json', 'utf8')); profil.story = { done, rewarded: {} };
   await p.goto(base); await p.evaluate(([pr, c]) => { localStorage.setItem('hackenia-dice-profile-v1', JSON.stringify(pr)); localStorage.removeItem('hackenia-monde2d-pos'); localStorage.setItem('hackenia-story-view', 'monde'); if (c) localStorage.setItem('hackenia-monde2d-chap', String(c)) }, [profil, PROFIL === 'fini' ? CH[0] : 0]); await p.reload();
   const fermer = () => p.evaluate(() => { document.querySelectorAll('dialog,.modal,[class*=overlay]').forEach(d => { if (!d.closest('.m2')) d.remove() }); for (const t of ['Plus tard', 'J’ai compris', 'J\'ai compris']) document.querySelectorAll('button').forEach(x => { if (x.textContent.trim() === t) x.click() }) });
-  await p.waitForTimeout(1500); await fermer(); await p.evaluate(() => window.openMonde2D()); await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 30000 }); await p.waitForTimeout(800);
+  await p.waitForTimeout(1500); await fermer(); await p.evaluate(() => { window.__m2Vitesse = .5; window.openMonde2D() }); await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 30000 }); await p.waitForTimeout(800);
   // marche : plus court chemin sur une grille de 8 unités (cases libres d'après le moteur), puis touches fléchées simulées ; on court (Maj)
   await p.evaluate(() => {
     window.__marche = (tx, ty, W, Hh, arret) => new Promise((ok, ko) => {

@@ -1865,7 +1865,7 @@
           "dy": -40
         }
       ],
-      "objectif": "Retrouve les autres à l’auberge : petit-déjeuner, puis conseil dans la chambre de Grimgors.",
+      "objectif": "Retrouve les autres à l’auberge : petit-déjeuner, puis conseil chez Grimgors.",
       "ici": "Approche-toi de la table : il faut aller droit aux souterrains.",
       "apres": {
         "lieu": "forfalla",
