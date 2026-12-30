@@ -55,7 +55,7 @@ export async function chapitres() {
   const GS = window.HackeniaStory; if (!GS?.parts) return { chapitres: [], soon: false };
   legere = legere || await lireHistoire().catch(() => ({ parties: {} }));
   const ok = p => legere.parties[p.id] && !legere.parties[p.id].a_venir, n = reelle(GS);
-  const cs = [...new Set(GS.parts.filter(ok).map(p => p.chapter))].sort((a, b) => a - b).filter(c => !n || c < n.chapter);
+  const cs = [...new Set(GS.parts.filter(ok).map(p => p.chapter))].sort((a, b) => a - b).filter(c => !n || c < n.chapter || (!ok(n) && c === n.chapter));   // le chapitre en cours se revisite aussi quand sa suite n'est pas encore en 2D
   return { chapitres: cs, soon: !!n && !ok(n) };   // soon : la vraie suite n'a pas encore de lieu en 2D
 }
 export function revisiter(c) { try { c ? localStorage.setItem(CHAP, String(c)) : localStorage.removeItem(CHAP); sessionStorage.removeItem(REVU) } catch { } }
@@ -118,6 +118,8 @@ function creer(GS, post) {
     // passages fermés pour l'instant : le héros ne peut pas y entrer, et aucun panneau ne les annonce
     fermees: lieu => { const v = voisines(lieu); return v.filter(q => !libre(q.vers) && !v.some(o => libre(o.vers) && o.r.join() === q.r.join())).map(q => ({ r: q.r })) },   // deux destinations sur le même passage (selon la partie) : fermé seulement si aucune n'est ouverte
     panneaux: lieu => (() => { const n = suivante(), d = n && D(n.id) && posDe(n.id); return d && d.lieu === lieu && d.reve })() ? [] : voisines(lieu).filter(q => libre(q.vers) && !(donnees.ecartes || []).includes(lieu + '>' + q.vers)).map(q => ({ r: q.r, nom: nomDe(q.vers) })),
+    // la suite de l'histoire est ailleurs et aucun chemin n'y mène (fin de chapitre, passage non dessiné) : un bouton « Continuer » y conduit
+    secours: lieu => { const n = suivante(), d = n && D(n.id) && posDe(n.id); return d && d.lieu !== lieu && !sortieVers(lieu, d.lieu) ? { lieu: d.lieu, x: d.x, y: d.y + 34 } : null },
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, posDe(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
     lignes: (id, genre, kp = 0) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
       if (!src?.length) return genre === 'victory' ? [] : [{ s: 'Voix off', t: 'Ce duel est perdu… Reprenez votre souffle et retentez votre chance.' }];

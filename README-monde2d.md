@@ -185,3 +185,8 @@ Bouton « 👥 Équipe » dans le monde 2D : on choisit qui marche sur la carte 
 
 Marche plus rapide (150 / course 240) ; les bumpers jaunes des parties déjà jouées ne s'affichent que dans le chapitre en cours.
 Chapitre I : départ à l'entrée du Bois Tendre (Kayla et Hilam y attendent). Partie neuve ou ancienne préférence « carte » : entrée directe dans le monde 2D (une seule fois, `hackenia-story-view-2d`).
+
+### v607 : fins de chapitre
+- Fin du chapitre VII : après la partie 9, le groupe est conduit au campement (`apres` de c7p9), à côté du feu où se joue la partie 1 du chapitre VIII (bumper déplacé près du feu).
+- Si la suite de l'histoire est dans un autre lieu sans chemin dessiné, un bouton « Continuer l'histoire » (`secours` de histoire.js) y conduit, sans quitter le monde 2D.
+- Écran Histoire classique : les chapitres en chiffres romains jusqu'à XV, et le chapitre en cours se revisite quand sa suite n'est pas encore en 2D.
