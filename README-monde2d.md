@@ -154,6 +154,31 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Branches réunies : chapitre 5 (`d32kh8`), 6-7 (`fk3c5z`), 8-9 (`cv70cd`). Pour les fichiers communs, `histoire.json` et `sprites.json` se fusionnent clé par clé (en cas de conflit, la version la plus récente du fil du chapitre l'emporte), le moteur est repris à la main.
 - `ouvre.ch6-bois = ['c5p10']` : le bois s'ouvre dès la fin du chapitre V.
 - Tests : `tests/v603-monde2d-chapitre5.cjs`, `…-chapitres-6-7.cjs`, `…-chapitres-8-9.cjs` (à pied), `tests/v603-etiquettes-monde2d.cjs` (81 parties), `tests/v603-fidelite-monde2d.cjs`.
+## Chapitres 10 à 12 (fil « chapitres 10 à 12 », branche claude/project-thread-d25log)
+- Tableau d'après la narration : `/mnt/project-files/monde2d-histoire/tableau-chapitres-10-12.md`. 24 parties (c10p2–p9, c11p1–p9 sans p6, c12p1–p9 sans p6 : les ids ont un cran de décalage).
+- Lancer dans l'ordre : `python3 scripts/monde2d/lancer_ch10_12.py` (images : égouts, temples, seuil, personnages détourés par `detourer_pnj.py`), `node scripts/monde2d/carte_chapitres10_12.cjs` (14 cartes), `python3 scripts/monde2d/histoire_ch10_12.py` (parties, `noms`, `ouvre`, `liens` dans histoire.json). Captures : `node scripts/monde2d/capturer_ch10_12.cjs <dossier> <lieu…>`.
+- Égouts : `roche:'egout'` et `eauSol:'egout'` (eau verte), `bergeEau` (bord de l'eau). Forfalla hors les murs = carte de neige.
+- Les cartes de Forfalla (fil 8-9) ne sont pas modifiées : les passages ajoutés passent par `liens` (chapelle → temple, route de Forfalla → hors les murs, conseil → seuil de guérison).
+- Parties en plusieurs lieux : `suite` branché (c10p2, p4, p7, p8, c11p8, c12p2, c12p4) ; en rejouant une partie finie, un seul bumper (lieu de départ), toutes les répliques. Humeurs : 10 répliques ajoutées dans humeurs.json (journal laissé neutre).
+- Pièges : (1) le bumper `y+10` ne doit pas toucher un rectangle de sortie ; (2) deux parties du même lieu à moins de 30 en x et 24 en y se confondent en revisite (le moteur prend la première) : les écarter ; (3) au retour d'un duel le héros reprend à `y+34`, ou à côté, hors des rectangles de sortie : laisser de la place dans `lim` ; (4) en `suite`, `depuis` = numéro de la première réplique du lieu.
+- Bas-quartiers : carte `forfalla-bas-quartiers` (pavés `paves_taudis` de la planche Slum Cobblestone, lien depuis le bord est de Forfalla). Chambre des nouveaux jumeaux = la carte `chevet` du chapitre 3 (lien du seuil de guérison). Chambre de Grimgors : image à demander.
+- Sans image : homme du temple et Mela (places réservées, ignorées tant que la pièce manque), Jhimm brun (copie du blond), image d'Égide.
+- Test : `CHAPITRES=10,11,12 PROFIL=neuf|fini [CAPTURES=dossier] node tests/v604-monde2d-chapitres-10-12.cjs` (en profil fini, lancer un chapitre à la fois).
+## Chapitres 13 à 15 (fil « Construire les chapitres 13 à 15 en 2D »)
+- Tableau partie par partie : `/mnt/project-files/monde2d-histoire/chapitres-13-15-tableau.md` (textes extraits : `textes-chapitres-13-15.txt`).
+- Données : `assets/monde2d/histoire-ch13.json` et `humeurs-ch13.json`, **lus en plus** de `histoire.json` / `humeurs.json` (liste `SUPP_HISTOIRE` et `SUPP_HUMEURS` en haut de `histoire.js`) ; générés par `node scripts/monde2d/histoire_chapitre13.cjs`. Pour les fondre dans `histoire.json`, copier les clés `parties`, `noms`, `ouvre`, `liens` et retirer la liste.
+- Cartes : `node scripts/monde2d/carte_chapitre13.cjs` (front de terre, plaine en rêve, néant, salle des Nahakins, chambre de Hilam, hall de l'Académie, auberge de Vox, tour de Rhydra, alentours de Vox). Images et personnages : `python3 -I scripts/monde2d/lancer_ch13.py` (pièces `pnj13-*`, portraits `nekram`, `makala`, `max`, `naia`, `garor`, `rhydra`, `transporteur`, `egide`, `orcus`).
+- Nouveautés du moteur : `reve: true` sur un temps de `suite` = aucun panneau de sortie (rêves et visions), `nom` = nom du lieu affiché pour ce temps.
+- Parties `a_venir: true` (14.11, 14.12, 15.1) : lieux construits ou prévus, mais les rues de Vox et la boutique de Vox attendent les images de Jo ; retirer `a_venir` quand `rues-vox` et `boutique-vox` existent (les temps sont déjà écrits dans `histoire-ch13.json`).
+- Provisoires (images d'origine de l'histoire, à remplacer par des images de Jo) : le néant, l'auberge de Vox, la tour de Rhydra (`lancer_ch13.py`, fonction `fond`).
+- Test : `tests/v603-monde2d-chapitres-13-15.cjs` (accès à pied, 18 parties jouées ; `MODE=tout` : profil qui a tout fini, chapitre 13 rejoué en revisite).
+
+## v605 — chapitres X à XV
+- Branches réunies : chapitres 10-12 (`d25log`) et 13-15 (`comxm6`). `histoire-ch13.json` / `humeurs-ch13.json` s'ajoutent à `histoire.json` au chargement (voir `lireHistoire` dans `histoire.js`).
+- Le passage du conseil de Dassom vers le seuil de guérison (chapitre XII) et vers la salle des Nahakins (chapitre XIII) est le MÊME rectangle : une sortie, deux destinations selon le chapitre.
+- La tolérance de 2 px aux sorties ne vaut que pour un passage posé juste hors de la zone de marche.
+- Les nouveaux jumeaux ont la même chambre (`chevet`) aux chapitres XII et XIV.
+- Tests : `tests/v604-monde2d-chapitres-10-12.cjs`, `tests/v603-monde2d-chapitres-13-15.cjs` (à pied).
 
 ### Choix du personnage (v604)
 Bouton « 👥 Équipe » dans le monde 2D : on choisit qui marche sur la carte (héros du chapitre ou l'un des compagnons du lieu) et si les autres suivent (« Tous derrière moi ») ou non (« Seul »). Réglages gardés dans `hackenia-monde2d-perso` et `hackenia-monde2d-suite`.

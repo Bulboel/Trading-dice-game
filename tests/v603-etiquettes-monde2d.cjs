@@ -5,6 +5,7 @@ let chromium; try { ({ chromium } = require('playwright')) } catch { console.log
 const R = path.join(__dirname, '..');
 global.window = {}; require('../assets/story-data-v193.js'); const histoire = window.HACKENIA_STORY;
 const H = JSON.parse(fs.readFileSync(R + '/assets/monde2d/histoire.json', 'utf8'));
+for (const f of ['histoire-ch13.json']) { try { const e = JSON.parse(fs.readFileSync(R + '/assets/monde2d/' + f, 'utf8')); Object.assign(H.parties, e.parties || {}) } catch { } }   // parties ajoutées par les fils de chapitre
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.css': 'text/css', '.svg': 'image/svg+xml' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(R, u === '/' ? 'index.html' : u); if (!f.startsWith(R) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r) });
 (async () => {
