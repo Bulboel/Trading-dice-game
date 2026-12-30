@@ -371,6 +371,14 @@ export async function start(opt = {}) {
       ctx.strokeStyle = g; ctx.lineWidth = 13; ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.arc(0, 0, 34, 0, TAU); ctx.stroke(); ctx.restore();
       const bm = ctx.createLinearGradient(0, -70, 0, 0); bm.addColorStop(0, 'rgba(255,255,255,0)'); bm.addColorStop(1, `hsla(${(t * 90) % 360},100%,75%,.55)`); ctx.fillStyle = bm; ctx.fillRect(-9, -70, 18, 70);
     }
+    if (et === 'done') {   // partie déjà jouée : un discret sceau posé au sol (anneau crème, petite coche verte), plus de plateau jaune
+      ctx.fillStyle = 'rgba(255,246,224,.16)'; ctx.beginPath(); ctx.ellipse(0, 0, 24, 9.4, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,246,224,.9)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.ellipse(0, 0, 22, 8.4, 0, 0, TAU); ctx.stroke();
+      ctx.setLineDash([3, 5]); ctx.strokeStyle = 'rgba(58,42,28,.35)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 0, 17, 6.3, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      ctx.lineJoin = ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(-2, 1); ctx.lineTo(7, -9);
+      ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#4be36a'; ctx.lineWidth = 3.6; ctx.stroke();
+      ctx.restore(); return
+    }
     ctx.fillStyle = 'rgba(20,12,40,.3)'; ctx.beginPath(); ctx.ellipse(3, 5, 25, 10, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.ellipse(0, 0, 25, 10, 0, 0, TAU); ctx.fill();
     ctx.fillStyle = col ? col[1] : '#d8c8ae'; ctx.beginPath(); ctx.ellipse(0, 0, 22, 8.3, 0, 0, TAU); ctx.fill();
@@ -447,9 +455,10 @@ export async function start(opt = {}) {
     const v = hero.marche === 2 ? 240 : 150; hero.t += dt;
     if (Math.abs(ax) > Math.abs(ay) * .8) hero.dir = ax < 0 ? 1 : 3; else hero.dir = ay < 0 ? 2 : 0;
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
-    const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
+    const NP = Math.max(1, Math.ceil(v * dt / 3)); for (let k = 0; k < NP; k++) {   // pas de 3 px au plus : à vitesse élevée (ou image lente) on ne saute pas un passage étroit
+    const nx = clamp(hero.x + ax * v * dt / NP, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt / NP, lim.y0, lim.y1);
     const ici = bloque(hero.x, hero.y), nonBloque = (x, y) => ici || !bloque(x, y);   // un passage fermé arrête le héros ; s'il y est déjà (ancienne sauvegarde), il peut en sortir
-    if (!touche(liste, nx, hero.y) && nonBloque(nx, hero.y)) hero.x = nx; else if (!ici && bloque(nx, hero.y)) refus(); if (!touche(liste, hero.x, ny) && nonBloque(hero.x, ny)) hero.y = ny; else if (!ici && bloque(hero.x, ny)) refus();
+    if (!touche(liste, nx, hero.y) && nonBloque(nx, hero.y)) hero.x = nx; else if (!ici && bloque(nx, hero.y)) refus(); if (!touche(liste, hero.x, ny) && nonBloque(hero.x, ny)) hero.y = ny; else if (!ici && bloque(hero.x, ny)) refus(); }
     if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x >= q.r[0] - tolSortie(q).x && hero.x <= q.r[2] + tolSortie(q).x && hero.y >= q.r[1] - tolSortie(q).y && hero.y <= q.r[3] + tolSortie(q).y && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
     if (scene === 'rue' && carte.porteFermee) { const [px, py] = carte.porteFermee; if (hero.y <= py + 14 && Math.abs(hero.x - px) < 16 && hero.y > py - 6 && T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('La porte est fermée.') } }
     if (scene === 'rue' && PORTE && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
