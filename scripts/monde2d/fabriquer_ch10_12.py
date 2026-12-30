@@ -84,3 +84,5 @@ for id_, fich in (('soryan', 'soryan-chibi.webp'), ('zackarie', 'zackarie-chibi-
 
 # bas-quartiers de Forfalla : pavés sombres et moussus (planche de Jo : Slum Cobblestone) 
 tuile('ch10-paves-taudis.png', 'paves-taudis', 256, 'paves_taudis')
+# chambre de Grimgors à l'auberge de Forfalla (image de Jo : Meshy_AI_medieval_inn_guest_room)
+fond16('ch10-chambre-grimgors.png', 'chambre-grimgors')
