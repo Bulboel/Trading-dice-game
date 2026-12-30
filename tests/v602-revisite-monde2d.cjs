@@ -34,4 +34,17 @@ async function essai(nom, jusqu) {
   ok(!errs.length, nom + ' : aucune erreur JS ' + errs.join('|'));
   await b.close();
 }
-srv.listen(8767, async () => { try { await essai('137/137', 99); await essai('chapitre IV', 3); console.log('v602 revisite ok') } catch (e) { console.error(e.message); process.exitCode = 1 } srv.close() });
+
+// v603 : le chapitre IV se joue en 2D, un joueur qui l'a atteint entre directement dans le monde (au toit du palais) au lieu de l'écran classique
+async function essaiSuite() {
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await ctx.newPage();
+  const done = ST.filter(q => q.chapter <= 3 && !q.optional).map(q => q.id), save = JSON.parse(fs.readFileSync(R + 'saves-test/sauvegarde-sans-pack.json', 'utf8'));
+  save.story = { done: Object.fromEntries(done.map(i => [i, true])), rewarded: Object.fromEntries(done.map(i => [i, true])) };
+  await p.addInitScript(([s]) => { if (!localStorage.getItem('hackenia-dice-profile-v1')) { localStorage.setItem('hackenia-dice-profile-v1', JSON.stringify(s)); localStorage.setItem('hackenia-story-view', 'monde') } }, [save]);
+  await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(2500);
+  for (const t of ['Plus tard', 'J’ai compris']) { const bt = p.getByText(t, { exact: true }); if (await bt.count()) await bt.first().click().catch(() => { }) }
+  await p.evaluate(() => window.HackeniaPortal.open('story')); await p.waitForFunction(() => window.m2 && window.m2.lieu, null, { timeout: 25000 }).catch(() => { }); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => !!window.m2 && window.m2.lieu === 'toit'), 'chapitre IV : le monde 2D s\'ouvre directement au toit du palais');
+  await b.close();
+}
+srv.listen(8767, async () => { try { await essai('137/137', 99); await essaiSuite(); console.log('v602 revisite ok') } catch (e) { console.error(e.message); process.exitCode = 1 } srv.close() });

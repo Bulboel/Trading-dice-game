@@ -40,7 +40,7 @@ const DEMO = [
 ];
 // à défaut de la pose demandée, chaque personnage prend la plus proche qu'il possède
 const PROCHE = { grimgors: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, jhimm: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'neutre', colere2: 'furieux' }, kala: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, kayla: { colere: 'surpris', degout: 'surpris', etourdi: 'surpris', endormi: 'epuisee', fier: 'joyeux', colere2: 'surpris' }, bolduc: { colere: 'furieux', degout: 'peur', etourdi: 'peur', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' }, hilam: { colere: 'furieux', degout: 'surpris', etourdi: 'surpris', endormi: 'triste', fier: 'joyeux', colere2: 'furieux' } };
-const DIALOGUE = [{ id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /araign[ée]e/i }, { id: 'loup', re: /^loups?$|horde de loups/i }, { id: 'fantome', re: /fant[ôo]m/i }, { id: 'fermier', re: /fermier/i }, { id: 'frolgor', re: /frolgor/i }, { id: 'dede', re: /d[ée]d[ée]/i }, { id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'maebril', re: /maebril/i }, { id: 'myconide-rouge', re: /myconide/i }, { id: 'georges', re: /georges/i }, { id: 'soryan', re: /soryan/i }, { id: 'zackarie', re: /zackarie/i }, { id: 'sameron', re: /sameron/i }, { id: 'velmarys', re: /velmarys/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
+const DIALOGUE = [{ id: 'canourson', re: /canourson/i }, { id: 'canours', re: /canours/i }, { id: 'canarduc', re: /canarduc/i }, { id: 'sanschiffres', re: /sans-chiffres/i }, { id: 'pelerin', re: /p[èe]lerin/i }, { id: 'bulbalina', re: /bulbalina/i }, { id: 'maestro', re: /maestro/i }, { id: 'harpe', re: /harpe/i }, { id: 'gardienne', re: /gardienne/i }, { id: 'araignee', re: /araign[ée]e/i }, { id: 'loup', re: /^loups?$|horde de loups/i }, { id: 'fantome', re: /fant[ôo]m/i }, { id: 'fermier', re: /fermier/i }, { id: 'frolgor', re: /frolgor/i }, { id: 'dede', re: /d[ée]d[ée]/i }, { id: 'bolduc-cheval', re: /bolduc.cheval/i }, { id: 'pennedra', re: /pennedra/i }, { id: 'ven', re: /^ven$/i }, { id: 'maebril', re: /maebril/i }, { id: 'myconide-rouge', re: /myconide/i }, { id: 'georges', re: /georges/i }, { id: 'soryan', re: /soryan/i }, { id: 'zackarie', re: /zackarie/i }, { id: 'sameron', re: /sameron/i }, { id: 'velmarys', re: /velmarys/i }, { id: 'caleizis', re: /cale[ïi]zis/i }, { id: 'balai', re: /balai/i }, { id: 'jordan', re: /^jordan/i }, { id: 'eberien', re: /b[ée]rien/i }, { id: 'kala', re: /kala/i }, { id: 'jhimm', re: /jhimm/i }, { id: 'grimgors', re: /grimgors/i }, { id: 'kayla', re: /kayla/i }, { id: 'hilam', re: /hilam/i }, { id: 'bolduc', re: /bolduc/i }];
 const REPLI = { joyeux: ['parle'], rit: ['joyeux', 'parle'], neutre: ['parle', 'joyeux'], fier: ['joyeux', 'parle'], peur: ['surpris'], surpris: ['peur'], tire: ['furieux', 'parle'], reflechit: ['parle'], colere: ['furieux'], furieux: ['colere'], triste: ['peur'] };
 const EMO = { neutral: 'neutre', happy: 'joyeux', joy: 'joyeux', proud: 'fier', angry: 'colere', mad: 'colere', disgust: 'degout', disgusted: 'degout', sad: 'triste', scared: 'peur', afraid: 'peur', dizzy: 'etourdi', thinking: 'reflechit', friendly: 'joyeux', surprised: 'surpris', fight: 'tire', embarrassed: 'surpris', shy: 'triste', haughty: 'fier', 'blasé': 'neutre', ko: 'triste', stunned: 'etourdi', sleep: 'endormi', asleep: 'endormi' };
 
@@ -50,6 +50,7 @@ const CSS = `
 .m2 .bar{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 10px 0;pointer-events:none}
 .m2 .quete{flex:1;padding:7px 11px;font-size:13px;line-height:1.25;border-radius:6px;max-width:70%;background:#fff6e0;color:#3a2a1c;box-shadow:0 3px 0 rgba(0,0,0,.25);transform:rotate(-.6deg);border:2px solid #fffdf5;outline:1px solid #cdb98f}
 .m2 .quete b{display:block;font-size:14px;color:#c2410c}
+.m2 .quete small{display:block;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#7a6a4a;margin-bottom:1px}
 .m2 button{font:inherit;cursor:pointer;pointer-events:auto}
 .m2 .btn{padding:8px 12px;border-radius:10px;border:0;font-size:13px;color:#1b1230;background:#fff6e0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .m2 .go{position:absolute;transform:translate(-50%,0);padding:10px 16px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;animation:m2p 1s ease-in-out infinite}
@@ -74,15 +75,15 @@ export async function start(opt = {}) {
   const HIS = opt.histoire || null;   // branchement sur la vraie histoire (histoire.js) : étapes, groupe et dialogues viennent de là ; sans lui, démo d'une seule partie
   if (HIS) { carte.groupe = HIS.groupe(lieu) ?? carte.groupe; carte.quete = HIS.quete(lieu) ?? carte.quete; if (!opt.depart && HIS.depart) SPAWN_HIS = HIS.depart(lieu) }
   ({ largeur: W, hauteur: H } = carte); SPAWN = opt.depart || SPAWN_HIS || carte.spawn; SPAWN_HIS = null; PORTE = carte.porte ? { x: carte.porte[0], y: carte.porte[1] } : null; BUMPER = carte.bumper ? { x: carte.bumper[0], y: carte.bumper[1], r: 30 } : null;
-  LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets;
+  LIM = { x0: carte.lim[0], y0: carte.lim[1], x1: carte.lim[2], y1: carte.lim[3] }; REMPART_SOLIDES = carte.solidesSup; DECOR = carte.objets.filter(o => o[0] !== 'panneau');   // les anciens panneaux de bois sans texte sont remplacés par les panneaux de sortie
   const T0 = carte.T, listeEmo = async f => (await (await fetch(new URL(f, BASE))).json().catch(() => []));
-  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), ...Object.fromEntries(await Promise.all(['caleizis', 'balai', 'fermier', 'gardienne', 'ven', 'jordan', 'frolgor', 'maebril', 'georges', 'myconide-rouge', 'myconide-orange', 'dede', 'araignee', 'loup', 'fantome'].map(async id => [id, await listeEmo(`emotions/${id}-liste.json`)]))), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
+  const emotions = { eberien: await listeEmo('emotions/liste.json'), kala: await listeEmo('emotions/kala-liste.json'), jhimm: await listeEmo('emotions/jhimm-liste.json'), grimgors: await listeEmo('emotions/grimgors-liste.json'), kayla: await listeEmo('emotions/kayla-liste.json'), hilam: await listeEmo('emotions/hilam-liste.json'), bolduc: await listeEmo('emotions/bolduc-liste.json'), pennedra: await listeEmo('emotions/pennedra-liste.json'), ...Object.fromEntries(await Promise.all(['caleizis', 'balai', 'fermier', 'gardienne', 'ven', 'jordan', 'frolgor', 'maebril', 'georges', 'myconide-rouge', 'myconide-orange', 'dede', 'araignee', 'loup', 'fantome', 'sanschiffres', 'pelerin', 'bulbalina', 'canours', 'canourson', 'maestro', 'harpe', 'canarduc'].map(async id => [id, await listeEmo(`emotions/${id}-liste.json`)]))), 'bolduc-cheval': await listeEmo('emotions/bolduc-cheval-liste.json') };
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
   const el = document.createElement('div');
   el.innerHTML = `<style>${CSS}</style><canvas></canvas>
-  <div class="bar"><div class="quete"><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
+  <div class="bar"><div class="quete"><small></small><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
   <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button>
   <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
   <div class="voile"></div>`;
@@ -97,9 +98,11 @@ export async function start(opt = {}) {
     const p = GS?.parts?.find(q => q.id === (opt.etape || 'c2p5'));
     return p || { id: 'demo', title: 'Partie 6 : Maebril et le quartier des brumes féeriques', demo: true, intro: DEMO };
   })();
-  const etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
+  if (HIS) HIS.presents(lieu).filter(q => q.piece && meta.pieces[q.piece]).forEach(q => DECOR.push([q.piece, q.x, q.y, { n: 1, f: q.f ? 1 : 0, al: q.al }]));   // personnages posés comme des pièces (chapitre IV : Sans-chiffres, Canours…), présents seulement pendant leur partie
+  let etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
   const etatDe = id => HIS ? HIS.etat(id) : etat();
-  const presents = HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id]).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
+  const lirePresents = () => HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id]).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
+  const presents = lirePresents();   // relu à chaque changement de partie (rafraichir) : les personnages de la partie suivante apparaissent, ceux de la précédente partent
   const etat = () => partie.demo ? 'next' : (GS?.done?.(partie.id) || window.HackeniaPortal?.profile?.()?.story?.done?.[partie.id]) ? 'done' : (GS?.unlocked?.(partie.id) === false ? 'locked' : 'next');
 
   // ------------------------------------------------------------ images
@@ -108,7 +111,7 @@ export async function start(opt = {}) {
     const ids = [...new Set(DECOR.map(d => d[0]))];
     await Promise.all([
       ...ids.map(id => img(`papier/${id}.webp`).then(i => cache[id] = i)),
-      ...Object.entries(meta.persos).filter(([id]) => id === 'eberien' || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id) || presents.some(q => q.id === id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
+      ...Object.entries(meta.persos).filter(([id]) => HIS || id === 'eberien' || (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(id) || presents.some(q => q.id === id)).flatMap(([id, p]) => [img(`papier/perso-${id}.webp`).then(i => (cache.persos ??= {})[id] = { marche: i }), p.course?.img && img(p.course.img).then(i => (cache.persos ??= {})[id + '/course'] = i).catch(() => 0)].filter(Boolean)),
       img(meta.sol.tuile).then(i => cache.sol = i), img(meta.sol[carte.herbe] || meta.sol.herbe).then(i => cache.herbe = i), img(meta.sol.eau).then(i => cache.eau = i), meta.sol.foret && img(meta.sol.foret).then(i => cache.foret = i), meta.sol.terre && img(meta.sol[carte.terre] || meta.sol.terre).then(i => cache.terre = i), meta.sol.sable && img(meta.sol.sable).then(i => cache.sable = i), meta.sol.eau_rose && img(meta.sol.eau_rose).then(i => cache.eaurose = i),
       img(meta.salle.image).then(i => cache.salle = i),
       carte.fond && img(meta.fonds[carte.fond].image).then(i => cache.fond = i), meta.sol.mine && img(meta.sol.mine).then(i => cache.mine = i),
@@ -120,7 +123,7 @@ export async function start(opt = {}) {
   Object.entries(emotions).forEach(([id, l]) => l.forEach(n => portrait(id, n)));
 
   // ------------------------------------------------------------ décors et obstacles
-  const dimsDe = id => { const m = meta.pieces[id]; return { w: m.bw / K, h: m.bh / K, b: m.bord / K } };
+  const dimsDe = id => { const m = meta.pieces[id], k = m.k || K; return { w: m.bw / k, h: m.bh / k, b: m.bord / k } };   // m.k : personnages et animaux, à 6 pixels par unité comme les héros
   const props = [], solides = [...REMPART_SOLIDES];
   DECOR.forEach(([id, cx, bottom, o = {}], n) => {
     const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, al: o.al, fl: o.fl, w: cw, h: ch, ph: n * 1.7 };
@@ -269,6 +272,7 @@ export async function start(opt = {}) {
   function ombreProp(p) {
     if (p.fl) return;
     if (p.t === 'rempart') return ombreDouce(p.cx + 4, p.bottom + 1, p.w * .58, 7, .3);
+    if (meta.pieces[p.id]?.perso) return ombreDouce(p.cx + 2, p.bottom - 1, Math.min(16, p.w * .4), 5, .42);   // même ombre au sol que les héros
     ombreDouce(p.cx + (p.f ? -5 : 5), p.bottom + 2, p.w * .56, p.w > 90 ? 9 : p.id === 'lampadaire' ? 3.5 : 5.5, .36);
   }
   function acteur(a) {
@@ -287,8 +291,9 @@ export async function start(opt = {}) {
     { id: 'kayla', dist: 46, lat: -22, repos: [-28, 8] }, { id: 'hilam', dist: 84, lat: 22, repos: [28, 8] }, { id: 'bolduc', dist: 122, lat: -22, repos: [-50, 14] },
     { id: 'jordan', dist: 64, lat: 20, repos: [34, 10] }];   // le groupe affiché dépend du lieu (carte.groupe) : trois compagnons au plus
   const EMPLACEMENTS = [{ dist: 46, lat: -22, repos: [-28, 8] }, { dist: 84, lat: 22, repos: [28, 8] }, { dist: 122, lat: -22, repos: [-50, 14] }, { dist: 150, lat: 22, repos: [52, 14] }];
-  const equipe = opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
-    .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));   // chacun prend la place suivante : deux compagnons ne se superposent jamais
+  const bateEquipe = () => opt.compagnon === false ? [] : COMPAGNONS.filter(c => meta.persos[c.id] && (carte.groupe || ['kala', 'bolduc', 'jhimm']).includes(c.id))
+    .map((c, i) => ({ ...c, ...EMPLACEMENTS[i], x: 0, y: 0, dir: 0, marche: 0, t: 0, rep: 0 }));
+  const equipe = bateEquipe();   // chacun prend la place suivante : deux compagnons ne se superposent jamais
   const ecartSalle = () => clamp(vwu() / 200, .62, 1.7);   // salle zoomée sur téléphone : le groupe reste dans l'écran
   let piste = [];
   function amorcer() { piste = [{ x: hero.x - 20, y: hero.y + 12 }, { x: hero.x - 8, y: hero.y + 5 }, { x: hero.x, y: hero.y }]; equipe.forEach((c, i) => { c.x = hero.x + c.lat * (1 + i); c.y = hero.y + 8 + 6 * i; c.rep = 0; c.dir = hero.dir; c.marche = 0;
@@ -381,7 +386,7 @@ export async function start(opt = {}) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#10131f'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(S * dpr, 0, 0, S * dpr, -cam.x * S * dpr, -cam.y * S * dpr); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     scene === 'rue' ? dessinerRue() : dessinerSalle();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); if (scene === 'rue') for (const q of panneaux) panneau(q); repere(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
   const ecran = (x, y) => [(x - cam.x) * S, (y - cam.y) * S];
 
@@ -399,18 +404,20 @@ export async function start(opt = {}) {
     if (Math.abs(ax) > Math.abs(ay) * .8) hero.dir = ax < 0 ? 1 : 3; else hero.dir = ay < 0 ? 2 : 0;
     const liste = scene === 'rue' ? solides : SALLE_SOLIDES, lim = scene === 'rue' ? LIM : SALLE_LIM;
     const nx = clamp(hero.x + ax * v * dt, lim.x0, lim.x1), ny = clamp(hero.y + ay * v * dt, lim.y0, lim.y1);
-    if (!touche(liste, nx, hero.y)) hero.x = nx; if (!touche(liste, hero.x, ny)) hero.y = ny;
-    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x > q.r[0] && hero.x < q.r[2] && hero.y > q.r[1] && hero.y < q.r[3]) aller(q.vers, q.depart);
+    const ici = bloque(hero.x, hero.y), nonBloque = (x, y) => ici || !bloque(x, y);   // un passage fermé arrête le héros ; s'il y est déjà (ancienne sauvegarde), il peut en sortir
+    if (!touche(liste, nx, hero.y) && nonBloque(nx, hero.y)) hero.x = nx; else if (!ici && bloque(nx, hero.y)) refus(); if (!touche(liste, hero.x, ny) && nonBloque(hero.x, ny)) hero.y = ny; else if (!ici && bloque(hero.x, ny)) refus();
+    if (scene === 'rue') for (const q of [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])]) if (hero.x >= q.r[0] - 2 && hero.x <= q.r[2] + 2 && hero.y >= q.r[1] - 2 && hero.y <= q.r[3] + 2 && (!HIS?.ouvert || HIS.ouvert(q.vers))) aller(q.vers, q.depart);
     if (scene === 'rue' && carte.porteFermee) { const [px, py] = carte.porteFermee; if (hero.y <= py + 14 && Math.abs(hero.x - px) < 16 && hero.y > py - 6 && T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('La porte est fermée.') } }
     if (scene === 'rue' && PORTE && hero.y <= PORTE.y - 2 && Math.abs(hero.x - PORTE.x) < 15 && hero.y > PORTE.y - 40) passer('salle');
     if (scene === 'salle' && hero.y >= SALLE_LIM.y1 - 2 && Math.abs(hero.x - 192) < 26) passer('rue');
   }
+  const refus = () => { if (T - (annonce.dernier || -9) > 3) { annonce.dernier = T; annonce('Ce chemin ne mène pas à ton objectif, pour l’instant.') } };
   let enPassage = false;
   function passer(vers) {
     if (enPassage) return; enPassage = true; const v = $('.voile'); v.style.opacity = 1;
     setTimeout(() => {
       scene = vers; taille();
-      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = 324; hero.dir = 0; annonce(carte.nom) }
+      if (vers === 'salle') { hero.x = SALLE_SPAWN[0]; hero.y = SALLE_SPAWN[1]; hero.dir = 2; annonce('La taverne du Griffon Doré') } else { hero.x = PORTE.x; hero.y = PORTE.y + 54; hero.dir = 0 }
       amorcer(); v.style.opacity = 0; setTimeout(() => enPassage = false, 300);
     }, 300);
   }
@@ -419,10 +426,64 @@ export async function start(opt = {}) {
   // flèche de papier sur la sortie qui mène à la prochaine étape
   const calculerCap = () => { const cap = HIS && HIS.cap(lieu); return cap ? (() => { const [x0, y0, x1, y1] = cap.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ax = cx < 30 ? [1, 0] : cx > W - 30 ? [-1, 0] : cy < 80 ? [0, 1] : [0, -1]; return { x: cx + ax[0] * 26, y: cy + ax[1] * 26, ax: [-ax[0], -ax[1]], q: cap.nom } })() : null };
   let sortieCap = calculerCap();
-  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
+  let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [];
+  const dansR = (r, x, y, m = 2) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
+  const bloque = (x, y) => scene === 'rue' && fermees.some(f => dansR(f.r, x, y));
+  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); presents.splice(0, presents.length, ...lirePresents()); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
   function fleche(f) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  // panneau de papier planté à côté de chaque passage ouvert : le nom du lieu, lisible sur téléphone.
+  // Dessiné en dernier (au-dessus du décor), à taille FIXE à l'écran, toujours entier dans l'écran, et décalé quand un personnage est dessus.
+  function panneau(q) {
+    const [x0, y0, x1, y1] = q.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, t = tr(q.nom);
+    ctx.font = 'bold 13px "Trebuchet MS",system-ui,sans-serif'; const pw = Math.ceil(ctx.measureText(t).width) + 26, ph = 26;   // pixels d'écran
+    const w = pw / S, h = ph / S;                                                                                           // mêmes mesures en unités de carte
+    const bas = y1 >= H - 6, haut = y0 <= 6, gauche = x0 <= 6, droite = x1 >= W - 6, cs = cx > W / 2 ? -1 : 1, lat = (x1 - x0) / 2 + w / 2 + 10, base = bas ? y0 - h : haut ? y1 + h : y1 + h * .8;
+    const cand = gauche ? [[x1 + w / 2 + 10, cy], [x1 + w / 2 + 10, cy - 3 * h], [x1 + w / 2 + 10, cy + 3 * h]] : droite ? [[x0 - w / 2 - 10, cy], [x0 - w / 2 - 10, cy - 3 * h], [x0 - w / 2 - 10, cy + 3 * h]]
+      : [[cx + cs * lat, base], [cx - cs * lat, base], [cx + cs * lat, base + 2 * h], [cx - cs * lat, base + 2 * h], [cx + cs * lat, base - 2 * h], [cx - cs * lat, base - 2 * h], [cx, base + 3 * h]];
+    const acteursXY = [hero, ...equipe, ...presents];
+    const clampX = x => clamp(x, w / 2 + 3, W - w / 2 - 3);
+    const libreP = (x, y, strict) => { x = clampX(x); return !(sortieCap && Math.abs(sortieCap.x - x) < w / 2 + 18 && Math.abs(sortieCap.y - y) < h / 2 + 18) && ![[x, y + h / 2], [x - w / 2, y + h / 2], [x + w / 2, y + h / 2], [x, y - h / 2]].some(([a, b]) => touche(solides, a, b)) && !etapes.some(e => Math.abs(e.x - x) < w / 2 + 26 && Math.abs(e.y - y) < h + 30)
+      && !panneaux.some(o => o !== q && o.pos && Math.abs(o.pos[0] - x) < w / 2 + o.pw / S / 2 + 4 && Math.abs(o.pos[1] - y) < h + 4)
+      && (!strict || !acteursXY.some(a => Math.abs(a.x - x) < w / 2 + 12 && a.y > y - h / 2 - 8 && a.y < y + h / 2 + 34)) };   // un personnage dessus ou juste devant : on décale
+    q.pw = pw; q.fixe ??= cand.find(c => libreP(...c)) || cand[0];
+    const c = cand.find(c => libreP(...c, true)) || q.fixe; q.pos = [clampX(c[0]), c[1]];
+    const [sx0, sy0] = ecran(q.pos[0], q.pos[1]); if (sx0 < -pw || sx0 > vw + pw || sy0 < 20 || sy0 > vh + ph) { const [ex, ey] = ecran(cx, cy); if (ex < -40 || ex > vw + 40 || ey < -40 || ey > vh + 40) return }   // passage hors de l'écran : pas de panneau
+    let sx = clamp(sx0, pw / 2 + 6, vw - pw / 2 - 6), sy = clamp(sy0, 118 + ph / 2, vh - 120), alpha = 1;                          // entier dans l'écran, sous le bandeau d'objectif
+    {   // dernier contrôle EN PIXELS D'ÉCRAN : l'étiquette ne recouvre ni un personnage (héros, compagnons, présents, pièces posées) ni le bouton « Lancer la partie » ; sinon on la monte, la descend ou la range de côté, et en dernier recours on l'éclaircit
+      const bloc = [], g = $('.go'); for (const a of [hero, ...equipe, ...presents]) { const [ax, ay] = ecran(a.x, a.y); bloc.push([ax - 20 * S, ay - 56 * S, ax + 20 * S, ay + 4 * S]) }
+      for (const a of HIS?.presents?.(lieu) || []) if (a.piece && meta.pieces[a.piece]) { const d = dimsDe(a.piece), [ax, ay] = ecran(a.x, a.y); bloc.push([ax - d.w * S / 2, ay - d.h * S, ax + d.w * S / 2, ay + 4 * S]) }
+      if (g && !g.hidden) { const r = g.getBoundingClientRect(), o = el.getBoundingClientRect(); bloc.push([r.left - o.left, r.top - o.top, r.right - o.left, r.bottom - o.top]) }
+      { const c = HIS?.cible?.(lieu); if (c && !parlant) { const [tx, ty] = ecran(c.x, c.y), mx = 34, top = 96, bot = vh - 118; if (!(tx > mx && tx < vw - mx && ty > top && ty < bot)) { const cx0 = vw / 2, cy0 = (top + bot) / 2, ddx = tx - cx0, ddy = ty - cy0, k = Math.min((vw / 2 - mx) / (Math.abs(ddx) || 1e-6), ((bot - top) / 2) / (Math.abs(ddy) || 1e-6)); bloc.push([cx0 + ddx * k - 24, cy0 + ddy * k - 24, cx0 + ddx * k + 24, cy0 + ddy * k + 24]) } } }   // la flèche d'objectif au bord de l'écran
+      const gene = (x, y) => { let m = 0; for (const [a, b, c2, d] of bloc) m += Math.max(0, Math.min(x + pw / 2, c2) - Math.max(x - pw / 2, a)) * Math.max(0, Math.min(y + ph / 2 + 18, d) - Math.max(y - ph / 2, b)); return m };
+      if (gene(sx, sy) > 0) {
+        let best = [sx, sy], bm = gene(sx, sy), bd = 0;
+        for (let y = 118 + ph / 2; y <= vh - 120; y += 18) for (let x = pw / 2 + 6; x <= vw - pw / 2 - 6; x += 24) {   // toute la zone libre de l'écran : on prend la place sans recouvrement la plus proche
+          const m = gene(x, y), d = Math.hypot(x - sx, (y - sy) * 1.3); if (m < bm || (m === bm && m === 0 && d < bd)) { bm = m; best = [x, y]; bd = d }
+        }
+        [sx, sy] = best; if (bm > 0) alpha = .3; q.chev = bm
+      } else q.chev = 0
+    }
+    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = 'rgba(40,28,16,.28)'; ctx.beginPath(); ctx.ellipse(sx, sy + ph / 2 + 18, 15, 4, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8a6238'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.5; ctx.fillRect(sx - 3, sy + ph / 2 - 2, 6, 19); ctx.strokeRect(sx - 3, sy + ph / 2 - 2, 6, 19);
+    ctx.fillStyle = '#f7ebcb'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(sx - pw / 2, sy - ph / 2, pw, ph, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3a2a1c'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, sx, sy + 1);
+    // pointe rouge hors de la planche, du côté où part le chemin
+    const [ex, ey] = ecran(cx, cy), dx = ex - sx, dy = ey - sy, n = Math.hypot(dx, dy);
+    if (n > 20) { const u = dx / n, v = dy / n, k = Math.min((pw / 2) / (Math.abs(u) || 1e-6), (ph / 2) / (Math.abs(v) || 1e-6)) + 8, tx = sx + u * k, ty = sy + v * k + Math.sin(T * 4) * 1.5;
+      ctx.translate(tx, ty); ctx.rotate(Math.atan2(v, u)); ctx.fillStyle = '#c2410c'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -7); ctx.lineTo(-5, 7); ctx.closePath(); ctx.fill(); ctx.stroke() }
+    ctx.restore();
+  }
+  // repère d'objectif : quand la cible est hors de l'écran, une flèche sur le bord de l'écran montre la direction
+  function repere() {
+    if (!HIS || scene !== 'rue' || parlant) return; const c = HIS.cible?.(lieu); if (!c) return;
+    const [sx, sy] = ecran(c.x, c.y), mx = 34, top = 96, bot = vh - 118;
+    if (sx > mx && sx < vw - mx && sy > top && sy < bot) return;
+    const cx = vw / 2, cy = (top + bot) / 2, dx = sx - cx, dy = sy - cy, k = Math.min((vw / 2 - mx) / (Math.abs(dx) || 1e-6), ((bot - top) / 2) / (Math.abs(dy) || 1e-6)), ex = cx + dx * k, ey = cy + dy * k;
+    const a = Math.atan2(dy, dx), b = Math.sin(T * 5) * 3; ctx.save(); ctx.translate(ex + Math.cos(a) * b, ey + Math.sin(a) * b); ctx.rotate(a);
+    ctx.fillStyle = 'rgba(255,250,235,.95)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-4, -14); ctx.lineTo(-4, -5); ctx.lineTo(-16, -5); ctx.lineTo(-16, 5); ctx.lineTo(-4, 5); ctx.lineTo(-4, 14); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
   function interface_() {
     const b = $('.go'); etapeProche = scene === 'rue' && !parlant ? etapes.filter(e => Math.abs(hero.x - e.x) < 30 && Math.abs(hero.y - e.y) < 24 && etatDe(e.id) !== 'locked').sort((a, b) => (etatDe(a.id) === 'next' ? 0 : 1) - (etatDe(b.id) === 'next' ? 0 : 1))[0] || null : null;   // si deux parties se partagent un bumper (partie 1 et partie 8 du chapitre II), c'est la prochaine qui part, pas celle déjà faite
@@ -466,7 +527,7 @@ export async function start(opt = {}) {
   }
   $('.box').onclick = () => { li++; ligne() };
   $('.dlg .passer').onclick = e => { e.stopPropagation(); finDialogue() };
-  $('.go').onclick = () => { $('.go').hidden = true; if (HIS && etapeProche) { const e = etapeProche; dialogue(HIS.lignes(e.id, 'intro'), () => (HIS.finIntro(e.id, detruire), rafraichir())) } else dialogue() };
+  $('.go').onclick = () => { $('.go').hidden = true; if (HIS && etapeProche) { const e = etapeProche; dialogue(HIS.lignes(e.id, 'intro'), () => { const r = HIS.finIntro(e.id, detruire); if (r === 'suite') { const a = HIS.auto?.(e.id); if (a && a.lieu !== lieu) aller(a.lieu, [a.x, a.y + 10]); else aller(lieu, [hero.x, hero.y]) } else rafraichir() }) } else dialogue() };
 
   // ------------------------------------------------------------ commandes
   const kd = e => { const k = e.key.toLowerCase(); if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault(); if (parlant && (k === ' ' || k === 'enter')) { li++; ligne(); return } if (!parlant && (k === ' ' || k === 'enter') && !$('.go').hidden) $('.go').click(); keys.add(k) };
@@ -478,22 +539,23 @@ export async function start(opt = {}) {
   el.addEventListener('pointerup', fini); el.addEventListener('pointercancel', fini);
   function detruire() { fin = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('resize', taille); el.remove() }
   function quitter() { detruire(); opt.onQuit?.() }
-  function aller(vers, depart) {
+  function aller(vers, depart, post) {
     if (enPassage) return; enPassage = true; $('.voile').style.opacity = 1;
-    setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
+    setTimeout(async () => { detruire(); const neuf = await start({ ...opt, post: post || null, lieu: vers, depart, fondu: true }); if (window.m2 === api) window.m2 = neuf }, 320);
   }
   $('.quit') && ($('.quit').onclick = quitter);
 
   await charger(); sol = fabriquerSol(); taille();
   if (carte.fond) { const q = $('.quete'); setTimeout(() => q.style.opacity = 0, 4500) }
   if (carte.sol === 'foret') el.firstElementChild && (document.querySelector('.m2').style.background = '#1d3a22');
-  $('.quete b').textContent = tr((HIS && HIS.titre()) || carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
+  $('.quete small').textContent = tr(HIS ? HIS.nom(lieu) : carte.nom); $('.quete b').textContent = tr((HIS && HIS.titre()) || carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');
   if (opt.fondu) { $('.voile').style.transition = 'none'; $('.voile').style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { $('.voile').style.transition = ''; $('.voile').style.opacity = 0 })) }
+  hero.x = clamp(hero.x, LIM.x0, LIM.x1); hero.y = clamp(hero.y, LIM.y0, LIM.y1);   // arrivée hors de la zone de marche (bumper près du bord) : on se range dedans
   // arrivée dans un obstacle (carte retouchée) : on se range sur la case libre la plus proche plutôt que de rester coincé
   if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
-  amorcer(); if (!carte.fond) annonce(carte.nom); requestAnimationFrame(boucle);
-  if (HIS && opt.post) { const q = opt.post, t = HIS.lignes(q.id, q.kind); t.length ? dialogue(t, () => HIS.finPost(q.id)) : HIS.finPost(q.id) }
-  const api = { quitter, choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
+  amorcer(); if (!carte.fond && !HIS) annonce(carte.nom); requestAnimationFrame(boucle);
+  if (HIS && opt.post) { const q = opt.post, kp = q.suite || 0, t = HIS.lignes(q.id, q.kind, kp), fp = () => { if (HIS.finPost(q.id, kp, q.kind) === 'epilogue') { const a = HIS.epilogue(q.id); aller(a.lieu, [a.x, a.y + 34], { ...q, suite: 1 }) } }; t.length ? dialogue(t, fp) : fp() }
+  const api = { quitter, chevauchements: () => panneaux.filter(q => q.chev > 0).map(q => q.nom), choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, sorties: () => [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])].map(q => q.r), zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
 }
 window.HackeniaMonde2D = { enter: opt => import('./monde2d.js').then(m => m.start({ quit: true, ...opt })) };
