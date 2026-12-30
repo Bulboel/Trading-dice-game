@@ -1,32 +1,32 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v605';
-import { createEmberlands } from './ember-v545.js?v=20270102-v605';
-import { applyLook } from './variant-look.js?v=20270102-v605';
-import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v605';
-import { autoBake, bakeStatic } from './bake-static.js?v=20270102-v605';
-import { createLake } from './lake-v241.js?v=20270102-v605';
-import { createSkyIsland } from './sky-v231.js?v=20270102-v605';
-import { createWindHighlands } from './wind-v232.js?v=20270102-v605';
-import { createWoodland } from './woodland-v238.js?v=20270102-v605';
-import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v605';
-import { createFrostRoad } from './frost-v240.js?v=20270102-v605';
-import { createCity } from './city-v246.js?v=20270102-v605';
-import { createColosseum } from './colosseum-v364.js?v=20270102-v605';
-import { createTavern } from './tavern-v369.js?v=20270102-v605';
-import { createCave } from './cave-v246.js?v=20270102-v605';
-import { createAutumn } from './autumn-v253.js?v=20270102-v605';
-import { createFairyMists } from './fairy-v335.js?v=20270102-v605';
-import { createNoel } from './noel-v253.js?v=20270102-v605';
-import { createParadise } from './paradise-v541.js?v=20270102-v605';
-import { createDesert } from './desert-v543.js?v=20270102-v605';
-import { createMarsh } from './marsh-v543.js?v=20270102-v605';
-import { createVox } from './vox-v553.js?v=20270102-v605';
-import { createMirrhol } from './mirrhol-v553.js?v=20270102-v605';
-import { createForfalla } from './forfalla-v554.js?v=20270102-v605';
-import { createEgouts } from './egouts-v557.js?v=20270102-v605';
-import { addDecor, decorOr, tickFlow } from './decor-kit-v541.js?v=20270102-v605';
-import { createElementWheel } from './element-wheel-v252.js?v=20270102-v605';
+import { orientBoardModel } from './model-facing.js?v=20270102-v606';
+import { createEmberlands } from './ember-v545.js?v=20270102-v606';
+import { applyLook } from './variant-look.js?v=20270102-v606';
+import { loadPaperTextures, buildPaperFigure } from './paper-figure.js?v=20270102-v606';
+import { autoBake, bakeStatic } from './bake-static.js?v=20270102-v606';
+import { createLake } from './lake-v241.js?v=20270102-v606';
+import { createSkyIsland } from './sky-v231.js?v=20270102-v606';
+import { createWindHighlands } from './wind-v232.js?v=20270102-v606';
+import { createWoodland } from './woodland-v238.js?v=20270102-v606';
+import { createCombatFx, attackStyle } from './combat-fx-v244.js?v=20270102-v606';
+import { createFrostRoad } from './frost-v240.js?v=20270102-v606';
+import { createCity } from './city-v246.js?v=20270102-v606';
+import { createColosseum } from './colosseum-v364.js?v=20270102-v606';
+import { createTavern } from './tavern-v369.js?v=20270102-v606';
+import { createCave } from './cave-v246.js?v=20270102-v606';
+import { createAutumn } from './autumn-v253.js?v=20270102-v606';
+import { createFairyMists } from './fairy-v335.js?v=20270102-v606';
+import { createNoel } from './noel-v253.js?v=20270102-v606';
+import { createParadise } from './paradise-v541.js?v=20270102-v606';
+import { createDesert } from './desert-v543.js?v=20270102-v606';
+import { createMarsh } from './marsh-v543.js?v=20270102-v606';
+import { createVox } from './vox-v553.js?v=20270102-v606';
+import { createMirrhol } from './mirrhol-v553.js?v=20270102-v606';
+import { createForfalla } from './forfalla-v554.js?v=20270102-v606';
+import { createEgouts } from './egouts-v557.js?v=20270102-v606';
+import { addDecor, decorOr, tickFlow } from './decor-kit-v541.js?v=20270102-v606';
+import { createElementWheel } from './element-wheel-v252.js?v=20270102-v606';
 
 window.__clearingStarted=true;
 const game=window.hackeniaGame, BH=game.rows||10, HZ=(BH-1)/2, ZS=BH/10, host=document.getElementById('bw'),homeParent=host.parentElement,homeNextSibling=host.nextElementSibling;
@@ -854,6 +854,20 @@ function renderElementWheel(t){if(previewMode||!renderer.isWebGLRenderer)return;
  const ac=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(elementWheel.scene,camera);renderer.autoClear=ac}
 window.HackeniaElementWheel={get:()=>elementWheel,anchor:()=>wheelAnchor.clone()};
 // v343 — une erreur dans une image ne doit plus laisser le plateau vide sans explication : elle est affichée sous le plateau.
+/* v606 — Garde-fou « plateau noir ». Sur certains téléphones (Mali, Adreno), le sol et les bords du plateau restent tout noirs alors que
+   les arbres sont normaux (textures ou ombres mal traitées par le pilote). On lit quelques points du sol juste après le dessin ;
+   s’ils sont noirs, on répare par paliers : 1) renvoyer les textures à la carte graphique, 2) plus de relief ni d’ombres portées,
+   3) résolution 1 et sans correction de tons. Le palier retenu est gardé dans window.__hkBlackFix (diagnostic). */
+const guardTerrains=['terre','automne','vent','desert','paradis','eau'];let guard={type:null,stage:0,next:0,ok:0},guardCv=null;
+function groundLuma(){window.__hkGroundLuma=groundLuma;try{if(!guardCv){guardCv=document.createElement('canvas');guardCv.width=guardCv.height=6}const g=guardCv.getContext('2d',{willReadFrequently:true}),vals=[];for(const[x,y]of[[1,2],[3,3],[5,2],[2,8],[4,9],[6,8]]){const p=world.localToWorld(new THREE.Vector3(x-3.5,.24,y-HZ)).project(camera),px=(p.x+1)/2*canvas.width,py=(1-p.y)/2*canvas.height;if(px<4||py<4||px>canvas.width-4||py>canvas.height-4)continue;g.clearRect(0,0,6,6);g.drawImage(canvas,px-3,py-3,6,6,0,0,6,6);const d=g.getImageData(0,0,6,6).data;let l=0,a=0;for(let i=0;i<d.length;i+=4){l+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;a+=d[i+3]}if(a/(d.length/4)>200)vals.push(l/(d.length/4))}if(vals.length<3)return null;vals.sort((a,b)=>a-b);return vals[vals.length>>1]}catch{return null}}
+function repairBlack(stage){const mats=new Set();scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];ms.forEach(m=>mats.add(m))});
+ if(stage===0){mats.forEach(m=>{for(const k of['map','bumpMap','normalMap','roughnessMap','emissiveMap']){const t=m[k];if(t){t.dispose();t.needsUpdate=true}}})}
+ else if(stage===1){bumpOff=true;applyBump();renderer.shadowMap.enabled=false;sun.castShadow=false;mats.forEach(m=>{m.needsUpdate=true})}
+ else{renderer.setPixelRatio(1);renderer.toneMapping=THREE.NoToneMapping;mats.forEach(m=>{m.needsUpdate=true})}
+ window.__hkBlackFix=stage+1;console.warn('plateau noir détecté, réparation palier',stage+1)}
+function blackGuard(now){if(renderer.isSoftware||previewMode||window.__hkNoBlackGuard)return;const type=state?.terrain;if(!guardTerrains.includes(type))return;if(guard.type!==type){guard={type,stage:guard.type?0:guard.stage,next:now+800,ok:0};return}
+ if(now<guard.next||guard.ok>=3||guard.stage>=3)return;guard.next=now+1000;const l=window.__hkForceBlack?0:groundLuma();if(l==null)return;
+ if(l>20){guard.ok++;return}guard.ok=0;repairBlack(guard.stage++)}
 let frameErr=0;function frame(now){requestAnimationFrame(frame);try{frameStep(now)}catch(err){if(!frameErr++){console.error(err);window.__hk3dError?.(err)}}}
 function frameStep(now){if(paused||(!game.isPlaying()&&!previewMode)||!active||now-lastFrame<(renderer.isSoftware?100:light?32:16))return;adaptQuality(now-lastFrame,renderer.isSoftware?100:light?32:16);const dt=Math.min((now-lastFrame)/1000,.06);lastFrame=now;if(pureFx.length)updatePureFx(now);if(weatherFx.length)updateWeather(now);animateLotus();animateGifts();animateFxBoard(dt);animateForecast();if(auras.size)updateAuras(now);updateCrackles(now);if(moving)for(const g of creatures.values()){const h=g.userData.hop,m=g.userData.model;if(!h||!m)continue;const u=((now/1000+h.phase)%3.2)/.55;if(u<1){const lift=Math.sin(Math.PI*u);m.position.y=h.base+.24*lift;m.scale.set(1-.05*lift,1+.08*lift,1-.05*lift)}else if(u<1.25){const s=Math.sin(Math.PI*(u-1)/.25);m.position.y=h.base;m.scale.set(1+.07*s,1-.1*s,1+.07*s)}else{m.position.y=h.base;m.scale.set(1,1,1)}}updateZoneGlow(now);const t=moving?now/1000:0;
  if(frostRoad?.root.visible)frostRoad.update(t,light,moving);if(cityScene?.root.visible)cityScene.update(t,light,moving);if(coliScene?.root.visible)coliScene.update(t,light,moving);if(tavernScene?.root.visible)tavernScene.update(t,light,moving);if(caveScene?.root.visible)caveScene.update(t,light,moving);if(autumnScene?.root.visible)autumnScene.update(t,light,moving);if(fairyScene?.root.visible)fairyScene.update(t,light,moving);if(moving)tickFlow(t);/* v543 — eau et lave des modèles en mouvement, sur tous les terrains */if(paraScene?.root.visible)paraScene.update(t,light,moving);if(desertScene?.root.visible)desertScene.update(t,light,moving);if(marshScene?.root.visible)marshScene.update(t,light,moving);if(mirrholScene?.root.visible)mirrholScene.update(t,light,moving);if(voxScene?.root.visible)voxScene.update(t,light,moving);if(forfallaScene?.root.visible)forfallaScene.update(t,light,moving);if(egoutsScene?.root.visible)egoutsScene.update(t,light,moving);if(noelScene?.root.visible)noelScene.update(t,light,moving);
@@ -882,7 +896,7 @@ function frameStep(now){if(paused||(!game.isPlaying()&&!previewMode)||!active||n
  if(g.userData.mixer&&(moving||(f&&!combat.reduced)))g.userData.mixer.update(dt);if(g.userData.gest)animateGesture(g,k,f,combat,t);if(g.userData.modelRoot&&g.userData.model)orientBoardModel(g.userData.modelRoot,g.userData.model,f||walk,g.userData.idleModelYaw||0,THREE);}
 
  if(dieGroup.visible){dieGroup.position.copy(dieGroup.userData.target);dieGroup.position.y+=moving?Math.sin(t*2)*.08:0;dieGroup.rotation.y=moving&&state.cubeCls!=='land'?t*.7:0;dieGroup.scale.setScalar(state.cubeCls==='poof'?.35:1)}
- highlights.children.forEach(m=>{if(!m.userData.cachedLabel)m.material.opacity=moving?.32+Math.sin(t*3)*.09:.4});renderer.render(scene,camera);renderElementWheel(t);projectBoardCaptions(t);drawPlacementLens();
+ highlights.children.forEach(m=>{if(!m.userData.cachedLabel)m.material.opacity=moving?.32+Math.sin(t*3)*.09:.4});renderer.render(scene,camera);blackGuard(now);renderElementWheel(t);projectBoardCaptions(t);drawPlacementLens();
 }
 requestAnimationFrame(frame);
 }
