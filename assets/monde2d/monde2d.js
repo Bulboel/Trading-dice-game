@@ -68,6 +68,7 @@ const CSS = `
 .m2 .eqp button{min-height:40px;padding:6px 10px;border-radius:10px;border:2px solid #7a5a2c;background:#fff;font:600 13px system-ui,sans-serif;color:#1b1230}.m2 .eqp button.on{background:#ffd23f;border-color:#a56a00}
 .m2 .eqp .ok{display:block;width:100%;margin-top:6px;background:#3a2a1c;color:#fff6e0}
 .m2 .btn{padding:8px 12px;border-radius:10px;border:0;font-size:13px;color:#1b1230;background:#fff6e0;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.m2 .sec{position:absolute;left:50%;bottom:max(96px,calc(env(safe-area-inset-bottom) + 84px));transform:translateX(-50%);padding:11px 18px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;z-index:6}
 .m2 .go{position:absolute;transform:translate(-50%,0);padding:10px 16px;font-size:15px;font-weight:700;border-radius:14px;border:0;white-space:nowrap;color:#1b1230;background:linear-gradient(#ffe678,#ffc12e);box-shadow:0 3px 0 #a56a00,0 0 18px #ffd23f;animation:m2p 1s ease-in-out infinite}
 @keyframes m2p{50%{transform:translate(-50%,6%)}}
 .m2 .stick{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);display:none;pointer-events:none}
@@ -94,7 +95,7 @@ export async function start(opt = {}) {
   el.innerHTML = `<style>${CSS}</style><canvas></canvas>
   <div class="bar"><div class="quete"><small></small><b></b><span></span></div>${opt.quit ? '<button class="btn quit" type="button">✕ Quitter</button>' : ''}</div>
   <button class="btn eq" type="button" aria-label="${tr('Équipe')}">👥 ${tr('Équipe')}</button><div class="eqp" role="dialog"></div>
-  <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button>
+  <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button><button class="sec" type="button" hidden></button>
   <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
   <div class="voile"></div><div class="chargement"><i></i><span>${tr('Chargement du monde…')}</span></div>`;
   el.className = 'm2 chg'; root.append(el);
@@ -488,10 +489,10 @@ export async function start(opt = {}) {
   // flèche de papier sur la sortie qui mène à la prochaine étape
   const calculerCap = () => { const cap = HIS && HIS.cap(lieu); return cap ? (() => { const [x0, y0, x1, y1] = cap.r, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ax = cx < 30 ? [1, 0] : cx > W - 30 ? [-1, 0] : cy < 80 ? [0, 1] : [0, -1]; return { x: cx + ax[0] * 26, y: cy + ax[1] * 26, ax: [-ax[0], -ax[1]], q: cap.nom } })() : null };
   let sortieCap = calculerCap();
-  let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [];
+  let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [], secoursV = HIS?.secours?.(lieu) || null;
   const dansR = (r, x, y, m = 2) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
   const bloque = (x, y) => scene === 'rue' && fermees.some(f => dansR(f.r, x, y));
-  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
+  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); secoursV = HIS.secours?.(lieu) || null; $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
   function fleche(f) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
@@ -546,6 +547,8 @@ export async function start(opt = {}) {
       b.hidden = false; const lib = tr(et === 'done' ? 'Revoir la partie' : 'Lancer la partie'); if (b.textContent !== lib) b.textContent = lib;
       const [sx, sy] = ecran(etapeProche.x, etapeProche.y + 40); b.style.left = clamp(sx, 90, vw - 90) + 'px'; b.style.top = carte.fond ? clamp(sy + 46 * S, 90, vh - 70) + 'px' : clamp(sy, 90, vh - 150) + 'px';   // sous le bumper : le bouton ne cache plus les visages
     } else b.hidden = true;
+    const sc = HIS && scene === 'rue' && !parlant && !etapeProche ? secoursV : null, sb = $('.sec'); sb.hidden = !sc;
+    if (sc) { const lib = tr('Continuer l’histoire'); if (sb.textContent !== lib) sb.textContent = lib }
   }
   function boucle(now) {
     if (fin) return; const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
@@ -582,6 +585,7 @@ export async function start(opt = {}) {
   }
   $('.box').onclick = () => { li++; ligne() };
   $('.dlg .passer').onclick = e => { e.stopPropagation(); finDialogue() };
+  $('.sec').onclick = () => { if (secoursV) { const q = secoursV; $('.sec').hidden = true; aller(q.lieu, [q.x, q.y]) } };
   $('.go').onclick = () => { $('.go').hidden = true; if (HIS && etapeProche) { const e = etapeProche; dialogue(HIS.lignes(e.id, 'intro'), () => { const r = HIS.finIntro(e.id, detruire); if (r === 'suite') { const a = HIS.auto?.(e.id); if (a && a.lieu !== lieu) aller(a.lieu, [a.x, a.y + 10]); else aller(lieu, [hero.x, hero.y]) } else rafraichir() }) } else dialogue() };
 
   // ------------------------------------------------------------ commandes

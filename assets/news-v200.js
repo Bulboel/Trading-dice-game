@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v607',d:'2026-12-30',title:'Fins de chapitre',items:['À la fin d’un chapitre, un bouton « Continuer l’histoire » te mène à la suite sans quitter le monde 2D.','Le chapitre VIII commence près du feu du campement.']},
  {id:'v605',d:'2026-12-29',title:'Chapitres X à XV en 2D',items:['Les chapitres X, XI et XII (Forfalla, les égouts, la bataille de Dassom) puis XIII, XIV et XV se jouent à pied en 2D, avec des panneaux à chaque sortie.']},
  {id:'v604',d:'2026-12-29',title:'Chapitres V à IX en 2D',items:['Les chapitres V, VI, VII, VIII et IX se jouent maintenant à pied en 2D, avec un panneau à chaque sortie et un objectif clair.','Les personnages sont posés là où le récit les place.']},
  {id:'v603',d:'2026-12-29',title:'Le monde 2D suit l’histoire',items:['Chaque sortie a son panneau avec le nom du lieu, et l’objectif du moment est écrit dans les mots de l’histoire.','Le chapitre I commence à la porte nord de Dassom ; les lieux s’ouvrent au fil des parties et les personnages sont là où le récit les place.','Le chapitre IV se joue aussi en 2D.']},

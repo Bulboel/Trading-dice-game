@@ -1119,6 +1119,11 @@
         "jhimm",
         "bolduc"
       ],
+      "apres": {
+        "lieu": "ch8-campement",
+        "x": 180,
+        "y": 376
+      },
       "objectif": "Rejoins le sentier de l’est : Erevan arrête la partie, Ébérien revient.",
       "presents": [
         {
@@ -1130,8 +1135,8 @@
     },
     "c8p1": {
       "lieu": "ch8-campement",
-      "x": 250,
-      "y": 392,
+      "x": 180,
+      "y": 340,
       "groupe": [
         "kala",
         "jhimm",
