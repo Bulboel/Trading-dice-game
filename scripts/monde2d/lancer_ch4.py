@@ -123,7 +123,11 @@ for ((x0, x1), (y0, y1)), (n_, w_) in zip(cases, noms): finir(plus_gros(im[y0:y1
 meta['pieces']['feu-camp']['lueurs'] = [[.5, .66, 9]]
 # chevaux (4 colonnes x 3 lignes : face, profil debout, profil au pas, tête) : on garde le profil debout, tourné vers la droite
 im = cle_magenta(lire(os.path.join(S, 'meshy-chevaux-magenta.png')), True)
-for i_, n_ in enumerate(['pimprenelle', 'figar', 'erve']): piece(plus_gros(im[i_*288:(i_+1)*288, 384:768].copy()), 'cheval-' + n_, largeur=30, peler=0)
+for i_, n_ in enumerate(['pimprenelle', 'figar', 'erve']):
+    a_ = plus_gros(im[i_*288:(i_+1)*288, 384:768].copy())
+    if n_ == 'figar':   # entre la queue et la patte arrière : poche de fond (blanc cassé et franges magenta) restée enfermée, on la retire
+        r_, g_, b_ = a_[..., 0], a_[..., 1], a_[..., 2]; cl = (np.minimum(np.minimum(r_, g_), b_) > .72) & ((np.maximum(np.maximum(r_, g_), b_) - np.minimum(np.minimum(r_, g_), b_)) < .2); mg = (r_ > .45) & (b_ > .35) & (g_ < .45 * np.minimum(r_, b_)); cx = np.zeros_like(cl); cx[:, :int(a_.shape[1]*.55)] = True; a_[(cl | mg) & cx, 3] = 0
+    piece(a_, 'cheval-' + n_, largeur=30, peler=0)
 # harpe de Bulbalina : 4 poses (au repos, timide derrière un arbre, joue, inquiète), pièces et portraits
 hm = cle_magenta(lire(os.path.join(S, 'meshy-harpe-magenta.png')))
 bornes = [(0, 400), (400, 770), (770, 1150), (1150, 1536)]
