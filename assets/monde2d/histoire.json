@@ -778,6 +778,12 @@
           "objectif": "Entre aux écuries, par la maison violette au sud-ouest.",
           "presents": [
             {
+              "piece": "cheval-bol",
+              "dx": -24,
+              "dy": -38,
+              "f": 0
+            },
+            {
               "piece": "cheval-pimprenelle",
               "dx": -46,
               "dy": -34,
@@ -3126,7 +3132,14 @@
           "y": 310,
           "depuis": 1,
           "objectif": "Parle à la fermière, à la ferme des collines.",
-          "presents": []
+          "presents": [
+            {
+              "piece": "pnj-fermiere",
+              "dx": 50,
+              "dy": -34,
+              "f": 1
+            }
+          ]
         },
         {
           "lieu": "collines-noires",
@@ -3140,6 +3153,24 @@
               "dx": 46,
               "dy": -40,
               "f": 1
+            },
+            {
+              "piece": "pnj-gobelin-1",
+              "dx": -46,
+              "dy": -30,
+              "f": 0
+            },
+            {
+              "piece": "pnj-gobelin-2",
+              "dx": 104,
+              "dy": -30,
+              "f": 1
+            },
+            {
+              "piece": "pnj-gobelin-3",
+              "dx": 8,
+              "dy": -78,
+              "f": 0
             }
           ]
         }
