@@ -1,7 +1,7 @@
 /* Presentation adapter. Game legality, turns, decks and combat stay in index.html. */
 import * as THREE from 'three';
-import { orientBoardModel } from './model-facing.js?v=20270102-v607';
-import { createCrater } from './crater.js?v=20270102-v607';
+import { orientBoardModel } from './model-facing.js?v=20270102-v608';
+import { createCrater } from './crater.js?v=20270102-v608';
 
 const game=window.hackeniaGame, host=document.getElementById('bw');
 try { initClearing(); } catch(error) {

@@ -74,9 +74,21 @@ const CSS = `
 .m2 .stick{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);display:none;pointer-events:none}
 .m2 .stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(255,255,255,.7)}
 .m2.chg .bar,.m2.chg .eq,.m2.chg .nom-lieu{visibility:hidden}
-.m2 .chargement{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#2b2347,#10131f 70%);color:#fff6e0;font:700 17px Georgia,serif;transition:opacity .35s;pointer-events:none}
-.m2 .chargement i{width:54px;height:54px;border-radius:50%;background:conic-gradient(#ff4d6d,#ffb02e,#ffe94d,#4be36a,#35c8ff,#7b6bff,#ff5ad1,#ff4d6d);-webkit-mask:radial-gradient(circle,transparent 17px,#000 18px);mask:radial-gradient(circle,transparent 17px,#000 18px);animation:m2r 1.1s linear infinite}
+.m2 .chargement{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(circle at 50% 40%,#2b2347,#10131f 70%);color:#fff6e0;font:700 17px Georgia,serif;transition:opacity .35s;pointer-events:none;--p:.04}
+.m2 .cg-anneau{position:relative;width:92px;height:92px;display:flex;align-items:center;justify-content:center}
+.m2 .cg-r{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ff4d6d,#ffb02e,#ffe94d,#4be36a,#35c8ff,#7b6bff,#ff5ad1,#ff4d6d);-webkit-mask:radial-gradient(circle,transparent 33px,#000 34px);mask:radial-gradient(circle,transparent 33px,#000 34px);will-change:transform;animation:m2r 1.2s linear infinite;filter:drop-shadow(0 0 8px rgba(255,255,255,.35))}
+.m2 .cg-de{width:34px;height:34px;border-radius:9px;background:#fff6e0;box-shadow:0 3px 0 #a89868,inset 0 0 0 2px #3a2a1c;will-change:transform;animation:m2d 1.2s ease-in-out infinite;
+ background-image:radial-gradient(circle,#3a2a1c 2.6px,transparent 3px),radial-gradient(circle,#3a2a1c 2.6px,transparent 3px),radial-gradient(circle,#3a2a1c 2.6px,transparent 3px),radial-gradient(circle,#3a2a1c 2.6px,transparent 3px),radial-gradient(circle,#c2410c 2.9px,transparent 3.3px);background-size:100% 100%;background-repeat:no-repeat;
+ background-position:-9px -9px,9px -9px,-9px 9px,9px 9px,0 0;background-origin:content-box}
+.m2 .cg-txt{display:flex;gap:1px;align-items:baseline}
+.m2 .cg-txt em{font-style:normal;will-change:opacity;animation:m2o 1.2s ease-in-out infinite}.m2 .cg-txt em:nth-of-type(2){animation-delay:.2s}.m2 .cg-txt em:nth-of-type(3){animation-delay:.4s}
+.m2 .cg-barre{width:min(64vw,260px);height:9px;border-radius:6px;background:rgba(255,246,224,.16);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,246,224,.25)}
+.m2 .cg-barre u{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,#ff4d6d,#ffb02e,#ffe94d,#4be36a,#35c8ff,#7b6bff);transform-origin:0 50%;transform:scaleX(var(--p));transition:transform .45s ease-out;position:relative;overflow:hidden}
+.m2 .cg-barre u::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);will-change:transform;animation:m2b 1.1s linear infinite}
 @keyframes m2r{to{transform:rotate(1turn)}}
+@keyframes m2d{0%,100%{transform:translateY(3px) rotate(-14deg)}50%{transform:translateY(-6px) rotate(14deg)}}
+@keyframes m2o{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes m2b{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 .m2 .voile{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s}
 .m2 .dlg{position:absolute;left:0;right:0;bottom:0;display:none;padding:0 8px max(8px,env(safe-area-inset-bottom))}
 .m2 .dlg .por{position:absolute;bottom:100%;left:10px;height:min(50vh,300px);margin-bottom:-14px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35));pointer-events:none;max-width:64vw;object-fit:contain;object-position:bottom}
@@ -97,11 +109,12 @@ export async function start(opt = {}) {
   <button class="btn eq" type="button" aria-label="${tr('Équipe')}">👥 ${tr('Équipe')}</button><div class="eqp" role="dialog"></div>
   <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button><button class="sec" type="button" hidden></button>
   <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
-  <div class="voile"></div><div class="chargement"><i></i><span>${tr('Chargement du monde…')}</span></div>`;
+  <div class="voile"></div><div class="chargement"><div class="cg-anneau"><i class="cg-r"></i><b class="cg-de"></b></div><span class="cg-txt">${tr('Chargement du monde')}<em>.</em><em>.</em><em>.</em></span><div class="cg-barre"><u></u></div></div>`;
   el.className = 'm2 chg'; root.append(el);
   const $ = s => el.querySelector(s), cv = $('canvas'), ctx = cv.getContext('2d');
-  const meta = await (await fetch(new URL('sprites.json', BASE))).json();
-  const lieu = opt.lieu || 'dassom', carte = await (await fetch(new URL(`cartes/${lieu}.json`, BASE))).json();
+  const cg = v => $('.chargement')?.style.setProperty('--p', v);   // avancement de la barre d'attente
+  const meta = await (await fetch(new URL('sprites.json', BASE))).json(); cg(.15);
+  const lieu = opt.lieu || 'dassom', carte = await (await fetch(new URL(`cartes/${lieu}.json`, BASE))).json(); cg(.3);
   const HIS = opt.histoire || null;   // branchement sur la vraie histoire (histoire.js) : étapes, groupe et dialogues viennent de là ; sans lui, démo d'une seule partie
   if (HIS) { carte.groupe = HIS.groupe(lieu) ?? carte.groupe; carte.quete = HIS.quete(lieu) ?? carte.quete; if (!opt.depart && HIS.depart) SPAWN_HIS = HIS.depart(lieu) }
   ({ largeur: W, hauteur: H } = carte); SPAWN = opt.depart || SPAWN_HIS || carte.spawn; SPAWN_HIS = null; PORTE = carte.porte ? { x: carte.porte[0], y: carte.porte[1] } : null; BUMPER = carte.bumper ? { x: carte.bumper[0], y: carte.bumper[1], r: 30 } : null;
@@ -111,6 +124,7 @@ export async function start(opt = {}) {
   for (const id of ['velmarys', 'orven', 'necromancienne', 'ogre', 'licorne', 'licorne-enrage']) emotions[id] ??= await listeEmo(`emotions/${id}-liste.json`);   // chapitre 5
   for (const id of [...PORTRAITS_CH89, ...PORTRAITS_CH1012]) emotions[id] ??= await listeEmo(`emotions/${id}-liste.json`);
   for (const id of ['transporteur', 'nekram', 'makala', 'max', 'naia', 'garor', 'rhydra', 'egide', 'orcus']) emotions[id] ??= await listeEmo(`emotions/${id}-liste.json`);   // chapitres 13 à 15
+  cg(.5);
   const GS = opt.gs ?? window.HackeniaStory ?? null;
   const K = meta.k, SW = meta.salle.w / meta.salle.k, SH = meta.salle.h / meta.salle.k;
 
@@ -619,7 +633,7 @@ export async function start(opt = {}) {
   function appliquerEquipe() { hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); panneauEquipe() }
   $('.eq').onclick = () => { if (parlant) return; const p = $('.eqp'); if (p.style.display === 'block') { p.style.display = 'none'; return } panneauEquipe(); p.style.display = 'block' };
 
-  await charger(); sol = fabriquerSol(); taille(); el.classList.remove('chg'); { const c = $('.chargement'); c.style.opacity = 0; setTimeout(() => c.remove(), 400) }
+  await charger(); cg(.82); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30))); sol = fabriquerSol(); cg(1); taille(); el.classList.remove('chg'); { const c = $('.chargement'); c.style.opacity = 0; setTimeout(() => c.remove(), 400) }
   if (carte.fond) { const q = $('.quete'); setTimeout(() => q.style.opacity = 0, 4500) }
   if (carte.sol === 'foret') el.firstElementChild && (document.querySelector('.m2').style.background = '#1d3a22');
   $('.quete small').textContent = tr(HIS ? HIS.nom(lieu) : carte.nom); $('.quete b').textContent = tr((HIS && HIS.titre()) || carte.titre || partie.title || 'Partie 6'); $('.quete span').textContent = tr(carte.quete || 'Avance jusqu’au bumper arc-en-ciel devant la taverne.');

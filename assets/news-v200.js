@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v608',d:'2026-12-31',title:'Un chargement plus vivant',items:['L’écran « Chargement du monde » s’anime : anneau arc-en-ciel, dé qui rebondit et barre de progression.','Les lampes et torches des passages étroits sont rangées contre les parois.']},
  {id:'v607',d:'2026-12-30',title:'Fins de chapitre',items:['À la fin d’un chapitre, un bouton « Continuer l’histoire » te mène à la suite sans quitter le monde 2D.','Le chapitre VIII commence près du feu du campement.']},
  {id:'v605',d:'2026-12-29',title:'Chapitres X à XV en 2D',items:['Les chapitres X, XI et XII (Forfalla, les égouts, la bataille de Dassom) puis XIII, XIV et XV se jouent à pied en 2D, avec des panneaux à chaque sortie.']},
  {id:'v604',d:'2026-12-29',title:'Chapitres V à IX en 2D',items:['Les chapitres V, VI, VII, VIII et IX se jouent maintenant à pied en 2D, avec un panneau à chaque sortie et un objectif clair.','Les personnages sont posés là où le récit les place.']},
