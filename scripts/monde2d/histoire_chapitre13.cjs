@@ -16,7 +16,7 @@ const parties = {
     suite: [{ lieu: FRONT, x: 360, y: 400, depuis: 2, objectif: 'La terre gronde : avance au front de terre, face au monstre.', presents: [P('soryan', -56, 6), P('hydre-petit-a', 46, -40), P('hydre-petit-b', 84, -12, 1), P('hydre-pointe', -16, -80), P('hydre-eruption', 64, -88)] }] },
   c13p4: { lieu: FRONT, x: 240, y: 480, groupe: KGJ, presents: [P('soryan', 46, 0, 1), P('egide', -64, -10), P('caleizis', 104, -120, 1), P('chevelue', 70, -64), P('chevelue', 104, -40, 1), P('chevelue', -30, -70), P('hydre-cristal', 142, -38, 1), P('hydre-petit-a', -10, -100), P('hydre-petit-b', 152, -98, 1)], objectif: 'Au cœur de la bataille : tiens bon aux côtés de Soryan et d’Égide.', apres: { lieu: FRONT, x: 480, y: 496 } },   // `apres` recharge la carte : les personnages posés de la partie suivante (Hydrelithe majeure) n'apparaissent qu'au chargement
 
-  c13p5: { lieu: FRONT, x: 480, y: 480, groupe: KGJ, presents: [P('soryan', -46, 0), P('caleizis', -104, -120), P('hydre-majeure', 14, -112), P('hydre-petit-a', -88, -48), P('hydre-petit-b', 90, -40, 1)], objectif: 'Frappe le cœur de l’Hydrelithe majeure de terre.', apres: { lieu: 'chambre-invites', x: 110, y: 196 } },
+  c13p5: { lieu: FRONT, x: 480, y: 480, groupe: KGJ, presents: [P('soryan', -46, 0), P('caleizis', -104, -120), P('hydre-majeure', -8, -122), P('hydre-petit-a', -92, -40), P('hydre-petit-b', 88, -16, 1)], objectif: 'Frappe le cœur de l’Hydrelithe majeure de terre.', apres: { lieu: 'chambre-invites', x: 110, y: 196 } },
   c13p6: { lieu: 'chambre-invites', x: 110, y: 184, groupe: ['kala'], presents: [], objectif: 'La nuit tombe sur le palais : va dormir.',
     suite: [{ lieu: 'toit', x: 190, y: 206, depuis: 0, auto: true, reve: true, nom: 'Le rêve de Kala : la citadelle', groupe: ['kala'], presents: [P('caleizis', 44, -24, 1)], objectif: 'Le rêve de Kala : Caleïzis, en haut de la citadelle.' },
       { lieu: PLAINE, x: 320, y: 250, depuis: 2, auto: true, reve: true, groupe: ['kala'], presents: [H('kayla', 50, 2)], objectif: 'Le rêve de Kala : la plaine, et Kayla.' }], apres: { lieu: 'chambre-invites', x: 110, y: 196 } },
@@ -47,10 +47,10 @@ const parties = {
     suite: [{ lieu: 'conseil', x: 340, y: 184, depuis: 5, presents: [P('transporteur', -28, -38, 1)], objectif: 'Retrouve le transporteur, au palais des sages.' }], apres: { lieu: 'ch14-alentours-vox', x: 320, y: 420 } },
   // ------------------------------------------------------------ Vox : alentours, rues, auberge, Académie, tour, boutique (images de Jo)
   c14p11: { lieu: 'ch14-alentours-vox', x: 320, y: 360, groupe: KGJ, presents: [P('naia', 40, -34, 1)], objectif: 'Naïa vous accueille aux alentours de Vox.',
-    suite: [{ lieu: RUES, x: 253, y: 560, depuis: 5, presents: [P('naia', 34, -30)], objectif: 'Naïa vous guide dans les rues de Vox.' }, { lieu: 'ch14-auberge-vox', x: 192, y: 184, depuis: 8, objectif: 'Passe à l’auberge, puis file à l’Académie.' }] },
+    suite: [{ lieu: RUES, x: 300, y: 700, depuis: 5, presents: [P('naia', 34, -30)], objectif: 'Naïa vous guide dans les rues de Vox.' }, { lieu: 'ch14-auberge-vox', x: 192, y: 184, depuis: 8, objectif: 'Passe à l’auberge, puis file à l’Académie.' }] },
   c14p12: { lieu: 'ch14-hall-academie', x: 96, y: 190, groupe: KBG, presents: [P('garor', 34, -34)], objectif: 'Garor te conduit à Rhydra, tout en haut de la tour.',
     suite: [{ lieu: 'ch14-tour-rhydra', x: 192, y: 180, depuis: 3, presents: [P('rhydra', 28, -36, 1)], objectif: 'Parle à Rhydra, au sommet de la tour.' }, { lieu: 'ch14-auberge-vox', x: 192, y: 184, depuis: 9, presents: [P('garor', -28, -36)], objectif: 'Garor défie les aventuriers aux dés, à l’auberge.' }] },
-  c15p1: { lieu: RUES, x: 253, y: 600, groupe: ['grimgors', 'kala'], presents: [], objectif: 'Rhydra et Naïa se préparent : va faire des emplettes au quartier marchand.',
+  c15p1: { lieu: RUES, x: 300, y: 760, groupe: ['grimgors', 'kala'], presents: [], objectif: 'Rhydra et Naïa se préparent : va faire des emplettes au quartier marchand.',
     suite: [{ lieu: BOUTIQUE, x: 192, y: 198, depuis: 4, presents: [], objectif: 'Entre dans la grande boutique de Vox.' }] },
 };
 // les mêmes lieux « atteignables » : rien d'autre à écrire ; noms de panneaux et ouverture des lieux

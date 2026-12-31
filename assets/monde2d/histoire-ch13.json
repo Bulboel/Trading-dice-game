@@ -217,20 +217,20 @@
     },
     {
      "piece": "pnj13-hydre-majeure",
-     "dx": 14,
-     "dy": -112,
+     "dx": -8,
+     "dy": -122,
      "f": 0
     },
     {
      "piece": "pnj13-hydre-petit-a",
-     "dx": -88,
-     "dy": -48,
+     "dx": -92,
+     "dy": -40,
      "f": 0
     },
     {
      "piece": "pnj13-hydre-petit-b",
-     "dx": 90,
-     "dy": -40,
+     "dx": 88,
+     "dy": -16,
      "f": 1
     }
    ],
@@ -777,8 +777,8 @@
    "suite": [
     {
      "lieu": "ch14-rues-vox",
-     "x": 253,
-     "y": 560,
+     "x": 300,
+     "y": 700,
      "depuis": 5,
      "presents": [
       {
@@ -852,8 +852,8 @@
   },
   "c15p1": {
    "lieu": "ch14-rues-vox",
-   "x": 253,
-   "y": 600,
+   "x": 300,
+   "y": 760,
    "groupe": [
     "grimgors",
     "kala"

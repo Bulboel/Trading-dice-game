@@ -47,7 +47,7 @@ function plein(id, o) {
       O('tonneaux-pile', 128, 238); O('caisse', 176, 242); O('caisse', 194, 240); O('charrette', 262, 244); O('pelle-terre', 300, 240);
       O('tas-pierres', 546, 222); O('rocher-petit', 578, 228); O('sac-voyage', 516, 226);
       // traces de bataille près des failles : armes plantées et boucliers brisés, adossés à la terre retournée
-      O('epees-plantees', 150, 340); O('boucliers-brises', 98, 404); O('lances-plantees', 520, 372); O('boucliers-brises', 578, 446);
+      O('epees-plantees', 150, 340); O('boucliers-brises', 98, 404); O('lances-plantees', 590, 390); O('boucliers-brises', 592, 488);
       // quelques pierres remontées de la terre, contre la lisière
       O('rocher-gros', 580, 318); O('rocher-petit', 568, 346); O('tas-pierres', 100, 300); O('rocher-petit', 120, 314);
       O('herbe-haute', 92, 456, { n: 1 }); O('herbe-haute', 590, 380, { n: 1 });
@@ -69,38 +69,37 @@ const SORTIE = [150, 198, 234, 207];
 const mk = (id, nom, quete, groupe, lim, solides, sorties, spawn = [192, 190]) => ecrire(id, { nom, titre: nom, sol: 'fond', fond: id, T: 20, largeur: 384, hauteur: 216, grille: [], spawn, porte: null, bumper: null, lim, solidesSup: solides, objets: [], quete, sorties, groupe });
 mk('ch13-nahakins', 'La salle des Nahakins', 'Rejoins les Nahakins, au pied de leurs fauteuils.', ['kala', 'grimgors', 'jhimm'], [14, 160, 370, 207], [], [{ r: SORTIE, vers: 'conseil', depart: [30, 190], nom: 'La salle du conseil' }]);
 mk('ch14-chambre-hilam', 'La chambre de Hilam', 'Hilam est là, malgré l’état de la chambre.', ['kala', 'bolduc', 'jhimm'], [14, 152, 370, 207], [[0, 100, 150, 184], [318, 0, 384, 156]], [{ r: SORTIE, vers: 'bureau', depart: [40, 186], nom: 'Le bureau des jumeaux' }]);
-mk('ch14-hall-academie', 'Le hall de l’Académie de Vox', 'Garor t’attend au pied du grand escalier.', ['kala', 'bolduc', 'grimgors'], [14, 174, 370, 207], [[108, 112, 276, 172]], [{ r: SORTIE, vers: 'ch14-rues-vox', depart: [253, 228], nom: 'Les rues de Vox' }, { r: [150, 174, 236, 181], vers: 'ch14-tour-rhydra', depart: [192, 190], nom: 'Les marches : la tour de Rhydra' }]);
-mk('ch14-auberge-vox', 'L’auberge de Vox', 'Retrouve tes compagnons à l’auberge.', ['kala', 'bolduc', 'grimgors'], [58, 156, 326, 207], [], [{ r: SORTIE, vers: 'ch14-rues-vox', depart: [105, 364], nom: 'Les rues de Vox' }]);
+mk('ch14-hall-academie', 'Le hall de l’Académie de Vox', 'Garor t’attend au pied du grand escalier.', ['kala', 'bolduc', 'grimgors'], [14, 174, 370, 207], [[108, 112, 276, 172]], [{ r: SORTIE, vers: 'ch14-rues-vox', depart: [300, 332], nom: 'Les rues de Vox' }, { r: [150, 174, 236, 181], vers: 'ch14-tour-rhydra', depart: [192, 190], nom: 'Les marches : la tour de Rhydra' }]);
+mk('ch14-auberge-vox', 'L’auberge de Vox', 'Retrouve tes compagnons à l’auberge.', ['kala', 'bolduc', 'grimgors'], [58, 156, 326, 207], [], [{ r: SORTIE, vers: 'ch14-rues-vox', depart: [145, 520], nom: 'Les rues de Vox' }]);
 mk('ch14-tour-rhydra', 'La tour de Rhydra', 'Rhydra attend, tout en haut de la tour.', ['kala', 'bolduc', 'grimgors'], [30, 168, 354, 207], [], [{ r: SORTIE, vers: 'ch14-hall-academie', depart: [192, 186], nom: 'Les marches : le hall de l’Académie' }]);
 // rêves et visions : aucune sortie (on s'y rend, on s'en réveille tout seul)
 mk('ch13-neant', 'Le néant', 'Avance dans le néant.', ['kala'], [40, 158, 344, 206], [], []);
-mk('ch15-boutique-vox', 'La grande boutique de Vox', 'Approche-toi du comptoir.', ['grimgors', 'kala'], [20, 182, 364, 207], [], [{ r: SORTIE, vers: 'ch14-rues-vox', depart: [395, 364], nom: 'Les rues de Vox' }], [192, 198]);
+mk('ch15-boutique-vox', 'La grande boutique de Vox', 'Approche-toi du comptoir.', ['grimgors', 'kala'], [20, 182, 364, 207], [], [{ r: SORTIE, vers: 'ch14-rues-vox', depart: [459, 520], nom: 'Les rues de Vox' }], [192, 198]);
 
 // ---------------------------------------------------------------- les alentours de Vox (route de brume d'automne, arrivée du transporteur)
 plein('ch14-alentours-vox', { nom: 'Les alentours de Vox', titre: 'Chapitre 14 : Vox', cols: 32, rows: 22, spawn: [320, 420], groupe: ['kala', 'grimgors', 'jhimm'], sapins: .2, quete: 'Marche vers Vox, sur la route.', lim: [12, 14, 628, 438],
   sol({ rect, ell }) { rect(14, 0, 17, 21, 't'); ell(15.5, 12, 7.5, 4.5, '.'); rect(14, 0, 17, 21, 't'); },
   decor(O, cell) { O('panneau', 262, 120); O('souche', 220, 250); O('rocher-gros', 450, 260); O('herbe-haute', 244, 238, { n: 1 }); O('fougere', 420, 250, { n: 1 }); },
   chemins: [{ pts: [[320, 440], [320, 44]], l: 50 }],
-  sorties: [{ r: [286, 10, 354, 26], vers: 'ch14-rues-vox', depart: [253, 700], nom: 'Les rues de Vox' }] });
+  sorties: [{ r: [286, 10, 354, 26], vers: 'ch14-rues-vox', depart: [300, 860], nom: 'Les rues de Vox' }] });
 // ---------------------------------------------------------------- les rues de Vox : l'Académie au nord au bout d'une avenue pavée droite, la taverne et la grande boutique face à face, le marché, la fontaine au milieu de la place
 {
   const A = require('./aide_cartes.cjs');
-  const G = A.grille(25, 37), Rn = A.rng(14), objets = [], o = (id, x, y, opt) => objets.push(opt ? [id, x, y, opt] : [id, x, y]);
-  G.rect(2, 3, 22, 36, '.');
-  G.rect(10, 10, 14, 36, 't'); G.rect(7, 17, 17, 24, 't'); G.rect(4, 17, 21, 18, 't');                       // avenue droite jusqu'aux marches, place de la fontaine, parvis de la taverne et de la boutique
-  G.rect(4, 25, 10, 26, 't'); G.rect(14, 25, 19, 26, 't'); G.rect(4, 32, 10, 33, 't'); G.rect(14, 33, 19, 34, 't');   // parvis du marché, des maisons et de la tour
-  o('vox-academie', 250, 200); o('vox-taverne', 105, 330); o('vox-boutique', 395, 330); o('vox-marche', 105, 480); o('vox-maison-b', 395, 490); o('vox-maison-a', 105, 620); o('vox-tour', 395, 640);
-  o('vox-fontaine', 253, 410);
-  // devant l'Académie : jardinières de chaque côté des marches ; l'avenue est bordée de lampadaires, tous au bord
-  o('jardiniere', 186, 212); o('jardiniere', 314, 212, { f: 1 });
-  for (const y of [270, 540]) { o('lampadaire', 160, y, { a: 1 }); o('lampadaire', 346, y, { a: 1 }) }
-  o('banc', 158, 352); o('tonneau', 152, 340); o('caisse', 370, 350);
+  const G = A.grille(30, 45), Rn = A.rng(14), objets = [], o = (id, x, y, opt) => objets.push(opt ? [id, x, y, opt] : [id, x, y]);
+  G.rect(2, 4, 27, 44, '.');
+  G.rect(11, 15, 18, 44, 't'); G.rect(9, 15, 20, 16, 't');                                                  // avenue droite jusqu'aux marches de l'Académie
+  G.rect(6, 24, 10, 25, 't'); G.rect(19, 24, 23, 25, 't'); G.rect(5, 33, 10, 34, 't'); G.rect(19, 33, 22, 34, 't'); G.rect(7, 41, 10, 42, 't'); G.rect(19, 42, 21, 43, 't');   // parvis de chaque façade
+  o('vox-academie', 300, 300); o('vox-taverne', 130, 480); o('vox-boutique', 465, 480); o('vox-marche', 125, 650); o('vox-maison-b', 450, 660); o('vox-maison-a', 160, 820); o('vox-tour', 435, 830);
+  o('vox-fontaine', 300, 590);
+  // devant l'Académie : jardinières de chaque côté des marches ; lampadaires au bord de l'avenue
+  o('jardiniere', 214, 312); o('jardiniere', 386, 312, { f: 1 });
+  for (const y of [360, 560, 740]) { o('lampadaire', 216, y, { a: 1 }); o('lampadaire', 384, y, { a: 1 }) }
   A.arbres(G, objets, Rn, [['arbre-rond', 6], ['sapin', 4]]);
-  A.ecrire('ch14-rues-vox', { nom: 'Les rues de Vox', titre: 'Chapitre 14 : Vox', T: 20, sol: 'foret', herbe: 'herbe', terre: 'paves_vox', largeur: G.W, hauteur: G.H, grille: G.g.map(r => r.join('')), groupe: ['kala', 'grimgors', 'jhimm'], spawn: [253, 700], porte: null, bumper: null,
-    lim: [44, 92, 456, 736], quete: 'Suis l’avenue pavée vers l’Académie de Vox.',
+  A.ecrire('ch14-rues-vox', { nom: 'Les rues de Vox', titre: 'Chapitre 14 : Vox', T: 20, sol: 'foret', herbe: 'herbe', terre: 'paves_vox', largeur: G.W, hauteur: G.H, grille: G.g.map(r => r.join('')), groupe: ['kala', 'grimgors', 'jhimm'], spawn: [300, 868], porte: null, bumper: null,
+    lim: [44, 104, 556, 896], quete: 'Suis l’avenue pavée vers l’Académie de Vox.',
     solidesSup: [], objets,
-    sorties: [{ r: [226, 722, 280, 740], vers: 'ch14-alentours-vox', depart: [320, 60], nom: 'Les alentours de Vox' }, { r: [236, 205, 270, 220], vers: 'ch14-hall-academie', depart: [192, 190], nom: 'L’Académie de Vox' },
-      { r: [91, 335, 119, 350], vers: 'ch14-auberge-vox', depart: [192, 188], nom: 'L’auberge de Vox' }, { r: [381, 335, 409, 350], vers: 'ch15-boutique-vox', depart: [192, 198], nom: 'La grande boutique de Vox' }] });
+    sorties: [{ r: [272, 884, 328, 900], vers: 'ch14-alentours-vox', depart: [320, 60], nom: 'Les alentours de Vox' }, { r: [284, 305, 316, 320], vers: 'ch14-hall-academie', depart: [192, 190], nom: 'L’Académie de Vox' },
+      { r: [131, 485, 159, 498], vers: 'ch14-auberge-vox', depart: [192, 188], nom: 'L’auberge de Vox' }, { r: [445, 485, 473, 498], vers: 'ch15-boutique-vox', depart: [192, 198], nom: 'La grande boutique de Vox' }] });
   A.controle('ch14-rues-vox', G, objets);
 }
 console.log('CHAPITRES 13-15 : cartes OK');

@@ -40,13 +40,13 @@ ecrire(t, os.path.join(OUT, 'paves-vox.webp'), 'WEBP'); meta['sol']['paves_vox']
 
 # bâtiments de Vox : (x0, x1, y0, y1, largeur en unités du monde) dans la planche 1536 x 864
 decoupe(os.path.join('chapitre14', 'batiments-vox.png'), {
-    'vox-academie': (15, 520, 8, 445, 124), 'vox-tour': (535, 712, 10, 450, 40), 'vox-marche': (730, 1150, 135, 432, 92), 'vox-taverne': (1170, 1520, 122, 442, 84),
-    'vox-maison-a': (65, 290, 478, 825, 48), 'vox-maison-b': (395, 668, 462, 825, 62), 'vox-boutique': (748, 1060, 498, 815, 72), 'vox-fontaine': (1120, 1512, 482, 800, 66)})
+    'vox-academie': (15, 520, 8, 445, 230), 'vox-tour': (535, 712, 10, 450, 80), 'vox-marche': (730, 1150, 135, 432, 160), 'vox-taverne': (1170, 1520, 122, 442, 150),
+    'vox-maison-a': (65, 290, 478, 825, 90), 'vox-maison-b': (395, 668, 462, 825, 110), 'vox-boutique': (748, 1060, 498, 815, 140), 'vox-fontaine': (1120, 1512, 482, 800, 84)})
 
 # Hydrelithes : six formes de la planche, détourées comme les personnages (hauteur en unités du monde ; les héros font 50)
 pl = cle_magenta(lire(os.path.join(S, 'chapitre13', 'hydrelithes.png')))
 for id_, (x0, x1, y0, y1), h in (('pnj13-hydre-petit-a', (45, 275, 150, 380), 22), ('pnj13-hydre-pointe', (345, 595, 90, 385), 38), ('pnj13-hydre-petit-b', (655, 910, 115, 380), 26),
-        ('pnj13-hydre-cristal', (10, 355, 395, 835), 52), ('pnj13-hydre-eruption', (410, 765, 395, 835), 56), ('pnj13-hydre-majeure', (845, 1530, 0, 850), 92)):
+        ('pnj13-hydre-cristal', (10, 355, 395, 835), 52), ('pnj13-hydre-eruption', (410, 765, 395, 835), 56), ('pnj13-hydre-majeure', (845, 1530, 0, 850), 150)):
     im = Image.fromarray((np.clip(plus_gros(pl[y0:y1, x0:x1].copy()), 0, 1)*255 + .5).astype(np.uint8), 'RGBA')
     r, m = detourer_pnj.sprite_pnj(im, h); ecrire(r, os.path.join(OUT, id_ + '.webp'), 'WEBP'); meta['pieces'][id_] = m
 json.dump(meta, open(os.path.join(R, 'sprites.json'), 'w')); print('CHAPITRES 13-15 : images de Jo OK')
