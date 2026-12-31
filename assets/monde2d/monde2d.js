@@ -110,7 +110,7 @@ export async function start(opt = {}) {
   <div class="nom-lieu"></div><div class="stick"><i></i></div><button class="go" type="button" hidden></button><button class="sec" type="button" hidden></button>
   <div class="dlg"><button class="passer" type="button">Passer</button><img class="por" alt=""><div class="box"><div class="nom"></div><div class="txt"></div><span class="suite">▼</span></div></div>
   <div class="voile"></div><div class="chargement"><div class="cg-anneau"><i class="cg-r"></i><b class="cg-de"></b></div><span class="cg-txt">${tr('Chargement du monde')}<em>.</em><em>.</em><em>.</em></span><div class="cg-barre"><u></u></div></div>`;
-  el.className = 'm2 chg'; root.append(el);
+  el.className = 'm2 chg'; root.append(el);   document.querySelectorAll('.m2pre-box').forEach(x => x.remove());   // l'écran d'attente de story-v193 laisse la place à celui du monde (ses animations ne tournent pas derrière)
   const $ = s => el.querySelector(s), cv = $('canvas'), ctx = cv.getContext('2d');
   const cg = v => $('.chargement')?.style.setProperty('--p', v);   // avancement de la barre d'attente
   const meta = await (await fetch(new URL('sprites.json', BASE))).json(); cg(.15);
