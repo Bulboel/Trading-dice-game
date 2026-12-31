@@ -143,7 +143,9 @@ export async function start(opt = {}) {
     const p = GS?.parts?.find(q => q.id === (opt.etape || 'c2p5'));
     return p || { id: 'demo', title: 'Partie 6 : Maebril et le quartier des brumes féeriques', demo: true, intro: DEMO };
   })();
-  if (HIS) HIS.presents(lieu).filter(q => q.piece && meta.pieces[q.piece]).forEach(q => DECOR.push([q.piece, q.x, q.y, { n: 1, f: q.f ? 1 : 0, al: q.al, pour: q.pour }]));   // personnages posés comme des pièces (Orven, la licorne…), présents pendant leur partie
+  if (HIS) HIS.piecesLieu(lieu).filter(q => meta.pieces[q.piece]).forEach(q => DECOR.push([q.piece, q.x, q.y, { n: 1, f: q.f ? 1 : 0, al: q.al, pour: q.pour }]));   // personnages posés comme des pièces (Orven, la licorne…), présents pendant leur partie
+  let actifs = new Set();   // parties dont les personnages posés se montrent (recalculé à chaque changement de partie : pas à chaque image)
+  const majActifs = () => { actifs = new Set(HIS ? DECOR.map(d => d[3]?.pour).filter(id => id && HIS.actif(id)) : []) }; majActifs();
   let etapes = HIS ? HIS.etapes(lieu) : (BUMPER ? [{ id: partie.id, x: BUMPER.x, y: BUMPER.y }] : []);
   const etatDe = id => HIS ? HIS.etat(id) : etat();
   const lirePresents = () => HIS ? HIS.presents(lieu).filter(q => meta.persos[q.id] && q.id !== hero.id).map(q => ({ marche: 0, t: 0, dir: 0, ...q })) : [];
@@ -172,6 +174,7 @@ export async function start(opt = {}) {
   const dimsDe = id => { const m = meta.pieces[id], k = m.k || K; return { w: m.bw / k, h: m.bh / k, b: m.bord / k } };   // m.k : personnages et animaux, à 6 pixels par unité comme les héros
   const props = [], solides = [...REMPART_SOLIDES];
   DECOR.forEach(([id, cx, bottom, o = {}], n) => {
+    const ns = solides.length;
     const d = dimsDe(id), cw = d.w - 2 * d.b, ch = d.h - 2 * d.b, p = { id, cx, bottom, f: o.f, a: o.a, t: o.t, al: o.al, fl: o.fl, pour: o.pour, w: cw, h: ch, ph: n * 1.7 };
     props.push(p);
     if (o.t === 'rempart' || o.t === 'sol' || o.n) return;
@@ -193,6 +196,7 @@ export async function start(opt = {}) {
     else if (id.startsWith('champi-')) solides.push([cx - cw / 2 + 8, bottom - ch * .42, cx + cw / 2 - 8, bottom - 2]);
     else if (/^(mare-verte|potager-myco|campement)/.test(id)) solides.push([cx - cw / 2 + 8, bottom - ch * .6, cx + cw / 2 - 8, bottom - 3]);
     else solides.push([cx - cw / 2 + 5, bottom - (id === 'puits' ? 16 : id === 'etal-fruits' ? 16 : 9), cx + cw / 2 - 5, bottom]);
+    if (o.pour) solides.length = ns;   // les personnages posés pour une partie ne bloquent jamais la marche (ils se tiennent autour du bumper)
   });
   carte.grille.forEach((ligne, r) => { for (let c = 0; c < ligne.length; c++) if (ligne[c] === 'e' || ligne[c] === 'r') solides.push([c * T0 + 2, r * T0 + 2 - 4, (c + 1) * T0 - 2, (r + 1) * T0 - 2 + 4]) });
   if (carte.sol === 'foret') { // la forêt dense est infranchissable : les cases 'f' deviennent des obstacles (rangées fusionnées)
@@ -315,7 +319,7 @@ export async function start(opt = {}) {
     ctx.restore();
   }
   function sprite(p) {
-    if (!vu(p) || (p.pour && etatDe(p.pour) === 'done')) return;   // un personnage posé pour une partie disparaît quand elle est jouée (Orven, la licorne, Ébérien au chapitre VI)
+    if (!vu(p) || (p.pour && HIS && !actifs.has(p.pour))) return;   // un personnage posé pour une partie disparaît quand elle est jouée (Orven, la licorne, Ébérien au chapitre VI)
     const d = dimsDe(p.id), cx = cam.x + vwu() / 2, sk = clamp(-(cx - p.cx) * .0005, -.04, .04); // relief de livre animé : les décors se penchent un peu selon la caméra
     ctx.save(); ctx.translate(p.cx, p.bottom + d.b * .4 - (p.fl ? 3 + Math.sin(T * 1.6 + p.ph) * 2.2 : 0)); if (p.al) ctx.globalAlpha = p.al * (p.fl ? .86 + .14 * Math.sin(T * 2.1 + p.ph) : 1);   // spectres : translucides, ils flottent
     if (p.t !== 'rempart' && p.id !== 'banc') ctx.transform(1, 0, sk, 1, 0, 0);
@@ -328,7 +332,7 @@ export async function start(opt = {}) {
     m.lueurs.forEach(([fx, fy, r], i) => { const x = p.cx + ((p.f ? 1 - fx : fx) - .5) * p.w, y = p.bottom - (1 - fy) * p.h; if (Math.abs(x - cam.x - vwu() / 2) > vwu() / 2 + 40 || Math.abs(y - cam.y - vhu() / 2) > vhu() / 2 + 40) return; lueur(x, y, r * 3.4, .34 * vacille(i, p.ph)) });
   }
   function ombreProp(p) {
-    if (p.pour && etatDe(p.pour) === 'done') return;
+    if (p.pour && HIS && !actifs.has(p.pour)) return;
     if (p.fl) return;
     if (p.t === 'rempart') return ombreDouce(p.cx + 4, p.bottom + 1, p.w * .58, 7, .3);
     if (meta.pieces[p.id]?.perso) return ombreDouce(p.cx + 2, p.bottom - 1, Math.min(16, p.w * .4), 5, .42);   // même ombre au sol que les héros
@@ -506,7 +510,7 @@ export async function start(opt = {}) {
   let fermees = HIS?.fermees?.(lieu) || [], panneaux = HIS?.panneaux?.(lieu) || [], secoursV = HIS?.secours?.(lieu) || null;
   const dansR = (r, x, y, m = 2) => x > r[0] - m && x < r[2] + m && y > r[1] - m && y < r[3] + m;
   const bloque = (x, y) => scene === 'rue' && fermees.some(f => dansR(f.r, x, y));
-  function rafraichir() { if (!HIS) return; sortieCap = calculerCap(); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); secoursV = HIS.secours?.(lieu) || null; $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
+  function rafraichir() { if (!HIS) return; majActifs(); sortieCap = calculerCap(); carte.groupe = HIS.groupe(lieu) ?? carte.groupe; hero.id = heroVoulu(); presents.splice(0, presents.length, ...lirePresents()); equipe.splice(0, equipe.length, ...bateEquipe()); amorcer(); fermees = HIS.fermees(lieu); panneaux = HIS.panneaux(lieu); secoursV = HIS.secours?.(lieu) || null; $('.quete small').textContent = tr(HIS.nom(lieu)); $('.quete b').textContent = tr(HIS.titre()); $('.quete span').textContent = tr(HIS.quete(lieu)); const q = $('.quete'); q.style.opacity = 1 }
   function fleche(f) {
     const b = Math.sin(T * 4) * 3, a = Math.atan2(f.ax[1], f.ax[0]); ctx.save(); ctx.translate(f.x + f.ax[0] * b, f.y + f.ax[1] * b); ctx.rotate(a);
     ctx.fillStyle = 'rgba(255,250,235,.92)'; ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-2, -11); ctx.lineTo(-2, -4); ctx.lineTo(-14, -4); ctx.lineTo(-14, 4); ctx.lineTo(-2, 4); ctx.lineTo(-2, 11); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
