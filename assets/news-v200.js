@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v610',d:'2026-12-31',title:'Chapitres IV, V et XIV-XV enrichis',items:['De nouveaux personnages et décors apparaissent : gobelins, fermière et Bol (chapitre IV), Kierzan ravagé (chapitre V), les Hydrelithes, la ville de Vox et sa boutique (chapitres XIV et XV).','Les parties 14.11, 14.12 et 15.1 se jouent à pied en 2D.','Quand deux parties se suivent dans un même lieu, les personnages de la seconde apparaissent bien.']},
  {id:'v609',d:'2026-12-31',title:'Chapitre IV de retour en 2D',items:['Les 13 parties du chapitre IV se rejouent de nouveau à pied en 2D (elles avaient disparu de la v604 à la v608).']},
  {id:'v608',d:'2026-12-31',title:'Un chargement plus vivant',items:['L’écran « Chargement du monde » s’anime : anneau arc-en-ciel, dé qui rebondit et barre de progression.','Les lampes et torches des passages étroits sont rangées contre les parois.']},
  {id:'v607',d:'2026-12-30',title:'Fins de chapitre',items:['À la fin d’un chapitre, un bouton « Continuer l’histoire » te mène à la suite sans quitter le monde 2D.','Le chapitre VIII commence près du feu du campement.']},
