@@ -186,6 +186,9 @@ Bouton « 👥 Équipe » dans le monde 2D : on choisit qui marche sur la carte 
 Marche plus rapide (150 / course 240) ; les bumpers jaunes des parties déjà jouées ne s'affichent que dans le chapitre en cours.
 Chapitre I : départ à l'entrée du Bois Tendre (Kayla et Hilam y attendent). Partie neuve ou ancienne préférence « carte » : entrée directe dans le monde 2D (une seule fois, `hackenia-story-view-2d`).
 
+### v609 : chapitre IV rétabli
+- `histoire.json` avait perdu les parties c4p1, 3-5, 7-13 (et leurs `noms`/`ouvre`) à la fusion v604 ; elles sont remises depuis la v603.
+
 ### v608 : chargement animé et lampes rangées
 - Écran « Chargement du monde » : anneau arc-en-ciel, dé, barre d'avancement (animations transform/opacity, un temps de peinture avant le gros calcul du sol). `scripts/monde2d/verifier_passages.cjs` contrôle lampes et torches des passages étroits.
 
