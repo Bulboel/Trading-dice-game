@@ -25,9 +25,9 @@ def fond(chemin, id_):
 fond(os.path.join(S, 'chapitre13', 'salle-nahakins.png'), 'ch13-nahakins')
 fond(os.path.join(S, 'chapitre13', 'chambre-hilam.png'), 'ch14-chambre-hilam')
 fond(os.path.join(S, 'chapitre13', 'hall-academie-vox.png'), 'ch14-hall-academie')
-fond(os.path.join(STORY, 'kala-destiny-background.webp'), 'ch13-neant')            # le néant des visions (image d'origine de l'histoire)
-fond(os.path.join(STORY, 'vox-inn-background.webp'), 'ch14-auberge-vox')           # PROVISOIRE : image d'origine de l'histoire
-fond(os.path.join(STORY, 'vox-rhydra-tower-background.webp'), 'ch14-tour-rhydra')  # PROVISOIRE : en attendant l'image de Jo
+# (fond remplacé par l'image de Jo : voir lancer_ch14_15.py)
+# (fond remplacé par l'image de Jo : voir lancer_ch14_15.py)
+# (fond remplacé par l'image de Jo : voir lancer_ch14_15.py)
 
 # ---------------------------------------------------------------- personnages : pièces debout et portraits
 def nettoyer(im, part=.2):

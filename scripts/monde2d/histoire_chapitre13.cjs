@@ -6,16 +6,17 @@ const A = path.join(__dirname, '..', '..', 'assets', 'monde2d');
 const P = (piece, dx, dy, f = 0) => ({ piece: 'pnj13-' + piece, dx, dy, f });
 const H = (id, dx, dy) => ({ id, dx, dy });
 const KGJ = ['kala', 'grimgors', 'jhimm'], KBG = ['kala', 'bolduc', 'grimgors'];
-const FRONT = 'ch13-front-de-terre', NEANT = 'ch13-neant', PLAINE = 'ch13-plaine-reve', NAHA = 'ch13-nahakins', HILAM = 'ch14-chambre-hilam';
+const FRONT = 'ch13-front-de-terre', NEANT = 'ch13-neant', PLAINE = 'ch13-plaine-reve', NAHA = 'ch13-nahakins', HILAM = 'ch14-chambre-hilam', RUES = 'ch14-rues-vox', BOUTIQUE = 'ch15-boutique-vox';
 const parties = {
   // ------------------------------------------------------------ chapitre 13 : le siège de Dassom
   c13p1: { lieu: 'conseil', x: 96, y: 184, groupe: KGJ, presents: [P('soryan', 26, -38, 1)], objectif: 'Les plans de défense sont prêts : rejoins Soryan pour gagner le mur.',
     suite: [{ lieu: NEANT, x: 192, y: 172, depuis: 1, auto: true, reve: true, groupe: ['kala'], presents: [], objectif: 'Une vision : écoute les deux voix, dans le néant.' },
       { lieu: FRONT, x: 540, y: 300, depuis: 4, auto: true, groupe: KGJ, presents: [P('soryan', -50, 6)], objectif: 'Une lumière vive : tu es revenu devant le mur de Dassom.' }], apres: { lieu: FRONT, x: 200, y: 292 } },
   c13p2: { lieu: FRONT, x: 200, y: 262, groupe: ['grimgors', 'bolduc', 'jhimm'], presents: [P('soryan', 46, 4, 1)], objectif: 'Monte la garde au pied du mur : pas un ennemi en vue.',
-    suite: [{ lieu: FRONT, x: 360, y: 400, depuis: 2, objectif: 'La terre gronde : avance au front de terre, face au monstre.', presents: [P('soryan', -56, 6)] }] },
-  c13p4: { lieu: FRONT, x: 240, y: 480, groupe: KGJ, presents: [P('soryan', 46, 0, 1), P('egide', -64, -10), P('caleizis', 104, -120, 1), P('chevelue', 70, -64), P('chevelue', 104, -40, 1), P('chevelue', -30, -70)], objectif: 'Au cœur de la bataille : tiens bon aux côtés de Soryan et d’Égide.' },
-  c13p5: { lieu: FRONT, x: 480, y: 480, groupe: KGJ, presents: [P('soryan', -46, 0), P('caleizis', -104, -120)], objectif: 'Frappe le cœur de l’Hydrelithe majeure de terre.', apres: { lieu: 'chambre-invites', x: 110, y: 196 } },
+    suite: [{ lieu: FRONT, x: 360, y: 400, depuis: 2, objectif: 'La terre gronde : avance au front de terre, face au monstre.', presents: [P('soryan', -56, 6), P('hydre-petit-a', 46, -40), P('hydre-petit-b', 84, -12, 1), P('hydre-pointe', -16, -80), P('hydre-eruption', 64, -88)] }] },
+  c13p4: { lieu: FRONT, x: 240, y: 480, groupe: KGJ, presents: [P('soryan', 46, 0, 1), P('egide', -64, -10), P('caleizis', 104, -120, 1), P('chevelue', 70, -64), P('chevelue', 104, -40, 1), P('chevelue', -30, -70), P('hydre-cristal', 142, -38, 1), P('hydre-petit-a', -10, -100), P('hydre-petit-b', 152, -98, 1)], objectif: 'Au cœur de la bataille : tiens bon aux côtés de Soryan et d’Égide.', apres: { lieu: FRONT, x: 480, y: 496 } },   // `apres` recharge la carte : les personnages posés de la partie suivante (Hydrelithe majeure) n'apparaissent qu'au chargement
+
+  c13p5: { lieu: FRONT, x: 480, y: 480, groupe: KGJ, presents: [P('soryan', -46, 0), P('caleizis', -104, -120), P('hydre-majeure', 14, -112), P('hydre-petit-a', -88, -48), P('hydre-petit-b', 90, -40, 1)], objectif: 'Frappe le cœur de l’Hydrelithe majeure de terre.', apres: { lieu: 'chambre-invites', x: 110, y: 196 } },
   c13p6: { lieu: 'chambre-invites', x: 110, y: 184, groupe: ['kala'], presents: [], objectif: 'La nuit tombe sur le palais : va dormir.',
     suite: [{ lieu: 'toit', x: 190, y: 206, depuis: 0, auto: true, reve: true, nom: 'Le rêve de Kala : la citadelle', groupe: ['kala'], presents: [P('caleizis', 44, -24, 1)], objectif: 'Le rêve de Kala : Caleïzis, en haut de la citadelle.' },
       { lieu: PLAINE, x: 320, y: 250, depuis: 2, auto: true, reve: true, groupe: ['kala'], presents: [H('kayla', 50, 2)], objectif: 'Le rêve de Kala : la plaine, et Kayla.' }], apres: { lieu: 'chambre-invites', x: 110, y: 196 } },
@@ -43,18 +44,18 @@ const parties = {
   c14p8: { lieu: 'salle-a-manger', x: 110, y: 188, groupe: ['jhimm', 'kala', 'grimgors'], presents: [P('soryan', 28, -38, 1)], objectif: 'Soryan t’attend au réfectoire : montre-lui ta maîtrise, aux dés.' },
   c14p9: { lieu: 'salle-a-manger', x: 274, y: 188, groupe: KGJ, presents: [], objectif: 'Au petit-déjeuner, raconte tes rêves à tes compagnons.' },
   c14p10: { lieu: HILAM, x: 200, y: 184, groupe: ['kala', 'bolduc', 'jhimm'], presents: [H('hilam', 28, -38)], objectif: 'Va voir Hilam, dans sa chambre, pour parler du voyage.',
-    suite: [{ lieu: 'conseil', x: 340, y: 184, depuis: 5, presents: [P('transporteur', -28, -38, 1)], objectif: 'Retrouve le transporteur, au palais des sages.' }] },
-  // ------------------------------------------------------------ prévues, lieux manquants (images de Jo) : retirer `a_venir` quand les cartes existent
-  c14p11: { a_venir: true, lieu: 'ch14-alentours-vox', x: 320, y: 360, groupe: KGJ, presents: [P('naia', 70, -16, 1)], objectif: 'Naïa vous accueille aux alentours de Vox.',
-    suite: [{ lieu: 'rues-vox', x: 360, y: 400, depuis: 5, presents: [P('naia', 50, -4)], objectif: 'Naïa vous guide dans les rues de Vox.' }, { lieu: 'ch14-auberge-vox', x: 192, y: 184, depuis: 8, objectif: 'Passe à l’auberge, puis file à l’Académie.' }] },
-  c14p12: { a_venir: true, lieu: 'ch14-hall-academie', x: 192, y: 190, groupe: KBG, presents: [P('garor', -50, -30)], objectif: 'Garor te conduit à Rhydra, tout en haut de la tour.',
-    suite: [{ lieu: 'ch14-tour-rhydra', x: 192, y: 180, depuis: 3, presents: [P('rhydra', 50, -30, 1)], objectif: 'Parle à Rhydra, au sommet de la tour.' }, { lieu: 'ch14-auberge-vox', x: 192, y: 184, depuis: 9, presents: [P('garor', -50, -30)], objectif: 'Garor défie les aventuriers aux dés, à l’auberge.' }] },
-  c15p1: { a_venir: true, lieu: 'rues-vox', x: 360, y: 440, groupe: ['grimgors', 'kala'], presents: [], objectif: 'Rhydra et Naïa se préparent : va faire des emplettes au quartier marchand.',
-    suite: [{ lieu: 'boutique-vox', x: 192, y: 184, depuis: 4, presents: [], objectif: 'Entre dans la grande boutique de Vox.' }] },
+    suite: [{ lieu: 'conseil', x: 340, y: 184, depuis: 5, presents: [P('transporteur', -28, -38, 1)], objectif: 'Retrouve le transporteur, au palais des sages.' }], apres: { lieu: 'ch14-alentours-vox', x: 320, y: 420 } },
+  // ------------------------------------------------------------ Vox : alentours, rues, auberge, Académie, tour, boutique (images de Jo)
+  c14p11: { lieu: 'ch14-alentours-vox', x: 320, y: 360, groupe: KGJ, presents: [P('naia', 40, -34, 1)], objectif: 'Naïa vous accueille aux alentours de Vox.',
+    suite: [{ lieu: RUES, x: 253, y: 560, depuis: 5, presents: [P('naia', 34, -30)], objectif: 'Naïa vous guide dans les rues de Vox.' }, { lieu: 'ch14-auberge-vox', x: 192, y: 184, depuis: 8, objectif: 'Passe à l’auberge, puis file à l’Académie.' }] },
+  c14p12: { lieu: 'ch14-hall-academie', x: 96, y: 190, groupe: KBG, presents: [P('garor', 34, -34)], objectif: 'Garor te conduit à Rhydra, tout en haut de la tour.',
+    suite: [{ lieu: 'ch14-tour-rhydra', x: 192, y: 180, depuis: 3, presents: [P('rhydra', 28, -36, 1)], objectif: 'Parle à Rhydra, au sommet de la tour.' }, { lieu: 'ch14-auberge-vox', x: 192, y: 184, depuis: 9, presents: [P('garor', -28, -36)], objectif: 'Garor défie les aventuriers aux dés, à l’auberge.' }] },
+  c15p1: { lieu: RUES, x: 253, y: 600, groupe: ['grimgors', 'kala'], presents: [], objectif: 'Rhydra et Naïa se préparent : va faire des emplettes au quartier marchand.',
+    suite: [{ lieu: BOUTIQUE, x: 192, y: 198, depuis: 4, presents: [], objectif: 'Entre dans la grande boutique de Vox.' }] },
 };
 // les mêmes lieux « atteignables » : rien d'autre à écrire ; noms de panneaux et ouverture des lieux
-const noms = { [FRONT]: 'Le front de terre', [NAHA]: 'La salle des Nahakins', [NEANT]: 'Le néant', [PLAINE]: 'Une plaine, en rêve', [HILAM]: 'La chambre de Hilam', 'ch14-hall-academie': 'L’Académie de Vox', 'ch14-auberge-vox': 'L’auberge de Vox', 'ch14-tour-rhydra': 'La tour de Rhydra', 'ch14-alentours-vox': 'Les alentours de Vox', chevet: 'La chambre des nouveaux jumeaux' };
-const ouvre = { [FRONT]: ['c13p1', 'c14p1'], [NEANT]: ['c13p1'], [PLAINE]: ['c13p1', 'c14p1'], [NAHA]: ['c13p9'], [HILAM]: ['c14p10'], 'ch14-alentours-vox': ['c14p11'], 'ch14-hall-academie': ['c14p12'], 'ch14-auberge-vox': ['c14p11'], 'ch14-tour-rhydra': ['c14p12'] };
+const noms = { [FRONT]: 'Le front de terre', [NAHA]: 'La salle des Nahakins', [NEANT]: 'Le néant', [PLAINE]: 'Une plaine, en rêve', [HILAM]: 'La chambre de Hilam', 'ch14-hall-academie': 'L’Académie de Vox', 'ch14-auberge-vox': 'L’auberge de Vox', 'ch14-tour-rhydra': 'La tour de Rhydra', 'ch14-alentours-vox': 'Les alentours de Vox', [RUES]: 'Les rues de Vox', [BOUTIQUE]: 'La grande boutique de Vox', chevet: 'La chambre des nouveaux jumeaux' };
+const ouvre = { [FRONT]: ['c13p1', 'c14p1'], [NEANT]: ['c13p1'], [PLAINE]: ['c13p1', 'c14p1'], [NAHA]: ['c13p9'], [HILAM]: ['c14p10'], 'ch14-alentours-vox': ['c14p11'], 'ch14-hall-academie': ['c14p12'], 'ch14-auberge-vox': ['c14p11'], 'ch14-tour-rhydra': ['c14p12'], [RUES]: ['c14p11'], [BOUTIQUE]: ['c15p1'] };
 const liens = [{ de: 'conseil', r: [0, 172, 18, 206], vers: NAHA, depart: [30, 190] }, { de: 'bureau', r: [0, 168, 26, 206], vers: HILAM, depart: [40, 190] }];
 fs.writeFileSync(path.join(A, 'histoire-ch13.json'), JSON.stringify({ _: 'Chapitres 13 à 15 (histoire_chapitre13.cjs) : fusionné avec histoire.json par histoire.js.', parties, noms, ouvre, liens, ecartes: [] }, null, 1));
 
