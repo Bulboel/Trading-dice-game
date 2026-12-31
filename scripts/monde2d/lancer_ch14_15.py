@@ -38,10 +38,15 @@ t = reduire(lire(os.path.join(S, 'chapitre14', 'paves-vox.png')), 256, 256); t[.
 l = (t[..., 0]*.2126 + t[..., 1]*.7152 + t[..., 2]*.0722)[..., None]; t[..., :3] = np.clip((l + (t[..., :3] - l)*.42)*1.05 + np.array([.05, .035, .0], np.float32), 0, 1)
 ecrire(t, os.path.join(OUT, 'paves-vox.webp'), 'WEBP'); meta['sol']['paves_vox'] = 'papier/paves-vox.webp'
 
+def cle_net(a):
+    """Clé magenta, puis retrait du reflet rose du fond sur les 4 px du bord (enseigne, tour) : le rose y est ramené au gris, l'intérieur (fleurs) n'est pas touché."""
+    o = cle_magenta(a); m = o[..., 3] > .5; bord = m & ~eroder(m, 4)
+    r, v, b = o[..., 0], o[..., 1], o[..., 2]; rose = bord & (b > v + .03) & (r > v + .03)
+    o[..., 0] = np.where(rose, v + .015, r); o[..., 2] = np.where(rose, v + .015, b); return o
 # bâtiments de Vox : (x0, x1, y0, y1, largeur en unités du monde) dans la planche 1536 x 864
 decoupe(os.path.join('chapitre14', 'batiments-vox.png'), {
     'vox-academie': (15, 520, 8, 445, 230), 'vox-tour': (535, 712, 10, 450, 80), 'vox-marche': (730, 1150, 135, 432, 160), 'vox-taverne': (1170, 1520, 122, 442, 150),
-    'vox-maison-a': (65, 290, 478, 825, 90), 'vox-maison-b': (395, 668, 462, 825, 110), 'vox-boutique': (748, 1060, 498, 815, 140), 'vox-fontaine': (1120, 1512, 482, 800, 84)})
+    'vox-maison-a': (65, 290, 478, 825, 90), 'vox-maison-b': (395, 668, 462, 825, 110), 'vox-boutique': (748, 1060, 498, 815, 140), 'vox-fontaine': (1120, 1512, 482, 800, 84)}, cle=cle_net)
 
 # Hydrelithes : six formes de la planche, détourées comme les personnages (hauteur en unités du monde ; les héros font 50)
 pl = cle_magenta(lire(os.path.join(S, 'chapitre13', 'hydrelithes.png')))

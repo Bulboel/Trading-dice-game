@@ -93,7 +93,7 @@ plein('ch14-alentours-vox', { nom: 'Les alentours de Vox', titre: 'Chapitre 14 :
   o('vox-fontaine', 300, 590);
   // devant l'Académie : jardinières de chaque côté des marches ; lampadaires au bord de l'avenue
   o('jardiniere', 214, 312); o('jardiniere', 386, 312, { f: 1 });
-  for (const y of [360, 560, 740]) { o('lampadaire', 216, y, { a: 1 }); o('lampadaire', 384, y, { a: 1 }) }
+  for (const y of [640, 790]) { o('lampadaire', 216, y, { a: 1 }); o('lampadaire', 384, y, { a: 1 }) }
   A.arbres(G, objets, Rn, [['arbre-rond', 6], ['sapin', 4]]);
   A.ecrire('ch14-rues-vox', { nom: 'Les rues de Vox', titre: 'Chapitre 14 : Vox', T: 20, sol: 'foret', herbe: 'herbe', terre: 'paves_vox', largeur: G.W, hauteur: G.H, grille: G.g.map(r => r.join('')), groupe: ['kala', 'grimgors', 'jhimm'], spawn: [300, 868], porte: null, bumper: null,
     lim: [44, 104, 556, 896], quete: 'Suis l’avenue pavée vers l’Académie de Vox.',
