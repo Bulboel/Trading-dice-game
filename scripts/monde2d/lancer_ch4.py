@@ -143,4 +143,17 @@ for n_ in ['sapin', 'arbre-rond']:
     meta['pieces'][n_ + '-sombre'] = dict(meta['pieces'][n_])
 t_ = os.path.join(R, meta['sol']['terre']) if not os.path.isabs(meta['sol']['terre']) else meta['sol']['terre']
 assombrir(t_, os.path.join(OUT, 'sol-terre-sombre.webp'), (.50, .48, .50), .2); meta['sol']['terre-sombre'] = 'papier/sol-terre-sombre.webp'
+
+# --- images de Jo (31 déc.) : gobelins de garde, Bol (4e cheval) et la fermière (originaux : /mnt/project-files/monde2d/chapitre4/)
+ORI = os.environ.get('ORI4', '/mnt/project-files/monde2d/chapitre4/')
+gb = cle_magenta(lire(ORI + 'gobelins.png'))          # 3 colonnes x 2 lignes : lance-casque, lance de profil, massue ; massue de profil, torche, torche de profil
+for n_, (c_, l_) in zip([1, 2, 3], [(0, 0), (2, 0), (1, 1)]): piece(plus_gros(gb[l_*432:(l_+1)*432, c_*512:(c_+1)*512].copy()), 'pnj-gobelin-%d' % n_, 34)
+bol = cle_magenta(lire(ORI + 'bol-cheval.png'))        # 4 colonnes : de face, au trot, deux têtes (la dernière, qui pince, touche le bord : non utilisée)
+piece(plus_gros(bol[:, 0:384].copy()), 'cheval-bol', largeur=20)
+fm = cle_magenta(lire(ORI + 'fermiere.png')); poses_f = ['neutre', 'joyeux', 'peur', 'triste', 'surpris', 'content']
+for i_, pose in enumerate(poses_f):
+    a = plus_gros(fm[:, i_*256:(i_+1)*256].copy()); a, _ = rogner(a, .3)
+    if i_ == 0: piece(a, 'pnj-fermiere', 44)
+    rogner_h(Image.fromarray((np.clip(a, 0, 1)*255).astype('uint8'), 'RGBA'), 330).save(f'{EMO}/fermiere-{pose}.webp', 'WEBP', quality=88, method=6)
+json.dump(poses_f, open(f'{EMO}/fermiere-liste.json', 'w'))
 json.dump(meta, open(os.path.join(R, 'sprites.json'), 'w')); print('CHAPITRE 4 OK')
