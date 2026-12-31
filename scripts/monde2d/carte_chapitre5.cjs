@@ -72,7 +72,7 @@ foret('ch5-kierzan', { nom: 'Kierzan', titre: 'Chapitre 5 : Kierzan', cols: 34, 
     // rangée du nord, collée aux arbres : chaumière, guilde au centre (on y entre par la rue), cave à fromages
     O(kz('maison-kz-chaumiere'), 214, 196); O(kz('maison-kz-guilde'), 350, 202); O('maison-kz-cave', 488, 198);
     // contre la guilde : fromages empilés à gauche de la porte, chariot de lait à droite ; sous la chaumière : seau et tabouret ; sous la cave : l'étagère
-    if (a('kz-tente-a')) { O('kz-tente-a', 72, 212); O('kz-tente-b', 124, 216) }   // les tentes des survivants (partie 6)
+    if (a('kz-tente-a')) { O('kz-tente-a', 64, 214); O('kz-tente-b', 128, 218) }   // les tentes des survivants (partie 6)
     O('kz-fromages', 292, 228); O(a('kz-charrette-cassee') ? 'kz-charrette-cassee' : 'kz-chariot', 414, 232); O('seau-tabouret', 168, 226); O('kz-etagere', 540, 232);
     // rangée du sud, de l'autre côté de la rue : le pressoir et une seconde chaumière, retournée
     O('maison-kz-pressoir', 196, 394);

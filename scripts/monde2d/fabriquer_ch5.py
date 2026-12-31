@@ -11,11 +11,18 @@ decoupe('meshy-bete-kierzan-magenta.png', {'kz-bete': (30, 1000, 5, 1015, 96)})
 _t = lire(os.path.join(S, 'meshy-sol-collines-noires.png')); _r = reduire(_t, 256, 256); _r[..., 3] = 1; ecrire(_r, os.path.join(OUT, 'herbe-maudite.webp'), 'WEBP'); meta['sol']['herbe_maudite'] = 'papier/herbe-maudite.webp'
 
 # Kierzan RAVAGÉ (planche de Jo, 9 objets) : les ruines remplacent les pièces intactes dans carte_chapitre5.cjs (RUINE)
-def cle_ravage(a):
-    """cle_magenta + fumées translucides : le fond magenta y reste mélangé (bords roses) ; on ramène ces pixels au gris (R et B ne dépassent pas V)."""
-    o = cle_magenta(a); r, v, b = o[..., 0], o[..., 1], o[..., 2]; rose = (b > v + .04) & (r > v + .04)
-    o[..., 0] = np.where(rose, v + .015, r); o[..., 2] = np.where(rose, v + .015, b)
-    m = o[..., 3] > .5; bord = m & ~eroder(m, 2); o[..., 3] = np.where(bord & (np.minimum(r, b) > v), 0, o[..., 3]); return o
+def _defrange(o):
+    """Pixels teintés de magenta par le fond : on les ramène au gris (R et B ne dépassent pas V)."""
+    r, v, b = o[..., 0], o[..., 1], o[..., 2]; rose = (b > v + .04) & (r > v + .04)
+    o[..., 0] = np.where(rose, v + .015, r); o[..., 2] = np.where(rose, v + .015, b); return rose
+def cle_fin(a):
+    """Planche du village ravagé : bords fins (sans ouverture morphologique : cordes et piquets gardés) et reflet rose retiré."""
+    d = np.sqrt((1-a[..., 0])**2 + a[..., 1]**2 + (1-a[..., 2])**2); o = a.copy(); o[..., 3] = d > .40; _defrange(o); return o
+def cle_fumee(a):
+    """Fumées translucides : en plus, on retire le bord encore rose."""
+    o = cle_magenta(a); a0 = o[..., 3] > .5; r, b, v = o[..., 0], o[..., 2], o[..., 1]; _defrange(o)
+    bord = a0 & ~eroder(a0, 2); o[..., 3] = np.where(bord & (np.minimum(r, b) > v), 0, o[..., 3]); return o
 decoupe('meshy-kierzan-ravage-magenta.png', {'kz-ruine-grande': (10, 365, 20, 390, 104), 'kz-ruine-petite': (395, 660, 115, 360, 84), 'kz-portail-casse': (700, 1005, 145, 385, 66),
-    'kz-muret-brise': (10, 330, 485, 630, 56), 'kz-gravats': (350, 640, 440, 655, 50), 'kz-tente-a': (650, 830, 470, 650, 36), 'kz-tente-b': (830, 1010, 470, 650, 36),
-    'kz-braise': (15, 320, 675, 975, 40), 'kz-charrette-cassee': (350, 665, 735, 975, 46), 'kz-fumee': (790, 975, 680, 1005, 36)}, cle=cle_ravage)
+    'kz-muret-brise': (10, 330, 485, 630, 56), 'kz-gravats': (350, 640, 440, 655, 50), 'kz-tente-a': (650, 830, 470, 650, 70), 'kz-tente-b': (830, 1010, 470, 650, 70),
+    'kz-charrette-cassee': (350, 665, 735, 975, 46)}, cle=cle_fin)
+decoupe('meshy-kierzan-ravage-magenta.png', {'kz-braise': (15, 320, 675, 975, 40), 'kz-fumee': (790, 975, 680, 1005, 36)}, cle=cle_fumee)
