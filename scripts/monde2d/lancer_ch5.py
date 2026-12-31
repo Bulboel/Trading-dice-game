@@ -56,7 +56,6 @@ def piece(im, id_, hauteur=None, largeur=None, **kw):
 # --- décors des planches (fabriquer_ch5.py)
 exec(open(os.path.join(ICI, 'fabriquer_ch5.py'), encoding='utf-8').read(), g)
 # --- portraits de dialogue (la pose « tire »/« furieux » etc. : voir REPLI et EMO dans monde2d.js)
-portraits('velmarys', {'neutre': 'velmarys-2', 'parle': 'velmarys-1', 'furieux': 'velmarys-4', 'triste': 'velmarys-6', 'surpris': 'velmarys-7'}, 440)
 portraits('maebril', {'joyeux': 'maebril-1', 'neutre': 'maebril-2', 'furieux': 'maebril-3', 'triste': 'maebril-4', 'surpris': 'maebril-5'}, 440)
 portraits('necromancienne', {'joyeux': 'necromancienne-1', 'neutre': 'necromancienne-2', 'furieux': 'necromancienne-3', 'triste': 'necromancienne-4', 'peur': 'necromancienne-5'}, 440)
 portraits('ogre', {'joyeux': 'ogre-1', 'neutre': 'ogre-2', 'furieux': 'ogre-3', 'triste': 'ogre-4', 'peur': 'ogre-5'}, 440)

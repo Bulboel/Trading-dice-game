@@ -72,16 +72,16 @@ foret('ch5-kierzan', { nom: 'Kierzan', titre: 'Chapitre 5 : Kierzan', cols: 34, 
     // rangée du nord, collée aux arbres : chaumière, guilde au centre (on y entre par la rue), cave à fromages
     O(kz('maison-kz-chaumiere'), 214, 196); O(kz('maison-kz-guilde'), 350, 202); O('maison-kz-cave', 488, 198);
     // contre la guilde : fromages empilés à gauche de la porte, chariot de lait à droite ; sous la chaumière : seau et tabouret ; sous la cave : l'étagère
-    O('kz-fromages', 292, 228); O('kz-chariot', 414, 232); O('seau-tabouret', 168, 226); O('kz-etagere', 540, 232);
+    O('kz-fromages', 292, 228); O(a('kz-charrette-cassee') ? 'kz-charrette-cassee' : 'kz-chariot', 414, 232); O('seau-tabouret', 168, 226); O('kz-etagere', 540, 232);
     // rangée du sud, de l'autre côté de la rue : le pressoir et une seconde chaumière, retournée
     O('maison-kz-pressoir', 196, 394);
-    // contre le pressoir : fromages et étagère ; contre la chaumière : abreuvoir et botte de foin
+    // contre le pressoir : fromages et étagère ; au bout de la rangée nord : abreuvoir et botte de foin
     O('kz-etagere', 120, 392); O('kz-fromages', 250, 418); O('abreuvoir', 424, 440);   // l'est du village reste dégagé : le feu de camp de la nuit (partie 7)
     // l'enceinte et son portail (le passage reste libre au milieu)
     for (const x of [276, 220, 164]) O(kz('kz-muret'), x, 470, { n: 1 });
     for (const x of [404, 460]) O(kz('kz-muret'), x, 470, { n: 1 });
     O(kz('kz-portail'), 340, 472, { n: 1 });
-    if (a('kz-fumee')) O('kz-fumee', 350, 190, { n: 1 });
+    if (a('kz-braise')) { O('kz-braise', 626, 232, { n: 1 }); if (a('kz-fumee')) O('kz-fumee', 626, 208, { n: 1 }) }   // le village a brûlé : braises et fumée au bout de la rangée nord
   },
   chemins: [{ pts: [[340, 620], [340, 200]], l: 50 }, { pts: [[60, 270], [680, 270]], l: 50 }],
   sorties: [{ r: [300, 606, 380, 620], vers: 'ch5-route', depart: [310, 110], nom: 'La route de Mirrhol' }, { r: [650, 244, 680, 296], vers: 'ch5-mirrhol', depart: [310, 960], nom: 'La route maudite de Mirrhol' }] });

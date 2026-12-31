@@ -9,3 +9,8 @@ decoupe('meshy-animaux-ferme-hibou-magenta.png', {'vache-face': (30, 250, 55, 48
 decoupe('meshy-bete-kierzan-magenta.png', {'kz-bete': (30, 1000, 5, 1015, 96)})
 # sol de la route maudite et des bois d'Orven : herbe sombre (la même que les collines noires du chapitre 4)
 _t = lire(os.path.join(S, 'meshy-sol-collines-noires.png')); _r = reduire(_t, 256, 256); _r[..., 3] = 1; ecrire(_r, os.path.join(OUT, 'herbe-maudite.webp'), 'WEBP'); meta['sol']['herbe_maudite'] = 'papier/herbe-maudite.webp'
+
+# Kierzan RAVAGÉ (planche de Jo, 9 objets) : les ruines remplacent les pièces intactes dans carte_chapitre5.cjs (RUINE)
+decoupe('meshy-kierzan-ravage-magenta.png', {'kz-ruine-grande': (10, 365, 20, 390, 104), 'kz-ruine-petite': (395, 660, 115, 360, 84), 'kz-portail-casse': (700, 1005, 145, 385, 66),
+    'kz-muret-brise': (10, 330, 485, 630, 56), 'kz-gravats': (350, 640, 440, 655, 50), 'kz-tente-a': (650, 830, 470, 650, 36), 'kz-tente-b': (830, 1010, 470, 650, 36),
+    'kz-braise': (15, 320, 675, 975, 40), 'kz-charrette-cassee': (350, 665, 735, 975, 46), 'kz-fumee': (790, 975, 680, 1005, 36)})
