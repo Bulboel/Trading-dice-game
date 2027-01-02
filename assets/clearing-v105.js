@@ -555,7 +555,7 @@ const _pv=new THREE.Vector3(),_pd=new THREE.Vector3(),_pr=new THREE.Vector3(),_p
 function animatePaper(g,k,f,combat,t,G){const P=G.paper,now=performance.now();let pose='idle',y=0,sq=0,lunge=0,shake=0;
  const walking=k.walk&&Date.now()<k.walk.started+k.walk.duration;
  if(f&&combat&&!combat.reduced){const p=combat.progress,att=k.id===combat.fighters[0].id;
-  if(f.loser&&p>.55)pose=P.tex.ko?'ko':'hit';else if(!f.loser&&p>.7&&combat.stats[0].attack!==combat.stats[1].attack){pose='win';y=.12*Math.abs(Math.sin((p-.7)*Math.PI*6))}
+  if(f.loser&&p>.55)pose=P.tex.ko?'ko':'hit';else if(!f.loser&&p>.7&&combat.stats?.[0]?.attack!==combat.stats?.[1]?.attack){pose='win';y=.12*Math.abs(Math.sin((p-.7)*Math.PI*6))}
   else if(att&&p<.62){pose='attack';if(p>.3){y=.08*Math.sin(Math.PI*(p-.3)/.32);lunge=.42*Math.sin(Math.PI*Math.min(1,(p-.3)/.3))}}else if(!att&&p>.3){pose='hit';if(p<.7)shake=.035*(1-(p-.3)/.4)}
   /* v452 — l’attaquant s’élance vers sa cible (et change d’image), le défenseur tremble sous le coup */
   if(f.loser&&p>.45&&p<.6)shake=.03}
@@ -608,7 +608,7 @@ function animateGesture(g,k,f,combat,t){if(g.userData.gest.kind==='paper')return
  if(f&&combat&&!combat.reduced){const p=combat.progress,att=k.id===combat.fighters[0].id;
   if(att&&p>.16&&p<.3){const s=Math.sin(Math.PI*(p-.16)/.14);rx=-.22*s;z=-.06*s}
   else if(att&&p>=.3&&p<.58){const s=Math.sin(Math.PI*(p-.3)/.28);rx=.5*s;z=.32*s;y=.04*s}
-  if(!f.loser&&p>.7&&combat.stats[0].attack!==combat.stats[1].attack){const s=Math.abs(Math.sin((p-.7)*Math.PI*6));rx=-.38*s;y=.1*s}}
+  if(!f.loser&&p>.7&&combat.stats?.[0]?.attack!==combat.stats?.[1]?.attack){const s=Math.abs(Math.sin((p-.7)*Math.PI*6));rx=-.38*s;y=.1*s}}
  else if(G.celebrate&&moving){const s=Math.abs(Math.sin(T*4+G.phase));rx=-.34*s;y=.08*s}
  n.position.set(0,y,z);n.rotation.set(rx,0,rz);n.scale.set(sxz,sy,sxz)}
 function preloadClips(info){for(const kind of ['spell','victory','walk','appear'])for(const p of new Set([info?.animations?.[kind],...(info?.variants?.[kind]||[])]))if(p)getCombatClip(p).catch(()=>null)}
