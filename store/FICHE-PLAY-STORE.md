@@ -37,8 +37,8 @@ URL de la politique de confidentialité (après fusion sur `main`) :
 > ⚔️ DES DUELS TACTIQUES
 > Place tes dés, relie tes dalles, fais glisser tes créatures et choisis le bon moment pour attaquer. Foudre, vent, terre, glace, eau et feu : chaque élément en domine un autre, et chaque terrain favorise certains éléments.
 >
-> 📖 UNE AVENTURE EN 14 CHAPITRES
-> Plus de 130 parties d'histoire, avec des scènes illustrées, des personnages hauts en couleur et des duels à remporter. Pars de Dassom et du Bois tendre… et découvre tout ce que cache le monde d'Hackénia.
+> 📖 UNE AVENTURE EN 15 CHAPITRES
+> 138 parties d'histoire, avec des scènes illustrées, des personnages hauts en couleur et des duels à remporter. Explore le monde en 2D à pied, façon livre animé : marche, cours, et suis ton groupe de héros de lieu en lieu. Pars de Dassom et du Bois tendre… et découvre tout ce que cache le monde d'Hackénia.
 >
 > 🧙 TON HÉROS T'ACCOMPAGNE
 > Crée ton avatar (clerc, magicien ou paladin), choisis ses couleurs : il se tient dans ton camp à chaque partie et se renforce avec tes niveaux.
@@ -71,15 +71,16 @@ Les trois premières sont les seules visibles dans les résultats de recherche :
 | Fichier | Titre sur la capture |
 |---|---|
 | `01-duel.jpg` | Pose, lance, traverse ! |
-| `02-histoire.jpg` | Une aventure en 14 chapitres |
+| `02-histoire.jpg` | Une aventure en 15 chapitres |
 | `03-accueil.jpg` | Un monde de dés magiques |
 | `04-heros.jpg` | Crée ton héros |
 | `05-collection.jpg` | Plus de 280 dés |
 | `06-figurine.jpg` | Chaque dé a sa figurine |
-| `07-carte.jpg` | Explore Hackénia |
+| `07-carte.jpg` | Explore Hackénia (monde 2D, refait le 2027-01-02) |
 | `08-pantheon.jpg` | Défie le Panthéon |
 
 Les captures ne montrent que le début de l'histoire (chapitre 1) pour ne rien dévoiler.
+**À refaire avant la 1.0 (anciennes, elles montrent « v0.6.75 bêta » et 136 parties)** : `02-histoire`, `03-accueil`, `04-heros`, `05-collection`, `08-pantheon`. Seule `07-carte` (FR et EN) a été refaite avec le jeu actuel.
 
 ---
 
@@ -105,8 +106,8 @@ Add these under « Traductions › Anglais ». Les captures restent celles en fr
 > ⚔️ TACTICAL DUELS
 > Place your dice, link your tiles, drag your creatures and pick the right moment to strike. Lightning, wind, earth, ice, water and fire: each element dominates another, and each terrain favors certain elements.
 >
-> 📖 A 14-CHAPTER ADVENTURE
-> Over 130 story matches, with illustrated scenes, colourful characters and duels to win. Set out from Dassom and the Bois tendre… and discover everything the world of Hackénia hides.
+> 📖 A 15-CHAPTER ADVENTURE
+> 138 story matches, with illustrated scenes, colourful characters and duels to win. Explore the world in 2D on foot, like an animated storybook: walk, run and lead your party of heroes from place to place. Set out from Dassom and the Bois tendre… and discover everything the world of Hackénia hides.
 >
 > 🧙 YOUR HERO AT YOUR SIDE
 > Create your avatar (cleric, wizard or paladin) and pick their colours: they stand in your camp every match and grow stronger with your levels.
