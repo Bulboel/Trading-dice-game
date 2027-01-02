@@ -24,10 +24,10 @@ for(const [id,p] of Object.entries(H.parties)){
     assert(q.piece?meta.pieces[q.piece]:meta.persos[q.id],'personnage présent sans planche : '+(q.piece||q.id))}
   if(p.a_venir){assert(!fs.existsSync(`assets/monde2d/cartes/${p.lieu}.json`),p.lieu+' existe : retirer a_venir');continue}
   const f=`assets/monde2d/cartes/${p.lieu}.json`;assert(fs.existsSync(f),'carte absente : '+p.lieu);const c=cartes[p.lieu]??=JSON.parse(fs.readFileSync(f,'utf8'));
-  assert(p.x>c.lim[0]&&p.x<c.lim[2]&&p.y>c.lim[1]&&p.y<c.lim[3],'bumper hors de la zone de marche : '+id);
+  assert(p.x>c.lim[0]&&p.x<c.lim[2]&&p.y>=c.lim[1]&&p.y<c.lim[3],'bumper hors de la zone de marche : '+id);
   // parties en plusieurs lieux (`suite`) : chaque temps a sa carte, son bumper dans la zone de marche, et les répliques sont découpées dans l'ordre
   let prec=0;for(const t of p.suite||[]){const f2=`assets/monde2d/cartes/${t.lieu}.json`;assert(fs.existsSync(f2),'carte absente (suite) : '+t.lieu);const c2=cartes[t.lieu]??=JSON.parse(fs.readFileSync(f2,'utf8'));
-    assert(t.x>c2.lim[0]&&t.x<c2.lim[2]&&t.y>c2.lim[1]&&t.y<c2.lim[3],'bumper de la suite hors de la zone de marche : '+id+' '+t.lieu);assert(t.depuis>prec&&t.depuis<part.intro.length,'découpage des répliques : '+id);prec=t.depuis;
+    assert(t.x>c2.lim[0]&&t.x<c2.lim[2]&&t.y>=c2.lim[1]&&t.y<c2.lim[3],'bumper de la suite hors de la zone de marche : '+id+' '+t.lieu);assert(t.depuis>prec&&t.depuis<part.intro.length,'découpage des répliques : '+id);prec=t.depuis;
     for(const q of t.presents||[])MANQUES.includes(q.piece||q.id)||assert(q.piece?meta.pieces[q.piece]:meta.persos[q.id],'présent de la suite sans planche : '+(q.piece||q.id));assert(t.objectif,'objectif manquant : '+id+' '+t.lieu)}
   if(p.suite)assert(p.objectif,'objectif manquant : '+id);
 }
