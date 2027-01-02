@@ -208,3 +208,5 @@ html body #portal .deck-fiole.off{background:#ff9d5c1a;border:1px solid #ff9d5c6
 @media(min-width:601px) and (max-width:1180px){html body:not([data-portal-view="home"]) #portal #portal-nav .home-dice-ring{gap:2px!important}html body:not([data-portal-view="home"]) #portal #portal-nav .portal-tab{flex:0 0 82px!important;width:82px!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important}}
 /* v610+ — fenêtre basse (≤ 680 px de haut, ex. 1024×600) : l'astuce du menu recouvrait les dés du cercle et bloquait les clics (Options, Boutique, Défis, PVP) */
 @media(max-height:680px) and (min-width:700px){html body.portal-open[data-portal-view="home"] #portal #home-tip,html body.portal-open[data-portal-view="home"] #portal #portal-nav #home-tip{display:none!important;pointer-events:none!important}}
+/* v610+ — PC : le bouton « réinitialiser les filtres » garde sa taille de bouton (40 px) au lieu de s'étirer sur la colonne */
+@media(min-width:901px){html body #portal .portal-tools>.f-reset{justify-self:start;width:40px!important;min-width:40px!important}}
