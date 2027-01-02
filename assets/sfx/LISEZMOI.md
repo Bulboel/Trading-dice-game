@@ -33,3 +33,7 @@ Pendant un duel, chaque terrain a une ambiance sonore synthétisée (vent, rivi�
 
 Dans `assets/sfx/creatures/`, un fichier par créature, nommé d'après son nom en minuscules, sans accent, espaces remplacés par des tirets (`messire-balai.mp3`). La voix joue quand la créature entre en jeu et quand elle apparaît à l'ouverture d'une boubourse ; les variantes portent la même voix (« Eberien légendaire » → `eberien.mp3`).
 Pour qu'une voix joue aussi à l'attaque, mettre `attaque:true` pour cette créature dans `VOICES` (assets/settings-v171.js) ; la liste `VOICES` doit contenir chaque créature qui a un fichier.
+
+## Important : déclarer chaque nouveau MP3
+
+Pour éviter des requêtes 404 inutiles, le jeu ne charge que les fichiers listés dans `window.HackeniaSfxFiles` (début du chargement des sons dans `assets/settings-v171.js`). Après avoir déposé un MP3, ajoutez son nom à cette liste : `'lancer'`, `'creatures/orcus'`, `'ambiance/feu'`…
