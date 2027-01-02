@@ -291,7 +291,7 @@ export async function start(opt = {}) {
   // ------------------------------------------------------------ mise en page
   const vwu = () => vw / S, vhu = () => vh / S;
   function taille() {
-    vw = innerWidth; vh = innerHeight; dpr = Math.min(3, devicePixelRatio || 1);
+    vw = innerWidth; vh = innerHeight; dpr = Math.min(3, devicePixelRatio || 1, Math.max(1, Math.sqrt(3.2e6 / (vw * vh))));   // pas plus de ~3,2 millions de pixels par image : grands écrans (PC, 4K) restent fluides
     S = Sfixe ? Sfixe : scene === 'rue' ? (carte.fond ? Math.max(vw / W, vh / H) : Math.max(vw / W, vh / H, .8, Math.min(vw / 330, vh / 420))) : Math.max(vw / SW, vh / SH); // intérieur : on remplit l'écran, la caméra suit le héros
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + 'px'; cv.style.height = vh + 'px';
   }
@@ -568,10 +568,11 @@ export async function start(opt = {}) {
       const [sx, sy] = ecran(etapeProche.x, etapeProche.y + 40); b.style.left = clamp(sx, 90, vw - 90) + 'px'; b.style.top = carte.fond ? clamp(sy + 46 * S, 90, vh - 70) + 'px' : clamp(sy, 90, vh - 150) + 'px';   // sous le bumper : le bouton ne cache plus les visages
     } else b.hidden = true;
     const sc = HIS && scene === 'rue' && !parlant && !etapeProche ? secoursV : null, sb = $('.sec'); sb.hidden = !sc;
-    if (sc) { const lib = tr('Continuer l’histoire'); if (sb.textContent !== lib) sb.textContent = lib }
+    if (sc) { const lib = tr(sc.lib || 'Continuer l’histoire'); if (sb.textContent !== lib) sb.textContent = lib }
   }
+  let tDeg = 0;
   function boucle(now) {
-    if (fin) return; const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+    if (fin) return; const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt; if ((tDeg += dt) > .4) { tDeg = 0; degager() }
     if (!enPassage) pas(dt); suivre(dt);
     if (HIS && scene === 'rue' && T - tSauve > 1.5) { tSauve = T; HIS.pos(lieu, hero.x, hero.y) } dessiner(); interface_(); requestAnimationFrame(boucle);
   }
@@ -646,10 +647,12 @@ export async function start(opt = {}) {
   if (opt.fondu) { $('.voile').style.transition = 'none'; $('.voile').style.opacity = 1; requestAnimationFrame(() => requestAnimationFrame(() => { $('.voile').style.transition = ''; $('.voile').style.opacity = 0 })) }
   hero.x = clamp(hero.x, LIM.x0, LIM.x1); hero.y = clamp(hero.y, LIM.y0, LIM.y1);   // arrivée hors de la zone de marche (bumper près du bord) : on se range dedans
   // arrivée dans un obstacle (carte retouchée) : on se range sur la case libre la plus proche plutôt que de rester coincé
-  if (touche(solides, hero.x, hero.y)) { let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
+  // (un poteau de panneau posé après coup, par exemple quand le zoom change, peut aussi tomber sur le héros : on le dégage de la même façon, voir la boucle)
+  function degager() { if (scene !== 'rue' || !touche(solides, hero.x, hero.y)) return; let ok = false; for (let r = 6; r <= 120 && !ok; r += 6) for (let a = 0; a < 16 && !ok; a++) { const x = clamp(hero.x + Math.cos(a * TAU / 16) * r, LIM.x0, LIM.x1), y = clamp(hero.y + Math.sin(a * TAU / 16) * r, LIM.y0, LIM.y1); if (!touche(solides, x, y)) { hero.x = x; hero.y = y; ok = true } } }
+  degager();
   amorcer(); if (!carte.fond && !HIS) annonce(carte.nom); requestAnimationFrame(boucle);
   if (HIS && opt.post) { const q = opt.post, kp = q.suite || 0, t = HIS.lignes(q.id, q.kind, kp), fp = () => { if (HIS.finPost(q.id, kp, q.kind) === 'epilogue') { const a = HIS.epilogue(q.id); aller(a.lieu, [a.x, a.y + 34], { ...q, suite: 1 }) } }; t.length ? dialogue(t, fp) : fp() }
-  const api = { quitter, chevauchements: () => panneaux.filter(q => q.chev > 0).map(q => q.nom), choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, sorties: () => [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])].map(q => q.r), zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
+  const api = { quitter, rafraichir, chevauchements: () => panneaux.filter(q => q.chev > 0).map(q => q.nom), choisir() {}, get hero() { return hero }, get scene() { return scene }, entrerTaverne: () => passer('salle'), parler: dialogue, etat: () => ({ scene, parlant, x: hero.x, y: hero.y }), mettre: (x, y) => { hero.x = x; hero.y = y; amorcer() }, libre: (x, y) => !touche(scene === 'rue' ? solides : SALLE_SOLIDES, x, y) && x >= LIM.x0 && x <= LIM.x1 && y >= LIM.y0 && y <= LIM.y1, etapes: () => etapes, get lieu() { return lieu }, cible: () => HIS?.cible?.(lieu) || null, panneaux: () => panneaux.map(q => q.nom), fermees: () => fermees.length, sorties: () => [...(carte.sorties || []), ...(HIS?.sorties?.(lieu) || [])].map(q => q.r), zoom: z => { Sfixe = z; taille() }, aller: (v, d) => aller(v, d) };
   return api;
 }
 window.HackeniaMonde2D = { enter: opt => import('./monde2d.js').then(m => m.start({ quit: true, ...opt })) };

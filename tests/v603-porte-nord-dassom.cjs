@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 (async () => {
   await new Promise(ok => srv.listen(0, ok)); const base = `http://localhost:${srv.address().port}/`, b = await chromium.launch();
   for (const [nom, fin, attendu] of [['chapitre I', ['c1p1'], 'bois-tendre'], ['chapitre IV', ['c4p1', 'c4p2'], 'route']]) {
-    const p = await b.newPage({ locale: 'fr-FR', viewport: { width: 390, height: 844 } }), done = {};
+    const p = await b.newPage({ locale: 'fr-FR', viewport: { width: +(process.env.VW || 390), height: +(process.env.VH || 844) } }), done = {};
     for (const s of histoire) { if (s.chapter <= 3 && nom === 'chapitre IV' || fin.includes(s.id)) done[s.id] = true }
     const profil = JSON.parse(fs.readFileSync(R + '/saves-test/sauvegarde-sans-pack.json', 'utf8')); profil.story = { done, rewarded: {} };
     await p.goto(base); await p.evaluate(([pr]) => { localStorage.setItem('hackenia-dice-profile-v1', JSON.stringify(pr)); localStorage.setItem('hackenia-monde2d-pos', JSON.stringify({ lieu: 'dassom', x: 205, y: 374 })); localStorage.setItem('hackenia-story-view', 'monde') }, [profil]); await p.reload(); await p.waitForTimeout(1500);
