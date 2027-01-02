@@ -106,6 +106,9 @@ function creer(GS, post) {
     // qui accompagne le héros : le groupe de la partie en cours (histoire.json), sinon celui de la carte
     groupe: lieu => { const n = suivante(); return n && D(n.id) ? posDe(n.id).groupe : undefined },
     heros: lieu => { const n = suivante(); return n && D(n.id)?.heros },   // chapitres VI et VII : Bolduc mène le groupe (Ébérien est parti)
+    // toutes les pièces posées d'un lieu, quelle que soit la partie : le moteur les charge à l'ouverture de la carte ; `actif` dit si elles se montrent
+    piecesLieu: lieu => parts.filter(p => D(p.id)).flatMap(p => [D(p.id), ...(D(p.id).suite || [])].filter(d => (d.lieu || D(p.id).lieu) === lieu).flatMap(d => (d.presents || []).filter(q => q.piece).map(q => ({ piece: q.piece, x: d.x + q.dx, y: d.y + q.dy, f: q.f, al: q.al, pour: p.id })))),
+    actif: id => etat(id) === 'next' || id === suivante()?.id,
     presents: lieu => parts.filter(p => D(p.id) && posDe(p.id).lieu === lieu && (etat(p.id) === 'next' || p.id === suivante()?.id)).flatMap(p => (posDe(p.id).presents || []).map(q => ({ id: q.id, x: posDe(p.id).x + q.dx, y: posDe(p.id).y + q.dy, dir: q.dir ?? 0, argile: q.argile, al: q.al, piece: q.piece, f: q.f, pour: p.id }))),
     titre: () => { const n = suivante(); return n ? tr(sp(n.title)) : tr('Chapitre terminé') },
     quete: lieu => { const n = suivante(); if (!n) return tr('Ce chapitre est terminé. Promène-toi, ou lance une partie dorée pour la revoir.');
