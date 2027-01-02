@@ -169,9 +169,10 @@ Images de Jo dans `sources/` : `meshy-bureau-jumeaux`, `meshy-chevet-jumeaux`, `
 - Données : `assets/monde2d/histoire-ch13.json` et `humeurs-ch13.json`, **lus en plus** de `histoire.json` / `humeurs.json` (liste `SUPP_HISTOIRE` et `SUPP_HUMEURS` en haut de `histoire.js`) ; générés par `node scripts/monde2d/histoire_chapitre13.cjs`. Pour les fondre dans `histoire.json`, copier les clés `parties`, `noms`, `ouvre`, `liens` et retirer la liste.
 - Cartes : `node scripts/monde2d/carte_chapitre13.cjs` (front de terre, plaine en rêve, néant, salle des Nahakins, chambre de Hilam, hall de l'Académie, auberge de Vox, tour de Rhydra, alentours de Vox). Images et personnages : `python3 -I scripts/monde2d/lancer_ch13.py` (pièces `pnj13-*`, portraits `nekram`, `makala`, `max`, `naia`, `garor`, `rhydra`, `transporteur`, `egide`, `orcus`).
 - Nouveautés du moteur : `reve: true` sur un temps de `suite` = aucun panneau de sortie (rêves et visions), `nom` = nom du lieu affiché pour ce temps.
-- Parties `a_venir: true` (14.11, 14.12, 15.1) : lieux construits ou prévus, mais les rues de Vox et la boutique de Vox attendent les images de Jo ; retirer `a_venir` quand `rues-vox` et `boutique-vox` existent (les temps sont déjà écrits dans `histoire-ch13.json`).
-- Provisoires (images d'origine de l'histoire, à remplacer par des images de Jo) : le néant, l'auberge de Vox, la tour de Rhydra (`lancer_ch13.py`, fonction `fond`).
-- Test : `tests/v603-monde2d-chapitres-13-15.cjs` (accès à pied, 18 parties jouées ; `MODE=tout` : profil qui a tout fini, chapitre 13 rejoué en revisite).
+- Images de Jo (31 déc.) : `python3 -I scripts/monde2d/lancer_ch14_15.py` fabrique les fonds (néant, auberge de Vox, tour de Rhydra, boutique de Vox), les pavés de Vox (désaturés), les bâtiments de Vox (`vox-*`) et les Hydrelithes (`pnj13-hydre-*`, détourage commun). Sources : `assets/monde2d/sources/chapitre13|14|15/`, originaux dans `/mnt/project-files/monde2d/chapitre13|14|15/`. À relancer après une fusion (sprites.json est sur une ligne), après `lancer_ch13.py`.
+- Cartes de Vox : `ch14-rues-vox` (avenue pavée droite vers l'Académie, taverne et grande boutique face à face, place de la fontaine) et `ch15-boutique-vox`. 14.11, 14.12 et 15.1 sont jouables (`a_venir` retiré). Le hall de l'Académie mène à la tour par ses marches ; 14.10 se termine par un `apres` vers les alentours de Vox (le voyage).
+- PIÈGE moteur : les personnages posés (`piece`) ne sont chargés qu'à l'ouverture de la carte. Deux parties qui se suivent dans le MÊME lieu (13.4 puis 13.5) doivent donc passer par un `apres` (rechargement) pour que les présents de la seconde apparaissent.
+- Test : `tests/v603-monde2d-chapitres-13-15.cjs` (accès à pied, 21 parties jouées ; `MODE=tout` : profil qui a tout fini, chapitre 13 rejoué en revisite).
 
 ## v605 — chapitres X à XV
 - Branches réunies : chapitres 10-12 (`d25log`) et 13-15 (`comxm6`). `histoire-ch13.json` / `humeurs-ch13.json` s'ajoutent à `histoire.json` au chargement (voir `lireHistoire` dans `histoire.js`).
@@ -185,6 +186,9 @@ Bouton « 👥 Équipe » dans le monde 2D : on choisit qui marche sur la carte 
 
 Marche plus rapide (150 / course 240) ; les bumpers jaunes des parties déjà jouées ne s'affichent que dans le chapitre en cours.
 Chapitre I : départ à l'entrée du Bois Tendre (Kayla et Hilam y attendent). Partie neuve ou ancienne préférence « carte » : entrée directe dans le monde 2D (une seule fois, `hackenia-story-view-2d`).
+
+### v610 : images de Jo et moteur
+- Réunion des chapitres 4 (gobelins, fermière, Bol), 5 (Kierzan ravagé) et 13-15 (Hydrelithes, Vox, 14.11, 14.12, 15.1). `histoire.js` : `piecesLieu(lieu)` et `actif(id)` ; le moteur charge les personnages posés de toutes les parties d'un lieu et ne montre que ceux de la partie en cours (ils ne bloquent pas la marche). L'écran d'attente de `story-v193.js` est retiré dès que le monde s'affiche. Contrôle `tests/v609-parties-presentes.cjs` (138 parties) : à lancer avant chaque réunion de branches.
 
 ### v609 : chapitre IV rétabli
 - `histoire.json` avait perdu les parties c4p1, 3-5, 7-13 (et leurs `noms`/`ouvre`) à la fusion v604 ; elles sont remises depuis la v603.

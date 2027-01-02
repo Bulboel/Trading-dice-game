@@ -35,6 +35,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     while (Date.now() - t0 < 150000) {
       if (Date.now() - tf > 1500) { tf = Date.now(); await fermer() }
       const s = await etat(); if (!s) { await regler({}); await p.waitForTimeout(200); continue }
+      if (s.parlant) { await regler({}); await dialogues().catch(() => 0); continue }   // répliques de retour de duel : elles bloquent la marche tant qu'elles sont ouvertes
       if (sortie && await p.evaluate(() => window.m2 !== window.__ancien)) return;   // la sortie s'est déclenchée au bord du passage (tolérance de 2 px) : la carte suivante est déjà là
       if (s.x >= r[0] && s.x <= r[2] && s.y >= r[1] && s.y <= r[3]) { await regler({}); return }
       if (process.env.DBG) console.log(nom, Math.round(s.x), Math.round(s.y), JSON.stringify(r), ch && ch.length, ch && JSON.stringify(ch[ch.length - 1]));
@@ -46,8 +47,10 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
   };
   let lieu = 'collines-noires', n = 0, pas = 0;
   const sortir = async q => {   // marcher jusqu'à la sortie, laisser la carte suivante se charger
-    await fermer(); await p.evaluate(() => { window.__ancien = window.m2 }); await marcher(q.r, 'sortie vers ' + q.vers, true);
-    await p.waitForFunction(() => window.m2 !== window.__ancien && window.m2.libre, null, { timeout: 20000 }); await regler({}); await p.waitForTimeout(500); await fermer(); pas++;
+    // après un duel la carte est recréée (puis répliques de retour) : attendre qu'elle soit stable avant de marcher, sinon la recréation est prise pour la sortie
+    for (let i = 0, id0 = null, stable = 0; i < 60 && stable < 4; i++) { await fermer(); const cur = await p.evaluate(() => { const m = window.m2; if (!m || !m.libre) return null; (window.__vu ??= new WeakMap()); if (!window.__vu.has(m)) window.__vu.set(m, ++window.__nvu || (window.__nvu = 1)); return window.__vu.get(m) + ':' + m.etat().parlant }); stable = cur && cur === id0 && cur.endsWith(':false') ? stable + 1 : 0; id0 = cur; await p.waitForTimeout(500) }
+    await p.evaluate(() => { window.__ancien = window.m2 });   /* laisser la carte se recréer après un duel avant de marcher */ await marcher(q.r, 'sortie vers ' + q.vers, true);
+    await p.waitForFunction(() => window.m2 !== window.__ancien && window.m2.libre, null, { timeout: 20000 }); await regler({}); await p.waitForTimeout(500); await fermer(); pas++; if (process.env.DBG) console.log('APRES-SORTIE', JSON.stringify(await etat()), q.vers);
     // on arrive sur une case libre, à l'écart de la sortie d'où l'on vient (sinon le va-et-vient recommence)
     const s = await etat(); assert(s, 'carte ' + q.vers + ' non chargée'); assert.strictEqual(s.lieu ?? q.vers, q.vers);
   };
