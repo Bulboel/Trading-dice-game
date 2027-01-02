@@ -23,7 +23,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     for (const l of fs.readdirSync(R + '/assets/monde2d/cartes').map(f => f.replace('.json', ''))) for (const q of [...(carte(l).sorties || []), ...(H.liens || []).filter(k => k.de === l)]) if (q.vers === id && q.depart) arrivees.push(['depuis ' + l, q.depart]);
     const cibles = [...(c.sorties || []).filter(q => existe(q.vers)).map(q => ['sortie vers ' + q.vers, q.r]), ...(H.liens || []).filter(k => k.de === id && existe(k.vers)).map(q => ['lien vers ' + q.vers, q.r]),
       ...Object.entries(H.parties).filter(([, p]) => !p.a_venir).flatMap(([k, p]) => [[k, p], ...(p.suite || []).map((t, i) => [k + '.' + (i + 1), t])]).filter(([, p]) => p.lieu === id).map(([k, p]) => ['bumper ' + k, [p.x - 6, p.y - 6, p.x + 6, p.y + 6]])];
-    const p = await b.newPage({ viewport: { width: 390, height: 844 } }); await p.goto(`${base}monde2d.html?style=b&lieu=${id}`); await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }); await p.waitForTimeout(400);
+    const p = await b.newPage({ viewport: { width: +(process.env.VW || 390), height: +(process.env.VH || 844) } }); await p.goto(`${base}monde2d.html?style=b&lieu=${id}`); await p.waitForFunction(() => window.m2 && window.m2.libre, null, { timeout: 20000 }); await p.waitForTimeout(400);
     for (const [nom, [ax, ay]] of arrivees) for (const [cn, r] of cibles) {
       const ok = await p.evaluate(([ax, ay, r]) => { const m = window.m2, st = 6, K = (a, b) => a + ',' + b; if (!m.libre(ax, ay)) return 'arrivée bloquée'; const a0 = Math.round(ax / st), b0 = Math.round(ay / st), seen = new Set([K(a0, b0)]), q = [[a0, b0]];
         const dedans = (x, y) => x >= r[0] - 6 && x <= r[2] + 6 && y >= r[1] - 6 && y <= r[3] + 6; let n = 0;
@@ -32,7 +32,7 @@ function chemin(de, vers) { if (de === vers) return []; const vu = new Set([de])
     await p.close() }
   for (const m of mal) console.log('✗', m); assert.strictEqual(mal.length, 0, mal.length + ' accès bloqué(s)'); console.log('accès à pied ok :', nAcces, 'trajets dans', lieuxNeufs.length, 'lieux');
   // ---------------------------------------------------------------- (2)/(3) parcours des parties
-  const p = await b.newPage({ locale: 'fr-FR', viewport: { width: 390, height: 844 }, deviceScaleFactor: CAP ? 2 : 1 });
+  const p = await b.newPage({ locale: 'fr-FR', viewport: { width: +(process.env.VW || 390), height: +(process.env.VH || 844) }, deviceScaleFactor: CAP ? 2 : 1 });
   const erreurs = []; p.on('pageerror', e => { if (!/recordEvent/.test(e.stack || '')) erreurs.push(e.message + ' ' + (e.stack || '').split('\n')[1]) });
   const done = {}; for (const s of histoire) if (MODE === 'tout' ? true : s.chapter <= 12) done[s.id] = true;
   const profil = JSON.parse(fs.readFileSync(R + '/saves-test/sauvegarde-sans-pack.json', 'utf8')); profil.story = { done, rewarded: {} };

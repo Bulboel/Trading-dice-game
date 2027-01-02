@@ -99,6 +99,12 @@ function creer(GS, post) {
       for (const q of voisines(l)) { if (vu.has(q.vers) || (donnees.ecartes || []).includes(l + '>' + q.vers) || !cartes[q.vers] || !libre(q.vers)) continue; vu.add(q.vers); const f = premiere || q; if (q.vers === vers) return f; file.push([q.vers, f]) } }
     return null;
   }
+  // nombre de cartes à traverser entre deux lieux (mêmes passages que sortieVers)
+  function profondeur(depuis, vers) {
+    const d = { [depuis]: 0 }, file = [depuis];
+    while (file.length) { const l = file.shift(); for (const q of voisines(l)) { if (q.vers in d || (donnees.ecartes || []).includes(l + '>' + q.vers) || !cartes[q.vers] || !libre(q.vers)) continue; d[q.vers] = d[l] + 1; if (q.vers === vers) return d[q.vers]; file.push(q.vers) } }
+    return 99;
+  }
   const H = {
     etat,
     suivante: () => suivante(),
@@ -122,7 +128,9 @@ function creer(GS, post) {
     fermees: lieu => { const v = voisines(lieu); return v.filter(q => !libre(q.vers) && !v.some(o => libre(o.vers) && o.r.join() === q.r.join())).map(q => ({ r: q.r })) },   // deux destinations sur le même passage (selon la partie) : fermé seulement si aucune n'est ouverte
     panneaux: lieu => (() => { const n = suivante(), d = n && D(n.id) && posDe(n.id); return d && d.lieu === lieu && d.reve })() ? [] : voisines(lieu).filter(q => libre(q.vers) && !(donnees.ecartes || []).includes(lieu + '>' + q.vers)).map(q => ({ r: q.r, nom: nomDe(q.vers) })),
     // la suite de l'histoire est ailleurs et aucun chemin n'y mène (fin de chapitre, passage non dessiné) : un bouton « Continuer » y conduit
-    secours: lieu => { const n = suivante(), d = n && D(n.id) && posDe(n.id); return d && d.lieu !== lieu && !sortieVers(lieu, d.lieu) ? { lieu: d.lieu, x: d.x, y: d.y + 34 } : null },
+    // suite lointaine (4 cartes ou plus à traverser) : un bouton facultatif « Aller à la suite » évite la marche sans intérêt ; le chemin à pied reste ouvert
+    secours: lieu => { const n = suivante(), d = n && D(n.id) && posDe(n.id); if (!d || d.lieu === lieu) return null; const cible = { lieu: d.lieu, x: d.x, y: d.y + 34 };
+      if (!sortieVers(lieu, d.lieu)) return cible; return profondeur(lieu, d.lieu) >= 4 ? { ...cible, lib: 'Aller à la suite' } : null },
     cap: lieu => { const n = suivante(); if (!n || !D(n.id)) return null; const c = sortieVers(lieu, posDe(n.id).lieu); return c ? { r: c.r, nom: c.vers } : null },
     lignes: (id, genre, kp = 0) => { const p = P(id); if (!p) return []; const k = genre === 'intro' ? 'i' : genre === 'victory' ? 'v' : 'l', src = genre === 'intro' ? p.intro || [] : genre === 'victory' ? p.victory : p.lose;
       if (!src?.length) return genre === 'victory' ? [] : [{ s: 'Voix off', t: 'Ce duel est perdu… Reprenez votre souffle et retentez votre chance.' }];

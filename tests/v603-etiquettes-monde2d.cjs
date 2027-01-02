@@ -11,7 +11,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
 (async () => {
   await new Promise(ok => srv.listen(0, ok)); const base = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), mauvais = [];
   const ordre = histoire.filter(s => !s.optional), cibles = ordre.filter(s => H.parties[s.id]);
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', serviceWorkers: 'block' });
+  const ctx = await b.newContext({ viewport: { width: +(process.env.VW || 390), height: +(process.env.VH || 844) }, locale: 'fr-FR', serviceWorkers: 'block' });
   for (const s of cibles) {
     const p = await ctx.newPage(), done = {}; for (const o of ordre) { if (o.id === s.id) break; done[o.id] = true }
     const profil = JSON.parse(fs.readFileSync(R + '/saves-test/sauvegarde-sans-pack.json', 'utf8')); profil.story = { done, rewarded: done };

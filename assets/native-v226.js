@@ -15,6 +15,8 @@ document.documentElement.classList.add('native-app');
 P.App?.addListener('backButton',()=>{
  const dlg=[...document.querySelectorAll('dialog[open]')].pop();if(dlg){dlg.close();return}
  const end=document.getElementById('match-end');if(end&&!end.hidden){window.HackeniaMatchEnd?.close();return}
+ // Monde 2D ouvert : le bouton retour le quitte (comme « ✕ Quitter ») au lieu de naviguer derrière lui ou de mettre l'app en veille.
+ const m2=document.querySelector('.m2 .quit');if(m2){m2.click();return}
  if(!document.body.classList.contains('portal-open')){document.getElementById('menu-return')?.click();return}
  const back=document.getElementById('portal-back');if(back&&!back.hidden){back.click();return}
  P.App.minimizeApp?P.App.minimizeApp():P.App.exitApp()});

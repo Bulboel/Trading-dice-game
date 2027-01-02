@@ -3,6 +3,7 @@
 const SEEN='hackenia-news-seen-v1';
 // Du plus récent au plus ancien. v447 — annonces condensées : l’essentiel seulement.
 const NEWS=[
+ {id:'v611',d:'2027-01-02',title:'Contrôle avant la 1.0',items:['Un bouton « Aller à la suite » évite les longues marches quand la suite de l’histoire est très loin.','Contre le ver, les ogres et l’Hydrelithe majeure, plus de match nul tant que le boss est debout ; l’objectif est affiché.','Android : le bouton retour quitte le monde 2D ; l’application reste en portrait.','PC : menus et filtres mieux adaptés aux fenêtres moyennes et basses.','Le dessin s’adapte aux très grands écrans pour rester fluide.']},
  {id:'v610',d:'2026-12-31',title:'Chapitres IV, V et XIV-XV enrichis',items:['De nouveaux personnages et décors apparaissent : gobelins, fermière et Bol (chapitre IV), Kierzan ravagé (chapitre V), les Hydrelithes, la ville de Vox et sa boutique (chapitres XIV et XV).','Les parties 14.11, 14.12 et 15.1 se jouent à pied en 2D.','Quand deux parties se suivent dans un même lieu, les personnages de la seconde apparaissent bien.']},
  {id:'v609',d:'2026-12-31',title:'Chapitre IV de retour en 2D',items:['Les 13 parties du chapitre IV se rejouent de nouveau à pied en 2D (elles avaient disparu de la v604 à la v608).']},
  {id:'v608',d:'2026-12-31',title:'Un chargement plus vivant',items:['L’écran « Chargement du monde » s’anime : anneau arc-en-ciel, dé qui rebondit et barre de progression.','Les lampes et torches des passages étroits sont rangées contre les parois.']},
