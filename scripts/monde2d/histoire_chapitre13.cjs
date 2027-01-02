@@ -56,7 +56,7 @@ const parties = {
 // les mêmes lieux « atteignables » : rien d'autre à écrire ; noms de panneaux et ouverture des lieux
 const noms = { [FRONT]: 'Le front de terre', [NAHA]: 'La salle des Nahakins', [NEANT]: 'Le néant', [PLAINE]: 'Une plaine, en rêve', [HILAM]: 'La chambre de Hilam', 'ch14-hall-academie': 'L’Académie de Vox', 'ch14-auberge-vox': 'L’auberge de Vox', 'ch14-tour-rhydra': 'La tour de Rhydra', 'ch14-alentours-vox': 'Les alentours de Vox', [RUES]: 'Les rues de Vox', [BOUTIQUE]: 'La grande boutique de Vox', chevet: 'La chambre des nouveaux jumeaux' };
 const ouvre = { [FRONT]: ['c13p1', 'c14p1'], [NEANT]: ['c13p1'], [PLAINE]: ['c13p1', 'c14p1'], [NAHA]: ['c13p9'], [HILAM]: ['c14p10'], 'ch14-alentours-vox': ['c14p11'], 'ch14-hall-academie': ['c14p12'], 'ch14-auberge-vox': ['c14p11'], 'ch14-tour-rhydra': ['c14p12'], [RUES]: ['c14p11'], [BOUTIQUE]: ['c15p1'] };
-const liens = [{ de: 'conseil', r: [0, 172, 18, 206], vers: NAHA, depart: [30, 190] }, { de: 'bureau', r: [0, 168, 26, 206], vers: HILAM, depart: [40, 190] }];
+const liens = [{ de: 'conseil', r: [0, 172, 16, 206], vers: NAHA, depart: [30, 190] }, { de: 'bureau', r: [0, 168, 26, 206], vers: HILAM, depart: [40, 190] }];
 fs.writeFileSync(path.join(A, 'histoire-ch13.json'), JSON.stringify({ _: 'Chapitres 13 à 15 (histoire_chapitre13.cjs) : fusionné avec histoire.json par histoire.js.', parties, noms, ouvre, liens, ecartes: [] }, null, 1));
 
 // ---------------------------------------------------------------- une humeur par réplique (poses des portraits de assets/monde2d/emotions/)
