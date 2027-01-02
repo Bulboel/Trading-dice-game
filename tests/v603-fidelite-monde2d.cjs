@@ -27,3 +27,4 @@ const dassom = carte('dassom'), porte = dassom.sorties.filter(s => s.vers === 'b
 assert(porte.length === 1 && porte[0].r[1] < 400, 'la porte du Bois Tendre doit être au nord de Dassom');
 assert(H.parties.c1p1.lieu === 'bois-tendre' && H.parties.c1p1.y > 1350, 'la partie 1 se joue à l’entrée du Bois Tendre, devant la porte nord');
 console.log('v603 fidélité ok :', n, 'parties, objectifs, ouverture des lieux et chemins vérifiés');
+require('./v609-parties-presentes.cjs');
