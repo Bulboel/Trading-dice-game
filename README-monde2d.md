@@ -187,6 +187,9 @@ Bouton « 👥 Équipe » dans le monde 2D : on choisit qui marche sur la carte 
 Marche plus rapide (150 / course 240) ; les bumpers jaunes des parties déjà jouées ne s'affichent que dans le chapitre en cours.
 Chapitre I : départ à l'entrée du Bois Tendre (Kayla et Hilam y attendent). Partie neuve ou ancienne préférence « carte » : entrée directe dans le monde 2D (une seule fois, `hackenia-story-view-2d`).
 
+### v611 : contrôle avant la 1.0
+- Bouton facultatif « Aller à la suite » (`secours` de histoire.js, suite à 4 cartes ou plus) ; `degager()` sort le héros d'un obstacle posé après coup ; dessin limité à ~3,2 millions de pixels ; tests paramétrables `VW`/`VH` ; `scripts/monde2d/verifier_passages_doubles.cjs` (rectangles de passage identiques) ; test v600 à jour (`MANQUES` : images encore attendues, ex. Mela, homme du temple). Branches Android, PC et fil des parties réunies.
+
 ### v610 : images de Jo et moteur
 - Réunion des chapitres 4 (gobelins, fermière, Bol), 5 (Kierzan ravagé) et 13-15 (Hydrelithes, Vox, 14.11, 14.12, 15.1). `histoire.js` : `piecesLieu(lieu)` et `actif(id)` ; le moteur charge les personnages posés de toutes les parties d'un lieu et ne montre que ceux de la partie en cours (ils ne bloquent pas la marche). L'écran d'attente de `story-v193.js` est retiré dès que le monde s'affiche. Contrôle `tests/v609-parties-presentes.cjs` (138 parties) : à lancer avant chaque réunion de branches.
 

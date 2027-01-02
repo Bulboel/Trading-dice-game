@@ -9,7 +9,7 @@ assert.strictEqual(order.length,6);order.forEach((e,i)=>assert.strictEqual(BT[e]
 for(const f of wheel.match(/FILES=\{([^}]+)\}/)[1].match(/'[^']+\.glb'/g).map(s=>s.slice(1,-1)))assert.ok(fs.existsSync(path.join(root,'assets/models-web',f)),f+' manquant');
 // Intégrée à la scène : importée, rendue en seconde passe juste après le plateau, absente des aperçus du menu.
 assert.ok(/import \{ createElementWheel \} from '\.\/element-wheel-v252\.js/.test(clearing));
-assert.ok(clearing.includes('renderer.render(scene,camera);renderElementWheel(t);'));
+assert.ok(clearing.includes('renderer.render(scene,camera);blackGuard(now);renderElementWheel(t);'));
 assert.ok(/function renderElementWheel\(t\)\{if\(previewMode/.test(clearing));
 assert.ok(clearing.includes('renderer.clearDepth()'),'la roue ne doit jamais être masquée par le décor');
 // Placée à droite, dans les limites du déplacement de la vue (±18).

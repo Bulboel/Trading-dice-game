@@ -6,7 +6,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const srv = http.createServer((q, s) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); s.end(); return } s.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); s.end(d) }) });
 const ok = (c, m) => { if (!c) { console.error('ÉCHEC :', m); process.exitCode = 1; throw new Error(m) } };
 async function essai(nom, jusqu) {
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await ctx.newPage(), errs = [];
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: +(process.env.VW || 390), height: +(process.env.VH || 844) }, locale: 'fr-FR', isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await ctx.newPage(), errs = [];
   p.on('pageerror', e => errs.push(e.message));
   const done = ST.filter(q => q.chapter <= jusqu && !q.optional).map(q => q.id), save = JSON.parse(fs.readFileSync(R + 'saves-test/sauvegarde-sans-pack.json', 'utf8'));
   save.story = { done: Object.fromEntries(done.map(i => [i, true])), rewarded: Object.fromEntries(done.map(i => [i, true])) };
@@ -37,7 +37,7 @@ async function essai(nom, jusqu) {
 
 // v603 : le chapitre IV se joue en 2D, un joueur qui l'a atteint entre directement dans le monde (au toit du palais) au lieu de l'écran classique
 async function essaiSuite() {
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await ctx.newPage();
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: +(process.env.VW || 390), height: +(process.env.VH || 844) }, locale: 'fr-FR', isMobile: true, hasTouch: true, serviceWorkers: 'block' }), p = await ctx.newPage();
   const done = ST.filter(q => q.chapter <= 3 && !q.optional).map(q => q.id), save = JSON.parse(fs.readFileSync(R + 'saves-test/sauvegarde-sans-pack.json', 'utf8'));
   save.story = { done: Object.fromEntries(done.map(i => [i, true])), rewarded: Object.fromEntries(done.map(i => [i, true])) };
   await p.addInitScript(([s]) => { if (!localStorage.getItem('hackenia-dice-profile-v1')) { localStorage.setItem('hackenia-dice-profile-v1', JSON.stringify(s)); localStorage.setItem('hackenia-story-view', 'monde') } }, [save]);

@@ -118,7 +118,7 @@ const S=()=>window.HackeniaSettings?.get?.()||{};
 const level=()=>{const s=S();return s.sound!==false&&s.ambience!==false?Math.max(0,Math.min(1,s.ambienceVolume??.5)):0};
 function wanted(){if(document.hidden||location.hash!=='#partie'||document.body?.classList.contains('portal-open')||!level())return '';try{const t=window.hackeniaGame?.snapshot?.().terrain;return RECIPES[t]?t:''}catch{return ''}}
 function audio(){try{if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume().catch(()=>{});return ctx}catch{return null}}
-function fileFor(kind){if(kind in files)return files[kind];files[kind]=null;fetch('assets/sfx/ambiance/'+kind+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ctx.decodeAudioData(b)).then(buf=>{files[kind]=buf||false;if(buf&&curKind===kind){switchTo('');switchTo(kind)}}).catch(()=>{files[kind]=false});return null}
+function fileFor(kind){if(kind in files)return files[kind];files[kind]=null;if(window.HackeniaSfxFiles&&!window.HackeniaSfxFiles.has('ambiance/'+kind)){files[kind]=false;return false}fetch('assets/sfx/ambiance/'+kind+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b&&ctx.decodeAudioData(b)).then(buf=>{files[kind]=buf||false;if(buf&&curKind===kind){switchTo('');switchTo(kind)}}).catch(()=>{files[kind]=false});return null}
 function switchTo(kind){if(kind===curKind)return;const c=audio();if(!c)return;const now=c.currentTime;
  if(cur){const old=cur;old.out.gain.cancelScheduledValues(now);old.out.gain.setValueAtTime(old.out.gain.value,now);old.out.gain.linearRampToValueAtTime(0,now+1.2);old.stop(now+1.3);cur=null}
  curKind=kind;if(!kind)return;
